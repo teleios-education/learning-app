@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183c32">
+  <meta name="description" content="Find your lessons and keep track of your learning.">
+  <title>Learning App · Grade 1 Maths</title>
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="./"><img src="./icon-192.png" width="40" height="40" alt=""><span>Learning App<small>Grade 1 Maths · Number Explorers</small></span></a>
+      <div class="top-actions">
+        <button class="quiet grown" type="button" id="open-account" aria-haspopup="dialog">Progress</button>
+        <button class="quiet grown" type="button" id="grown">For grown-ups</button>
+      </div>
+    </div>
+  </header>
+  <main class="layout">
+    <aside class="trail" aria-labelledby="trail-heading">
+      <div class="trail-head">
+        <div>
+          <p class="eyebrow" id="unit-code">GRADE 1 · MATHS</p>
+          <h2 id="trail-heading">Your Maths trail</h2>
+        </div>
+        <button class="quiet" type="button" id="open-units" aria-haspopup="dialog">All units</button>
+      </div>
+      <details class="activities" id="unit-activities" open>
+        <summary><span>Activities</span><span id="unit-progress"></span></summary>
+        <ol id="trail"></ol>
+      </details>
+      <button class="quiet resume" type="button" id="resume-lesson" hidden>Resume my next activity</button>
+    </aside>
+    <section class="lesson" aria-labelledby="activity-title">
+      <div id="activity"></div>
+    </section>
+  </main>
+  <dialog id="account-dialog" aria-labelledby="account-title">
+    <div class="guide-head"><h2 id="account-title">Your progress</h2><form method="dialog"><button class="quiet">Close</button></form></div>
+    <p id="account-status"></p>
+    <p id="account-file-help" hidden>Export your progress here to import it into an account later.</p>
+    <form class="account-form" id="account-form" hidden>
+      <label for="account-email">Grown-up’s email</label>
+      <input id="account-email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required>
+      <label for="account-password">Password</label>
+      <input id="account-password" type="password" autocomplete="current-password" maxlength="128" required>
+      <p class="account-note" id="account-password-note" hidden>Use at least 12 characters.</p>
+      <label class="carry-choice" id="carry-choice" hidden><input id="carry-progress" type="checkbox"> Add completed guest activities from this browser to my account</label>
+      <div class="account-actions">
+        <button class="primary" type="submit" id="account-submit">Sign in</button>
+        <button class="quiet" type="button" id="account-switch">Create a grown-up account</button>
+        <button class="quiet" type="button" id="forgot-password">Forgot password?</button>
+        <button class="quiet" type="button" id="back-to-sign-in" hidden>Back to sign in</button>
+      </div>
+    </form>
+    <div class="account-actions">
+      <button class="quiet" id="sign-out" type="button" hidden>Sign out</button>
+      <button class="quiet" id="sync-progress" type="button" hidden>Sync now</button>
+    </div>
+    <p id="account-feedback" role="status"></p>
+    <details class="progress-files">
+      <summary>Transfer progress from another copy</summary>
+      <div class="account-actions">
+        <button class="quiet" id="export-progress" type="button">Export progress</button>
+        <label class="quiet import-label">Import progress
+          <input id="import-progress" type="file" accept=".json,application/json">
+        </label>
+      </div>
+    </details>
+  </dialog>
+  <dialog class="unit-dialog" id="unit-picker" aria-labelledby="unit-picker-title">
+    <div class="guide-head"><h2 id="unit-picker-title">Maths units</h2><form method="dialog"><button class="quiet">Close</button></form></div>
+    <ol class="unit-list" id="unit-list"></ol>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="guide-head"><h2 id="guide-title">For grown-ups</h2><form method="dialog"><button class="quiet">Close</button></form></div>
+    <p>Let your child try each activity first. They can tap <strong>Hear it</strong> or <strong>Hint</strong> whenever they need help.</p>
+    <div class="voice-settings" id="voice-settings" hidden>
+      <label for="narration-voice"><strong>Narration voice</strong></label>
+      <div class="voice-controls">
+        <select id="narration-voice"><option value="">Automatic</option></select>
+        <button class="quiet" id="preview-voice" type="button">Hear sample</button>
+      </div>
+      <p>Automatic prefers a more natural English voice when your browser offers one.</p>
+    </div>
+    <h3>Try it away from the screen</h3>
+    <p>Mix two kinds of toys. Ask your child to put matching toys together, touch each toy once to count it, then draw or write the number for each group.</p>
+    <p>For M02, start with an empty bowl and ask how many objects are in it. Then use an egg carton or a paper grid with two rows of five. Count on from five as you add objects, and have your child write the total.</p>
+    <h3>Look for understanding</h3>
+    <p>Rearrange a group and ask, “How many now?” Listen for a count that includes every object once, and check that the last number tells them how many there are.</p>
+    <p>Progress is saved in this browser when local storage is available. The lesson can work offline after it has loaded on a supported browser.</p>
+    <p class="references"><a href="https://www.nerdc.gov.ng/content_manager/primary/pri1-3_maths.pdf#page=1">Nigeria Primary 1 · Whole numbers 1–5</a><br><a href="https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study/national-curriculum-in-england-mathematics-programmes-of-study#year-1-programme-of-study">England Year 1 · Number and place value</a></p>
+    <button class="quiet" id="install" hidden>Install app</button>
+  </dialog>
+</body>
+</html>

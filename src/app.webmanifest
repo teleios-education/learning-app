@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Learning App",
+  "short_name": "Learning",
+  "description": "Interactive lessons and progress for learning at home.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eaf3e9",
+  "theme_color": "#183c32",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

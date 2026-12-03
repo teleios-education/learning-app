@@ -1,0 +1,34 @@
+# Learning App
+
+The first course is **Number Explorers · Grade 1 Maths**. It includes M01 and M02, uses the lesson IDs from the blended curriculum workbook, and supports learning at home with optional grown-up accounts. GitHub holds the source, Vercel serves the app, and Supabase Auth and Postgres handle accounts and progress.
+
+## Set up the first deployment
+
+1. In Supabase, create a project. Apply [the progress migration](supabase/migrations/20261203000100_learning_progress.sql) once using the SQL Editor or Supabase CLI. It creates a course catalogue and progress rows limited to the signed-in account that owns them.
+2. In Vercel, import the GitHub repository. Set the project root to the repository root. Add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to the appropriate deployment environments. Use the project's HTTPS API URL and the key beginning with `sb_publishable_`. The build automatically outputs the site to `dist`.
+3. In Supabase Authentication → URL Configuration, set the Site URL to the Vercel HTTPS address you will use for the pilot. Allow the app root and the password-reset return URL at `/?account=recover`. Add exact approved preview or localhost addresses when testing there. Leave email confirmation on.
+4. Sign up as a project team member first. Open confirmation or password reset links in the browser you used to request them. [Configure custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) before offering email sign-up to families outside the project team.
+5. Before sharing the link, check sign-up, password reset, sign-out, lesson unlocks on another device, and progress after a fresh deployment. Check two test accounts to verify each sees only its own progress.
+
+The build uses only the Supabase publishable key. Keep secret keys, mail credentials, and database dumps outside Git.
+
+## Bring progress from localhost
+
+The local Python accounts use usernames, while the hosted app uses a grown-up’s email address. Create a hosted account, then use **Progress or Account → Transfer progress from another copy → Export progress** in the old app and **Import progress** in the hosted app after signing in. The transfer includes lesson IDs. The local passwords and SQLite database stay on your machine.
+
+## Develop locally
+
+Use Node.js 22.
+
+```sh
+npm ci
+cp .env.example .env.local
+# Enter the Supabase project URL and publishable key in .env.local.
+npm run dev
+```
+
+Open [localhost:4173](http://localhost:4173). For a guest-only preview, leave the environment file absent or leave both values blank. Use a separate Supabase project for testing if the pilot already has real users. The service worker supports offline lessons and queues completions locally for an account that has already signed in.
+
+## Add a course or lesson
+
+`src/lessons.js` defines the current course's units and lessons. Keep existing lesson IDs stable. When adding a lesson, add its catalogue entry using a new database migration before releasing the lesson. New grade and subject combinations use a separate course ID in Supabase so completions stay scoped to the right course.

@@ -1,0 +1,57 @@
+import { createHash } from 'node:crypto';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { build } from 'esbuild';
+
+const publicFiles = [
+  'index.html', 'style.css', 'app.webmanifest', 'icon-192.png', 'icon-512.png', 'IfeMath.m4a',
+];
+const projectUrl = process.env.SUPABASE_URL || '';
+const projectKey = process.env.SUPABASE_PUBLISHABLE_KEY || '';
+if (Boolean(projectUrl) !== Boolean(projectKey)) {
+  throw new Error('Set both SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.');
+}
+if (projectUrl && (new URL(projectUrl).protocol !== 'https:' || !projectKey.startsWith('sb_publishable_'))) {
+  throw new Error('Use an HTTPS Supabase project URL and a publishable key.');
+}
+const cloudBuild = process.env.VERCEL === '1';
+if (cloudBuild && !projectUrl) throw new Error('Add the Supabase URL and publishable key in Vercel.');
+
+await mkdir('dist', { recursive: true });
+await Promise.all(publicFiles.map(file => copyFile(`src/${file}`, `dist/${file}`)));
+await build({
+  entryPoints: ['src/app.js'],
+  outfile: 'dist/app.js',
+  bundle: true,
+  format: 'esm',
+  target: ['es2022'],
+  define: {
+    'process.env.SUPABASE_URL': JSON.stringify(projectUrl),
+    'process.env.SUPABASE_PUBLISHABLE_KEY': JSON.stringify(projectKey),
+  },
+});
+const worker = await readFile('src/sw.js', 'utf8');
+const hash = createHash('sha256').update(worker);
+for (const file of [...publicFiles, 'app.js']) hash.update(await readFile(`dist/${file}`));
+await writeFile('dist/sw.js', worker.replace('__BUILD_HASH__', hash.digest('hex').slice(0, 16)));
+
+if (process.argv.includes('--serve')) {
+  const { createServer } = await import('node:http');
+  const { basename } = await import('node:path');
+  const types = {
+    html: 'text/html', js: 'text/javascript', css: 'text/css',
+    png: 'image/png', m4a: 'audio/mp4', webmanifest: 'application/manifest+json',
+  };
+  const allowed = new Set([...publicFiles, 'app.js', 'sw.js']);
+  createServer(async (request, response) => {
+    const path = new URL(request.url, 'http://localhost').pathname;
+    const file = path === '/' ? 'index.html' : basename(path);
+    if (!allowed.has(file) || (path !== '/' && path !== '/' + file)) {
+      response.writeHead(404).end();
+      return;
+    }
+    response.writeHead(200, {
+      'Content-Type': types[file.split('.').at(-1)],
+      'Cache-Control': 'no-store',
+    }).end(await readFile(`dist/${file}`));
+  }).listen(4173, 'localhost', () => console.log('Learning App: http://localhost:4173'));
+}

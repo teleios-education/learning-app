@@ -1,0 +1,778 @@
+import { digitStrokes, lessons, toys, units } from './lessons.js';
+import { createProgress } from './accounts.js';
+
+const activity = document.querySelector('#activity');
+const trail = document.querySelector('#trail');
+const guide = document.querySelector('#guide');
+const unitPicker = document.querySelector('#unit-picker');
+const unitList = document.querySelector('#unit-list');
+const resumeLesson = document.querySelector('#resume-lesson');
+document.querySelector('#unit-activities').open = !matchMedia('(max-width: 690px)').matches;
+const ifeRecording = new Audio('./IfeMath.m4a');
+ifeRecording.preload = 'none';
+const progress = createProgress(lessons.map(entry => entry.id));
+let completed = progress.count();
+
+let index = Math.min(completed, lessons.length - 1);
+let stage = completed === lessons.length ? 'complete' : 'intro';
+let round = 0;
+let alternate = false;
+let items = [];
+let selected = -1;
+let counted = [];
+let group = 0;
+let message = '';
+let needsFreshCheck = false;
+let roundDone = false;
+let chestOpened = false;
+let placedCount = 0;
+let traceReady = false;
+
+const phases = { intro: 'Meet it', guided: 'Practise together', check: 'Your turn', complete: 'Well done!' };
+const sounds = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+const voicePicker = document.querySelector('#narration-voice');
+const voiceKey = 'number-explorers:narration-voice';
+let voiceChoice = '';
+try { voiceChoice = localStorage.getItem(voiceKey) || ''; } catch { /* Use the automatic voice. */ }
+
+function voiceRank(voice) {
+  const locale = voice.lang.toLowerCase().replace('_', '-');
+  const quality = /natural|neural|premium|enhanced|wavenet|studio/i.test(voice.name) ? 100
+    : /google|siri|shelley|sandy|ava|serena|kate|allison|susan/i.test(voice.name) ? 40 : 0;
+  const accent = /^en-(ng|gb)$/.test(locale) ? 15 : 0;
+  return quality + accent + (voice.localService ? 5 : 0);
+}
+
+function englishVoices() {
+  return speechSynthesis.getVoices()
+    .filter(voice => /^en(?:[-_]|$)/i.test(voice.lang))
+    .sort((a, b) => voiceRank(b) - voiceRank(a));
+}
+
+function updateVoicePicker() {
+  const options = englishVoices().map(voice => new Option(
+    `${voice.name} (${voice.lang})`, voice.voiceURI,
+  ));
+  voicePicker.replaceChildren(new Option('Automatic', ''), ...options);
+  if (options.some(option => option.value === voiceChoice)) voicePicker.value = voiceChoice;
+}
+
+function speak(text) {
+  if (!sounds) return;
+  stopIfe();
+  speechSynthesis.cancel();
+  const voices = englishVoices();
+  const voice = voices.find(option => option.voiceURI === voiceChoice) ?? voices[0];
+  const speech = new SpeechSynthesisUtterance(text);
+  if (voice) speech.voice = voice;
+  speech.lang = voice?.lang || 'en-GB';
+  speech.rate = 0.94;
+  speechSynthesis.speak(speech);
+}
+
+function stopIfe() {
+  ifeRecording.pause();
+  if (ifeRecording.currentTime > 0) ifeRecording.currentTime = 0;
+  const button = document.querySelector('#hear-ife');
+  if (button) button.textContent = 'Hear it with Ife';
+}
+
+ifeRecording.addEventListener('ended', stopIfe);
+
+async function playIfe(button) {
+  if (!ifeRecording.paused) return stopIfe();
+  if (sounds) speechSynthesis.cancel();
+  button.textContent = 'Stop recording';
+  try {
+    await ifeRecording.play();
+  } catch (error) {
+    if (error.name !== 'AbortError' && button.isConnected) {
+      button.textContent = 'Try recording again';
+    }
+  }
+}
+
+function lesson() { return lessons[index]; }
+function unitAt(i) { return lessons[i]?.id.split('-')[0]; }
+const unitById = new Map(units.map(unit => [unit.id, unit]));
+const lessonIndexesByUnit = new Map(units.map(unit => [unit.id, []]));
+lessons.forEach((_, i) => lessonIndexesByUnit.get(unitAt(i)).push(i));
+
+function openLesson(nextIndex) {
+  if (!lessons[nextIndex] || nextIndex > completed || (nextIndex === index && stage !== 'complete')) return;
+  index = nextIndex;
+  enter('intro');
+}
+function rounds() { return stage === 'guided' ? lesson().guided : alternate ? lesson().retry : lesson().check; }
+function task() { return rounds()[round]; }
+function groups() { return [...new Set(task())]; }
+function initRound() {
+  items = lesson().type === 'sort' ? task().map(type => ({ type, placed: false })) : [];
+  selected = -1;
+  counted = [];
+  group = 0;
+  roundDone = false;
+  chestOpened = false;
+  placedCount = task().start ?? 0;
+  traceReady = false;
+  message = '';
+}
+
+function enter(next) {
+  stopIfe();
+  if (sounds) speechSynthesis.cancel();
+  stage = next;
+  round = 0;
+  alternate = false;
+  message = '';
+  needsFreshCheck = false;
+  if (next === 'guided' || next === 'check') initRound();
+  render('activity-title');
+}
+
+function renderTrail() {
+  const activeUnit = unitById.get(unitAt(index));
+  const indexes = lessonIndexesByUnit.get(activeUnit.id);
+  const done = indexes.filter(i => i < completed).length;
+  document.querySelector('#unit-code').textContent = `GRADE 1 · ${activeUnit.id}`;
+  document.querySelector('#trail-heading').textContent = activeUnit.title;
+  document.querySelector('#unit-progress').textContent = `${done} / ${indexes.length} done`;
+  resumeLesson.hidden = completed >= lessons.length || index >= completed
+    || (stage === 'complete' && index + 1 === completed);
+  trail.innerHTML = indexes.map((i, position) => {
+    const entry = lessons[i];
+    const locked = i > completed;
+    const status = i < completed ? 'Done' : locked ? 'Locked' : 'Ready to play';
+    return `<li><button type="button" class="trail-item" data-lesson="${i}" ${locked ? 'disabled' : ''} ${i === index ? 'aria-current="step"' : ''}>
+      <span class="step-n" aria-hidden="true">${i < completed ? '✓' : position + 1}</span><span>${entry.short}<small>${status}</small></span></button></li>`;
+  }).join('');
+}
+
+function renderUnitPicker() {
+  unitList.innerHTML = units.map(unit => {
+    const indexes = lessonIndexesByUnit.get(unit.id);
+    const available = indexes.length > 0 && indexes[0] <= completed;
+    const done = indexes.filter(i => i < completed).length;
+    const active = unit.id === unitAt(index);
+    const status = !indexes.length ? 'Coming later' : !available ? 'Locked'
+      : done === indexes.length ? 'Complete' : `${done} / ${indexes.length} activities done`;
+    const label = `<span class="unit-id">${unit.id}</span><span><strong>${unit.title}</strong><small>${status}</small></span>`;
+    return `<li>${available
+      ? `<button type="button" class="unit-option" data-unit="${unit.id}" ${active ? 'aria-current="true"' : ''}>${label}</button>`
+      : `<div class="unit-option unavailable">${label}</div>`}</li>`;
+  }).join('');
+}
+
+function prompt() {
+  if (stage === 'intro') return `${lesson().intro} ${lesson().model}`;
+  if (roundDone) return 'You got it! Tap continue.';
+  if (lesson().type === 'sort') {
+    if (items.some(item => !item.placed)) return selected < 0
+      ? 'Drag each toy into the basket with the same picture.'
+      : `Now tap a basket for the ${toys[items[selected].type].label}.`;
+    return `Touch each ${toys[groups()[group]].label} once. How many are in this basket?`;
+  }
+  if (lesson().type === 'count') return `Touch each ${toys[task().toy].label} once. How many are there altogether?`;
+  if (lesson().type === 'zero') return placedCount > task().count
+    ? 'Drag each egg from the nest into the basket.' : 'How many eggs are in the nest now?';
+  if (lesson().type === 'frame') return `Put ${task().count} ${lesson().piecePlural} in the frame. Tap an empty space to add one.`;
+  if (lesson().type === 'trace') return traceReady
+    ? `Start at the green dot and trace the number ${task().count}.`
+    : 'How many stars are in the frame? Choose the matching number.';
+  return chestOpened
+    ? 'Count the treasures. Choose the number that matches.'
+    : 'Open the treasure chest to see what’s inside.';
+}
+
+function spokenPrompt() {
+  if (stage === 'intro') {
+    const introductions = [
+      'Let’s tidy up together. Find a bear, and drag it into the basket with a bear on it. If you like, you can tap the bear, then tap its basket.',
+      'Teddy’s ready for a picnic! Let’s pack some snacks. Touch one snack at a time, and count out loud. The last number you say tells you how many there are.',
+      'Ready to hunt for treasure? Count what’s inside the box. If you see two stars, choose the number two. Now it’s your turn!',
+    ];
+    return introductions[index] ?? prompt();
+  }
+  if (roundDone) return 'You got it! Tap continue when you’re ready.';
+  if (lesson().type === 'sort' && items.some(item => !item.placed) && selected < 0) {
+    return 'Pick a toy. Can you find the basket with the same picture? Drag it over and let go.';
+  }
+  return prompt();
+}
+
+function counters(type, count) {
+  return `<div class="tokens" aria-label="Objects to count">${Array.from({ length: count }, (_, i) => {
+    const position = counted.indexOf(i);
+    return `<button class="token ${position >= 0 ? 'counted' : ''}" data-count="${i}" id="count-${i}" aria-label="${toys[type].label} ${i + 1}${position >= 0 ? ', counted' : ''}" aria-pressed="${position >= 0}" ${roundDone ? 'disabled' : ''}><span aria-hidden="true">${toys[type].icon}</span>${position >= 0 && stage === 'guided' ? `<b aria-hidden="true">${position + 1}</b>` : ''}</button>`;
+  }).join('')}</div>`;
+}
+
+function choices(numbers = [1, 2, 3, 4, 5]) {
+  return `<div class="choices" aria-label="Choose a number">${numbers.map(n =>
+    `<button class="number" id="answer-${n}" data-answer="${n}" ${roundDone ? 'disabled' : ''}>${n}</button>`
+  ).join('')}</div>`;
+}
+
+function emptyNest() {
+  const moving = placedCount > task().count;
+  const eggs = Array.from({ length: placedCount }, (_, i) => moving
+    ? `<button class="egg" id="egg-${i}" data-action="remove-egg" data-drag-icon="🥚" aria-label="Move egg ${i + 1} to the basket">🥚</button>`
+    : '<span aria-hidden="true">🥚</span>').join('');
+  const moved = task().start - placedCount;
+  const transfer = task().start > task().count;
+  const nest = `<div class="nest" role="group" aria-label="Nest with ${placedCount} eggs">${eggs || '<span class="nest-empty">Empty nest</span>'}</div>`;
+  if (!transfer) return nest + choices([0, 1, 2, 3]);
+  return `<div class="egg-transfer">
+    <div class="egg-place">${nest}<strong>Nest</strong></div>
+    <div class="egg-place egg-basket" data-basket="egg-storage" role="group" aria-label="Egg basket with ${moved} eggs">
+      <span class="basket-art" aria-hidden="true"><span class="basket-handle"></span><span class="basket-opening"></span>
+        <span class="packed">${'<span>🥚</span>'.repeat(moved)}</span><span class="basket-weave"></span><span class="basket-rim"></span>
+      </span><strong>Egg basket</strong>
+    </div>
+  </div>${moving ? '<p class="sort-help">Or tap an egg to move it into the basket.</p>' : choices([0, 1, 2, 3])}`;
+}
+
+function tenFrame(count, piece, name, interactive = false) {
+  const cells = Array.from({ length: 10 }, (_, i) => {
+    if (interactive && i === count) {
+      return `<button class="frame-cell next-slot" id="add-piece" data-action="add-piece" aria-label="Add one ${name}">+</button>`;
+    }
+    return `<span class="frame-cell ${i < count ? 'filled' : ''}" aria-hidden="true">${i < count ? piece : ''}</span>`;
+  });
+  return `<div class="ten-frame" ${interactive ? 'role="group"' : 'role="img"'} aria-label="Ten-frame with ${count} ${name} ${count === 1 ? 'counter' : 'counters'}">${cells.join('')}</div>`;
+}
+
+function parcelBoard() {
+  const { piece, pieceName, piecePlural } = lesson();
+  const isTreasure = task().count === 10;
+  const destination = isTreasure
+    ? (roundDone ? '🔓 Treasure gate unlocked!' : '🔒 Treasure gate')
+    : (roundDone ? '📬 Parcels delivered!' : '🏡 Parcel delivery');
+  return `<p class="frame-destination">${destination}</p><p class="frame-target">Make <strong>${task().count}</strong></p>
+    ${tenFrame(placedCount, piece, pieceName, !roundDone)}
+    ${stage === 'guided' ? `<p class="frame-tally">${placedCount} ${placedCount === 1 ? pieceName : piecePlural} in the frame</p>` : ''}
+    ${roundDone ? '' : `<div class="frame-actions">
+      <button class="quiet" id="undo-piece" data-action="undo-piece" ${placedCount <= task().start ? 'disabled' : ''}>Undo</button>
+      <button class="quiet" id="check-frame" data-action="check-frame">Check my frame</button>
+    </div>`}`;
+}
+
+function numeralBoard() {
+  const n = task().count;
+  if (!traceReady) {
+    const numbers = [n, (n + 2) % 11, (n + 5) % 11];
+    const rotation = (round + (stage === 'check' ? 1 : 0)) % numbers.length;
+    return tenFrame(n, '⭐', 'star') + choices([...numbers.slice(rotation), ...numbers.slice(0, rotation)]);
+  }
+  return `<p class="trace-target">Write <strong>${n}</strong></p>
+    <canvas id="trace-pad" width="360" height="180" aria-label="Draw the number ${n}"></canvas>
+    <p id="trace-status" class="trace-status" role="status">Follow one line at a time.</p>
+    <div class="frame-actions">
+      ${roundDone ? '' : '<button class="quiet" id="clear-trace" data-action="clear-trace">Start over</button><button class="quiet" data-action="paper-trace">Use paper instead</button>'}
+    </div>
+    <div id="paper-trace" hidden>
+      <p>Copy the number onto paper. Ask a grown-up to look at it with you.</p>
+      <button class="quiet" data-action="finish-trace">I wrote it on paper</button>
+    </div>`;
+}
+
+function drawLine(ctx, points) {
+  if (points.length < 2) return;
+  ctx.beginPath();
+  ctx.moveTo(...points[0]);
+  for (const point of points.slice(1)) ctx.lineTo(...point);
+  ctx.stroke();
+}
+
+function strokeCheckpoints(points) {
+  const checkpoints = [points[0]];
+  for (let i = 1; i < points.length; i++) {
+    const [x, y] = points[i - 1];
+    const [endX, endY] = points[i];
+    const steps = Math.ceil(Math.hypot(endX - x, endY - y) / 11);
+    for (let step = 1; step <= steps; step++) {
+      checkpoints.push([x + (endX - x) * step / steps, y + (endY - y) * step / steps]);
+    }
+  }
+  return checkpoints;
+}
+
+function setupTrace() {
+  const canvas = document.querySelector('#trace-pad');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const digits = [...String(task().count)];
+  const strokes = digits.flatMap((digit, i) => digitStrokes[digit].map(points =>
+    points.map(([x, y]) => [(digits.length === 1 ? 90 : i * 180) + x * 1.8, y * 1.8])));
+  const checkpoints = strokes.map(strokeCheckpoints);
+  const ink = [];
+  let strokeIndex = 0;
+  let pointIndex = 0;
+  let pointer = null;
+  let previous;
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.strokeStyle = '#d1dfd0';
+    ctx.lineWidth = 17;
+    for (const stroke of strokes) drawLine(ctx, stroke);
+    ctx.strokeStyle = '#287452';
+    ctx.lineWidth = 7;
+    for (const line of ink) drawLine(ctx, line);
+    const next = checkpoints[strokeIndex]?.[pointIndex];
+    if (next && !roundDone) {
+      ctx.fillStyle = '#19704b';
+      ctx.beginPath();
+      ctx.arc(...next, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  if (roundDone) {
+    ink.push(...strokes);
+    draw();
+    return;
+  }
+
+  function coordinates(event) {
+    const rect = canvas.getBoundingClientRect();
+    return [(event.clientX - rect.left) * canvas.width / rect.width,
+      (event.clientY - rect.top) * canvas.height / rect.height];
+  }
+
+  function visit(point) {
+    const next = checkpoints[strokeIndex]?.[pointIndex];
+    if (next && Math.hypot(point[0] - next[0], point[1] - next[1]) <= 18) pointIndex += 1;
+  }
+
+  canvas.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || pointer !== null) return;
+    const next = checkpoints[strokeIndex]?.[pointIndex];
+    const point = coordinates(event);
+    if (!next || Math.hypot(point[0] - next[0], point[1] - next[1]) > 23) {
+      document.querySelector('#trace-status').textContent = 'Put your finger or mouse on the green dot.';
+      return;
+    }
+    pointer = event.pointerId;
+    previous = point;
+    ink.push([point]);
+    canvas.setPointerCapture(pointer);
+    visit(point);
+    draw();
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (pointer !== event.pointerId) return;
+    const point = coordinates(event);
+    const steps = Math.ceil(Math.hypot(point[0] - previous[0], point[1] - previous[1]) / 5);
+    for (let step = 1; step <= steps; step++) {
+      visit([previous[0] + (point[0] - previous[0]) * step / steps,
+        previous[1] + (point[1] - previous[1]) * step / steps]);
+    }
+    ink.at(-1).push(point);
+    previous = point;
+    draw();
+  });
+  function finishStroke(event) {
+    if (pointer !== event.pointerId) return;
+    pointer = null;
+    if (pointIndex < checkpoints[strokeIndex].length) {
+      document.querySelector('#trace-status').textContent = 'Keep going from the green dot.';
+      return;
+    }
+    strokeIndex += 1;
+    pointIndex = 0;
+    if (strokeIndex === strokes.length) return finishRound('You wrote the number!');
+    document.querySelector('#trace-status').textContent = 'Start the next line at the green dot.';
+    draw();
+  }
+  canvas.addEventListener('pointerup', finishStroke);
+  canvas.addEventListener('pointercancel', finishStroke);
+  canvas.addEventListener('lostpointercapture', finishStroke);
+  draw();
+}
+
+function treasureChest() {
+  return '<span class="chest-art" aria-hidden="true"><span class="chest-lid"></span><span class="chest-inside"></span><span class="chest-body"></span><span class="chest-lock"></span></span>';
+}
+
+function treasureBoard(reveal) {
+  if (!chestOpened) {
+    return `<button class="chest-button" id="open-chest" data-action="open-chest">${treasureChest()}<span class="chest-label">Open the chest</span></button>`;
+  }
+  return `<div class="treasure-reveal ${reveal ? 'just-opened' : ''}">
+    ${counters(task().toy, task().count)}
+    <div class="open-chest">${treasureChest()}</div>
+  </div>${choices()}`;
+}
+
+function sortBoard() {
+  if (!items.some(item => !item.placed)) {
+    const type = groups()[group];
+    return counters(type, items.filter(item => item.type === type).length) + choices();
+  }
+  return `<div class="sort-board"><div class="tokens toy-tray" aria-label="Toys to sort">${items.map((item, i) => item.placed ? '' :
+    `<button class="token sort-toy ${selected === i ? 'selected' : ''}" id="toy-${i}" data-toy="${i}" data-drag-icon="${toys[item.type].icon}" aria-label="Pick ${toys[item.type].label} ${i + 1}" aria-pressed="${selected === i}"><span aria-hidden="true">${toys[item.type].icon}</span></button>`
+  ).join('')}</div><div class="baskets">${groups().map(type => {
+    const packed = items.filter(item => item.type === type && item.placed);
+    return `<button id="basket-${type}" class="basket" data-basket="${type}" aria-label="${toys[type].plural} basket, ${packed.length} inside">
+      <span class="basket-art" aria-hidden="true"><span class="basket-handle"></span><span class="basket-opening"></span><span class="packed">${packed.map(() => `<span>${toys[type].icon}</span>`).join('')}</span><span class="basket-weave"></span><span class="basket-rim"></span><span class="basket-tag">${toys[type].icon}</span></span>
+      <span class="basket-title">${toys[type].plural}</span></button>`;
+  }).join('')}</div><p class="sort-help">Or tap a toy, then tap its basket.</p></div>`;
+}
+
+function render(focus, reveal = false) {
+  renderTrail();
+  const entry = lesson();
+  const heading = stage === 'complete' ? (index === lessons.length - 1 ? 'You’re a Number Explorer!' : 'You did it!') : entry.title;
+  const step = stage === 'check' && rounds().length > 1 ? ` · ${round + 1} of ${rounds().length}` : '';
+  const art = entry.art.map(icon => `<span>${icon}</span>`).join('');
+  const hasRecording = stage === 'intro' && entry.id === 'M01-L003';
+  let body;
+  if (stage === 'intro') {
+    const illustration = entry.type === 'match' ? treasureChest() : art;
+    body = `<div class="hero-art" aria-hidden="true">${illustration}</div><p class="model">${entry.model}</p>
+        <button class="primary" data-action="guided">Let’s play</button>`;
+  } else if (stage === 'complete') {
+    const nextUnit = unitAt(index + 1);
+    const nextLabel = unitAt(index) !== nextUnit ? `Start ${nextUnit}` : 'Next activity';
+    body = `<div class="hero-art victory" aria-hidden="true"><span>⭐</span><span>🏆</span><span>✨</span></div>
+      <button class="primary" data-action="${nextUnit ? 'next' : 'replay'}">${nextUnit ? nextLabel : `Play ${unitAt(index)} again`}</button>`;
+  } else {
+    const board = entry.type === 'sort' ? sortBoard()
+      : entry.type === 'match' ? treasureBoard(reveal)
+      : entry.type === 'zero' ? emptyNest()
+      : entry.type === 'frame' ? parcelBoard()
+      : entry.type === 'trace' ? numeralBoard()
+      : counters(task().toy, task().count) + choices();
+    body = `<div class="play-board">${board}</div>
+      <div class="feedback" role="status">${message}</div>
+      <div class="controls">${roundDone
+        ? '<button class="primary" id="continue" data-action="continue">Continue</button>'
+        : entry.type === 'match' && !chestOpened ? ''
+          : '<button class="quiet" id="hint" data-action="hint">Hint</button>'}</div>`;
+  }
+  const instruction = promptForStage();
+  const hearButton = hasRecording
+    ? '<button class="quiet hear" id="hear-ife" data-action="ife">Hear it with Ife</button>'
+    : sounds && stage !== 'complete'
+      ? '<button class="quiet hear" id="hear" data-action="hear">◖)) Hear it</button>'
+      : '';
+  activity.innerHTML = `<div class="card ${stage}">
+    <div class="card-meta"><span class="pill">${phases[stage]}${step}</span>${hearButton}</div>
+    <h1 id="activity-title" tabindex="-1">${heading}</h1>
+    <p id="instruction" class="instruction" tabindex="-1">${instruction}</p>${body}</div>`;
+  setupTrace();
+  if (focus) document.getElementById(focus)?.focus();
+}
+
+function promptForStage() {
+  if (stage === 'complete') {
+    const currentUnit = unitById.get(unitAt(index));
+    const nextUnit = unitById.get(unitAt(index + 1));
+    if (!nextUnit) return currentUnit.celebration ?? `You finished ${currentUnit.title}!`;
+    if (currentUnit !== nextUnit) return `You finished ${currentUnit.title}! Next up: ${nextUnit.title}.`;
+    return `You finished ${lesson().title}. Ready to try the next activity?`;
+  }
+  return stage === 'intro' ? lesson().intro : prompt();
+}
+
+function error(text, focus) {
+  if (stage === 'check') needsFreshCheck = true;
+  report(text, focus);
+}
+
+function report(text, focus) {
+  message = text;
+  render(focus);
+}
+
+function moveToy(type) {
+  if (selected < 0) return report('Drag a toy here, or tap a toy first.', `basket-${type}`);
+  if (items[selected].type !== type) return error('Look at your toy. Find the basket with the same picture.', `basket-${type}`);
+  const label = toys[type].label;
+  items[selected].placed = true;
+  selected = -1;
+  const next = items.findIndex(item => !item.placed);
+  report(next < 0 ? 'All sorted! Now count each group.' : `The ${label} is in its basket!`, next < 0 ? 'instruction' : `toy-${next}`);
+}
+
+function moveEgg() {
+  if (lesson().type !== 'zero' || placedCount <= task().count) return;
+  placedCount -= 1;
+  const moved = task().start - placedCount;
+  const basketTotal = moved === 1 ? '1 egg in the basket.' : `${moved} eggs in the basket.`;
+  report(placedCount === 0 ? `${basketTotal} The nest is empty!` : basketTotal,
+    placedCount === 0 ? 'instruction' : 'egg-0');
+}
+
+function countItem(i) {
+  if (counted.includes(i)) return report('You already touched that one. Try another object.', `count-${i}`);
+  counted.push(i);
+  report(stage === 'guided' ? `Count along: ${counted.length}.` : '', `count-${i}`);
+}
+
+function answer(n) {
+  const type = lesson().type;
+  if (roundDone || (type === 'match' && !chestOpened)) return;
+  if (type === 'zero') {
+    if (n !== placedCount) return error('Look inside the nest. Count only the eggs that are still there.', `answer-${n}`);
+    return finishRound(n === 0 ? 'Zero eggs. The nest is empty!' : `Yes! The nest has ${n} ${n === 1 ? 'egg' : 'eggs'}.`);
+  }
+  if (type === 'trace') {
+    if (n !== task().count) return error('Count the stars one at a time. Then choose their number.', `answer-${n}`);
+    traceReady = true;
+    return report('You found it! Now write the number.', 'instruction');
+  }
+  const sorting = type === 'sort';
+  const expected = sorting ? items.filter(item => item.type === groups()[group]).length : task().count;
+  if (type !== 'match' && counted.length !== expected) {
+    return report('Touch every object once before choosing a number.', 'count-0');
+  }
+  if (n !== expected) return error('Try counting again. The last number you say tells how many.', `answer-${n}`);
+  if (sorting && group + 1 < groups().length) {
+    group += 1;
+    counted = [];
+    return report('You counted that group! Now try the other basket.', 'instruction');
+  }
+  finishRound('You got it!');
+}
+
+function finishRound(text) {
+  roundDone = true;
+  report(text, 'continue');
+}
+
+function nextRound() {
+  if (!roundDone) return;
+  if (round + 1 < rounds().length) {
+    round += 1;
+    initRound();
+    return render('instruction');
+  }
+  if (stage === 'guided') return enter('check');
+  if (needsFreshCheck) {
+    alternate = !alternate;
+    round = 0;
+    initRound();
+    needsFreshCheck = false;
+    return report('Nice practice! Try this set by yourself to finish.', 'instruction');
+  }
+  progress.complete(lesson().id);
+  completed = progress.count();
+  enter('complete');
+}
+
+// Pointer events give mouse, touch and pen the same drag behaviour.
+// The ordinary buttons also work by tapping or with the keyboard.
+let drag = null;
+let ignoreDragClick = false;
+
+activity.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || drag) return;
+  ignoreDragClick = false;
+  const source = event.target.closest('[data-drag-icon]');
+  if (!source) return;
+  drag = { source, id: event.pointerId, x: event.clientX, y: event.clientY, ghost: null, target: null };
+  source.setPointerCapture(event.pointerId);
+});
+
+function basketAt(event) {
+  return document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-basket]') ?? null;
+}
+
+activity.addEventListener('pointermove', event => {
+  if (!drag || drag.id !== event.pointerId) return;
+  if (!drag.ghost) {
+    if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
+    drag.ghost = document.createElement('span');
+    drag.ghost.className = 'drag-toy';
+    drag.ghost.setAttribute('aria-hidden', 'true');
+    drag.ghost.textContent = drag.source.dataset.dragIcon;
+    document.body.append(drag.ghost);
+    drag.source.classList.add('lifting');
+  }
+  drag.ghost.style.left = `${event.clientX}px`;
+  drag.ghost.style.top = `${event.clientY}px`;
+  const target = basketAt(event);
+  if (target !== drag.target) {
+    drag.target?.classList.remove('drop-hover');
+    target?.classList.add('drop-hover');
+    drag.target = target;
+  }
+});
+
+function clearDrag() {
+  const current = drag;
+  drag = null;
+  current?.target?.classList.remove('drop-hover');
+  current?.source.classList.remove('lifting');
+  current?.ghost?.remove();
+  return current;
+}
+
+activity.addEventListener('pointerup', event => {
+  if (!drag || drag.id !== event.pointerId) return;
+  const target = basketAt(event);
+  const current = clearDrag();
+  if (!current.ghost) return;
+  ignoreDragClick = true;
+  if (!target) return;
+  if (current.source.dataset.action === 'remove-egg') {
+    if (target.dataset.basket === 'egg-storage') moveEgg();
+    return;
+  }
+  selected = Number(current.source.dataset.toy);
+  moveToy(target.dataset.basket);
+});
+
+for (const name of ['pointercancel', 'lostpointercapture']) {
+  activity.addEventListener(name, event => {
+    if (drag?.id === event.pointerId) clearDrag();
+  });
+}
+
+activity.addEventListener('click', event => {
+  if (ignoreDragClick && event.detail > 0) {
+    ignoreDragClick = false;
+    return;
+  }
+  const button = event.target.closest('button');
+  if (!button) return;
+  const { action, toy, basket, count, answer: number } = button.dataset;
+  if (toy !== undefined) {
+    selected = Number(toy);
+    return report('', `toy-${toy}`);
+  }
+  if (basket !== undefined) return moveToy(basket);
+  if (count !== undefined) return countItem(Number(count));
+  if (number !== undefined) return answer(Number(number));
+  if (action === 'guided') return enter('guided');
+  if (action === 'open-chest' && !chestOpened) {
+    chestOpened = true;
+    return render('instruction', true);
+  }
+  if (action === 'ife') return playIfe(button);
+  if (action === 'hear') return speak(spokenPrompt());
+  if (action === 'remove-egg') return moveEgg();
+  if (action === 'add-piece' && placedCount < 10) {
+    placedCount += 1;
+    return report('', placedCount < 10 ? 'add-piece' : 'check-frame');
+  }
+  if (action === 'undo-piece' && placedCount > task().start) {
+    placedCount -= 1;
+    return report('', 'add-piece');
+  }
+  if (action === 'check-frame') {
+    if (placedCount < task().count) return error('The frame needs more. Count what’s there and add one at a time.', 'add-piece');
+    if (placedCount > task().count) return error('There are too many. Tap Undo and count again.', 'undo-piece');
+    return finishRound(placedCount === 10 ? 'Ten! Every space is filled.' : `Yes! You made ${placedCount}.`);
+  }
+  if (action === 'clear-trace') return render('clear-trace');
+  if (action === 'paper-trace') {
+    const paper = document.querySelector('#paper-trace');
+    paper.hidden = false;
+    paper.querySelector('button').focus();
+    return;
+  }
+  if (action === 'finish-trace') return finishRound('Well done for writing it on paper!');
+  if (action === 'continue') return nextRound();
+  if (action === 'next' || action === 'replay') {
+    return openLesson(action === 'next' ? index + 1 : lessonIndexesByUnit.get(unitAt(index))[0]);
+  }
+  if (action === 'hint') {
+    if (lesson().type === 'zero') return error('An empty nest has no eggs. We show that with zero.', 'hint');
+    if (lesson().type === 'frame') return error('The top row has five spaces. Count on as you fill the second row.', 'hint');
+    if (lesson().type === 'trace') {
+      if (traceReady) {
+        document.querySelector('#trace-status').textContent = 'Start at the green dot. Follow the wide line slowly.';
+        return;
+      }
+      return error('Point to one star at a time. If there are no stars, the number is zero.', 'hint');
+    }
+    const sorting = lesson().type === 'sort' && items.some(item => !item.placed);
+    return error(sorting ? 'Match the picture on the toy to the picture on a basket.'
+      : 'Start at one side. Touch each object once and say one number for each touch.', 'hint');
+  }
+});
+
+trail.addEventListener('click', event => {
+  const button = event.target.closest('[data-lesson]');
+  if (!button || button.disabled) return;
+  openLesson(Number(button.dataset.lesson));
+});
+
+document.querySelector('#open-units').addEventListener('click', () => {
+  renderUnitPicker();
+  unitPicker.showModal();
+  unitList.querySelector('[aria-current]')?.focus();
+});
+
+unitList.addEventListener('click', event => {
+  const button = event.target.closest('[data-unit]');
+  if (!button) return;
+  const unitId = button.dataset.unit;
+  unitPicker.close();
+  if (unitId === unitAt(index)) return;
+  const indexes = lessonIndexesByUnit.get(unitId);
+  openLesson(indexes.includes(completed) ? completed : indexes[0]);
+});
+
+resumeLesson.addEventListener('click', () => openLesson(completed));
+
+if (sounds) {
+  document.querySelector('#voice-settings').hidden = false;
+  updateVoicePicker();
+  speechSynthesis.addEventListener('voiceschanged', updateVoicePicker);
+  voicePicker.addEventListener('change', () => {
+    voiceChoice = voicePicker.value;
+    try { localStorage.setItem(voiceKey, voiceChoice); } catch { /* Keep the choice for this session. */ }
+  });
+  document.querySelector('#preview-voice').addEventListener('click', () => {
+    speak('Hello! I’m here to help you count. Let’s find three toys together.');
+  });
+  guide.addEventListener('close', () => speechSynthesis.cancel());
+}
+
+document.querySelector('#grown').addEventListener('click', () => {
+  stopIfe();
+  if (sounds) updateVoicePicker();
+  guide.showModal();
+});
+const install = document.querySelector('#install');
+let installPrompt;
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+  install.hidden = false;
+});
+install.addEventListener('click', async () => {
+  if (!installPrompt) return;
+  const result = await installPrompt.prompt().catch(() => null);
+  installPrompt = null;
+  install.hidden = true;
+  if (result?.outcome === 'accepted') guide.close();
+});
+
+render();
+progress.wire((saved, reset) => {
+  if (!reset && saved === completed) return;
+  const previous = completed;
+  completed = saved;
+  if (reset || index > saved || (stage === 'intro' && index === previous)) {
+    index = Math.min(saved, lessons.length - 1);
+    if (reset) {
+      stopIfe();
+      if (sounds) speechSynthesis.cancel();
+      stage = saved === lessons.length ? 'complete' : 'intro';
+      message = '';
+      render();
+    } else {
+      enter(saved === lessons.length ? 'complete' : 'intro');
+    }
+  } else renderTrail();
+});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => { /* Online play remains available. */ });
+}

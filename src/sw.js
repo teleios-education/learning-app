@@ -1,0 +1,47 @@
+const prefix = 'number-explorers-';
+const cacheName = prefix + 'learning-__BUILD_HASH__';
+const assets = ['./', './index.html', './style.css', './app.js',
+  './app.webmanifest', './icon-192.png', './icon-512.png', './IfeMath.m4a'];
+const appAssets = new Set(assets.map(path => new URL(path, self.registration.scope).href));
+const recording = new URL('./IfeMath.m4a', self.registration.scope).href;
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(Promise.all([
+    caches.keys().then(keys => Promise.all(keys
+      .filter(key => key.startsWith(prefix) && key !== cacheName)
+      .map(key => caches.delete(key)))),
+    self.clients.claim(),
+  ]));
+});
+
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET' || !appAssets.has(event.request.url)) return;
+  event.respondWith(serveAsset(event.request));
+});
+
+async function serveAsset(request) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request.url);
+  if (!cached) return fetch(request);
+  const range = request.headers.get('Range');
+  if (request.url !== recording || !range) return cached;
+
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+  if (!match || (!match[1] && !match[2])) return fetch(request);
+  const clip = await cached.arrayBuffer();
+  const start = match[1] ? Number(match[1]) : Math.max(0, clip.byteLength - Number(match[2]));
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), clip.byteLength - 1) : clip.byteLength - 1;
+  if (start > end) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${clip.byteLength}` } });
+  }
+  return new Response(clip.slice(start, end + 1), { status: 206, headers: {
+    'Content-Type': 'audio/mp4',
+    'Content-Range': `bytes ${start}-${end}/${clip.byteLength}`,
+    'Content-Length': String(end - start + 1),
+    'Accept-Ranges': 'bytes',
+  } });
+}
