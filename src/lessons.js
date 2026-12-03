@@ -100,7 +100,7 @@ export const lessons = [
     model: 'Start at the green dot and follow the line. You can also copy the number onto paper.',
     type: 'trace',
     guided: [0, 1, 2, 3, 4, 5].map(count => ({ count })),
-    check: [6, 8, 7, 9, 10].map(count => ({ count })),
-    retry: [10, 7, 6, 9, 8].map(count => ({ count })),
+    check: [6, 7, 8, 9, 10].map(count => ({ count })),
+    retry: [6, 7, 8, 9, 10].map(count => ({ count })),
   },
 ];

@@ -263,7 +263,7 @@ function numeralBoard() {
   const n = task().count;
   if (!traceReady) {
     const numbers = [n, (n + 2) % 11, (n + 5) % 11];
-    const rotation = (round + (stage === 'check' ? 1 : 0)) % numbers.length;
+    const rotation = (round + (stage === 'check' ? 1 : 0) + (alternate ? 1 : 0)) % numbers.length;
     return tenFrame(n, '⭐', 'star') + choices([...numbers.slice(rotation), ...numbers.slice(0, rotation)]);
   }
   return `<p class="trace-target">Write <strong>${n}</strong></p>
