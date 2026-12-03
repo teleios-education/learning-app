@@ -176,6 +176,11 @@ function prompt() {
   if (lesson().type === 'zero') return placedCount > task().count
     ? 'Drag each egg from the nest into the basket.' : 'How many eggs are in the nest now?';
   if (lesson().type === 'frame') return `Put ${task().count} ${lesson().piecePlural} in the frame. Tap an empty space to add one.`;
+  if (lesson().type === 'teen-bus') return `Make ${task().count} passengers. Start with ten and tap to add more.`;
+  if (lesson().type === 'number-path') return 'Which number is missing from the trail?';
+  if (lesson().type === 'compare') return `Which tray has ${task().question} stars? Choose “Equal” if both have the same number.`;
+  if (lesson().type === 'number-order') return task().path ? 'Which number goes between the two stones?'
+    : 'Tap the smallest number still left. Put the stones in order.';
   if (lesson().type === 'trace') return traceReady
     ? task().count === 5
       ? 'Start at the green dot. Go down and around, then draw the top dash.'
@@ -257,6 +262,62 @@ function parcelBoard() {
       <button class="quiet" id="undo-piece" data-action="undo-piece" ${placedCount <= task().start ? 'disabled' : ''}>Undo</button>
       <button class="quiet" id="check-frame" data-action="check-frame">Check my frame</button>
     </div>`}`;
+}
+
+function teenBus() {
+  const total = 10 + placedCount;
+  const seats = Array.from({ length: 10 }, (_, i) => {
+    if (!roundDone && i === placedCount) {
+      return '<button class="frame-cell next-slot" id="board-passenger" data-action="board-passenger" aria-label="Board one more passenger">+</button>';
+    }
+    return `<span class="frame-cell ${i < placedCount ? 'filled' : ''}" aria-hidden="true">${i < placedCount ? '🧒' : ''}</span>`;
+  }).join('');
+  return `<div class="teen-bus">
+    <p class="bus-title"><span aria-hidden="true">🚌</span> Boarding for <strong>${task().count}</strong></p>
+    <div class="bus-seating">
+      <div class="seat-group">${tenFrame(10, '🧒', 'passenger')}<strong>One full ten</strong></div>
+      <div class="seat-group"><div class="ten-frame" role="group" aria-label="Seats for extra passengers">${seats}</div><strong>Extra ones</strong></div>
+    </div>
+    ${stage === 'guided' || roundDone ? `<p class="bus-tally">10 + ${placedCount} = <strong>${total}</strong></p>` : ''}
+  </div>
+  ${roundDone ? '' : `<div class="frame-actions">
+    <button class="quiet" id="undo-passenger" data-action="undo-passenger" ${placedCount === 0 ? 'disabled' : ''}>Undo</button>
+    <button class="quiet" id="check-bus" data-action="check-bus">Check the bus</button>
+  </div>`}`;
+}
+
+function numberPath() {
+  const { path, options, count } = task();
+  const ordering = !path;
+  const numbers = ordering ? [...options].sort((a, b) => a - b) : null;
+  const stones = ordering ? numbers.map((n, i) => i < placedCount ? n : null) : path;
+  const lastFilled = ordering ? placedCount - 1 : stones.indexOf(null);
+  const trail = stones.map((n, i) => {
+    const number = n ?? (roundDone && !ordering ? count : null);
+    const stepping = roundDone && lastFilled === i;
+    return `<li class="path-stone ${number === null ? 'missing-stone' : ''} ${stepping ? 'landed' : ''}">
+      ${stepping ? `<span class="path-friend" aria-hidden="true">${lesson().type === 'number-path' ? '🐸' : '🐇'}</span>` : ''}
+      ${number === null ? '<span aria-label="Missing number">?</span>' : number}
+    </li>`;
+  }).join('');
+  const remaining = ordering ? options.filter(n => !numbers.slice(0, placedCount).includes(n)) : options;
+  return `<div class="number-path"><ol class="path-stones" aria-label="Number path">${trail}</ol></div>
+    ${roundDone ? '' : choices(remaining)}`;
+}
+
+function compareTrays() {
+  const { top, bottom } = task();
+  const tray = (name, count) => `<div class="star-tray ${name.toLowerCase()}-tray">
+    <strong>${name} tray</strong>${stage === 'guided' || roundDone ? ` <span>· ${count} stars</span>` : ''}
+    <div class="tray-grid" role="img" aria-label="${count} stars">
+      ${Array.from({ length: 20 }, (_, i) => `<span class="${i < count ? 'star-filled' : ''}" aria-hidden="true">${i < count ? '⭐' : ''}</span>`).join('')}
+    </div></div>`;
+  return tray('Top', top) + tray('Bottom', bottom)
+    + (roundDone ? '' : `<div class="frame-actions" aria-label="Choose a tray or equal">
+      <button class="quiet" id="compare-top" data-compare="top">Top tray</button>
+      <button class="quiet" id="compare-bottom" data-compare="bottom">Bottom tray</button>
+      <button class="quiet" id="compare-equal" data-compare="equal">Equal</button>
+    </div>`);
 }
 
 function numeralBoard() {
@@ -448,6 +509,9 @@ function render(focus, reveal = false) {
       : entry.type === 'match' ? treasureBoard(reveal)
       : entry.type === 'zero' ? emptyNest()
       : entry.type === 'frame' ? parcelBoard()
+      : entry.type === 'teen-bus' ? teenBus()
+      : entry.type === 'number-path' || entry.type === 'number-order' ? numberPath()
+      : entry.type === 'compare' ? compareTrays()
       : entry.type === 'trace' ? numeralBoard()
       : counters(task().toy, task().count) + choices();
     body = `<div class="play-board">${board}</div>
@@ -520,6 +584,17 @@ function countItem(i) {
 function answer(n) {
   const type = lesson().type;
   if (roundDone || (type === 'match' && !chestOpened)) return;
+  if (type === 'number-path' || (type === 'number-order' && task().path)) {
+    if (n !== task().count) return error('Try counting along the stones, one number at a time.', `answer-${n}`);
+    return finishRound(`Yes! ${n} belongs on that stone.`);
+  }
+  if (type === 'number-order') {
+    const numbers = [...task().options].sort((a, b) => a - b);
+    if (n !== numbers[placedCount]) return error('Look for the smallest number still left.', `answer-${n}`);
+    placedCount += 1;
+    if (placedCount === numbers.length) return finishRound('All the stones are in order!');
+    return report(`${n} is in place. Which comes next?`, `answer-${task().options.find(option => !numbers.slice(0, placedCount).includes(option))}`);
+  }
   if (type === 'zero') {
     if (n !== placedCount) return error('Look inside the nest. Count only the eggs that are still there.', `answer-${n}`);
     return finishRound(n === 0 ? 'Zero eggs. The nest is empty!' : `Yes! The nest has ${n} ${n === 1 ? 'egg' : 'eggs'}.`);
@@ -546,6 +621,16 @@ function answer(n) {
 function finishRound(text) {
   roundDone = true;
   report(text, 'continue');
+}
+
+function compareAnswer(choice) {
+  if (roundDone) return;
+  const { top, bottom, question } = task();
+  const expected = top === bottom ? 'equal'
+    : (question === 'more' ? top > bottom : top < bottom) ? 'top' : 'bottom';
+  if (choice !== expected) return error('Match the stars in the same spots, then look for extras.', `compare-${choice}`);
+  return finishRound(expected === 'equal' ? 'Both trays have the same number. They are equal!'
+    : `Yes! ${expected === 'top' ? 'The top' : 'The bottom'} tray has ${question} stars.`);
 }
 
 function nextRound() {
@@ -644,7 +729,7 @@ activity.addEventListener('click', event => {
   }
   const button = event.target.closest('button');
   if (!button) return;
-  const { action, toy, basket, count, answer: number } = button.dataset;
+  const { action, toy, basket, count, answer: number, compare } = button.dataset;
   if (toy !== undefined) {
     selected = Number(toy);
     return report('', `toy-${toy}`);
@@ -652,6 +737,7 @@ activity.addEventListener('click', event => {
   if (basket !== undefined) return moveToy(basket);
   if (count !== undefined) return countItem(Number(count));
   if (number !== undefined) return answer(Number(number));
+  if (compare !== undefined) return compareAnswer(compare);
   if (action === 'guided') return enter('guided');
   if (action === 'open-chest' && !chestOpened) {
     chestOpened = true;
@@ -660,6 +746,20 @@ activity.addEventListener('click', event => {
   if (action === 'ife') return playIfe(button);
   if (action === 'hear') return speak(spokenPrompt());
   if (action === 'remove-egg') return moveEgg();
+  if (action === 'board-passenger') {
+    placedCount += 1;
+    return report('', placedCount < 10 ? 'board-passenger' : 'check-bus');
+  }
+  if (action === 'undo-passenger') {
+    placedCount -= 1;
+    return report('', 'board-passenger');
+  }
+  if (action === 'check-bus') {
+    const total = 10 + placedCount;
+    if (total < task().count) return error('The bus needs more passengers. Count on from ten.', 'board-passenger');
+    if (total > task().count) return error('Too many passengers. Tap Undo and count again.', 'undo-passenger');
+    return finishRound(`Ten and ${placedCount} more make ${total}!`);
+  }
   if (action === 'add-piece' && placedCount < 10) {
     placedCount += 1;
     return report('', placedCount < 10 ? 'add-piece' : 'check-frame');
@@ -686,6 +786,12 @@ activity.addEventListener('click', event => {
     return openLesson(action === 'next' ? index + 1 : lessonIndexesByUnit.get(unitAt(index))[0]);
   }
   if (action === 'hint') {
+    if (lesson().type === 'teen-bus') return error('The first group already has ten. Say eleven when the next passenger gets on.', 'hint');
+    if (lesson().type === 'number-path' || (lesson().type === 'number-order' && task().path)) {
+      return error('Say the numbers in order. Pause at the stone with the question mark.', 'hint');
+    }
+    if (lesson().type === 'number-order') return error('Look at the numbers left below the stones. Which one would you say first when counting?', 'hint');
+    if (lesson().type === 'compare') return error(`The top has ${task().top} stars and the bottom has ${task().bottom}. Which has ${task().question}, or do they match?`, 'hint');
     if (lesson().type === 'zero') return error('An empty nest has no eggs. We show that with zero.', 'hint');
     if (lesson().type === 'frame') return error('The top row has five spaces. Count on as you fill the second row.', 'hint');
     if (lesson().type === 'trace') {

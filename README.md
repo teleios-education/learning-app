@@ -1,10 +1,10 @@
 # Learning App
 
-The first course is **Number Explorers · Grade 1 Maths**. It includes M01 and M02, uses the lesson IDs from the blended curriculum workbook, and supports learning at home with optional grown-up accounts. GitHub holds the source, Vercel serves the app, and Supabase Auth and Postgres handle accounts and progress.
+The first course is **Number Explorers · Grade 1 Maths**. It includes M01–M03, uses the lesson IDs from the blended curriculum workbook, and supports learning at home with optional grown-up accounts. GitHub holds the source, Vercel serves the app, and Supabase Auth and Postgres handle accounts and progress.
 
 ## Set up the first deployment
 
-1. In Supabase, create a project. Apply [the progress migration](supabase/migrations/20261203000100_learning_progress.sql) once using the SQL Editor or Supabase CLI. It creates a course catalogue and progress rows limited to the signed-in account that owns them.
+1. In Supabase, create a project. Apply the files in [supabase/migrations](supabase/migrations) in filename order using the SQL Editor or Supabase CLI. The first file creates the course catalogue and progress rows limited to the account that owns them. The next file adds the M03 lessons.
 2. In Vercel, import the GitHub repository. Set the project root to the repository root. Add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to the appropriate deployment environments. Use the project's HTTPS API URL and the key beginning with `sb_publishable_`. The build automatically outputs the site to `dist`.
 3. In Supabase Authentication → URL Configuration, set the Site URL to the Vercel HTTPS address you will use for the pilot. Allow the app root and the password-reset return URL at `/?account=recover`. Add exact approved preview or localhost addresses when testing there. Leave email confirmation on.
 4. Sign up as a project team member first. Open confirmation or password reset links in the browser you used to request them. [Configure custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) before offering email sign-up to families outside the project team.
