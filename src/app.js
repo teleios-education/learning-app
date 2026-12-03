@@ -177,7 +177,9 @@ function prompt() {
     ? 'Drag each egg from the nest into the basket.' : 'How many eggs are in the nest now?';
   if (lesson().type === 'frame') return `Put ${task().count} ${lesson().piecePlural} in the frame. Tap an empty space to add one.`;
   if (lesson().type === 'trace') return traceReady
-    ? `Start at the green dot and trace the number ${task().count}.`
+    ? task().count === 5
+      ? 'Start at the green dot. Go down and around, then draw the top dash.'
+      : `Start at the green dot and trace the number ${task().count}.`
     : 'How many stars are in the frame? Choose the matching number.';
   return chestOpened
     ? 'Count the treasures. Choose the number that matches.'
@@ -266,7 +268,7 @@ function numeralBoard() {
   }
   return `<p class="trace-target">Write <strong>${n}</strong></p>
     <canvas id="trace-pad" width="360" height="180" aria-label="Draw the number ${n}"></canvas>
-    <p id="trace-status" class="trace-status" role="status">Follow one line at a time.</p>
+    <p id="trace-status" class="trace-status" role="status">${n === 5 ? (roundDone ? '' : 'Go down and around first.') : 'Follow one line at a time.'}</p>
     <div class="frame-actions">
       ${roundDone ? '' : '<button class="quiet" id="clear-trace" data-action="clear-trace">Start over</button><button class="quiet" data-action="paper-trace">Use paper instead</button>'}
     </div>
@@ -384,7 +386,9 @@ function setupTrace() {
     strokeIndex += 1;
     pointIndex = 0;
     if (strokeIndex === strokes.length) return finishRound('You wrote the number!');
-    document.querySelector('#trace-status').textContent = 'Start the next line at the green dot.';
+    document.querySelector('#trace-status').textContent = task().count === 5
+      ? 'Start at the green dot and draw the dash across from left to right.'
+      : 'Start the next line at the green dot.';
     draw();
   }
   canvas.addEventListener('pointerup', finishStroke);
