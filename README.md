@@ -1,6 +1,6 @@
 # Learning App
 
-The first course is **Number Explorers · Grade 1 Maths**. It includes M01–M06, uses the lesson IDs from the blended curriculum workbook, and supports learning at home with optional grown-up accounts. GitHub holds the source, Vercel serves the app, and Supabase Auth and Postgres handle accounts and progress.
+The first course is **Number Explorers · Grade 1 Maths**. It includes M01–M07, uses the lesson IDs from the blended curriculum workbook, and supports learning at home with optional grown-up accounts. GitHub holds the source, Vercel serves the app, and Supabase Auth and Postgres handle accounts and progress.
 
 ## Set up the first deployment
 

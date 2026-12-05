@@ -127,6 +127,28 @@ h1 { margin: 0 0 9px; font-size: clamp(2rem, 5vw, 3.55rem); letter-spacing: -.05
 .pair-cells > .unpaired { border-color: #cba86e; background: #fff1c9; }
 .mystery-box { border: 4px double #93692f; background: #fff1c9; }
 .mystery-box > strong { display: block; margin-bottom: 5px; }
+.sharing-plates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sharing-plate { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 8px 4px; background: #fffdf6; border: 2px solid #aeb9a3; border-radius: 22px; }
+.sharing-plate > strong > span { font-size: 1.25rem; }
+.sharing-food { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 2px; min-height: 50px; padding: 5px 3px; border: 4px double #80a7af; border-radius: 26px; background: #eff8fa; font-size: clamp(1.05rem, 3.8vw, 1.8rem); }
+.sharing-food > small { font-size: .85rem; }
+.plate-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.plate-controls button { min-height: 44px; padding: 5px 8px; font-size: .88rem; }
+.fraction-example { display: grid; gap: 6px; justify-items: center; text-transform: capitalize; }
+.fraction-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(4px, 1.5vw, 10px); }
+.fraction-choice { display: grid; justify-items: center; min-width: 0; padding: clamp(4px, 1.6vw, 12px); border: 2px solid #a5bba0; border-radius: 14px; background: #fffdf6; }
+.fraction-choice:hover, .fraction-choice.fraction-correct { border-color: #347353; background: #d7edcf; }
+.fraction-choice.fraction-correct { opacity: 1; }
+.fraction-shape { display: grid; width: min(100%, 112px); aspect-ratio: 1; overflow: hidden; border: 2px solid #665b3c; border-radius: 4px; background: #665b3c; gap: 2px; }
+.fraction-pizza, .fraction-cake { border-radius: 50%; }
+.fraction-map { border-color: #496542; background: #496542; }
+.fraction-halves, .fraction-quarters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fraction-uneven-halves, .fraction-uneven-quarters { grid-template-columns: 1fr 2fr; }
+.fraction-quarters, .fraction-uneven-quarters { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.fraction-shape > span { background: #fff3cc; }
+.fraction-map > span { background: #dbecc6; }
+.fraction-pizza > span { background: radial-gradient(circle, #ba804e 1.3px, transparent 2px) 2px 3px / 17px 19px, #fff3cc; }
+.fraction-shape > .shaded-piece { background-color: #eea64a; }
 .teen-bus { justify-self: center; width: min(100%, 520px); padding: 10px 9px; border: 2px solid #bd782d; border-radius: 22px 22px 12px 12px; background: #ffe2a1; }
 .bus-title, .bus-tally { margin: 0 0 7px; font-weight: 750; }
 .bus-title strong, .bus-tally strong { font-size: 1.4rem; }
