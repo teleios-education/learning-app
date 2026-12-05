@@ -29,6 +29,8 @@ npm run dev
 
 Open [localhost:4173](http://localhost:4173). For a guest-only preview, leave the environment file absent or leave both values blank. Use a separate Supabase project for testing if the pilot already has real users. The service worker supports offline lessons and queues completions locally for an account that has already signed in.
 
+Run `npm test` to check quiz generation, guest progress, personal bests, and curriculum structure with Node’s built-in test runner. These tests run without a browser or Supabase credentials.
+
 ## Add a course or lesson
 
 `src/lessons.js` defines the current course's units and lessons. Keep existing lesson IDs stable. When adding a lesson, add its catalogue entry using a new database migration before releasing the lesson. New grade and subject combinations use a separate course ID in Supabase so completions stay scoped to the right course.

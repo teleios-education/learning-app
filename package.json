@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "dev": "node --env-file-if-exists=.env.local scripts/build.mjs --serve"
+    "dev": "node --env-file-if-exists=.env.local scripts/build.mjs --serve",
+    "test": "node --test"
   },
   "engines": { "node": "22.x" },
   "dependencies": {
