@@ -28,7 +28,7 @@ let roundDone = false;
 let chestOpened = false;
 let placedCount = 0;
 let towerCount = 0;
-let storyPlusChosen = false;
+let storySignChosen = false;
 let traceReady = false;
 
 const phases = { intro: 'Meet it', guided: 'Practise together', check: 'Your turn', complete: 'Well done!' };
@@ -132,7 +132,7 @@ function initRound() {
   chestOpened = false;
   placedCount = task().start ?? 0;
   towerCount = 0;
-  storyPlusChosen = false;
+  storySignChosen = false;
   traceReady = false;
   message = '';
 }
@@ -207,6 +207,7 @@ function prompt() {
   if (lesson().type === 'place-value') return `Build ${task().count}. Add towers of ten and houses worth one.`;
   if (lesson().type === 'patterns') return 'Which shape belongs in the pattern?';
   if (lesson().type.startsWith('add-')) return additionPrompt();
+  if (lesson().type.startsWith('subtract-')) return subtractionPrompt();
   if (lesson().type === 'trace') return traceReady
     ? task().count === 5
       ? 'Start at the green dot. Go down and around, then draw the top dash.'
@@ -272,7 +273,7 @@ function additionPrompt() {
   return `Start with ${first}. Put ${extra} more ${extra === 1 ? 'apple' : 'apples'} on the plate.`;
 }
 
-function sumChoices(answer) {
+function nearbyChoices(answer) {
   const numbers = answer === 20 ? [18, 19, 20] : [answer - 1, answer, answer + 1];
   const offset = (round + (stage === 'check' ? 1 : 0) + (alternate ? 1 : 0)) % numbers.length;
   return choices([...numbers.slice(offset), ...numbers.slice(0, offset)]);
@@ -314,7 +315,7 @@ function additionBoard() {
   const type = lesson().type;
   const [first, extra] = addends();
   const total = first + extra;
-  const ready = type === 'add-story' ? storyPlusChosen : placedCount === extra;
+  const ready = type === 'add-story' ? storySignChosen : placedCount === extra;
   const [left, right] = type === 'add-rocket' ? task() : [first, extra];
   let board;
   let stepLabel;
@@ -349,8 +350,174 @@ function additionBoard() {
     ? `${first} + ${roundDone ? extra : '?'} = ${total}`
     : `${left} + ${right} = ${roundDone ? total : '?'}`;
   return board + `<p class="sum-equation">${sentence}</p>`
-    + (roundDone ? '' : ready ? sumChoices(type === 'add-bond' ? extra : total)
+    + (roundDone ? '' : ready ? nearbyChoices(type === 'add-bond' ? extra : total)
       : `<div class="frame-actions"><button class="quiet" id="step-addition" data-action="step-addition">${stepLabel}</button></div>`);
+}
+
+function subtractionRound() {
+  const type = lesson().type;
+  if (type === 'subtract-story') {
+    const { left, right, operation } = task();
+    return { left, right, operation, expected: operation === '+' ? left + right : left - right };
+  }
+  if (type === 'subtract-mystery') {
+    const model = task();
+    return { ...model, expected: model[model.missing] };
+  }
+  const [first, second] = task();
+  const compare = type === 'subtract-compare';
+  const left = compare ? Math.max(first, second) : first;
+  const right = compare ? Math.min(first, second) : second;
+  return { left, right, operation: '−', expected: left - right };
+}
+
+function subtractionReady(model) {
+  const type = lesson().type;
+  if (type === 'subtract-story') return storySignChosen;
+  if (type === 'subtract-mystery') return placedCount >= mysteryParts(model).known;
+  return placedCount >= model.right;
+}
+
+function mysteryParts(model) {
+  const addition = model.operation === '+';
+  return { whole: addition ? model.total : model.left, known: addition ? model.total - model.expected : model.total };
+}
+
+function subtractionPrompt() {
+  const type = lesson().type;
+  const model = subtractionRound();
+  const { left, right } = model;
+  const ready = subtractionReady(model);
+  if (type === 'subtract-story') return task().story;
+  if (type === 'subtract-mystery') {
+    if (roundDone) return 'You opened the mystery box!';
+    if (ready) return 'Count the counters that are still in the box. What number was hiding?';
+    const { whole, known } = mysteryParts(model);
+    return `Start with ${whole} counters. Set aside ${known} to find the hidden part.`;
+  }
+  if (type === 'subtract-compare') {
+    const [ada, tomi] = task();
+    if (!ready) return 'Match one star from each row. Keep going until no more pairs can be made.';
+    if (ada === tomi) return 'The rows match. How many stars are left without a partner?';
+    return ada > tomi ? 'How many more stars does Ada have?' : 'How many more stars does Tomi have?';
+  }
+  if (type === 'subtract-rocket') return ready ? 'Where did the rocket land?'
+    : `Start at ${left}. Jump back ${right} ${right === 1 ? 'space' : 'spaces'}.`;
+  if (type === 'subtract-pond') return ready ? 'How many ducks are still in the pond?'
+    : `There are ${left} ducks in the pond. Move ${right} to the reeds.`;
+  return ready ? 'How many rocks are left on the trail?'
+    : `Start with ${left} rocks. Move ${right} aside, one at a time.`;
+}
+
+function subtractionEquation(model) {
+  const left = !roundDone && model.missing === 'left' ? '□' : model.left;
+  const right = !roundDone && model.missing === 'right' ? '□' : model.right;
+  const result = model.total ?? (roundDone ? model.expected : '?');
+  const operation = lesson().type === 'subtract-story' && !storySignChosen ? '?' : model.operation;
+  return `${left} ${operation} ${right} = ${result}`;
+}
+
+function takeAwayFrames(start, removed, icon) {
+  const remaining = start - removed;
+  return `<div class="sum-frames">${sumFrame(10, Math.min(remaining, 10), 0, icon)}
+    ${start > 10 ? sumFrame(10, Math.max(remaining - 10, 0), 0, icon) : ''}</div>`;
+}
+
+function duckPond(start, goal) {
+  const ducks = Array.from({ length: start - placedCount }, (_, i) => placedCount < goal
+    ? `<button class="pond-duck" id="duck-${i}" data-action="step-subtraction" data-drag-icon="🦆" aria-label="Move duck ${i + 1} to the reeds">🦆</button>`
+    : '<span aria-hidden="true">🦆</span>').join('');
+  return `<div class="pond-zones"><div class="sum-group pond-water" role="group" aria-label="Pond with ${start - placedCount} ducks">
+      <strong>Pond</strong><div class="sum-objects">${ducks || '<small>No ducks left</small>'}</div>
+    </div><div class="sum-group duck-reeds" role="group" aria-label="Reeds with ${placedCount} ducks" data-basket="duck-reeds">
+      <strong>Reeds</strong><div class="sum-objects" aria-hidden="true">${'<span>🦆</span>'.repeat(placedCount) || '<small>No ducks yet</small>'}</div>
+    </div></div>`;
+}
+
+function backwardRocket(start) {
+  const landed = start - placedCount;
+  const first = Math.max(0, start - 5);
+  return `<div class="number-path rocket-path"><ol class="path-stones" aria-label="Rocket number line, starting at ${start}">
+    ${Array.from({ length: start - first + 1 }, (_, i) => {
+      const number = first + i;
+      return `<li class="path-stone ${number === landed ? 'landed' : ''} ${number === start ? 'rocket-start' : ''}"${number === landed ? ' aria-current="location"' : ''}>
+        ${number === landed ? '<span class="path-friend" aria-hidden="true">🚀</span>' : ''}${number}</li>`;
+    }).join('')}
+  </ol></div>`;
+}
+
+function pairedRows(first, second, pairs, icon = '⭐') {
+  const row = (name, count) => `<div class="pair-row" role="group" aria-label="${name}, ${count} items">
+    <strong>${name}</strong><div class="pair-cells" aria-hidden="true" style="--pair-columns: ${Math.max(first, second)}">
+      ${Array.from({ length: count }, (_, i) => `<span class="${i < pairs ? 'paired' : i >= Math.min(first, second) ? 'unpaired' : ''}">${icon}</span>`).join('')}
+    </div></div>`;
+  return `<div class="star-pairs">${row('Ada', first)}${row('Tomi', second)}</div>`;
+}
+
+function subtractionBoard() {
+  const type = lesson().type;
+  const model = subtractionRound();
+  const { left, right, expected } = model;
+  const ready = subtractionReady(model);
+  let board = '';
+  let stepLabel;
+  if (type === 'subtract-pond') {
+    board = duckPond(left, right) + (ready ? '' : '<p class="sort-help">Tap a duck or drag it to the reeds.</p>');
+  } else if (type === 'subtract-rocket') {
+    board = backwardRocket(left);
+    stepLabel = '← Jump back one';
+  } else if (type === 'subtract-compare') {
+    board = pairedRows(...task(), placedCount);
+    stepLabel = 'Match one pair';
+  } else if (type === 'subtract-trail') {
+    board = takeAwayFrames(left, placedCount, '🪨') + sumGroup('🪨', placedCount, 'Rocks moved aside');
+    stepLabel = 'Move one rock aside';
+  } else if (type === 'subtract-mystery') {
+    const { whole, known } = mysteryParts(model);
+    board = `<div class="sum-group mystery-box"><strong>${roundDone ? 'Box opened!' : 'Mystery box'}</strong>
+      ${takeAwayFrames(whole, placedCount, '🔵')}</div>` + sumGroup('🔵', placedCount, 'Counters set aside');
+    stepLabel = `Set aside one counter (${placedCount} of ${known})`;
+  } else if (ready) {
+    const { icon, comparison, operation } = task();
+    board = comparison ? pairedRows(left, right, right, icon)
+      : operation === '+' ? `<div class="sum-frames">${sumPockets(left, right, right, icon)}</div>`
+        : takeAwayFrames(left, right, icon) + sumGroup(icon, right, 'Taken away');
+  }
+  const equation = `<p class="sum-equation">${subtractionEquation(model)}</p>`;
+  if (roundDone) return board + equation;
+  if (ready) return board + equation + nearbyChoices(expected);
+  if (type === 'subtract-story') return equation + `<div class="choices" aria-label="Choose a sign">
+    <button class="number" id="detective-plus" data-action="detective-plus" aria-label="Plus">+</button>
+    <button class="number" id="detective-minus" data-action="detective-minus" aria-label="Minus">−</button>
+  </div>`;
+  return board + equation + (stepLabel
+    ? `<div class="frame-actions"><button class="quiet" id="subtraction-step" data-action="step-subtraction">${stepLabel}</button></div>`
+    : '');
+}
+
+function subtractionHint() {
+  const type = lesson().type;
+  if (type === 'subtract-pond') return 'Count only the ducks that are still in the pond.';
+  if (type === 'subtract-rocket') return 'Start on the marked number. Move one space left for every jump.';
+  if (type === 'subtract-compare') return 'Match one star from each row. Count the stars without a partner.';
+  if (type === 'subtract-mystery') return 'Set aside the part you know, then count what is still in the box.';
+  if (type === 'subtract-trail') return 'Count the rocks still in the ten-frames.';
+  return storySignChosen ? 'Use the pictures to count the total, the amount left, or the extra items.'
+    : 'What happened in the story? Put together means add. Take away or find how many more means subtract.';
+}
+
+function stepSubtraction() {
+  if (roundDone) return;
+  const model = subtractionRound();
+  if (subtractionReady(model)) return;
+  placedCount += 1;
+  const ready = subtractionReady(model);
+  const type = lesson().type;
+  const tally = type === 'subtract-pond' ? `${placedCount} of ${model.right} moved to the reeds.`
+    : type === 'subtract-rocket' ? `${placedCount} of ${model.right} jumps.`
+      : type === 'subtract-compare' ? `${placedCount} ${placedCount === 1 ? 'pair' : 'pairs'} made.`
+        : type === 'subtract-trail' ? `${placedCount} of ${model.right} rocks moved aside.` : '';
+  return report(tally, ready ? 'instruction' : type === 'subtract-pond' ? 'duck-0' : 'subtraction-step');
 }
 
 function emptyNest() {
@@ -701,6 +868,7 @@ function render(focus, reveal = false) {
       : entry.type === 'place-value' ? cityBoard()
       : entry.type === 'patterns' ? patternBridge()
       : entry.type.startsWith('add-') ? additionBoard()
+      : entry.type.startsWith('subtract-') ? subtractionBoard()
       : entry.type === 'compare' ? compareTrays()
       : entry.type === 'trace' ? numeralBoard()
       : counters(task().toy, task().count) + choices();
@@ -776,11 +944,18 @@ function answer(n) {
   if (roundDone || (type === 'match' && !chestOpened)) return;
   if (type.startsWith('add-')) {
     const [first, extra] = addends();
-    if (type === 'add-story' ? !storyPlusChosen : placedCount !== extra) return;
+    if (type === 'add-story' ? !storySignChosen : placedCount !== extra) return;
     const expected = type === 'add-bond' ? extra : first + extra;
     if (n !== expected) return error(type === 'add-bond' ? 'Count only the berries you added.' : 'Count the starting group and all the extras.', `answer-${n}`);
     const [left, right] = type === 'add-rocket' ? task() : [first, extra];
     return finishRound(`Yes! ${left} plus ${right} equals ${first + extra}.`);
+  }
+  if (type.startsWith('subtract-')) {
+    const model = subtractionRound();
+    if (!subtractionReady(model)) return;
+    if (n !== model.expected) return error(subtractionHint(), `answer-${n}`);
+    const sign = model.operation === '+' ? 'plus' : 'minus';
+    return finishRound(`Yes! ${model.left} ${sign} ${model.right} equals ${model.total ?? model.expected}.`);
   }
   if (task().path) {
     const reminder = type === 'patterns' ? 'Look at the gap between each pair of numbers. How big is each jump?'
@@ -917,6 +1092,10 @@ activity.addEventListener('pointerup', event => {
     if (target.dataset.basket === 'egg-storage') moveEgg();
     return;
   }
+  if (current.source.dataset.action === 'step-subtraction') {
+    if (target.dataset.basket === 'duck-reeds') stepSubtraction();
+    return;
+  }
   selected = Number(current.source.dataset.toy);
   moveToy(target.dataset.basket);
 });
@@ -957,8 +1136,15 @@ activity.addEventListener('click', event => {
   if (action === 'remove-egg') return moveEgg();
   if (action === 'story-minus') return error('More toys joined. Which sign tells us to add?', 'story-plus');
   if (action === 'story-plus') {
-    storyPlusChosen = true;
+    storySignChosen = true;
     return report('Plus tells us to put the groups together. Choose the total.', 'instruction');
+  }
+  if (action === 'step-subtraction') return stepSubtraction();
+  if (action === 'detective-plus' || action === 'detective-minus') {
+    const sign = action === 'detective-plus' ? '+' : '−';
+    if (sign !== task().operation) return error(subtractionHint(), action);
+    storySignChosen = true;
+    return report('You found the sign! Now choose the answer.', 'instruction');
   }
   if (action === 'step-addition') {
     const [first, extra] = addends();
@@ -1025,11 +1211,12 @@ activity.addEventListener('click', event => {
     return openLesson(action === 'next' ? index + 1 : lessonIndexesByUnit.get(unitAt(index))[0]);
   }
   if (action === 'hint') {
+    if (lesson().type.startsWith('subtract-')) return error(subtractionHint(), 'hint');
     if (lesson().type.startsWith('add-')) {
       const type = lesson().type;
       const [first] = addends();
       if (type === 'add-bond') return error('Count the empty spaces first. They show how many berries are missing.', 'hint');
-      if (type === 'add-story' && !storyPlusChosen) return error('Use plus when groups join or more toys arrive.', 'hint');
+      if (type === 'add-story' && !storySignChosen) return error('Use plus when groups join or more toys arrive.', 'hint');
       return error(`Start at ${first}. Count on one time for each extra item or jump.`, 'hint');
     }
     if (lesson().type === 'number-neighbour') return error('One more is one step right. One less is one step left.', 'hint');
