@@ -11,6 +11,7 @@ document.querySelector('#unit-activities').open = !matchMedia('(max-width: 690px
 const ifeRecording = new Audio('./IfeMath.m4a');
 ifeRecording.preload = 'none';
 const progress = createProgress(lessons.map(entry => entry.id));
+const openReleasedUnits = true; // Temporary access to the first unfinished activity in each released unit.
 let completed = progress.count();
 
 let index = Math.min(completed, lessons.length - 1);
@@ -99,8 +100,22 @@ const unitById = new Map(units.map(unit => [unit.id, unit]));
 const lessonIndexesByUnit = new Map(units.map(unit => [unit.id, []]));
 lessons.forEach((_, i) => lessonIndexesByUnit.get(unitAt(i)).push(i));
 
+function isDone(i) {
+  return progress.isComplete(lessons[i]?.id);
+}
+
+function firstUnfinishedInUnit(unitId) {
+  return lessonIndexesByUnit.get(unitId).find(i => !isDone(i));
+}
+
+function canOpenLesson(i) {
+  if (!lessons[i]) return false;
+  const next = openReleasedUnits ? firstUnfinishedInUnit(unitAt(i)) : completed;
+  return isDone(i) || i === next;
+}
+
 function openLesson(nextIndex) {
-  if (!lessons[nextIndex] || nextIndex > completed || (nextIndex === index && stage !== 'complete')) return;
+  if (!canOpenLesson(nextIndex) || (nextIndex === index && stage !== 'complete')) return;
   index = nextIndex;
   enter('intro');
 }
@@ -135,26 +150,27 @@ function enter(next) {
 function renderTrail() {
   const activeUnit = unitById.get(unitAt(index));
   const indexes = lessonIndexesByUnit.get(activeUnit.id);
-  const done = indexes.filter(i => i < completed).length;
+  const done = indexes.filter(isDone).length;
   document.querySelector('#unit-code').textContent = `GRADE 1 · ${activeUnit.id}`;
   document.querySelector('#trail-heading').textContent = activeUnit.title;
   document.querySelector('#unit-progress').textContent = `${done} / ${indexes.length} done`;
-  resumeLesson.hidden = completed >= lessons.length || index >= completed
+  resumeLesson.hidden = completed >= lessons.length || index === completed
     || (stage === 'complete' && index + 1 === completed);
   trail.innerHTML = indexes.map((i, position) => {
     const entry = lessons[i];
-    const locked = i > completed;
-    const status = i < completed ? 'Done' : locked ? 'Locked' : 'Ready to play';
+    const finished = isDone(i);
+    const locked = !canOpenLesson(i);
+    const status = finished ? 'Done' : locked ? 'Locked' : 'Ready to play';
     return `<li><button type="button" class="trail-item" data-lesson="${i}" ${locked ? 'disabled' : ''} ${i === index ? 'aria-current="step"' : ''}>
-      <span class="step-n" aria-hidden="true">${i < completed ? '✓' : position + 1}</span><span>${entry.short}<small>${status}</small></span></button></li>`;
+      <span class="step-n" aria-hidden="true">${finished ? '✓' : position + 1}</span><span>${entry.short}<small>${status}</small></span></button></li>`;
   }).join('');
 }
 
 function renderUnitPicker() {
   unitList.innerHTML = units.map(unit => {
     const indexes = lessonIndexesByUnit.get(unit.id);
-    const available = indexes.length > 0 && indexes[0] <= completed;
-    const done = indexes.filter(i => i < completed).length;
+    const available = indexes.some(canOpenLesson);
+    const done = indexes.filter(isDone).length;
     const active = unit.id === unitAt(index);
     const status = !indexes.length ? 'Coming later' : !available ? 'Locked'
       : done === indexes.length ? 'Complete' : `${done} / ${indexes.length} activities done`;
@@ -549,7 +565,7 @@ function sortBoard() {
 function render(focus, reveal = false) {
   renderTrail();
   const entry = lesson();
-  const heading = stage === 'complete' ? (index === lessons.length - 1 ? 'You’re a Number Explorer!' : 'You did it!') : entry.title;
+  const heading = stage === 'complete' ? (completed === lessons.length && index === lessons.length - 1 ? 'You’re a Number Explorer!' : 'You did it!') : entry.title;
   const step = stage === 'check' && rounds().length > 1 ? ` · ${round + 1} of ${rounds().length}` : '';
   const art = entry.art.map(icon => `<span>${icon}</span>`).join('');
   const hasRecording = stage === 'intro' && entry.id === 'M01-L003';
@@ -560,9 +576,10 @@ function render(focus, reveal = false) {
         <button class="primary" data-action="guided">Let’s play</button>`;
   } else if (stage === 'complete') {
     const nextUnit = unitAt(index + 1);
+    const nextAvailable = canOpenLesson(index + 1);
     const nextLabel = unitAt(index) !== nextUnit ? `Start ${nextUnit}` : 'Next activity';
     body = `<div class="hero-art victory" aria-hidden="true"><span>⭐</span><span>🏆</span><span>✨</span></div>
-      <button class="primary" data-action="${nextUnit ? 'next' : 'replay'}">${nextUnit ? nextLabel : `Play ${unitAt(index)} again`}</button>`;
+      <button class="primary" data-action="${nextAvailable ? 'next' : nextUnit ? 'choose-unit' : 'replay'}">${nextAvailable ? nextLabel : nextUnit ? 'Choose a unit' : `Play ${unitAt(index)} again`}</button>`;
   } else {
     const board = entry.type === 'sort' ? sortBoard()
       : entry.type === 'match' ? treasureBoard(reveal)
@@ -602,7 +619,7 @@ function promptForStage() {
     const currentUnit = unitById.get(unitAt(index));
     const nextUnit = unitById.get(unitAt(index + 1));
     if (!nextUnit) return currentUnit.celebration ?? `You finished ${currentUnit.title}!`;
-    if (currentUnit !== nextUnit) return `You finished ${currentUnit.title}! Next up: ${nextUnit.title}.`;
+    if (currentUnit !== nextUnit && canOpenLesson(index + 1)) return `You finished ${currentUnit.title}! Next up: ${nextUnit.title}.`;
     return `You finished ${lesson().title}. Ready to try the next activity?`;
   }
   return stage === 'intro' ? lesson().intro : prompt();
@@ -873,6 +890,7 @@ activity.addEventListener('click', event => {
   }
   if (action === 'finish-trace') return finishRound('Well done for writing it on paper!');
   if (action === 'continue') return nextRound();
+  if (action === 'choose-unit') return showUnitPicker();
   if (action === 'next' || action === 'replay') {
     return openLesson(action === 'next' ? index + 1 : lessonIndexesByUnit.get(unitAt(index))[0]);
   }
@@ -910,11 +928,13 @@ trail.addEventListener('click', event => {
   openLesson(Number(button.dataset.lesson));
 });
 
-document.querySelector('#open-units').addEventListener('click', () => {
+function showUnitPicker() {
   renderUnitPicker();
   unitPicker.showModal();
   unitList.querySelector('[aria-current]')?.focus();
-});
+}
+
+document.querySelector('#open-units').addEventListener('click', showUnitPicker);
 
 unitList.addEventListener('click', event => {
   const button = event.target.closest('[data-unit]');
@@ -923,7 +943,8 @@ unitList.addEventListener('click', event => {
   unitPicker.close();
   if (unitId === unitAt(index)) return;
   const indexes = lessonIndexesByUnit.get(unitId);
-  openLesson(indexes.includes(completed) ? completed : indexes[0]);
+  const next = firstUnfinishedInUnit(unitId);
+  openLesson(canOpenLesson(next) ? next : indexes.find(canOpenLesson));
 });
 
 resumeLesson.addEventListener('click', () => openLesson(completed));
@@ -964,10 +985,9 @@ install.addEventListener('click', async () => {
 
 render();
 progress.wire((saved, reset) => {
-  if (!reset && saved === completed) return;
   const previous = completed;
   completed = saved;
-  if (reset || index > saved || (stage === 'intro' && index === previous)) {
+  if (reset || !canOpenLesson(index) || (saved !== previous && stage === 'intro' && index === previous)) {
     index = Math.min(saved, lessons.length - 1);
     if (reset) {
       stopIfe();

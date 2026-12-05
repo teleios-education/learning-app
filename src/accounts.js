@@ -347,5 +347,5 @@ export function createProgress(lessonIds) {
     return error.status ? error.message : 'Could not reach the account server. Try again when connected.';
   }
 
-  return { count, complete, wire };
+  return { count, complete, wire, isComplete: lessonId => current.includes(lessonId) };
 }
