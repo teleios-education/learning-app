@@ -137,6 +137,7 @@ export function createProgress(lessonIds) {
   const carry = document.querySelector('#carry-progress');
   const email = document.querySelector('#account-email');
   const password = document.querySelector('#account-password');
+  const resend = document.querySelector('#resend-confirmation');
   const api = createAccountApi(() => {
     changeMode('new-password');
     updateUI();
@@ -171,6 +172,7 @@ export function createProgress(lessonIds) {
     document.querySelector('#account-switch').textContent = signup ? 'I already have an account' : 'Create a grown-up account';
     document.querySelector('#account-switch').hidden = reset || newPassword;
     document.querySelector('#forgot-password').hidden = mode !== 'signin';
+    resend.hidden = mode !== 'signin';
     document.querySelector('#back-to-sign-in').hidden = !reset;
     document.querySelector('#account-password-note').hidden = !signup && !newPassword;
     document.querySelector('label[for="account-email"]').hidden = newPassword;
@@ -206,6 +208,19 @@ export function createProgress(lessonIds) {
       changeMode('signin');
       email.focus();
     });
+    resend.addEventListener('click', async () => {
+      if (!email.reportValidity()) return;
+      resend.disabled = true;
+      feedback.textContent = '';
+      try {
+        await api('resend-confirmation', { email: email.value.trim() });
+        feedback.textContent = 'If this address needs confirmation and can receive mail, a link is on its way. Check your inbox and spam folder.';
+      } catch (error) {
+        feedback.textContent = accountErrorMessage(error);
+      } finally {
+        resend.disabled = false;
+      }
+    });
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const submit = document.querySelector('#account-submit');
@@ -220,7 +235,7 @@ export function createProgress(lessonIds) {
         });
         if (result.confirmationRequired) {
           changeMode('signin');
-          feedback.textContent = 'Check your email to confirm your account. Open the link in this browser, then import or add any guest progress you want to keep.';
+          feedback.textContent = 'Check your inbox or spam folder for the confirmation link. Open it in this browser, then sign in if asked.';
           return;
         }
         if (requestMode === 'recover') {
@@ -234,7 +249,7 @@ export function createProgress(lessonIds) {
         dialog.close();
         document.querySelector('#activity-title')?.focus();
       } catch (error) {
-        feedback.textContent = error.status ? error.message : 'Could not reach the account server. Try again when connected.';
+        feedback.textContent = accountErrorMessage(error);
       } finally {
         password.value = '';
         submit.disabled = false;
@@ -317,6 +332,19 @@ export function createProgress(lessonIds) {
       updateUI();
     });
     void restore().then(sync);
+  }
+
+  function accountErrorMessage(error) {
+    if (error.code === 'email_not_confirmed') {
+      return 'Open the confirmation link we sent to your email, then sign in. If you can’t find it, choose Resend confirmation email.';
+    }
+    if (error.code === 'email_address_not_authorized') {
+      return 'The email service for this pilot can only send to project team members. Try your project team email or contact the app owner.';
+    }
+    if (error.code === 'over_email_send_rate_limit' || error.status === 429) {
+      return 'The email service is limiting requests. Check for an earlier email or try again later.';
+    }
+    return error.status ? error.message : 'Could not reach the account server. Try again when connected.';
   }
 
   return { count, complete, wire };

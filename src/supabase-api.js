@@ -9,6 +9,7 @@ function checked({ data, error }) {
   if (error) {
     const failure = new Error(error.message);
     failure.status = error.status || 400;
+    failure.code = error.code;
     throw failure;
   }
   return data;
@@ -65,6 +66,14 @@ export function createAccountApi(onRecovery) {
       const { user } = checked(await current.auth.signInWithPassword({ email: data.email, password: data.password }));
       await save(current, data.completed);
       return read(current, user);
+    }
+    if (endpoint === 'resend-confirmation') {
+      checked(await current.auth.resend({
+        type: 'signup',
+        email: data.email,
+        options: { emailRedirectTo: new URL('/', location.origin).href },
+      }));
+      return {};
     }
     if (endpoint === 'recover') {
       checked(await current.auth.resetPasswordForEmail(data.email, {
