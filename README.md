@@ -1,6 +1,6 @@
 # Learning App
 
-The first course is **Number Explorers · Grade 1 Maths**. It includes M01–M07, uses the lesson IDs from the blended curriculum workbook, and supports learning at home with optional grown-up accounts. GitHub holds the source, Vercel serves the app, and Supabase Auth and Postgres handle accounts and progress.
+The first course is **Number Explorers · Grade 1 Maths**. It includes M01–M08, uses the lesson IDs from the blended curriculum workbook, and supports learning at home with optional grown-up accounts. GitHub holds the source, Vercel serves the app, and Supabase Auth and Postgres handle accounts and progress.
 
 ## Set up the first deployment
 
@@ -32,3 +32,5 @@ Open [localhost:4173](http://localhost:4173). For a guest-only preview, leave th
 ## Add a course or lesson
 
 `src/lessons.js` defines the current course's units and lessons. Keep existing lesson IDs stable. When adding a lesson, add its catalogue entry using a new database migration before releasing the lesson. New grade and subject combinations use a separate course ID in Supabase so completions stay scoped to the right course.
+
+M08 includes o’clock and half-past practice from [England’s Year 1 maths programme](https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study/national-curriculum-in-england-mathematics-programmes-of-study). The pretend shop uses the whole-unit 1 and 2 denominations from the [Central Bank of Nigeria](https://www.cbn.gov.ng/currency/legaltender.html) and [The Royal Mint](https://www.royalmint.com/collect/collector-resources/uk-coin-mintage-figures/).
