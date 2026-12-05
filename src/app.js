@@ -1,4 +1,4 @@
-import { digitStrokes, lessons, toys, units } from './lessons.js';
+import { digitStrokes, lessons, shapeTiles, toys, units } from './lessons.js';
 import { createProgress } from './accounts.js';
 
 const activity = document.querySelector('#activity');
@@ -26,6 +26,7 @@ let needsFreshCheck = false;
 let roundDone = false;
 let chestOpened = false;
 let placedCount = 0;
+let towerCount = 0;
 let traceReady = false;
 
 const phases = { intro: 'Meet it', guided: 'Practise together', check: 'Your turn', complete: 'Well done!' };
@@ -114,6 +115,7 @@ function initRound() {
   roundDone = false;
   chestOpened = false;
   placedCount = task().start ?? 0;
+  towerCount = 0;
   traceReady = false;
   message = '';
 }
@@ -181,6 +183,11 @@ function prompt() {
   if (lesson().type === 'compare') return `Which tray has ${task().question} stars? Choose “Equal” if both have the same number.`;
   if (lesson().type === 'number-order') return task().path ? 'Which number goes between the two stones?'
     : 'Tap the smallest number still left. Put the stones in order.';
+  if (task().clue) return task().clue;
+  if (lesson().type === 'count-by') return placedCount < task().groups
+    ? `Tap each group and count in ${task().step}s.` : 'How many are there altogether?';
+  if (lesson().type === 'place-value') return `Build ${task().count}. Add towers of ten and houses worth one.`;
+  if (lesson().type === 'patterns') return 'Which shape belongs in the pattern?';
   if (lesson().type === 'trace') return traceReady
     ? task().count === 5
       ? 'Start at the green dot. Go down and around, then draw the top dash.'
@@ -295,14 +302,66 @@ function numberPath() {
   const trail = stones.map((n, i) => {
     const number = n ?? (roundDone && !ordering ? count : null);
     const stepping = roundDone && lastFilled === i;
+    const traveller = { 'number-path': '🐸', 'number-neighbour': '🏡', patterns: '✨' }[lesson().type] ?? '🐇';
     return `<li class="path-stone ${number === null ? 'missing-stone' : ''} ${stepping ? 'landed' : ''}">
-      ${stepping ? `<span class="path-friend" aria-hidden="true">${lesson().type === 'number-path' ? '🐸' : '🐇'}</span>` : ''}
+      ${stepping ? `<span class="path-friend" aria-hidden="true">${traveller}</span>` : ''}
       ${number === null ? '<span aria-label="Missing number">?</span>' : number}
     </li>`;
   }).join('');
   const remaining = ordering ? options.filter(n => !numbers.slice(0, placedCount).includes(n)) : options;
   return `<div class="number-path"><ol class="path-stones" aria-label="Number path">${trail}</ol></div>
     ${roundDone ? '' : choices(remaining)}`;
+}
+
+function countByGroups() {
+  const { step, groups } = task();
+  const groupName = { 2: 'pair of shoes', 5: 'hand of five', 10: 'fuel pack of ten' }[step];
+  const pieces = step === 10
+    ? `<span class="fuel-dots" aria-hidden="true">${'<i></i>'.repeat(10)}</span>`
+    : `<span class="group-icon" aria-hidden="true">${step === 2 ? '👟👟' : '🖐️'}</span>`;
+  const cards = Array.from({ length: groups }, (_, i) => {
+    const countedGroup = i < placedCount;
+    const next = i === placedCount;
+    const tally = (i + 1) * step;
+    const label = countedGroup ? (stage === 'guided' || roundDone ? tally : '✓') : '·';
+    return `<button class="group-card ${countedGroup ? 'group-counted' : ''}" id="group-${i}" data-action="count-group"
+      aria-label="${groupName} ${i + 1}${countedGroup ? ', counted' : ''}" ${next ? '' : 'disabled'}>
+      ${pieces}<span class="group-tally">${label}</span></button>`;
+  }).join('');
+  const total = step * groups;
+  const alternatives = total === 100 ? [80, 90, total] : [total - step, total, total + step];
+  const offset = (round + (alternate ? 1 : 0)) % alternatives.length;
+  return `<div class="count-groups" role="group" aria-label="Groups to count">${cards}</div>`
+    + (placedCount === groups && !roundDone ? choices([...alternatives.slice(offset), ...alternatives.slice(0, offset)]) : '');
+}
+
+function cityBoard() {
+  const total = towerCount * 10 + placedCount;
+  return `<p class="frame-target">Build <strong>${task().count}</strong></p>
+    <div class="number-city">
+      <div class="city-zone"><strong>Towers of ten</strong>
+        <div class="city-buildings" role="img" aria-label="${towerCount} towers">${'<span class="tower" aria-hidden="true"></span>'.repeat(towerCount)}</div>
+        ${roundDone ? '' : `<button class="quiet" id="add-tower" data-action="add-tower" ${towerCount >= 10 ? 'disabled' : ''}>Add a tower</button>
+        <button class="quiet" id="undo-tower" data-action="undo-tower" ${towerCount === 0 ? 'disabled' : ''}>Remove a tower</button>`}</div>
+      <div class="city-zone"><strong>Houses of one</strong>
+        <div class="city-buildings" role="img" aria-label="${placedCount} houses">${'<span aria-hidden="true">🏠</span>'.repeat(placedCount)}</div>
+        ${roundDone ? '' : `<button class="quiet" id="add-house" data-action="add-house" ${placedCount >= 9 ? 'disabled' : ''}>Add a house</button>
+        <button class="quiet" id="undo-house" data-action="undo-house" ${placedCount === 0 ? 'disabled' : ''}>Remove a house</button>`}</div>
+    </div>
+    ${stage === 'guided' || roundDone ? `<div>${towerCount} tens and ${placedCount} ones make <strong>${total}</strong></div>` : ''}
+    ${roundDone ? '' : '<div class="frame-actions"><button class="quiet" id="check-city" data-action="check-city">Check my city</button></div>'}`;
+}
+
+function patternBridge() {
+  const { tiles, shape, options } = task();
+  return `<div class="number-path"><ol class="path-stones" aria-label="Shape pattern">
+    ${tiles.map(tile => {
+      const current = tile ?? (roundDone ? shape : null);
+      return `<li class="path-stone ${current ? 'tile-' + current : 'missing-stone'}" aria-label="${current ?? 'Missing shape'}">${current ? shapeTiles[current] : '?'}</li>`;
+    }).join('')}
+  </ol></div>${roundDone ? '' : `<div class="choices" aria-label="Choose a shape">
+    ${options.map(tile => `<button class="number tile-${tile}" id="tile-${tile}" data-shape="${tile}" aria-label="${tile}">${shapeTiles[tile]}</button>`).join('')}
+  </div>`}`;
 }
 
 function compareTrays() {
@@ -510,7 +569,10 @@ function render(focus, reveal = false) {
       : entry.type === 'zero' ? emptyNest()
       : entry.type === 'frame' ? parcelBoard()
       : entry.type === 'teen-bus' ? teenBus()
-      : entry.type === 'number-path' || entry.type === 'number-order' ? numberPath()
+      : task().path || entry.type === 'number-order' ? numberPath()
+      : entry.type === 'count-by' ? countByGroups()
+      : entry.type === 'place-value' ? cityBoard()
+      : entry.type === 'patterns' ? patternBridge()
       : entry.type === 'compare' ? compareTrays()
       : entry.type === 'trace' ? numeralBoard()
       : counters(task().toy, task().count) + choices();
@@ -584,9 +646,16 @@ function countItem(i) {
 function answer(n) {
   const type = lesson().type;
   if (roundDone || (type === 'match' && !chestOpened)) return;
-  if (type === 'number-path' || (type === 'number-order' && task().path)) {
-    if (n !== task().count) return error('Try counting along the stones, one number at a time.', `answer-${n}`);
+  if (task().path) {
+    const reminder = type === 'patterns' ? 'Look at the gap between each pair of numbers. How big is each jump?'
+      : 'Try counting along the stones, one step at a time.';
+    if (n !== task().count) return error(reminder, `answer-${n}`);
     return finishRound(`Yes! ${n} belongs on that stone.`);
+  }
+  if (type === 'count-by') {
+    if (placedCount !== task().groups) return;
+    if (n !== task().groups * task().step) return error(`Try again. Count in ${task().step}s, once for each group.`, `answer-${n}`);
+    return finishRound(`Yes! ${task().groups} groups of ${task().step} make ${n}.`);
   }
   if (type === 'number-order') {
     const numbers = [...task().options].sort((a, b) => a - b);
@@ -729,7 +798,7 @@ activity.addEventListener('click', event => {
   }
   const button = event.target.closest('button');
   if (!button) return;
-  const { action, toy, basket, count, answer: number, compare } = button.dataset;
+  const { action, toy, basket, count, answer: number, compare, shape } = button.dataset;
   if (toy !== undefined) {
     selected = Number(toy);
     return report('', `toy-${toy}`);
@@ -738,6 +807,10 @@ activity.addEventListener('click', event => {
   if (count !== undefined) return countItem(Number(count));
   if (number !== undefined) return answer(Number(number));
   if (compare !== undefined) return compareAnswer(compare);
+  if (shape !== undefined) {
+    if (shape !== task().shape) return error('Look for the shapes that repeat, then try again.', `tile-${shape}`);
+    return finishRound(task().rule);
+  }
   if (action === 'guided') return enter('guided');
   if (action === 'open-chest' && !chestOpened) {
     chestOpened = true;
@@ -746,6 +819,24 @@ activity.addEventListener('click', event => {
   if (action === 'ife') return playIfe(button);
   if (action === 'hear') return speak(spokenPrompt());
   if (action === 'remove-egg') return moveEgg();
+  if (action === 'count-group') {
+    placedCount += 1;
+    return report(stage === 'guided' ? `${placedCount * task().step} so far.` : '',
+      placedCount === task().groups ? 'instruction' : `group-${placedCount}`);
+  }
+  if (action === 'add-tower' || action === 'undo-tower') {
+    towerCount += action === 'add-tower' ? 1 : -1;
+    return report('', towerCount >= 10 ? 'check-city' : 'add-tower');
+  }
+  if (action === 'add-house' || action === 'undo-house') {
+    placedCount += action === 'add-house' ? 1 : -1;
+    return report('', placedCount >= 9 ? 'check-city' : 'add-house');
+  }
+  if (action === 'check-city') {
+    const total = towerCount * 10 + placedCount;
+    if (total !== task().count) return error(`Your city shows ${total}. Count each tower as ten and each house as one.`, 'check-city');
+    return finishRound(total === 100 ? 'Ten towers of ten make one hundred!' : `Yes! ${towerCount} tens and ${placedCount} ones make ${total}.`);
+  }
   if (action === 'board-passenger') {
     placedCount += 1;
     return report('', placedCount < 10 ? 'board-passenger' : 'check-bus');
@@ -786,6 +877,12 @@ activity.addEventListener('click', event => {
     return openLesson(action === 'next' ? index + 1 : lessonIndexesByUnit.get(unitAt(index))[0]);
   }
   if (action === 'hint') {
+    if (lesson().type === 'number-neighbour') return error('One more is one step right. One less is one step left.', 'hint');
+    if (lesson().type === 'number-hops') return error('Look at the first two stones. Are the numbers going up or down?', 'hint');
+    if (lesson().type === 'count-by') return error(`Say only one number for each group. Start with ${task().step}, then ${task().step * 2}.`, 'hint');
+    if (lesson().type === 'place-value') return error('Add a tower for every group of ten. Use houses for the ones left over.', 'hint');
+    if (lesson().type === 'patterns') return error(task().path ? 'Compare two neighbouring numbers to find the size of one jump.'
+      : 'Say the shapes from left to right. Listen for the part that repeats.', 'hint');
     if (lesson().type === 'teen-bus') return error('The first group already has ten. Say eleven when the next passenger gets on.', 'hint');
     if (lesson().type === 'number-path' || (lesson().type === 'number-order' && task().path)) {
       return error('Say the numbers in order. Pause at the stone with the question mark.', 'hint');

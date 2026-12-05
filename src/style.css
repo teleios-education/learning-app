@@ -120,6 +120,22 @@ h1 { margin: 0 0 9px; font-size: clamp(2rem, 5vw, 3.55rem); letter-spacing: -.05
 .tray-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; margin-top: 5px; }
 .tray-grid > span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 4px; background: #fffdf8; font-size: clamp(.75rem, 2.8vw, 1.5rem); }
 .tray-grid > .star-filled { background: #fff9e2; }
+.count-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 7px; width: min(100%, 495px); justify-self: center; }
+.group-card { display: grid; justify-items: center; align-content: center; min-height: 65px; gap: 5px; background: #fffcef; border: 2px solid #458669; border-radius: 12px; font-weight: 850; padding: 5px; }
+.group-card:disabled { border-color: #aac3a9; background: #edf5e6; }
+.group-card.group-counted { border-color: #69a580; background: #ccebd0; }
+.group-icon { font-size: 1.3rem; line-height: 1; }
+.fuel-dots { display: grid; grid-template-columns: repeat(5, 6px); gap: 3px; }
+.fuel-dots i { display: block; width: 6px; height: 6px; border-radius: 50%; background: #9c482b; }
+.number-city { justify-self: center; width: min(100%, 495px); display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.city-zone { display: grid; gap: 6px; align-content: start; padding: 7px; border: 1px solid #b1c7af; border-radius: 13px; background: #e4f2e6; }
+.city-zone:nth-child(2) { background: #fff1c9; }
+.city-zone .quiet { padding-inline: 5px; }
+.city-buildings { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; place-items: end center; min-height: 98px; align-content: end; font-size: clamp(.85rem, 3.2vw, 1.35rem); }
+.tower { width: min(100%, 21px); height: 45px; border: 1px solid #28634b; border-radius: 3px 3px 0 0; background: repeating-linear-gradient(to bottom, #ccebd0 0 3px, #458669 3px 4px) center / 100% 40px no-repeat, #458669; }
+.tile-circle { color: #176f49; }
+.tile-triangle { color: #9c482b; }
+.tile-square { color: #315d92; }
 #trace-pad { touch-action: none; cursor: crosshair; display: block; justify-self: center; width: min(100%, 360px); height: auto; border-radius: 13px; background: #fffdf6; outline: 1px solid #afc7ae; }
 #paper-trace > p { margin: 0 0 8px; }
 .chest-button { justify-self: center; display: grid; justify-items: center; gap: 7px; padding: 8px 18px 10px; background: #fff9e7; border: 2px solid #d5dac2; border-radius: 18px; font-weight: 850; }
