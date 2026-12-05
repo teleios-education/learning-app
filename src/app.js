@@ -448,8 +448,12 @@ function backwardRocket(start) {
 
 function pairedRows(first, second, pairs, icon = '⭐') {
   const row = (name, count) => `<div class="pair-row" role="group" aria-label="${name}, ${count} items">
-    <strong>${name}</strong><div class="pair-cells" aria-hidden="true" style="--pair-columns: ${Math.max(first, second)}">
-      ${Array.from({ length: count }, (_, i) => `<span class="${i < pairs ? 'paired' : i >= Math.min(first, second) ? 'unpaired' : ''}">${icon}</span>`).join('')}
+    <strong>${name}</strong><div class="pair-cells" aria-hidden="true">
+      ${Array.from({ length: Math.max(first, second) }, (_, i) => {
+        if (i >= count) return '<span></span>';
+        const state = i < pairs ? 'paired' : i >= Math.min(first, second) ? 'unpaired' : '';
+        return `<span class="${state}">${icon}</span>`;
+      }).join('')}
     </div></div>`;
   return `<div class="star-pairs">${row('Ada', first)}${row('Tomi', second)}</div>`;
 }

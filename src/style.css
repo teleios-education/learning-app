@@ -121,7 +121,7 @@ h1 { margin: 0 0 9px; font-size: clamp(2rem, 5vw, 3.55rem); letter-spacing: -.05
 .rocket-start { border-width: 3px; border-color: #485e99; }
 .star-pairs { width: min(100%, 440px); justify-self: center; display: grid; gap: 5px; }
 .pair-row { display: grid; grid-template-columns: 2.8rem minmax(0, 1fr); align-items: center; gap: 4px; text-align: left; }
-.pair-cells { display: grid; grid-template-columns: repeat(var(--pair-columns), minmax(0, 1fr)); gap: 2px; }
+.pair-cells { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; }
 .pair-cells > span { display: grid; place-items: center; min-height: 32px; border: 1px solid transparent; border-radius: 6px; font-size: clamp(.85rem, 3.9vw, 1.65rem); }
 .pair-cells > .paired { border-color: #7b9b7e; background: #d9eacd; }
 .pair-cells > .unpaired { border-color: #cba86e; background: #fff1c9; }
