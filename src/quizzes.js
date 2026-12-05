@@ -69,6 +69,9 @@ const countingSkills = [
   emptyGroups.map(([place, label, icon]) => numberQuestion(`The ${place} is empty. How many ${label} are inside?`, 0, 'An empty group has zero objects.', [icon], 0, 3)),
   range(6, 10).map(count => numberQuestion('How many parcels are ready to deliver?', count, `There are ${count} parcels in the group.`, repeated('📦', count), 5, 10)),
   range(6, 9).map(n => numberQuestion(`Which number fills the gap? ${n - 1}, __, ${n + 1}`, n, `One more than ${n - 1} is ${n}.`, [], 5, 10)),
+  range(1, 5).map(n => numberQuestion(`A tray has ${n} red toys and ${n + 1} blue toys. How many are red?`, n,
+    `Count only the red toys. There are ${n}.`, [...repeated('🟥', n), ...repeated('🟦', n + 1)], 1, 5)),
+  range(5, 9).map(n => numberQuestion(`What number comes one step after ${n}?`, n + 1, `Count on one from ${n} to ${n + 1}.`, [], 5, 10)),
   range(6, 9).map(n => numberQuestion(`You have ${n} counters. How many more make ten?`, 10 - n, `${n} and ${10 - n} fill all ten spaces.`, repeated('🔵', n), 0, 5)),
 ];
 
@@ -89,6 +92,13 @@ const placeValueSkills = [
     return numberQuestion(`What is one ${step > 0 ? 'more' : 'less'} than ${n}?`, n + step, `Move one place ${step > 0 ? 'forwards' : 'backwards'} to ${n + step}.`);
   }),
   range(2, 8).map(n => numberQuestion(`What number has ${n} tens and ${n - 1} ones?`, n * 10 + n - 1, `${n} tens make ${n * 10}. Add ${n - 1} ones.`)),
+  range(11, 16).map(n => {
+    const order = [n, n + 4, n + 2];
+    return question(`Which number comes first when you put ${order.join(', ')} in order from smallest to largest?`,
+      n, order, `${n} is the smallest of the three numbers.`);
+  }),
+  range(2, 8).map(n => numberQuestion(`What is the value of the ${n} in ${n * 10 + 3}?`, n * 10,
+    `The ${n} is in the tens place. It means ${n} tens.`)),
   [33, 48, 57, 69, 82, 98].map(n => numberQuestion(`Count backwards: ${n}, ${n - 1}, __`, n - 2, `One less than ${n - 1} is ${n - 2}.`)),
 ];
 
@@ -116,6 +126,10 @@ const operationSkills = [
     return numberQuestion(`Ada has ${n} stars. Tomi has ${fewer}. How many more does Ada have?`, n - fewer,
       `Match ${fewer} stars from each group. Ada has ${n - fewer} left without a match.`);
   }),
+  range(11, 16).map(n => numberQuestion(`A plate has ${n} berries. Ada puts ${20 - n} more on it. How many berries are on the plate now?`,
+    20, `Add ${20 - n} to ${n} to make 20.`)),
+  range(5, 10).map(n => numberQuestion(`Start at ${n} and jump back 3. Where do you land?`, n - 3,
+    `Count back three spaces: ${n - 1}, ${n - 2}, ${n - 3}.`)),
   [...signStories.map(([story, sign]) => question(`${story} Which sign fits the story?`, sign, ['+', '−', '='],
     sign === '+' ? 'Use plus when groups join or a group grows.' : 'Use minus when something is taken away or to find a difference.')),
   ...range(6, 10).map(n => numberQuestion(`${n} − __ = 4. Which number goes in the gap?`, n - 4, `Take ${n - 4} away from ${n} to leave 4.`))],
@@ -152,6 +166,11 @@ const practicalSkills = [
     ...solids.map(([item, shape, icon]) => question(`${item}: which solid shape fits?`, shape,
       solids.map(([, label]) => label), `${item} has the shape of a ${shape.toLowerCase()}.`, [icon])),
   ],
+  [['sandwich', 'pieces'], ['paper strip', 'parts'], ['pizza', 'slices'], ['cake', 'slices']].map(([item, pieces]) =>
+    question(`Two ${pieces} of a ${item} are different sizes. Has it been split into halves?`, 'No', ['Yes', 'No'],
+      'Halves must be the same size.')),
+  [4, 5, 6, 7, 8].map(n => question(`The long hand points to 12 and the short hand points to ${n}. What time is it?`,
+    `${n} o’clock`, [`${n} o’clock`, `Half past ${n}`, `${n + 1} o’clock`], 'The long hand at 12 means o’clock.')),
   [
     question('Which comes next? Circle, square, circle, __', 'Square', ['Circle', 'Square', 'Triangle'], 'Circle and square repeat.'),
     question('Which comes next? Star, heart, heart, star, heart, __', 'Heart', ['Star', 'Heart', 'Circle'], 'Star, heart, heart repeats.'),

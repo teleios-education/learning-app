@@ -11,7 +11,8 @@ const resumeLesson = document.querySelector('#resume-lesson');
 document.querySelector('#unit-activities').open = !matchMedia('(max-width: 690px)').matches;
 const ifeRecording = new Audio('./IfeMath.m4a');
 ifeRecording.preload = 'none';
-const progress = createProgress(lessons.map(entry => entry.id));
+const quizLimits = Object.fromEntries(unitQuizzes.map(quiz => [quiz.id, quiz.skills.length]));
+const progress = createProgress(lessons.map(entry => entry.id), quizLimits);
 const openReleasedUnits = true; // Temporary access to the first unfinished activity in each released unit.
 let completed = progress.count();
 
@@ -192,9 +193,15 @@ function canTakeQuiz(quiz) {
   return activities.every(indexes => indexes.length && (openReleasedUnits || indexes.every(isDone)));
 }
 
+function quizBestLabel(id) {
+  const best = progress.bestQuizScore(id);
+  return best === null ? '' : `Best score: ${best}/${quizLimits[id]}`;
+}
+
 function quizOption(quiz) {
   const label = `<span class="unit-id" aria-hidden="true">⭐</span><span><strong>${quiz.title}</strong>
-    <small>${quiz.units.join(' + ')} · ${canTakeQuiz(quiz) ? '8 questions' : 'Finish both units to play'}</small></span>`;
+    <small>${quiz.units.join(' + ')} · ${canTakeQuiz(quiz) ? `${quizLimits[quiz.id]} questions` : 'Finish both units to play'}</small>
+    <small data-quiz-best="${quiz.id}">${quizBestLabel(quiz.id)}</small></span>`;
   return `<li class="quiz-unit-option">${canTakeQuiz(quiz)
     ? `<button class="unit-option" data-quiz="${quiz.id}">${label}</button>`
     : `<div class="unit-option unavailable">${label}</div>`}</li>`;
@@ -210,7 +217,7 @@ function startQuiz(quiz, fromPicker) {
   stopIfe();
   if (sounds) speechSynthesis.cancel();
   if (fromPicker) unitPicker.close();
-  quizRun = { quiz, fromPicker, questions: makeQuizQuestions(quiz), index: 0, selected: null, score: 0 };
+  quizRun = { quiz, fromPicker, questions: makeQuizQuestions(quiz), index: 0, selected: null, score: 0, finished: false };
   window.addEventListener('beforeunload', warnBeforeUnload);
   document.querySelector('#quiz-title').textContent = quiz.title;
   if (!quizDialog.open) quizDialog.showModal();
@@ -218,14 +225,15 @@ function startQuiz(quiz, fromPicker) {
 }
 
 function renderQuiz() {
-  const { questions, index, selected, score } = quizRun;
+  const { quiz, questions, index, selected, score, finished } = quizRun;
   const task = questions[index];
   const leave = document.querySelector('#exit-quiz');
-  leave.textContent = task ? 'Leave quiz' : 'Close';
+  leave.textContent = finished ? 'Close' : 'Leave quiz';
   if (!task) {
     quizContent.innerHTML = `<div class="quiz-results">
       <span aria-hidden="true">⭐</span><h3 id="quiz-step" tabindex="-1">Quiz complete!</h3>
       <p>You got <strong>${score} out of ${questions.length}</strong> correct.</p>
+      <p data-quiz-best="${quiz.id}">${quizBestLabel(quiz.id)}</p>
       <div class="choices"><button class="primary" data-quiz-action="retry">Try a new quiz</button>
         <button class="quiet" data-quiz-action="exit">Back to Maths</button></div>
     </div>`;
@@ -265,7 +273,7 @@ function closeQuiz(returnToActivity = true) {
 }
 
 function requestQuizExit() {
-  if (quizRun.index === quizRun.questions.length) return closeQuiz();
+  if (quizRun.finished) return closeQuiz();
   if (sounds) speechSynthesis.cancel();
   if (!leaveQuizDialog.open) leaveQuizDialog.showModal();
 }
@@ -291,6 +299,11 @@ quizDialog.addEventListener('click', event => {
     quizRun.selected = Number(quizAnswer);
     const task = quizRun.questions[quizRun.index];
     if (task.choices[quizRun.selected] === task.answer) quizRun.score += 1;
+    if (quizRun.index + 1 === quizRun.questions.length) {
+      quizRun.finished = true;
+      window.removeEventListener('beforeunload', warnBeforeUnload);
+      progress.recordQuizScore(quizRun.quiz.id, quizRun.score);
+    }
     return renderQuiz();
   }
   if (quizAction === 'exit') return requestQuizExit();
@@ -301,9 +314,6 @@ quizDialog.addEventListener('click', event => {
   if (quizAction === 'next' && quizRun.selected !== null) {
     quizRun.index += 1;
     quizRun.selected = null;
-    if (quizRun.index === quizRun.questions.length) {
-      window.removeEventListener('beforeunload', warnBeforeUnload);
-    }
     return renderQuiz();
   }
   if (quizAction === 'retry') startQuiz(quizRun.quiz, quizRun.fromPicker);
@@ -1919,6 +1929,9 @@ install.addEventListener('click', async () => {
 
 render();
 progress.wire((saved, reset) => {
+  document.querySelectorAll('[data-quiz-best]').forEach(label => {
+    label.textContent = quizBestLabel(label.dataset.quizBest);
+  });
   const previous = completed;
   completed = saved;
   if (reset || !canOpenLesson(index) || (saved !== previous && stage === 'intro' && index === previous)) {

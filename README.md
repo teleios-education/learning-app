@@ -35,4 +35,4 @@ Open [localhost:4173](http://localhost:4173). For a guest-only preview, leave th
 
 M08 includes o’clock and half-past practice from [England’s Year 1 maths programme](https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study/national-curriculum-in-england-mathematics-programmes-of-study). The pretend shop uses the whole-unit 1 and 2 denominations from the [Central Bank of Nigeria](https://www.cbn.gov.ng/currency/legaltender.html) and [The Royal Mint](https://www.royalmint.com/collect/collector-resources/uk-coin-mintage-figures/).
 
-Every pair of units has an optional eight-question quiz in **All units** and on the final activity’s completion screen. Each attempt draws a new set of questions. An unfinished attempt is discarded when the learner leaves the quiz.
+Every pair of units has an optional ten-question quiz in **All units** and on the final activity’s completion screen. Each attempt draws a new set of questions. An unfinished attempt is discarded when the learner leaves the quiz. The best completed score for each quiz is stored with learning progress.

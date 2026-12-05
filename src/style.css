@@ -361,3 +361,5 @@ button.unit-option:hover { border-color: #398463; background: #e1efda; }
 .quiz-feedback { padding: 8px; border-radius: 9px; background: #edf5e6; }
 .quiz-results { text-align: center; padding-bottom: 5px; }
 .quiz-results > span { display: block; font-size: 3rem; }
+
+[data-quiz-best]:empty { display: none; }
