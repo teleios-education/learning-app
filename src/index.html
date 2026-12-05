@@ -79,6 +79,18 @@
     <div class="guide-head"><h2 id="unit-picker-title">Maths units</h2><form method="dialog"><button class="quiet">Close</button></form></div>
     <ol class="unit-list" id="unit-list"></ol>
   </dialog>
+  <dialog class="quiz-dialog" id="quiz" aria-labelledby="quiz-title">
+    <div class="guide-head"><h2 id="quiz-title"></h2><button class="quiet" type="button" id="exit-quiz" data-quiz-action="exit">Leave quiz</button></div>
+    <div id="quiz-content"></div>
+  </dialog>
+  <dialog id="leave-quiz" aria-labelledby="leave-quiz-title" aria-describedby="leave-quiz-description">
+    <h2 id="leave-quiz-title">Leave this quiz?</h2>
+    <p id="leave-quiz-description">If you leave now, you’ll lose your progress on this quiz and start with new questions next time.</p>
+    <div class="choices">
+      <form method="dialog"><button class="primary" autofocus>Keep playing</button></form>
+      <button class="quiet" type="button" id="discard-quiz">Leave quiz</button>
+    </div>
+  </dialog>
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="guide-head"><h2 id="guide-title">For grown-ups</h2><form method="dialog"><button class="quiet">Close</button></form></div>
     <p>Let your child try each activity first. They can tap <strong>Hear it</strong> or <strong>Hint</strong> whenever they need help.</p>

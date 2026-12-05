@@ -1,5 +1,6 @@
 import { digitStrokes, lessons, shapeTiles, toys, units } from './lessons.js';
 import { createProgress } from './accounts.js';
+import { makeQuizQuestions, unitQuizzes } from './quizzes.js';
 
 const activity = document.querySelector('#activity');
 const trail = document.querySelector('#trail');
@@ -179,6 +180,135 @@ function renderTrail() {
   }).join('');
 }
 
+const quizDialog = document.querySelector('#quiz');
+const quizContent = document.querySelector('#quiz-content');
+const leaveQuizDialog = document.querySelector('#leave-quiz');
+const quizById = new Map(unitQuizzes.map(quiz => [quiz.id, quiz]));
+const quizAfter = new Map(unitQuizzes.map(quiz => [quiz.units.at(-1), quiz]));
+let quizRun = null;
+
+function canTakeQuiz(quiz) {
+  const activities = quiz.units.map(id => lessonIndexesByUnit.get(id));
+  return activities.every(indexes => indexes.length && (openReleasedUnits || indexes.every(isDone)));
+}
+
+function quizOption(quiz) {
+  const label = `<span class="unit-id" aria-hidden="true">⭐</span><span><strong>${quiz.title}</strong>
+    <small>${quiz.units.join(' + ')} · ${canTakeQuiz(quiz) ? '8 questions' : 'Finish both units to play'}</small></span>`;
+  return `<li class="quiz-unit-option">${canTakeQuiz(quiz)
+    ? `<button class="unit-option" data-quiz="${quiz.id}">${label}</button>`
+    : `<div class="unit-option unavailable">${label}</div>`}</li>`;
+}
+
+function warnBeforeUnload(event) {
+  event.preventDefault();
+  event.returnValue = true;
+}
+
+function startQuiz(quiz, fromPicker) {
+  if (!quiz || !canTakeQuiz(quiz)) return;
+  stopIfe();
+  if (sounds) speechSynthesis.cancel();
+  if (fromPicker) unitPicker.close();
+  quizRun = { quiz, fromPicker, questions: makeQuizQuestions(quiz), index: 0, selected: null, score: 0 };
+  window.addEventListener('beforeunload', warnBeforeUnload);
+  document.querySelector('#quiz-title').textContent = quiz.title;
+  if (!quizDialog.open) quizDialog.showModal();
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const { questions, index, selected, score } = quizRun;
+  const task = questions[index];
+  const leave = document.querySelector('#exit-quiz');
+  leave.textContent = task ? 'Leave quiz' : 'Close';
+  if (!task) {
+    quizContent.innerHTML = `<div class="quiz-results">
+      <span aria-hidden="true">⭐</span><h3 id="quiz-step" tabindex="-1">Quiz complete!</h3>
+      <p>You got <strong>${score} out of ${questions.length}</strong> correct.</p>
+      <div class="choices"><button class="primary" data-quiz-action="retry">Try a new quiz</button>
+        <button class="quiet" data-quiz-action="exit">Back to Maths</button></div>
+    </div>`;
+    document.querySelector('#quiz-step').focus();
+    return;
+  }
+  const answered = selected !== null;
+  const correct = answered && task.choices[selected] === task.answer;
+  quizContent.innerHTML = `<p class="quiz-number">Question ${index + 1} of ${questions.length}</p>
+    <h3 id="quiz-step" tabindex="-1">${task.prompt}</h3>
+    ${task.art.length ? `<div class="quiz-art" role="group" aria-label="Pictures for this question">${task.art.map(icon => `<span>${icon}</span>`).join('')}</div>` : ''}
+    <div class="quiz-answers">${task.choices.map((choice, i) => {
+      const result = !answered ? '' : choice === task.answer ? ' quiz-correct' : i === selected ? ' quiz-missed' : '';
+      return `<button class="quiet${result}" data-quiz-answer="${i}" ${answered ? 'disabled' : ''}>${choice}</button>`;
+    }).join('')}</div>
+    ${answered ? `<div id="quiz-feedback" class="quiz-feedback" role="status" tabindex="-1">
+      <strong>${correct ? 'That’s right!' : `The answer is ${task.answer}.`}</strong> ${task.explanation}
+    </div><button class="primary" data-quiz-action="next">${index + 1 === questions.length ? 'See results' : 'Next question'}</button>`
+    : sounds ? '<button class="quiet" data-quiz-action="hear">Hear it</button>' : ''}`;
+  document.querySelector(answered ? '#quiz-feedback' : '#quiz-step').focus();
+}
+
+function closeQuiz(returnToActivity = true) {
+  const { quiz, fromPicker } = quizRun;
+  window.removeEventListener('beforeunload', warnBeforeUnload);
+  if (sounds) speechSynthesis.cancel();
+  if (leaveQuizDialog.open) leaveQuizDialog.close();
+  quizRun = null;
+  quizDialog.close();
+  if (!returnToActivity) return;
+  if (fromPicker) {
+    showUnitPicker();
+    unitList.querySelector(`[data-quiz="${quiz.id}"]`)?.focus();
+  } else {
+    (activity.querySelector('[data-quiz]') ?? document.querySelector('#activity-title'))?.focus();
+  }
+}
+
+function requestQuizExit() {
+  if (quizRun.index === quizRun.questions.length) return closeQuiz();
+  if (sounds) speechSynthesis.cancel();
+  if (!leaveQuizDialog.open) leaveQuizDialog.showModal();
+}
+
+quizDialog.addEventListener('cancel', event => {
+  event.preventDefault();
+  requestQuizExit();
+});
+
+leaveQuizDialog.addEventListener('click', event => {
+  if (event.target.closest('#discard-quiz')) closeQuiz();
+});
+
+window.addEventListener('pagehide', () => {
+  if (quizRun) closeQuiz(false);
+});
+
+quizDialog.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button || !quizRun) return;
+  const { quizAction, quizAnswer } = button.dataset;
+  if (quizAnswer !== undefined && quizRun.selected === null) {
+    quizRun.selected = Number(quizAnswer);
+    const task = quizRun.questions[quizRun.index];
+    if (task.choices[quizRun.selected] === task.answer) quizRun.score += 1;
+    return renderQuiz();
+  }
+  if (quizAction === 'exit') return requestQuizExit();
+  if (quizAction === 'hear') {
+    const task = quizRun.questions[quizRun.index];
+    return speak(`${task.prompt} Your choices are ${task.choices.join(', ')}.`);
+  }
+  if (quizAction === 'next' && quizRun.selected !== null) {
+    quizRun.index += 1;
+    quizRun.selected = null;
+    if (quizRun.index === quizRun.questions.length) {
+      window.removeEventListener('beforeunload', warnBeforeUnload);
+    }
+    return renderQuiz();
+  }
+  if (quizAction === 'retry') startQuiz(quizRun.quiz, quizRun.fromPicker);
+});
+
 function renderUnitPicker() {
   unitList.innerHTML = units.map(unit => {
     const indexes = lessonIndexesByUnit.get(unit.id);
@@ -188,9 +318,10 @@ function renderUnitPicker() {
     const status = !indexes.length ? 'Coming later' : !available ? 'Locked'
       : done === indexes.length ? 'Complete' : `${done} / ${indexes.length} activities done`;
     const label = `<span class="unit-id">${unit.id}</span><span><strong>${unit.title}</strong><small>${status}</small></span>`;
+    const quiz = quizAfter.get(unit.id);
     return `<li>${available
       ? `<button type="button" class="unit-option" data-unit="${unit.id}" ${active ? 'aria-current="true"' : ''}>${label}</button>`
-      : `<div class="unit-option unavailable">${label}</div>`}</li>`;
+      : `<div class="unit-option unavailable">${label}</div>`}</li>${quiz ? quizOption(quiz) : ''}`;
   }).join('');
 }
 
@@ -1270,8 +1401,11 @@ function render(focus, reveal = false) {
     const nextUnit = unitAt(index + 1);
     const nextAvailable = canOpenLesson(index + 1);
     const nextLabel = unitAt(index) !== nextUnit ? `Start ${nextUnit}` : 'Next activity';
+    const quiz = unitAt(index) !== nextUnit ? quizAfter.get(unitAt(index)) : null;
+    const showQuiz = quiz && canTakeQuiz(quiz);
     body = `<div class="hero-art victory" aria-hidden="true"><span>⭐</span><span>🏆</span><span>✨</span></div>
-      <button class="primary" data-action="${nextAvailable ? 'next' : nextUnit ? 'choose-unit' : 'replay'}">${nextAvailable ? nextLabel : nextUnit ? 'Choose a unit' : `Play ${unitAt(index)} again`}</button>`;
+      <div class="choices">${showQuiz ? `<button class="primary" data-quiz="${quiz.id}">Take the quiz</button>` : ''}
+        <button class="${showQuiz ? 'quiet' : 'primary'}" data-action="${nextAvailable ? 'next' : nextUnit ? 'choose-unit' : 'replay'}">${nextAvailable ? nextLabel : nextUnit ? 'Choose a unit' : `Play ${unitAt(index)} again`}</button></div>`;
   } else {
     const board = entry.type === 'sort' ? sortBoard()
       : entry.type === 'match' ? treasureBoard(reveal)
@@ -1533,6 +1667,7 @@ activity.addEventListener('click', event => {
   }
   const button = event.target.closest('button');
   if (!button) return;
+  if (button.dataset.quiz) return startQuiz(quizById.get(button.dataset.quiz), false);
   const { action, toy, basket, count, answer: number, compare, shape } = button.dataset;
   if (toy !== undefined) {
     selected = Number(toy);
@@ -1734,6 +1869,8 @@ function showUnitPicker() {
 document.querySelector('#open-units').addEventListener('click', showUnitPicker);
 
 unitList.addEventListener('click', event => {
+  const quizButton = event.target.closest('[data-quiz]');
+  if (quizButton) return startQuiz(quizById.get(quizButton.dataset.quiz), true);
   const button = event.target.closest('[data-unit]');
   if (!button) return;
   const unitId = button.dataset.unit;
