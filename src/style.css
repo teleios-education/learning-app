@@ -98,6 +98,19 @@ h1 { margin: 0 0 9px; font-size: clamp(2rem, 5vw, 3.55rem); letter-spacing: -.05
 .next-slot { border: 2px dashed #347353; font-weight: 850; }
 .next-slot:hover { background: #d3ebd7; }
 .frame-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.sum-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sum-group { width: min(100%, 440px); justify-self: center; padding: 8px; border: 1px solid #cba86e; border-radius: 14px; background: #fff1c9; }
+.sum-objects { display: flex; justify-content: center; flex-wrap: wrap; align-items: center; min-height: 34px; gap: 4px; font-size: clamp(1.25rem, 5vw, 2rem); }
+.sum-objects > small { font-size: .9rem; }
+.sum-frames { display: grid; justify-items: center; gap: 8px; }
+.sum-frame { width: min(100%, 340px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 5px; border: 2px solid #7b9b7e; border-radius: 12px; background: #e2eddb; }
+.sum-frame > span { display: grid; place-items: center; aspect-ratio: 1.2; min-width: 0; border: 1px solid #b1c7af; border-radius: 6px; background: #fffdf6; font-size: clamp(1rem, 5vw, 2rem); }
+.sum-frame > .base-counter { background: #fff1c9; }
+.sum-frame > .added-counter { background: #ccedeb; border-color: #347b76; }
+.snack-plate { width: min(100%, 375px); justify-self: center; padding: 8px 10px 12px; border: 5px double #8da9ad; border-radius: 28px; background: #f9feff; }
+.sum-equation { margin: 0; font-size: clamp(1.5rem, 6vw, 2.25rem); font-weight: 850; }
+.rocket-path { padding-top: 30px; background: #dce5fa; }
+.rocket-path .path-stone { width: clamp(29px, 9vw, 58px); height: 40px; }
 .teen-bus { justify-self: center; width: min(100%, 520px); padding: 10px 9px; border: 2px solid #bd782d; border-radius: 22px 22px 12px 12px; background: #ffe2a1; }
 .bus-title, .bus-tally { margin: 0 0 7px; font-weight: 750; }
 .bus-title strong, .bus-tally strong { font-size: 1.4rem; }

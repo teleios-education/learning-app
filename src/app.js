@@ -28,6 +28,7 @@ let roundDone = false;
 let chestOpened = false;
 let placedCount = 0;
 let towerCount = 0;
+let storyPlusChosen = false;
 let traceReady = false;
 
 const phases = { intro: 'Meet it', guided: 'Practise together', check: 'Your turn', complete: 'Well done!' };
@@ -131,6 +132,7 @@ function initRound() {
   chestOpened = false;
   placedCount = task().start ?? 0;
   towerCount = 0;
+  storyPlusChosen = false;
   traceReady = false;
   message = '';
 }
@@ -204,6 +206,7 @@ function prompt() {
     ? `Tap each group and count in ${task().step}s.` : 'How many are there altogether?';
   if (lesson().type === 'place-value') return `Build ${task().count}. Add towers of ten and houses worth one.`;
   if (lesson().type === 'patterns') return 'Which shape belongs in the pattern?';
+  if (lesson().type.startsWith('add-')) return additionPrompt();
   if (lesson().type === 'trace') return traceReady
     ? task().count === 5
       ? 'Start at the green dot. Go down and around, then draw the top dash.'
@@ -241,6 +244,113 @@ function choices(numbers = [1, 2, 3, 4, 5]) {
   return `<div class="choices" aria-label="Choose a number">${numbers.map(n =>
     `<button class="number" id="answer-${n}" data-answer="${n}" ${roundDone ? 'disabled' : ''}>${n}</button>`
   ).join('')}</div>`;
+}
+
+function addends() {
+  const type = lesson().type;
+  if (type === 'add-story') return [task().left, task().right];
+  if (type === 'add-bond') {
+    const [target, known] = task();
+    return [known, target - known];
+  }
+  if (type === 'add-rocket') return [...task()].sort((a, b) => b - a);
+  return task();
+}
+
+function additionPrompt() {
+  const type = lesson().type;
+  const [first, extra] = addends();
+  if (type === 'add-story') return task().story;
+  if (type === 'add-bond') return placedCount < extra
+    ? `Make ${first + extra}. Tap to add berries until the tray is full.`
+    : 'How many berries did you add?';
+  if (placedCount === extra) return type === 'add-rocket'
+    ? 'Where did the rocket land?' : 'How many are there altogether?';
+  if (type === 'add-parade') return 'Bring the two animal groups together.';
+  if (type === 'add-rocket') return `Start at ${first}. Make ${extra} forward jumps, one at a time.`;
+  if (type === 'add-treasure') return `Start with ${first}. Add the ${extra} extra gems. Fill the first frame before the second.`;
+  return `Start with ${first}. Put ${extra} more ${extra === 1 ? 'apple' : 'apples'} on the plate.`;
+}
+
+function sumChoices(answer) {
+  const numbers = answer === 20 ? [18, 19, 20] : [answer - 1, answer, answer + 1];
+  const offset = (round + (stage === 'check' ? 1 : 0) + (alternate ? 1 : 0)) % numbers.length;
+  return choices([...numbers.slice(offset), ...numbers.slice(0, offset)]);
+}
+
+function sumFrame(size, first, extra, icon) {
+  return `<div class="sum-frame" role="group" aria-label="${first} to start, ${extra} added">
+    ${Array.from({ length: size }, (_, i) => {
+      const style = i < first ? 'base-counter' : i < first + extra ? 'added-counter' : '';
+      return `<span class="${style}" aria-hidden="true">${style ? icon : ''}</span>`;
+    }).join('')}
+  </div>`;
+}
+
+function sumPockets(first, extra, filled, icon) {
+  return sumFrame(10, Math.min(first, 10), Math.max(0, Math.min(filled, 10 - first)), icon)
+    + (first + extra > 10 ? sumFrame(10, Math.max(0, first - 10), Math.max(0, filled - Math.max(0, 10 - first)), icon) : '');
+}
+
+function sumGroup(icon, count, label) {
+  return `<div class="sum-group" role="group" aria-label="${label}: ${count}">
+    <strong>${label}</strong>
+    <div class="sum-objects" aria-hidden="true">${count ? `<span>${icon}</span>`.repeat(count) : '<small>None left</small>'}</div>
+  </div>`;
+}
+
+function rocketTrack(first, extra) {
+  const landed = first + placedCount;
+  return `<div class="number-path rocket-path"><ol class="path-stones" aria-label="Rocket number line">
+    ${Array.from({ length: Math.min(10, first + extra + 1) - first + 1 }, (_, i) => {
+      const number = first + i;
+      return `<li class="path-stone ${number === landed ? 'landed' : ''}">
+        ${number === landed ? '<span class="path-friend" aria-hidden="true">🚀</span>' : ''}${number}</li>`;
+    }).join('')}
+  </ol></div>`;
+}
+
+function additionBoard() {
+  const type = lesson().type;
+  const [first, extra] = addends();
+  const total = first + extra;
+  const ready = type === 'add-story' ? storyPlusChosen : placedCount === extra;
+  const [left, right] = type === 'add-rocket' ? task() : [first, extra];
+  let board;
+  let stepLabel;
+  if (type === 'add-parade') {
+    board = ready
+      ? `<div class="sum-group"><strong>Animal parade</strong><div class="sum-objects" aria-label="${first} chicks and ${extra} frogs">
+          ${'<span>🐥</span>'.repeat(first)}${'<span>🐸</span>'.repeat(extra)}</div></div>`
+      : `<div class="sum-pair">${sumGroup('🐥', first, 'Chicks')}${sumGroup('🐸', extra, 'Frogs')}</div>`;
+    stepLabel = 'Join the parade';
+  } else if (type === 'add-snack' || type === 'add-treasure') {
+    const snack = type === 'add-snack';
+    const icon = snack ? '🍎' : '💎';
+    board = `${sumGroup(icon, extra - placedCount, snack ? 'Apples to add' : 'Extra gems')}
+      <div class="sum-frames ${snack ? 'snack-plate' : ''}">${snack ? '<strong>Snack plate</strong>' : ''}${sumPockets(first, extra, placedCount, icon)}</div>`;
+    stepLabel = snack ? 'Put one apple on' : 'Move one gem';
+  } else if (type === 'add-bond') {
+    board = `<p class="frame-target"><span aria-hidden="true">👾</span> Make <strong>${total}</strong></p>
+      <div class="sum-frames">${sumFrame(total, first, placedCount, '🫐')}</div>`;
+    stepLabel = 'Add one berry';
+  } else if (type === 'add-rocket') {
+    board = rocketTrack(first, extra);
+    stepLabel = 'Jump forward one';
+  } else {
+    board = stage === 'guided' || ready ? `<div class="sum-frames">${sumPockets(first, extra, extra, task().icon || '🧸')}</div>` : '';
+    if (!ready) return board + `<p class="sum-equation">${left} ? ${right} = ?</p>
+      <div class="choices" aria-label="Choose a sign">
+        <button class="number" id="story-plus" data-action="story-plus" aria-label="Plus">+</button>
+        <button class="number" id="story-minus" data-action="story-minus" aria-label="Minus">−</button>
+      </div>`;
+  }
+  const sentence = type === 'add-bond'
+    ? `${first} + ${roundDone ? extra : '?'} = ${total}`
+    : `${left} + ${right} = ${roundDone ? total : '?'}`;
+  return board + `<p class="sum-equation">${sentence}</p>`
+    + (roundDone ? '' : ready ? sumChoices(type === 'add-bond' ? extra : total)
+      : `<div class="frame-actions"><button class="quiet" id="step-addition" data-action="step-addition">${stepLabel}</button></div>`);
 }
 
 function emptyNest() {
@@ -590,6 +700,7 @@ function render(focus, reveal = false) {
       : entry.type === 'count-by' ? countByGroups()
       : entry.type === 'place-value' ? cityBoard()
       : entry.type === 'patterns' ? patternBridge()
+      : entry.type.startsWith('add-') ? additionBoard()
       : entry.type === 'compare' ? compareTrays()
       : entry.type === 'trace' ? numeralBoard()
       : counters(task().toy, task().count) + choices();
@@ -663,6 +774,14 @@ function countItem(i) {
 function answer(n) {
   const type = lesson().type;
   if (roundDone || (type === 'match' && !chestOpened)) return;
+  if (type.startsWith('add-')) {
+    const [first, extra] = addends();
+    if (type === 'add-story' ? !storyPlusChosen : placedCount !== extra) return;
+    const expected = type === 'add-bond' ? extra : first + extra;
+    if (n !== expected) return error(type === 'add-bond' ? 'Count only the berries you added.' : 'Count the starting group and all the extras.', `answer-${n}`);
+    const [left, right] = type === 'add-rocket' ? task() : [first, extra];
+    return finishRound(`Yes! ${left} plus ${right} equals ${first + extra}.`);
+  }
   if (task().path) {
     const reminder = type === 'patterns' ? 'Look at the gap between each pair of numbers. How big is each jump?'
       : 'Try counting along the stones, one step at a time.';
@@ -836,6 +955,17 @@ activity.addEventListener('click', event => {
   if (action === 'ife') return playIfe(button);
   if (action === 'hear') return speak(spokenPrompt());
   if (action === 'remove-egg') return moveEgg();
+  if (action === 'story-minus') return error('More toys joined. Which sign tells us to add?', 'story-plus');
+  if (action === 'story-plus') {
+    storyPlusChosen = true;
+    return report('Plus tells us to put the groups together. Choose the total.', 'instruction');
+  }
+  if (action === 'step-addition') {
+    const [first, extra] = addends();
+    placedCount = lesson().type === 'add-parade' ? extra : Math.min(extra, placedCount + 1);
+    const tally = stage === 'guided' && lesson().type !== 'add-bond' ? `${first + placedCount} so far.` : '';
+    return report(tally, placedCount === extra ? 'instruction' : 'step-addition');
+  }
   if (action === 'count-group') {
     placedCount += 1;
     return report(stage === 'guided' ? `${placedCount * task().step} so far.` : '',
@@ -895,6 +1025,13 @@ activity.addEventListener('click', event => {
     return openLesson(action === 'next' ? index + 1 : lessonIndexesByUnit.get(unitAt(index))[0]);
   }
   if (action === 'hint') {
+    if (lesson().type.startsWith('add-')) {
+      const type = lesson().type;
+      const [first] = addends();
+      if (type === 'add-bond') return error('Count the empty spaces first. They show how many berries are missing.', 'hint');
+      if (type === 'add-story' && !storyPlusChosen) return error('Use plus when groups join or more toys arrive.', 'hint');
+      return error(`Start at ${first}. Count on one time for each extra item or jump.`, 'hint');
+    }
     if (lesson().type === 'number-neighbour') return error('One more is one step right. One less is one step left.', 'hint');
     if (lesson().type === 'number-hops') return error('Look at the first two stones. Are the numbers going up or down?', 'hint');
     if (lesson().type === 'count-by') return error(`Say only one number for each group. Start with ${task().step}, then ${task().step * 2}.`, 'hint');
