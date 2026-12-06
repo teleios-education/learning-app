@@ -437,4 +437,4 @@ button.unit-option:hover { border-color: #398463; background: #e1efda; }
 .loose-sticks { gap: 9px; }
 .bundle-digits { display: flex; justify-content: center; flex-wrap: wrap; gap: 3px; }
 .bundle-digits button { min-width: 44px; min-height: 44px; padding: 2px; }
-.bundle-digits button[aria-pressed="true"] { border-color: #26734e; background: #d7edcf; }
+.bundle-digits button[aria-pressed="true"] { border-color: #4163a0; background: #e4ecfc; }

@@ -164,13 +164,36 @@ try {
   await page.locator('[data-action="next"]').click();
   assert.equal(await page.locator('#activity-title').textContent(), 'Bundle of Ten');
   await play();
-  for (const count of [10, 11, 10, 12]) {
+  for (const [round, count] of [10, 11, 10, 12, 12, 10].entries()) {
     await page.locator('#bundle-sticks').click();
-    for (let i = 10; i < count; i++) await page.locator('#add-stick').click();
+    assert.equal(await page.locator('.bundle-digits').count(), 0);
+    for (let i = 10; i < count + Number(round === 1); i++) await page.locator('#add-stick').click();
+    await page.locator('#check-sticks').click();
+    if (round === 1) {
+      assert.match(await page.locator('.feedback').textContent(), /The sticks show 12.*make 11/);
+      assert.equal(await page.locator('.bundle-digits').count(), 0);
+      await page.locator('#undo-stick').click();
+      await page.locator('#check-sticks').click();
+      await page.locator('#tens-0').click();
+      await page.locator('#ones-0').click();
+      await page.locator('#check-bundle').click();
+      assert.match(await page.locator('.feedback').textContent(), /You chose 0 tens/);
+      assert.equal(await page.locator('#continue').count(), 0);
+    }
     await page.locator('#tens-1').click();
+    if (round === 1 || round === 3) {
+      await page.locator('#ones-0').click();
+      await page.locator('#check-bundle').click();
+      assert.match(await page.locator('.feedback').textContent(), /You chose 0 ones/);
+      assert.equal(await page.locator('#continue').count(), 0);
+    }
     await page.locator(`#ones-${count - 10}`).click();
     await page.locator('#check-bundle').click();
     await next();
+    if (round === 3) {
+      assert.match(await page.locator('.feedback').textContent(), /Try this set by yourself to finish/);
+      assert.equal(await page.locator('#unit-progress').textContent(), '5 / 6 done');
+    }
   }
   assert.equal(await page.locator('#unit-progress').textContent(), '6 / 6 done');
   assert.equal(await page.locator('.card.complete [data-action="next"]').textContent(), 'Start M03');
