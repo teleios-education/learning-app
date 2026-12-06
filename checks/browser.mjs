@@ -66,7 +66,7 @@ try {
 
   await page.getByRole('button', { name: 'All units' }).click();
   assert.equal(await page.locator('#unit-list > li').count(), 16);
-  assert.equal(await page.locator('#unit-list button[data-unit]').count(), 10);
+  assert.equal(await page.locator('#unit-list button[data-unit]').count(), 12);
   assert.match(await page.locator('#unit-list > li').last().textContent(), /M16.*Coming later/);
   assert.equal(await page.locator('[data-quiz], #quiz').count(), 0);
   await page.locator('#unit-picker').getByRole('button', { name: 'Close' }).click();
@@ -622,13 +622,97 @@ try {
     }
   }
   assert.equal(await page.locator('#unit-progress').textContent(), '4 / 4 done');
-  assert.match(await page.locator('#instruction').textContent(), /Coming later: Nigerian money and kobo/);
-  await page.getByRole('button', { name: 'Choose a unit' }).click();
-  assert.match(await page.locator('#unit-list > li').nth(10).textContent(), /M11.*Coming later/);
-  await page.reload();
+  assert.match(await page.locator('#instruction').textContent(), /Next up: Nigerian money and kobo/);
+  const choosePrinted = async value => {
+    await page.locator('[data-answer]').filter({ has: page.getByText(value, { exact: true }) }).click();
+  };
+  await startNext('Kobo Coin Detective');
+  for (const { kind, value, paper, outline } of roundsFor('M11-L065')) {
+    if (kind === 'trace') {
+      if (paper === 'brown') {
+        const pad = page.locator('#coin-outline-pad');
+        await pad.scrollIntoViewIfNeeded();
+        const box = await pad.boundingBox();
+        await page.mouse.move(box.x + 130, box.y + 60);
+        await page.mouse.down();
+        for (let i = 1; i <= 32; i++) {
+          const angle = 2 * Math.PI * i / 32;
+          await page.mouse.move(box.x + 90 + 40 * Math.cos(angle), box.y + 60 + 40 * Math.sin(angle));
+        }
+        await page.mouse.up();
+      } else {
+        await page.locator('#paper-coin-trace').click();
+        await page.locator('#paper-traced').click();
+      }
+      await choose(outline);
+    } else if (kind === 'unit') await choose(value.startsWith('₦') ? 1 : 0);
+    else if (kind === 'pair') await choosePrinted(value);
+    else await page.getByRole('button', { name: value, exact: true }).click();
+    await next();
+  }
+  const payAmount = async (price, values) => {
+    for (const value of values) {
+      for (; price >= value; price -= value) await page.locator(`#add-money-${value}`).click();
+    }
+    await page.locator('#check-payment').click();
+  };
+  await startNext('The Kobo Till');
+  for (const { price } of roundsFor('M11-L066')) {
+    assert.match(await page.locator('.money-price').textContent(), /5k is an old denomination/);
+    await payAmount(price, [10, 5, 1]);
+    await choose(price);
+    await next();
+  }
+  await startNext('Little Change Counter');
+  for (const { price, paid } of roundsFor('M11-L067')) {
+    for (let value = price; value < paid; value++) await page.locator('#step-kobo').click();
+    await choose(paid - price);
+    await page.locator('#verify-kobo-0').click();
+    await next();
+  }
+  await startNext('Split the Kobo Pot');
+  for (const { total, parts } of roundsFor('M11-L068')) {
+    const each = total / parts;
+    for (let dealt = 0; dealt < each;) {
+      const step = each - dealt >= 5 ? 5 : 1;
+      await page.locator(`#deal-kobo-${step}`).click();
+      dealt += step;
+    }
+    await choose(each);
+    await page.locator('#verify-kobo-0').click();
+    await next();
+  }
   assert.equal(await page.locator('#unit-progress').textContent(), '4 / 4 done');
+
+  await startNext('Pounds and Pence Match');
+  for (const { kind, value } of roundsFor('M12-L069')) {
+    if (kind === 'unit') await choose(value.startsWith('£') ? 1 : 0);
+    else await page.getByRole('button', { name: value, exact: true }).click();
+    await next();
+  }
+  await startNext('Note Detective');
+  for (const { kind, value } of roundsFor('M12-L070')) {
+    if (kind === 'note-price') await choosePrinted(value);
+    else await page.getByRole('button', { name: value, exact: true }).click();
+    await next();
+  }
+  await startNext('Two Pretend Shops');
+  await page.locator('#wallet-ng').click();
+  assert.match(await page.locator('.feedback').textContent(), /The price tag uses British pounds/);
+  assert.equal(await page.locator('[data-add-money]').count(), 0);
+  for (const { kind, price, code } of roundsFor('M12-L071')) {
+    await page.locator(`#wallet-${code}`).click();
+    if (kind === 'shop') await payAmount(price, [2, 1]);
+    await next();
+  }
+  assert.equal(await page.locator('#unit-progress').textContent(), '3 / 3 done');
+  assert.match(await page.locator('#instruction').textContent(), /Coming later: Flat and solid shapes/);
+  await page.getByRole('button', { name: 'Choose a unit' }).click();
+  assert.match(await page.locator('#unit-list > li').nth(12).textContent(), /M13.*Coming later/);
+  await page.reload();
+  assert.equal(await page.locator('#unit-progress').textContent(), '3 / 3 done');
   assert.deepEqual(errors, []);
-  console.log('Passed mobile checks for the unit trail, M01–M10 activities and saved progress.');
+  console.log('Passed mobile checks for the unit trail, M01–M12 activities and saved progress.');
 } finally {
   await browser?.close();
   preview?.server.close();

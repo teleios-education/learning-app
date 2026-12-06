@@ -414,6 +414,36 @@ button.unit-option:hover { border-color: #398463; background: #e1efda; }
 .time-card .path-stone { width: auto; min-width: 52px; padding-inline: 3px; }
 .time-reading { margin: 0; font-size: 1.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .time-reading small { font-size: 1rem; }
+.money-model-preview { display: flex; justify-content: center; padding: 8px; }
+.money-model-choices { align-items: stretch; }
+.money-model-choices > .quiet { display: grid; place-items: center; }
+.currency-coin { --coin-fill: #dce1df; --coin-ring: #77868b; display: inline-grid; place-content: center; place-items: center; gap: 1px; min-width: 61px; width: clamp(61px, 16vw, 88px); aspect-ratio: 1; background: var(--coin-fill); border: 4px solid var(--coin-ring); border-radius: 50%; color: #23332f; transform: rotate(var(--coin-angle, 0deg)); line-height: 1.05; }
+.currency-coin > strong { font-size: clamp(1.05rem, 4vw, 1.45rem); }
+.currency-coin > small { font-size: .64rem; }
+.currency-coin.copper { --coin-fill: #f3c7a6; --coin-ring: #a46342; }
+.currency-coin.naira-one { --coin-fill: #fbe2a5; --coin-ring: #88979c; }
+.currency-coin.naira-two { --coin-fill: #e2e8e7; --coin-ring: #ad6d43; }
+.currency-coin.sterling-one, .currency-coin.sterling-two { --coin-fill: #e2e8e7; --coin-ring: #ab8037; }
+.currency-coin.seven-sided { border: 0; border-radius: 16%; background: #dce1df; clip-path: polygon(50% 0, 89% 19%, 100% 57%, 76% 93%, 24% 93%, 0 57%, 11% 19%); }
+.currency-coin.twelve-sided { border: 0; border-radius: 14%; background: radial-gradient(circle, #e2e8e7 0 54%, #c99741 55%); clip-path: polygon(37% 0, 63% 0, 87% 13%, 100% 37%, 100% 63%, 87% 87%, 63% 100%, 37% 100%, 13% 87%, 0 63%, 0 37%, 13% 13%); }
+.currency-coin.kobo-token { --coin-fill: #fff0c8; --coin-ring: #9c753d; border-style: dotted; }
+.currency-note { display: inline-grid; gap: 2px; padding: 7px; min-width: 95px; border: 2px dashed #41646d; border-radius: 8px; background: #e1eef4; color: #203d45; transform: rotate(var(--coin-angle, 0deg)); }
+.currency-note > strong { font-size: 1.55rem; }
+.currency-note > span, .currency-note > small { font-size: .75rem; }
+.coin-paper { display: grid; gap: 4px; justify-items: center; width: min(100%, 265px); margin-inline: auto; padding: 10px 6px; border: 1px solid #a48a61; border-radius: 12px; }
+.coin-paper-brown { background: #edcc9c; }
+.coin-paper-white { background: #fff; }
+#coin-outline-pad { display: block; width: 180px; height: 120px; touch-action: none; cursor: crosshair; }
+.paper-model { display: block; width: var(--model-size); aspect-ratio: 1; border-radius: 50%; border: 3px solid #856a42; background: #eee1bd; }
+.money-price { display: grid; justify-self: center; gap: 3px; width: min(100%, 355px); padding: 8px; background: #fff1ca; border: 1px solid #a98955; border-radius: 11px; }
+.money-price > small { color: #524434; }
+.kobo-track .path-stone { width: auto; min-width: 36px; padding-inline: 3px; }
+.kobo-track [aria-current="location"] { border-color: #42669f; background: #e4ecfc; }
+.kobo-track .crossed-kobo { background: #daf0d4; }
+.kobo-pots { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px; }
+.kobo-pot { min-width: 0; padding: 6px; border: 2px solid #977144; border-radius: 9px 9px 22px 22px; background: #ffe8bc; }
+.kobo-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 4px; }
+.kobo-chip { min-width: 27px; padding: 2px; background: #fffdf6; border: 1px solid #a88958; border-radius: 10px; }
 .clock-centre { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: 10px; height: 10px; background: #173c32; border-radius: 50%; }
 .market-currencies .quiet[aria-pressed="true"] { border-color: #347353; background: #d7edcf; }
 .market-product, .safari-object { display: grid; gap: 4px; justify-items: center; }

@@ -1,6 +1,6 @@
 # Learning App
 
-The first course is **Number Explorers · Grade 1 Maths**. The 16-unit trail follows the blended curriculum workbook. M01–M10 are playable, and M11–M16 are marked Coming later. The course supports learning at home with optional grown-up accounts. GitHub holds the source, Vercel serves the app, and Supabase Auth and Postgres handle accounts and progress.
+The first course is **Number Explorers · Grade 1 Maths**. The 16-unit trail follows the blended curriculum workbook. M01–M12 are playable, and M13–M16 are marked Coming later. The course supports learning at home with optional grown-up accounts. GitHub holds the source, Vercel serves the app, and Supabase Auth and Postgres handle accounts and progress.
 
 ## Set up the first deployment
 
@@ -43,3 +43,5 @@ For a new lesson, add the content to the unit file, reuse a registered activity 
 Open a pull request with the content change or feature change and its tests. For changes that affect gameplay, describe the learner flow and include a mobile preview when it helps the reviewer.
 
 M08 includes o’clock and half-past practice from [England’s Year 1 maths programme](https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study/national-curriculum-in-england-mathematics-programmes-of-study). The pretend shop uses the whole-unit 1 and 2 denominations from the [Central Bank of Nigeria](https://www.cbn.gov.ng/currency/legaltender.html) and [The Royal Mint](https://www.royalmint.com/collect/collector-resources/uk-coin-mintage-figures/).
+
+M11 uses marked Nigerian coin models and historical kobo practice tokens. The CBN documents the historical 5k denomination in its [1973 currency issue](https://www.cbn.gov.ng/Currency/OldNotes/1973.html). M12 uses British coin models and plain teaching cards based on [Bank of England note denominations](https://www.bankofengland.co.uk/banknotes/current-banknotes).

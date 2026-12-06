@@ -9,6 +9,9 @@ import { createMeasureRoom } from './measure-room.js';
 import { createMeasureLab } from './measure-lab.js';
 import { createCalendarTrail, createDurationLab } from './time-lab.js';
 import { createClockWorkshop } from './clock-workshop.js';
+import { createKoboChange, createKoboShares } from './kobo-maths.js';
+import { createMoneyPayment } from './money-payment.js';
+import { createMoneyRecognition } from './money-recognition.js';
 import { createOperations } from './operations.js';
 import { createEquationWorkshop } from './equation-workshop.js';
 import { createMarketTotals, createShopCheck, createSnackTrays } from './stock-activities.js';
@@ -52,6 +55,10 @@ const activityFamilies = [
   { types: ['calendar-trail'], create: createCalendarTrail },
   { types: ['duration-lab'], create: createDurationLab },
   { types: ['clock-workshop'], create: createClockWorkshop },
+  { types: ['money-recognition'], create: createMoneyRecognition },
+  { types: ['money-payment'], create: createMoneyPayment },
+  { types: ['kobo-change'], create: createKoboChange },
+  { types: ['kobo-shares'], create: createKoboShares },
 ];
 
 export const activityTypes = new Set(activityFamilies.flatMap(family => family.types));
