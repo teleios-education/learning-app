@@ -1,0 +1,63 @@
+export const m03 = [
+  {
+    id: 'M03-L008', title: 'Ten and Some', short: 'Make 11–15', art: ['🚌', '🧒', '10'],
+    intro: 'Ten children are on the bus. Help the rest find a seat.',
+    model: 'Start at ten, then count on for each new passenger. Ten and three more make thirteen.',
+    type: 'teen-bus',
+    guided: [11, 13].map(count => ({ count })),
+    check: [12, 14, 15].map(count => ({ count })),
+    retry: [15, 11, 14, 13].map(count => ({ count })),
+  },
+  {
+    id: 'M03-L009', title: 'Teen Number Trail', short: 'Find 16–20', art: ['🐸', '🌿', '🔢'],
+    intro: 'Help the frog cross the pond by finding the missing stepping stone.',
+    model: 'Say the numbers from sixteen to twenty. Which number belongs in the empty space?',
+    type: 'number-path',
+    guided: [
+      { path: [16, 17, null, 19, 20], count: 18, options: [17, 18, 19] },
+      { path: [16, null, 18, 19, 20], count: 17, options: [18, 16, 17] },
+    ],
+    check: [
+      { path: [null, 17, 18, 19, 20], count: 16, options: [17, 15, 16] },
+      { path: [16, null, 18, 19, 20], count: 17, options: [16, 17, 18] },
+      { path: [16, 17, null, 19, 20], count: 18, options: [18, 19, 17] },
+      { path: [16, 17, 18, null, 20], count: 19, options: [20, 18, 19] },
+      { path: [16, 17, 18, 19, null], count: 20, options: [19, 20, 18] },
+    ],
+    retry: [
+      { path: [16, 17, 18, 19, null], count: 20, options: [19, 18, 20] },
+      { path: [16, 17, null, 19, 20], count: 18, options: [17, 18, 20] },
+      { path: [16, 17, 18, null, 20], count: 19, options: [19, 20, 18] },
+      { path: [16, null, 18, 19, 20], count: 17, options: [18, 16, 17] },
+      { path: [null, 17, 18, 19, 20], count: 16, options: [16, 18, 17] },
+    ],
+  },
+  {
+    id: 'M03-L010', title: 'More, Fewer or Equal?', short: 'Compare groups', art: ['🟠', '⭐', '🔵'],
+    intro: 'Two trays of stars are ready to compare. Which tray has more? Which has fewer?',
+    model: 'Match stars in the same spots. Extra stars show which tray has more. If every star has a partner, the groups are equal.',
+    type: 'compare',
+    guided: [{ top: 8, bottom: 11, question: 'more' }, { top: 12, bottom: 12, question: 'more' }],
+    check: [{ top: 16, bottom: 12, question: 'fewer' }, { top: 13, bottom: 18, question: 'more' }, { top: 19, bottom: 19, question: 'fewer' }],
+    retry: [{ top: 11, bottom: 15, question: 'fewer' }, { top: 20, bottom: 16, question: 'more' }, { top: 17, bottom: 17, question: 'more' }],
+  },
+  {
+    id: 'M03-L011', title: 'Number Line Adventure', short: 'Order to 20', art: ['🐇', '🥕', '🗺️'],
+    intro: 'Put the stepping stones in order to lead the rabbit to a carrot.',
+    model: 'Choose the smallest number first, then the next smallest. Numbers grow as you move along the line.',
+    type: 'number-order',
+    guided: [{ options: [12, 8, 10] }, { path: [12, null, 14], count: 13, options: [11, 13, 15] }],
+    check: [
+      { options: [18, 12, 6, 20] },
+      { path: [17, null, 19], count: 18, options: [20, 18, 16] },
+      { options: [14, 2, 19, 10] },
+      { path: [18, null, 20], count: 19, options: [19, 17, 20] },
+    ],
+    retry: [
+      { options: [20, 8, 16, 11] },
+      { path: [10, null, 12], count: 11, options: [13, 9, 11] },
+      { options: [18, 4, 17, 9] },
+      { path: [16, null, 18], count: 17, options: [19, 17, 15] },
+    ],
+  },
+];

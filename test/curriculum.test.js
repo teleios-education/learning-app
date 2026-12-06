@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { lessons, units } from '../src/lessons.js';
-import { unitQuizzes } from '../src/quizzes.js';
+import { gradeOneMaths, lessons } from '../src/curriculum/grade-1-maths/index.js';
+import { validateCourse } from '../src/curriculum/validate.js';
+import { activityTypes } from '../src/features/lesson/activities/index.js';
+
+const { units, quizzes: unitQuizzes } = gradeOneMaths;
 
 test('Maths lessons have unique IDs, follow unit order and include all activity stages', () => {
   const ids = new Set();
@@ -32,4 +35,15 @@ test('every released pair of units has one quiz in trail order', () => {
     assert.equal(quiz.units.length, 2);
     assert.equal(quiz.id, quiz.units.join('-'));
   }
+});
+
+test('the build validator rejects unknown activities, duplicate IDs and broken quiz references', () => {
+  assert.doesNotThrow(() => validateCourse(gradeOneMaths, activityTypes));
+  const unknown = { ...lessons[0], type: 'not-registered' };
+  const courseWith = first => ({ ...gradeOneMaths, lessons: [first, ...lessons.slice(1)] });
+  assert.throws(() => validateCourse(courseWith(unknown), activityTypes), /unknown activity type/);
+  assert.throws(() => validateCourse(courseWith(lessons[1]), activityTypes), /duplicate lesson/);
+  const brokenQuiz = { ...unitQuizzes[0], units: ['M01', 'M08'] };
+  const invalidCourse = { ...gradeOneMaths, quizzes: [brokenQuiz, ...unitQuizzes.slice(1)] };
+  assert.throws(() => validateCourse(invalidCourse, activityTypes), /released pair/);
 });

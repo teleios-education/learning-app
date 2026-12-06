@@ -1,0 +1,33 @@
+export const m01 = [
+  {
+    id: 'M01-L001', title: 'The Great Toy Sort', short: 'Sort toys', art: ['🧸', '🚗', '🧺'],
+    narration: 'Let’s tidy up together. Find a bear, and drag it into the basket with a bear on it. If you like, you can tap the bear, then tap its basket.',
+    intro: 'Let’s tidy up the toy shelf. Can you put matching toys together?',
+    model: 'Drag a bear into the basket with a bear on it. You can also tap the bear, then tap its basket.',
+    type: 'sort',
+    guided: [['bear', 'car', 'bear']],
+    check: [['car', 'bear', 'car', 'bear', 'car']],
+    retry: [['bear', 'car', 'bear', 'car', 'bear']],
+  },
+  {
+    id: 'M01-L002', title: 'Count the Picnic', short: 'Count snacks', art: ['🍎', '🍌', '🧺'],
+    narration: 'Teddy’s ready for a picnic! Let’s pack some snacks. Touch one snack at a time, and count out loud. The last number you say tells you how many there are.',
+    intro: 'Pack a picnic for Teddy. Touch each snack once to find out how many there are.',
+    model: 'Tap each snack once. Say a number every time you tap. The last number tells you how many snacks there are.',
+    type: 'count',
+    guided: [{ toy: 'apple', count: 2 }],
+    check: [{ toy: 'banana', count: 4 }, { toy: 'apple', count: 5 }],
+    retry: [{ toy: 'apple', count: 3 }, { toy: 'banana', count: 5 }],
+  },
+  {
+    id: 'M01-L003', title: 'Number Detective 1–5', short: 'Match numbers', art: ['🐚', '⭐', '🔎'],
+    narration: 'Ready to hunt for treasure? Count the treasures inside. If you see two stars, choose the number two. Now it’s your turn!',
+    recording: true,
+    intro: 'Open a treasure chest. Pick the number that tells how many treasures are inside.',
+    model: 'One star matches the number 1. Two stars match the number 2. Try counting the treasures, then pick the matching number.',
+    type: 'match',
+    guided: [{ toy: 'star', count: 2 }],
+    check: [{ toy: 'shell', count: 4 }, { toy: 'star', count: 1 }, { toy: 'kite', count: 5 }, { toy: 'shell', count: 2 }, { toy: 'star', count: 3 }],
+    retry: [{ toy: 'star', count: 3 }, { toy: 'kite', count: 1 }, { toy: 'shell', count: 4 }, { toy: 'star', count: 5 }, { toy: 'kite', count: 2 }],
+  },
+];

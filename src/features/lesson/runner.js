@@ -1,0 +1,271 @@
+import { createActivityRegistry } from './activities/index.js';
+import { createAnswerChoices } from './answer-choices.js';
+import { bindDrag } from './drag.js';
+
+export function mountLessonRunner({ course, progress, narration, openReleasedUnits, quizzes, showUnits }) {
+  const { lessons, units, grade, visuals } = course;
+  const activity = document.querySelector('#activity');
+  const trail = document.querySelector('#trail');
+  const resumeLesson = document.querySelector('#resume-lesson');
+  document.querySelector('#unit-activities').open = !matchMedia('(max-width: 690px)').matches;
+
+  let completed = progress.count();
+  let index = Math.min(completed, lessons.length - 1);
+  let stage = completed === lessons.length ? 'complete' : 'intro';
+  let round = 0;
+  let alternate = false;
+  let message = '';
+  let needsFreshCheck = false;
+  let roundDone = false;
+
+  const phases = { intro: 'Meet it', guided: 'Practise together', check: 'Your turn', complete: 'Well done!' };
+  const state = {
+    get stage() { return stage; },
+    get round() { return round; },
+    get alternate() { return alternate; },
+    get roundDone() { return roundDone; },
+  };
+  const { choices, nearbyChoices } = createAnswerChoices(state);
+  const activities = createActivityRegistry({
+    activity, state, lesson, task, choices, nearbyChoices, report, error, finishRound, render, visuals,
+  });
+
+  function currentActivity() {
+    return activities.get(lesson().type);
+  }
+
+  function lesson() { return lessons[index]; }
+  function unitAt(i) { return lessons[i]?.id.split('-')[0]; }
+  const unitById = new Map(units.map(unit => [unit.id, unit]));
+  const lessonIndexesByUnit = new Map(units.map(unit => [unit.id, []]));
+  lessons.forEach((_, i) => lessonIndexesByUnit.get(unitAt(i)).push(i));
+
+  function isDone(i) {
+    return progress.isComplete(lessons[i]?.id);
+  }
+
+  function firstUnfinishedInUnit(unitId) {
+    return lessonIndexesByUnit.get(unitId).find(i => !isDone(i));
+  }
+
+  function canOpenLesson(i) {
+    if (!lessons[i]) return false;
+    const next = openReleasedUnits ? firstUnfinishedInUnit(unitAt(i)) : completed;
+    return isDone(i) || i === next;
+  }
+
+  function openLesson(nextIndex) {
+    if (!canOpenLesson(nextIndex) || (nextIndex === index && stage !== 'complete')) return;
+    index = nextIndex;
+    enter('intro');
+  }
+  function rounds() { return stage === 'guided' ? lesson().guided : alternate ? lesson().retry : lesson().check; }
+  function task() { return rounds()[round]; }
+
+
+  function initRound() {
+    roundDone = false;
+    message = '';
+    currentActivity().reset();
+  }
+
+  function spokenPrompt() {
+    if (stage === 'intro') return lesson().narration ?? `${lesson().intro} ${lesson().model}`;
+    if (roundDone) return 'You got it! Tap continue when you’re ready.';
+    return currentActivity().spokenPrompt?.() ?? currentActivity().prompt();
+  }
+
+  function enter(next) {
+    narration.stop();
+    stage = next;
+    round = 0;
+    alternate = false;
+    message = '';
+    needsFreshCheck = false;
+    if (next === 'guided' || next === 'check') initRound();
+    render('activity-title');
+  }
+
+  function renderTrail() {
+    const activeUnit = unitById.get(unitAt(index));
+    const indexes = lessonIndexesByUnit.get(activeUnit.id);
+    const done = indexes.filter(isDone).length;
+    document.querySelector('#unit-code').textContent = `GRADE ${grade} · ${activeUnit.id}`;
+    document.querySelector('#trail-heading').textContent = activeUnit.title;
+    document.querySelector('#unit-progress').textContent = `${done} / ${indexes.length} done`;
+    resumeLesson.hidden = completed >= lessons.length || index === completed
+      || (stage === 'complete' && index + 1 === completed);
+    trail.innerHTML = indexes.map((i, position) => {
+      const entry = lessons[i];
+      const finished = isDone(i);
+      const locked = !canOpenLesson(i);
+      const status = finished ? 'Done' : locked ? 'Locked' : 'Ready to play';
+      return `<li><button type="button" class="trail-item" data-lesson="${i}" ${locked ? 'disabled' : ''} ${i === index ? 'aria-current="step"' : ''}>
+        <span class="step-n" aria-hidden="true">${finished ? '✓' : position + 1}</span><span>${entry.short}<small>${status}</small></span></button></li>`;
+    }).join('');
+  }
+
+  function render(focus, reveal = false) {
+    renderTrail();
+    const entry = lesson();
+    const heading = stage === 'complete' ? (completed === lessons.length && index === lessons.length - 1 ? course.completionTitle ?? 'You finished the course!' : 'You did it!') : entry.title;
+    const step = stage === 'check' && rounds().length > 1 ? ` · ${round + 1} of ${rounds().length}` : '';
+    const art = entry.art.map(icon => `<span>${icon}</span>`).join('');
+    const hasRecording = stage === 'intro' && entry.recording;
+    let body;
+    if (stage === 'intro') {
+      const illustration = currentActivity().introArt?.() ?? art;
+      body = `<div class="hero-art" aria-hidden="true">${illustration}</div><p class="model">${entry.model}</p>
+          <button class="primary" data-action="guided">Let’s play</button>`;
+    } else if (stage === 'complete') {
+      const nextUnit = unitAt(index + 1);
+      const nextAvailable = canOpenLesson(index + 1);
+      const nextLabel = unitAt(index) !== nextUnit ? `Start ${nextUnit}` : 'Next activity';
+      const quiz = unitAt(index) !== nextUnit ? quizzes.afterUnit(unitAt(index)) : null;
+      const showQuiz = quiz && quizzes.canTake(quiz);
+      body = `<div class="hero-art victory" aria-hidden="true"><span>⭐</span><span>🏆</span><span>✨</span></div>
+        <div class="choices">${showQuiz ? `<button class="primary" data-quiz="${quiz.id}">Take the quiz</button>` : ''}
+          <button class="${showQuiz ? 'quiet' : 'primary'}" data-action="${nextAvailable ? 'next' : nextUnit ? 'choose-unit' : 'replay'}">${nextAvailable ? nextLabel : nextUnit ? 'Choose a unit' : `Play ${unitAt(index)} again`}</button></div>`;
+    } else {
+      const game = currentActivity();
+      const board = game.board(reveal);
+      body = `<div class="play-board">${board}</div>
+        <div class="feedback" role="status">${message}</div>
+        <div class="controls">${roundDone
+          ? '<button class="primary" id="continue" data-action="continue">Continue</button>'
+          : game.canHint?.() === false ? ''
+            : '<button class="quiet" id="hint" data-action="hint">Hint</button>'}</div>`;
+    }
+    const instruction = promptForStage();
+    const hearButton = hasRecording
+      ? '<button class="quiet hear" id="hear-ife" data-action="ife">Hear it with Ife</button>'
+      : narration.available && stage !== 'complete'
+        ? '<button class="quiet hear" id="hear" data-action="hear">◖)) Hear it</button>'
+        : '';
+    activity.innerHTML = `<div class="card ${stage}">
+      <div class="card-meta"><span class="pill">${phases[stage]}${step}</span>${hearButton}</div>
+      <h1 id="activity-title" tabindex="-1">${heading}</h1>
+      <p id="instruction" class="instruction" tabindex="-1">${instruction}</p>${body}</div>`;
+    currentActivity().afterRender?.();
+    if (focus) document.getElementById(focus)?.focus();
+  }
+
+  function promptForStage() {
+    if (stage === 'complete') {
+      const currentUnit = unitById.get(unitAt(index));
+      const nextUnit = unitById.get(unitAt(index + 1));
+      if (!nextUnit) return currentUnit.celebration ?? `You finished ${currentUnit.title}!`;
+      if (currentUnit !== nextUnit && canOpenLesson(index + 1)) return `You finished ${currentUnit.title}! Next up: ${nextUnit.title}.`;
+      return `You finished ${lesson().title}. Ready to try the next activity?`;
+    }
+    if (stage === 'intro') return lesson().intro;
+    return roundDone ? 'You got it! Tap continue.' : currentActivity().prompt();
+  }
+
+  function error(text, focus) {
+    if (stage === 'check') needsFreshCheck = true;
+    report(text, focus);
+  }
+
+  function report(text, focus) {
+    message = text;
+    render(focus);
+  }
+
+  function finishRound(text) {
+    roundDone = true;
+    report(text, 'continue');
+  }
+
+  function nextRound() {
+    if (!roundDone) return;
+    if (round + 1 < rounds().length) {
+      round += 1;
+      initRound();
+      return render('instruction');
+    }
+    if (stage === 'guided') return enter('check');
+    if (needsFreshCheck) {
+      alternate = !alternate;
+      round = 0;
+      initRound();
+      needsFreshCheck = false;
+      return report('Nice practice! Try this set by yourself to finish.', 'instruction');
+    }
+    progress.complete(lesson().id);
+    completed = progress.count();
+    enter('complete');
+  }
+
+  const consumedClick = bindDrag(activity, (source, basket) => currentActivity().drop?.(source, basket));
+
+  activity.addEventListener('click', event => {
+    if (consumedClick(event)) return;
+    const button = event.target.closest('button');
+    if (!button) return;
+    const { action, quiz, answer, shape } = button.dataset;
+    if (quiz) return quizzes.start(quiz, () => {
+      (activity.querySelector('[data-quiz]') ?? document.querySelector('#activity-title'))?.focus();
+    });
+    if (action === 'guided') return enter('guided');
+    if (action === 'ife') return narration.playRecording(button);
+    if (action === 'hear') return narration.speak(spokenPrompt());
+    if (action === 'continue') return nextRound();
+    if (action === 'choose-unit') return showUnits();
+    if (action === 'next' || action === 'replay') {
+      return openLesson(action === 'next' ? index + 1 : lessonIndexesByUnit.get(unitAt(index))[0]);
+    }
+
+    const game = currentActivity();
+    if (action === 'hint') return game.hint();
+    if (answer !== undefined && !roundDone) return game.answer(Number(answer));
+    if (shape !== undefined) {
+      if (shape !== task().shape) return error('Look for the shapes that repeat, then try again.', `tile-${shape}`);
+      return finishRound(task().rule ?? 'You kept the pattern going!');
+    }
+    game.handle(button);
+  });
+
+  trail.addEventListener('click', event => {
+    const button = event.target.closest('[data-lesson]');
+    if (!button || button.disabled) return;
+    openLesson(Number(button.dataset.lesson));
+  });
+  resumeLesson.addEventListener('click', () => openLesson(completed));
+
+  function openUnit(id) {
+    if (id === unitAt(index)) return;
+    const indexes = lessonIndexesByUnit.get(id);
+    const next = firstUnfinishedInUnit(id);
+    openLesson(canOpenLesson(next) ? next : indexes.find(canOpenLesson));
+  }
+
+  function unitStatus(id) {
+    const indexes = lessonIndexesByUnit.get(id);
+    return {
+      active: id === unitAt(index),
+      available: indexes.some(canOpenLesson),
+      total: indexes.length,
+      done: indexes.filter(isDone).length,
+    };
+  }
+
+  function updateProgress(saved, reset) {
+    const previous = completed;
+    completed = saved;
+    if (reset || !canOpenLesson(index) || (saved !== previous && stage === 'intro' && index === previous)) {
+      index = Math.min(saved, lessons.length - 1);
+      if (reset) {
+        narration.stop();
+        stage = saved === lessons.length ? 'complete' : 'intro';
+        message = '';
+        render();
+      } else {
+        enter(saved === lessons.length ? 'complete' : 'intro');
+      }
+    } else renderTrail();
+  }
+
+  render();
+  return { openUnit, unitStatus, updateProgress };
+}

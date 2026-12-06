@@ -14,7 +14,7 @@ The build uses only the Supabase publishable key. Keep secret keys, mail credent
 
 ## Bring progress from localhost
 
-The local Python accounts use usernames, while the hosted app uses a grown-up’s email address. Create a hosted account, then use **Progress or Account → Transfer progress from another copy → Export progress** in the old app and **Import progress** in the hosted app after signing in. The transfer includes lesson IDs. The local passwords and SQLite database stay on your machine.
+The local Python accounts use usernames, while the hosted app uses a grown-up’s email address. Create a hosted account, then use **Progress or Account → Transfer progress from another copy → Export progress** in the old app and **Import progress** in the hosted app after signing in. The transfer includes lesson IDs and quiz best scores. The local passwords and SQLite database stay on your machine.
 
 ## Develop locally
 
@@ -29,11 +29,18 @@ npm run dev
 
 Open [localhost:4173](http://localhost:4173). For a guest-only preview, leave the environment file absent or leave both values blank. Use a separate Supabase project for testing if the pilot already has real users. The service worker supports offline lessons and queues completions locally for an account that has already signed in.
 
-Run `npm test` to check quiz generation, guest progress, personal bests, and curriculum structure with Node’s built-in test runner. These tests run without a browser or Supabase credentials.
+Run `npm test` for the unit tests. Run `npm run build` to validate the curriculum and build the app. For the mobile browser checks, run `npx playwright install chromium`, then `npm run test:browser` after building. These checks cover completing a lesson, confirming a quiz exit, and reloading saved progress.
 
-## Add a course or lesson
+## Where to make changes
 
-`src/lessons.js` defines the current course's units and lessons. Keep existing lesson IDs stable. When adding a lesson, add its catalogue entry using a new database migration before releasing the lesson. New grade and subject combinations use a separate course ID in Supabase so completions stay scoped to the right course.
+- [Curriculum](src/curriculum) groups units, lessons and quiz content by course. Each Grade 1 Maths unit has its own file. The build rejects duplicate lesson IDs, unregistered activities and quizzes that reference the wrong units.
+- [Lesson runner](src/features/lesson) handles navigation and the activity stages. Each activity in [the registry](src/features/lesson/activities/index.js) owns its round state and handles its prompt, board, answers and hints.
+- [Quiz](src/features/quiz) owns question selection, attempt rules and the quiz dialog. [Progress](src/features/progress) owns completions, quiz best scores and the sync queue. The [account dialog](src/features/account/dialog.js) reads and updates progress through that module.
+- [Integrations](src/integrations) handle Supabase, the local preview’s account API, storage and narration. The hosted app and localhost preview use the same curriculum and learning features.
+
+For a new lesson, add the content to the unit file, reuse a registered activity where it fits, and add the lesson ID to the Supabase catalogue in a migration. Keep existing IDs stable so saved progress still points to the same lessons. A new course needs its own course ID and database catalogue. Grade 1 Maths keeps its existing progress keys, and new courses get their own storage keys.
+
+Open a pull request with the content change or feature change and its tests. For changes that affect gameplay, describe the learner flow and include a mobile preview when it helps the reviewer.
 
 M08 includes o’clock and half-past practice from [England’s Year 1 maths programme](https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study/national-curriculum-in-england-mathematics-programmes-of-study). The pretend shop uses the whole-unit 1 and 2 denominations from the [Central Bank of Nigeria](https://www.cbn.gov.ng/currency/legaltender.html) and [The Royal Mint](https://www.royalmint.com/collect/collector-resources/uk-coin-mintage-figures/).
 

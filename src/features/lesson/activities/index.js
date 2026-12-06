@@ -1,0 +1,38 @@
+import { createCountingActivities } from './counting.js';
+import { createEverydayMaths } from './everyday-maths.js';
+import { createOperations } from './operations.js';
+import { createSharingActivities } from './sharing.js';
+import { createTracing } from './tracing.js';
+
+const activityFamilies = [
+  {
+    types: ['count', 'sort', 'match', 'zero', 'frame', 'teen-bus', 'number-path',
+      'number-order', 'count-by', 'place-value', 'patterns', 'compare', 'number-neighbour', 'number-hops'],
+    create: createCountingActivities,
+  },
+  {
+    types: ['add-parade', 'add-snack', 'add-bond', 'add-rocket', 'add-treasure', 'add-story',
+      'subtract-pond', 'subtract-rocket', 'subtract-compare', 'subtract-trail', 'subtract-mystery', 'subtract-story'],
+    create: createOperations,
+  },
+  {
+    types: ['share-double', 'share-picnic', 'fraction-half', 'fraction-quarter'],
+    create: createSharingActivities,
+  },
+  {
+    types: ['home-length', 'home-capacity', 'home-time', 'home-money', 'home-shapes', 'home-robot'],
+    create: createEverydayMaths,
+  },
+  { types: ['trace'], create: createTracing },
+];
+
+export const activityTypes = new Set(activityFamilies.flatMap(family => family.types));
+
+export function createActivityRegistry(context) {
+  const registry = new Map();
+  for (const { types, create } of activityFamilies) {
+    const activity = create(context);
+    for (const type of types) registry.set(type, activity);
+  }
+  return registry;
+}

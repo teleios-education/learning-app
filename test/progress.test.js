@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createProgress } from '../src/accounts.js';
+import { createProgress } from '../src/features/progress/store.js';
 
 const lessons = ['M01-L001', 'M01-L002', 'M02-L004'];
 const quizLimits = { 'M01-M02': 10, 'M03-M04': 10 };
@@ -9,18 +9,10 @@ const lessonKey = 'number-explorers:guest-lessons';
 
 function guestBrowser(t, initial = {}) {
   const values = new Map(Object.entries(initial));
-  const controls = new Map();
   const globals = {
-    location: { protocol: 'file:' },
     localStorage: {
       getItem: key => values.get(key) ?? null,
       setItem: (key, value) => values.set(key, value),
-    },
-    document: {
-      querySelector(selector) {
-        if (!controls.has(selector)) controls.set(selector, {});
-        return controls.get(selector);
-      },
     },
   };
 
@@ -117,4 +109,21 @@ test('an older completion count loads into lesson-based progress', t => {
 
   assert.deepEqual(JSON.parse(values.get(lessonKey)), lessons);
   assert.equal(open().count(), lessons.length);
+});
+
+test('additional courses keep their own progress and personal bests', t => {
+  const { open } = guestBrowser(t, { 'number-explorers:maths-progress': '2' });
+  const maths = open();
+  maths.recordQuizScore('M01-M02', 9);
+  const openEnglish = () => createProgress(['E01-L001'], { 'E01-E02': 10 }, { courseId: 'grade-1-english' });
+  const english = openEnglish();
+  assert.equal(english.count(), 0);
+
+  english.complete('E01-L001');
+  english.recordQuizScore('E01-E02', 6);
+
+  assert.equal(openEnglish().count(), 1);
+  assert.equal(openEnglish().bestQuizScore('E01-E02'), 6);
+  assert.equal(open().count(), 2);
+  assert.equal(open().bestQuizScore('M01-M02'), 9);
 });

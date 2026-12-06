@@ -2,15 +2,6 @@ const range = (first, last) => Array.from({ length: last - first + 1 }, (_, i) =
 const pick = (items, position) => items[position % items.length];
 const repeated = (icon, count) => Array(count).fill(icon);
 
-function shuffle(items) {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-
 function question(prompt, answer, choices, explanation, art = []) {
   return { prompt, answer, choices, explanation, art };
 }
@@ -185,24 +176,3 @@ export const unitQuizzes = [
   { id: 'M05-M06', units: ['M05', 'M06'], title: 'Addition and subtraction quiz', skills: operationSkills },
   { id: 'M07-M08', units: ['M07', 'M08'], title: 'Groups and measuring quiz', skills: practicalSkills },
 ];
-
-const priorQuizSets = new Map();
-
-export function makeQuizQuestions(quiz) {
-  const key = `number-explorers:quiz-variants:${quiz.id}`;
-  let previous = priorQuizSets.get(quiz.id);
-  if (!previous) {
-    try { previous = JSON.parse(localStorage.getItem(key)); } catch { /* Start with any set. */ }
-  }
-  const picked = quiz.skills.map((pool, i) => {
-    const prior = previous?.[i];
-    const candidates = pool.map((_, index) => index).filter(index => index !== prior);
-    return candidates[Math.floor(Math.random() * candidates.length)];
-  });
-  priorQuizSets.set(quiz.id, picked);
-  try { localStorage.setItem(key, JSON.stringify(picked)); } catch { /* Vary attempts for this visit. */ }
-  return shuffle(quiz.skills.map((pool, i) => {
-    const task = pool[picked[i]];
-    return { ...task, choices: shuffle(task.choices) };
-  }));
-}

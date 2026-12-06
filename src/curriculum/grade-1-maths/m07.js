@@ -1,0 +1,38 @@
+export const m07 = [
+  {
+    id: 'M07-L030', title: 'Double Trouble', short: 'Make two equal groups', art: ['🐶', '🦴', '🐱'],
+    intro: 'Two pets want biscuits. Give each pet the same number to make a double.',
+    model: 'Two biscuits for the puppy and two for the kitten make four biscuits altogether. Double two is four.',
+    type: 'share-double',
+    guided: [2, 3].map(count => ({ count, guests: 2 })),
+    check: [1, 4, 5].map(count => ({ count, guests: 2 })),
+    retry: [2, 5, 4].map(count => ({ count, guests: 2 })),
+  },
+  {
+    id: 'M07-L031', title: 'Fair Share Picnic', short: 'Share equally', art: ['🧺', '🍓', '🍽️'],
+    intro: 'The picnic guests are ready to eat. Give everyone a fair share.',
+    model: 'Share six strawberries between two guests. Give one to each guest, then go around again. Each guest gets three.',
+    type: 'share-picnic',
+    guided: [{ count: 6, guests: 2 }, { count: 6, guests: 3 }],
+    check: [{ count: 8, guests: 2 }, { count: 9, guests: 3 }, { count: 12, guests: 4 }],
+    retry: [{ count: 4, guests: 2 }, { count: 12, guests: 3 }, { count: 8, guests: 4 }],
+  },
+  {
+    id: 'M07-L032', title: 'Half of a whole', short: 'Find one of two equal parts', art: ['🍕', '📄', '🍊'],
+    intro: 'Share pizza or fold paper to find one half.',
+    model: 'Two equal parts make a whole. Each part is one half. If the pieces are different sizes, neither piece is a half.',
+    type: 'fraction-half',
+    guided: [{ shape: 'pizza', fold: true, correct: 0 }, { kind: 'collection', count: 6, guests: 2 }],
+    check: [{ shape: 'paper', correct: 1 }, { shape: 'pizza', correct: 2 }, { kind: 'collection', count: 8, guests: 2 }],
+    retry: [{ shape: 'pizza', correct: 0 }, { shape: 'paper', correct: 2 }, { kind: 'collection', count: 4, guests: 2 }],
+  },
+  {
+    id: 'M07-L033', title: 'Quarter Quest', short: 'Find one of four equal parts', art: ['🗺️', '🧭', '🍰'],
+    intro: 'The treasure map shows just one quarter of an island. Find out what a quarter looks like.',
+    model: 'Fold a square in half, then fold it in half again. Open it up. There are four equal parts. Each part is one quarter.',
+    type: 'fraction-quarter',
+    guided: [{ shape: 'map', fold: true, correct: 1 }, { shape: 'cake', correct: 0 }],
+    check: [{ shape: 'map', correct: 2 }, { shape: 'cake', correct: 0 }, { shape: 'paper', correct: 1 }],
+    retry: [{ shape: 'paper', correct: 2 }, { shape: 'map', correct: 0 }, { shape: 'cake', correct: 1 }],
+  },
+];

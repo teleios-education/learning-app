@@ -1,6 +1,11 @@
 import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
+import { gradeOneMaths } from '../src/curriculum/grade-1-maths/index.js';
+import { validateCourse } from '../src/curriculum/validate.js';
+import { activityTypes } from '../src/features/lesson/activities/index.js';
+
+validateCourse(gradeOneMaths, activityTypes);
 
 const publicFiles = [
   'index.html', 'style.css', 'app.webmanifest', 'icon-192.png', 'icon-512.png', 'IfeMath.m4a',

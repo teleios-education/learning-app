@@ -1,6 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
 
-const courseId = 'grade-1-maths';
 const projectUrl = process.env.SUPABASE_URL;
 const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
 export const accountsConfigured = Boolean(projectUrl && publishableKey);
@@ -15,7 +14,7 @@ function checked({ data, error }) {
   return data;
 }
 
-export function createAccountApi(onRecovery) {
+export function createAccountApi(onRecovery, courseId) {
   let client;
 
   function getClient() {

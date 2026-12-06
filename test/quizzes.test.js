@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { makeQuizQuestions, unitQuizzes } from '../src/quizzes.js';
+import { makeQuizQuestions } from '../src/features/quiz/questions.js';
+import { unitQuizzes } from '../src/curriculum/grade-1-maths/quizzes.js';
 
 const signature = ({ prompt, art }) => JSON.stringify([prompt, art]);
 
