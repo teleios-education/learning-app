@@ -5,6 +5,10 @@ import { createNumberNotation } from './number-notation.js';
 import { createNumberSteps } from './number-steps.js';
 import { createPatternParade } from './pattern-parade.js';
 import { createEverydayMaths } from './everyday-maths.js';
+import { createMeasureRoom } from './measure-room.js';
+import { createMeasureLab } from './measure-lab.js';
+import { createCalendarTrail, createDurationLab } from './time-lab.js';
+import { createClockWorkshop } from './clock-workshop.js';
 import { createOperations } from './operations.js';
 import { createEquationWorkshop } from './equation-workshop.js';
 import { createMarketTotals, createShopCheck, createSnackTrays } from './stock-activities.js';
@@ -43,6 +47,11 @@ const activityFamilies = [
   { types: ['market-totals'], create: createMarketTotals },
   { types: ['shop-check'], create: createShopCheck },
   { types: ['equal-arrays', 'share-party'], create: createEqualArrays },
+  { types: ['measure-room'], create: createMeasureRoom },
+  { types: ['measure-lab'], create: createMeasureLab },
+  { types: ['calendar-trail'], create: createCalendarTrail },
+  { types: ['duration-lab'], create: createDurationLab },
+  { types: ['clock-workshop'], create: createClockWorkshop },
 ];
 
 export const activityTypes = new Set(activityFamilies.flatMap(family => family.types));

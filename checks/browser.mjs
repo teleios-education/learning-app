@@ -66,7 +66,7 @@ try {
 
   await page.getByRole('button', { name: 'All units' }).click();
   assert.equal(await page.locator('#unit-list > li').count(), 16);
-  assert.equal(await page.locator('#unit-list button[data-unit]').count(), 8);
+  assert.equal(await page.locator('#unit-list button[data-unit]').count(), 10);
   assert.match(await page.locator('#unit-list > li').last().textContent(), /M16.*Coming later/);
   assert.equal(await page.locator('[data-quiz], #quiz').count(), 0);
   await page.locator('#unit-picker').getByRole('button', { name: 'Close' }).click();
@@ -506,13 +506,129 @@ try {
     await next();
   }
   assert.equal(await page.locator('#unit-progress').textContent(), '6 / 6 done');
-  assert.match(await page.locator('#instruction').textContent(), /Coming later: Measuring length, mass and capacity/);
+  assert.match(await page.locator('#instruction').textContent(), /Next up: Measuring length, mass and capacity/);
+  await startNext('Measure the Room');
+  for (const { objects, compare, ruler } of roundsFor('M09-L058')) {
+    const sizes = objects.map(object => object[2]);
+    for (const size of sizes) {
+      if (!ruler) for (let i = 0; i < size; i++) await page.locator('#lay-room-unit').click();
+      await choose(size);
+    }
+    if (compare?.startsWith('order')) {
+      for (const size of [...sizes].sort((a, b) => a - b)) await page.locator(`#room-object-${sizes.indexOf(size)}`).click();
+      await page.locator(sizes[0] < sizes[1] ? '#room-less' : '#room-more').click();
+    }
+    if (compare?.endsWith('double')) await page.locator(`#room-object-${sizes.indexOf(sizes[0] * 2)}`).click();
+    if (compare === 'shortest') await page.locator(`#room-object-${sizes.indexOf(Math.min(...sizes))}`).click();
+    await next();
+  }
+  await startNext('Parcel Balance');
+  for (const { objects, compare } of roundsFor('M09-L059')) {
+    await page.locator('#lab-object-0').click();
+    const sizes = objects.map(object => object[2]);
+    for (const size of sizes) {
+      for (let i = 0; i < size; i++) await page.locator('#lab-add').click();
+      await page.locator('#lab-add').click();
+      assert.match(await page.locator('.lab-scale').textContent(), /Weights side is lower/);
+      await page.locator('#lab-remove').click();
+      await choose(size);
+    }
+    const expected = compare === 'heavier' ? Math.max(...sizes) : Math.min(...sizes);
+    await page.locator(`#lab-object-${sizes.indexOf(expected)}`).click();
+    await next();
+  }
+  await startNext('Fill-to-the-Line Lab');
+  for (const { kind, objects, compare, unitSize, full, start } of roundsFor('M09-L060')) {
+    if (kind === 'fraction') await choose(start === 0 ? 0 : start === full ? 3 : start === full / 2 ? 2 : 1);
+    else if (kind === 'remaining') {
+      for (let i = start; i < full; i++) await page.locator('#lab-add').click();
+      await choose(full - start);
+    } else {
+      const sizes = objects.map(object => object[2]);
+      for (const size of sizes) {
+        for (let i = 0; i < size; i++) await page.locator('#lab-add').click();
+        await choose(size * (unitSize ?? 1));
+      }
+      const expected = compare === 'holds most' ? Math.max(...sizes) : Math.min(...sizes);
+      await page.locator(`#lab-object-${sizes.indexOf(expected)}`).click();
+    }
+    await next();
+  }
+  assert.equal(await page.locator('#unit-progress').textContent(), '3 / 3 done');
+
+  await startNext('What Happens When?');
+  for (const { kind, order, right } of roundsFor('M10-L061')) {
+    for (const answer of kind === 'sequence' ? order : [right]) await choose(answer);
+    await next();
+  }
+  await startNext('Calendar Trail');
+  for (const { kind, today, month, year } of roundsFor('M10-L062')) {
+    const expected = {
+      yesterday: today - 1, tomorrow: today + 1, week: 7,
+      'now-month': month, 'next-month': month + 1, year,
+    }[kind];
+    if (kind === 'tomorrow') assert.match(await page.locator(`#answer-${expected}`).textContent(), /Monday/);
+    await choose(expected);
+    await next();
+  }
+  await startNext('Which Takes Longer?');
+  for (const { kind, unit, amount, records, question, start, end } of roundsFor('M10-L063')) {
+    if (kind === 'unit') await choose(['seconds', 'minutes', 'hours'].indexOf(unit));
+    else if (kind === 'hours') await choose(end - start);
+    else if (kind === 'timer') {
+      const realTimer = page.getByText('Time a real activity', { exact: true });
+      if (await realTimer.count()) {
+        await realTimer.click();
+        await page.locator('#real-timer').click();
+        await page.locator('#real-timer').click();
+        assert.match(await page.locator('.number-writing-guide').textContent(), /Write down the real time: [0-9]+ seconds/);
+      }
+      for (let i = 0; i < amount; i++) await page.locator('#tick-timer').click();
+      await choose(amount);
+    } else {
+      const times = records.map(record => record[1]);
+      const expected = question === 'earlier' || question === 'quicker' ? Math.min(...times) : Math.max(...times);
+      await choose(times.indexOf(expected));
+    }
+    await next();
+  }
+  await startNext('Clock Hands Workshop');
+  for (const { kind, hour, half } of roundsFor('M10-L064')) {
+    if (kind === 'read') await choose(0);
+    else {
+      await page.locator(`#clock-position-${half ? 6 : 12}`).click();
+      if (half) {
+        await page.locator(`#clock-position-${hour}`).click();
+        assert.match(await page.locator('.feedback').textContent(), /short hand is halfway/);
+        await page.locator('#clock-between').click();
+      }
+      await page.locator(`#clock-position-${hour}`).click();
+      if (hour === 12 && half) assert.match(await page.locator('.lesson-clock').getAttribute('aria-label'), /between 12 and 1/);
+    }
+    await next();
+  }
+  // The guided corrections above do not affect completion. A corrected independent check starts a fresh set.
+  if (!(await page.locator('.card.complete').count())) {
+    assert.match(await page.locator('.feedback').textContent(), /Try this set by yourself/);
+    const clockLesson = gradeOneMaths.lessons.find(lesson => lesson.id === 'M10-L064');
+    for (const { kind, hour, half } of clockLesson.retry) {
+      if (kind === 'read') await choose(0);
+      else {
+        await page.locator(`#clock-position-${half ? 6 : 12}`).click();
+        if (half) await page.locator('#clock-between').click();
+        await page.locator(`#clock-position-${hour}`).click();
+      }
+      await next();
+    }
+  }
+  assert.equal(await page.locator('#unit-progress').textContent(), '4 / 4 done');
+  assert.match(await page.locator('#instruction').textContent(), /Coming later: Nigerian money and kobo/);
   await page.getByRole('button', { name: 'Choose a unit' }).click();
-  assert.match(await page.locator('#unit-list > li').nth(8).textContent(), /M09.*Coming later/);
+  assert.match(await page.locator('#unit-list > li').nth(10).textContent(), /M11.*Coming later/);
   await page.reload();
-  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 6 done');
+  assert.equal(await page.locator('#unit-progress').textContent(), '4 / 4 done');
   assert.deepEqual(errors, []);
-  console.log('Passed mobile checks for the unit trail, M01–M08 activities and saved progress.');
+  console.log('Passed mobile checks for the unit trail, M01–M10 activities and saved progress.');
 } finally {
   await browser?.close();
   preview?.server.close();

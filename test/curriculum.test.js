@@ -25,7 +25,7 @@ test('Maths lessons have unique IDs, follow unit order and include all activity 
   }
 });
 
-test('the 16-unit trail keeps the M01–M08 sequence with tracing before Number Steps', () => {
+test('the 16-unit trail keeps the M01–M10 sequence with tracing before Number Steps', () => {
   assert.deepEqual(units.map(unit => unit.id), Array.from({ length: 16 }, (_, index) => `M${String(index + 1).padStart(2, '0')}`));
   assert.deepEqual(lessons.map(lesson => lesson.id), [
     'M01-L001', 'M01-L002', 'M01-L003', 'M01-L080', 'M01-L040',
@@ -39,8 +39,8 @@ test('the 16-unit trail keeps the M01–M08 sequence with tracing before Number 
     'M06-L050', 'M06-L051', 'M06-L052', 'M06-L053',
     'M07-L030', 'M07-L031', 'M07-L032', 'M07-L033', 'M07-L054', 'M07-L055', 'M07-L056', 'M07-L057',
     'M08-L034', 'M08-L035', 'M08-L036', 'M08-L037', 'M08-L038', 'M08-L039',
+    'M09-L058', 'M09-L059', 'M09-L060', 'M10-L061', 'M10-L062', 'M10-L063', 'M10-L064',
   ]);
-  assert.ok(lessons.every(lesson => Number(lesson.id.slice(1, 3)) <= 8));
 });
 
 test('M01 teaches tracing from 0 to 5 and M02 repeats tracing through 10', () => {

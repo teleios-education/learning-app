@@ -1,4 +1,4 @@
-import { patternBridge } from './boards.js';
+import { analogueClock, patternBridge } from './boards.js';
 import { readBrowserValue, writeBrowserValue } from '../../../integrations/browser-storage.js';
 export function createEverydayMaths({ state, lesson, task, nearbyChoices, report, error, finishRound, visuals }) {
   let placedCount = 0;
@@ -66,18 +66,9 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
     return `<div class="measure-pair" aria-label="${liquid ? 'Containers' : 'Balance scale'}">${cards}</div>` + guess + controls;
   }
 
-  function clockFace(hour, half) {
-    return `<div class="lesson-clock" role="img" aria-label="Analogue clock. Long hand points to ${half ? '6' : '12'}. Short hand ${half ? `is between ${hour} and ${hour % 12 + 1}` : `points to ${hour}`}.">
-      ${Array.from({ length: 12 }, (_, i) => `<span class="clock-number clock-n${i + 1}" aria-hidden="true">${i + 1}</span>`).join('')}
-      <span class="clock-hand hour-hand clock-hour-${hour}${half ? '-half' : ''}"></span>
-      <span class="clock-hand minute-hand${half ? ' clock-minute-half' : ''}"></span>
-      <span class="clock-centre"></span>
-    </div>`;
-  }
-
   function timeBoard() {
     const { kind, events, event, hour, half, options } = task();
-    if (kind === 'clock') return clockFace(hour, half) + homeChoices(options);
+    if (kind === 'clock') return analogueClock(hour + (half ? 0.5 : 0), half ? 6 : 12) + homeChoices(options);
     if (kind === 'part') return `<p class="home-scene"><span aria-hidden="true">${event[0]}</span></p>` + homeChoices(options);
     const timeline = counted.length
       ? `<ol class="routine-events">${counted.map(i => `<li><span aria-hidden="true">${events[i][0]}</span> ${events[i][1]}</li>`).join('')}</ol>`
@@ -177,7 +168,7 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
         if (model.kind.startsWith('holds')) return `Which container ${model.kind}? ${placedCount ? 'Use the scoop counts to decide.' : 'Make a guess, then fill them to check.'}`;
         return `Which object is ${model.kind}? ${placedCount ? 'Look at which side went down.' : 'Make a guess, then test the balance.'}`;
       case 'home-time':
-        if (model.kind === 'sequence') return 'Tap each event in order. What happens first? What comes next?';
+        if (model.kind === 'sequence') return counted.length ? 'What happens after the last card? Tap the event that comes next.' : 'What happens first? Tap the earliest event.';
         return model.kind === 'clock' ? 'What time does the clock show?' : `${model.event[1]} What part of the day is it?`;
       case 'home-money':
         return model.kind === 'coin' ? `Tap the ${moneyName(model.value)} coin.`
