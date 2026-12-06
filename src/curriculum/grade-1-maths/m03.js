@@ -22,10 +22,10 @@ export const m03 = [
       { path: [16, null, 18, 19, 20], count: 17, options: [16, 17, 18] },
       { path: [16, 17, null, 19, 20], count: 18, options: [18, 19, 17] },
       { path: [16, 17, 18, null, 20], count: 19, options: [20, 18, 19] },
-      { path: [16, 17, 18, 19, null], count: 20, options: [19, 20, 18] },
+      { options: [20, 17, 19, 16, 18] },
     ],
     retry: [
-      { path: [16, 17, 18, 19, null], count: 20, options: [19, 18, 20] },
+      { options: [19, 18, 16, 20, 17] },
       { path: [16, 17, null, 19, 20], count: 18, options: [17, 18, 20] },
       { path: [16, 17, 18, null, 20], count: 19, options: [19, 20, 18] },
       { path: [16, null, 18, 19, 20], count: 17, options: [18, 16, 17] },
@@ -58,6 +58,25 @@ export const m03 = [
       { path: [10, null, 12], count: 11, options: [13, 9, 11] },
       { options: [18, 4, 17, 9] },
       { path: [16, null, 18], count: 17, options: [19, 17, 15] },
+    ],
+  },
+  {
+    id: 'M03-L043', title: 'Number Mail 1–20', short: 'Read and write number words', art: ['✉️', '📮', '✏️'],
+    intro: 'The post office needs your help. Read the number words and write the right address on each envelope.',
+    model: '14 and fourteen name the same number. On a ten-frame, fourteen is one full ten and four more.',
+    type: 'number-mail',
+    guided: [
+      { kind: 'match', number: 14, options: [4, 14, 17] },
+      { kind: 'figure', number: 15 },
+      { kind: 'word', number: 5 },
+    ],
+    check: [
+      { kind: 'word', number: 7 }, { kind: 'word', number: 13 }, { kind: 'word', number: 20 },
+      { kind: 'match', number: 8, options: [18, 8, 7] }, { kind: 'figure', number: 19 },
+    ],
+    retry: [
+      { kind: 'word', number: 4 }, { kind: 'word', number: 12 }, { kind: 'word', number: 16 },
+      { kind: 'match', number: 6, options: [6, 16, 5] }, { kind: 'figure', number: 18 },
     ],
   },
 ];

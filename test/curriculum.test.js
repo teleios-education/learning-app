@@ -25,13 +25,30 @@ test('Maths lessons have unique IDs, follow unit order and include all activity 
   }
 });
 
-test('the 16-unit trail and the first ten lessons match the Grade 1 workbook sequence', () => {
+test('the 16-unit trail keeps the M01–M06 sequence with tracing before Number Steps', () => {
   assert.deepEqual(units.map(unit => unit.id), Array.from({ length: 16 }, (_, index) => `M${String(index + 1).padStart(2, '0')}`));
-  assert.deepEqual(lessons.slice(0, 10).map(lesson => lesson.id), [
-    'M01-L001', 'M01-L002', 'M01-L003', 'M01-L040',
+  assert.deepEqual(lessons.slice(0, 44).map(lesson => lesson.id), [
+    'M01-L001', 'M01-L002', 'M01-L003', 'M01-L080', 'M01-L040',
     'M02-L004', 'M02-L005', 'M02-L006', 'M02-L007', 'M02-L041', 'M02-L042',
+    'M03-L008', 'M03-L009', 'M03-L010', 'M03-L011', 'M03-L043',
+    'M04-L012', 'M04-L013', 'M04-L014', 'M04-L015', 'M04-L016', 'M04-L017',
+    'M04-L044', 'M04-L045', 'M04-L046',
+    'M05-L018', 'M05-L019', 'M05-L020', 'M05-L021', 'M05-L022', 'M05-L023',
+    'M05-L047', 'M05-L048', 'M05-L049',
+    'M06-L024', 'M06-L025', 'M06-L026', 'M06-L027', 'M06-L028', 'M06-L029',
+    'M06-L050', 'M06-L051', 'M06-L052', 'M06-L053',
   ]);
   assert.ok(lessons.every(lesson => Number(lesson.id.slice(1, 3)) <= 8));
+});
+
+test('M01 teaches tracing from 0 to 5 and M02 repeats tracing through 10', () => {
+  const m01 = lessons.find(lesson => lesson.id === 'M01-L080');
+  const m02 = lessons.find(lesson => lesson.id === 'M02-L007');
+  assert.equal(m01.type, 'trace');
+  assert.equal(m02.type, 'trace');
+  assert.equal(m01.largestChoice, 5);
+  assert.deepEqual(m01.guided.map(({ count }) => count), [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual([...m02.guided, ...m02.check].map(({ count }) => count), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 });
 
 test('the build validator rejects unknown activities, duplicate IDs and unknown units', () => {

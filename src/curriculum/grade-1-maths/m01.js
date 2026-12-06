@@ -31,6 +31,16 @@ export const m01 = [
     retry: [{ toy: 'star', count: 3 }, { toy: 'kite', count: 1 }, { toy: 'shell', count: 4 }, { toy: 'star', count: 5 }, { toy: 'kite', count: 2 }],
   },
   {
+    id: 'M01-L080', title: 'Write Numbers 0–5', short: 'Write 0–5', art: ['✏️', '⭐', '🎨'],
+    intro: 'Count the stars, then learn to write the numbers from zero to five.',
+    model: 'An empty frame has zero stars. Choose the number you counted. Start at the green dot and trace it, or copy it onto paper.',
+    type: 'trace',
+    largestChoice: 5,
+    guided: [0, 1, 2, 3, 4, 5].map(count => ({ count })),
+    check: [0, 3, 5].map(count => ({ count })),
+    retry: [0, 2, 5].map(count => ({ count })),
+  },
+  {
     id: 'M01-L040', title: 'Number Steps', short: 'Order and write 1–5', art: ['🪜', '⭐', '✏️'],
     intro: 'Build a staircase for the stars. Start with the smallest number.',
     model: 'One star goes on the first step, two on the next, then three, four and five. Put the cards in order, then write the numbers yourself.',

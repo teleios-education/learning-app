@@ -6,7 +6,7 @@ export function createAnswerChoices(state) {
   }
 
   function nearbyChoices(answer) {
-    const numbers = answer === 20 ? [18, 19, 20] : [answer - 1, answer, answer + 1];
+    const numbers = answer === 0 ? [0, 1, 2] : answer === 20 ? [18, 19, 20] : [answer - 1, answer, answer + 1];
     const offset = (state.round + (state.stage === 'check' ? 1 : 0) + (state.alternate ? 1 : 0)) % numbers.length;
     return choices([...numbers.slice(offset), ...numbers.slice(0, offset)]);
   }

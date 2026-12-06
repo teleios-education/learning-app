@@ -1,8 +1,13 @@
 import { createCountingActivities } from './counting.js';
 import { createBundleTen } from './bundle-ten.js';
+import { createCompareSigns } from './compare-signs.js';
+import { createNumberNotation } from './number-notation.js';
 import { createNumberSteps } from './number-steps.js';
+import { createPatternParade } from './pattern-parade.js';
 import { createEverydayMaths } from './everyday-maths.js';
 import { createOperations } from './operations.js';
+import { createEquationWorkshop } from './equation-workshop.js';
+import { createMarketTotals, createShopCheck, createSnackTrays } from './stock-activities.js';
 import { createSharingActivities } from './sharing.js';
 import { createTracing } from './tracing.js';
 
@@ -14,7 +19,8 @@ const activityFamilies = [
   },
   {
     types: ['add-parade', 'add-snack', 'add-bond', 'add-rocket', 'add-treasure', 'add-story',
-      'subtract-pond', 'subtract-rocket', 'subtract-compare', 'subtract-trail', 'subtract-mystery', 'subtract-story'],
+      'subtract-pond', 'subtract-rocket', 'subtract-compare', 'subtract-trail', 'subtract-mystery', 'subtract-story',
+      'within-20'],
     create: createOperations,
   },
   {
@@ -28,6 +34,13 @@ const activityFamilies = [
   { types: ['trace'], create: createTracing },
   { types: ['number-steps', 'parcel-depot'], create: createNumberSteps },
   { types: ['bundle-ten'], create: createBundleTen },
+  { types: ['number-mail', 'hundred-bridge'], create: createNumberNotation },
+  { types: ['compare-signs'], create: createCompareSigns },
+  { types: ['pattern-parade'], create: createPatternParade },
+  { types: ['equation-workshop'], create: createEquationWorkshop },
+  { types: ['snack-trays'], create: createSnackTrays },
+  { types: ['market-totals'], create: createMarketTotals },
+  { types: ['shop-check'], create: createShopCheck },
 ];
 
 export const activityTypes = new Set(activityFamilies.flatMap(family => family.types));

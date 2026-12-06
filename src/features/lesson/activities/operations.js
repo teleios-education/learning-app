@@ -3,13 +3,18 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
   let placedCount = 0;
   let storySignChosen = false;
 
+  function operationType() {
+    if (lesson().type !== 'within-20') return lesson().type;
+    return task()[2] === '+' ? 'add-treasure' : 'subtract-trail';
+  }
+
   function reset() {
     placedCount = 0;
     storySignChosen = false;
   }
 
   function addends() {
-    const type = lesson().type;
+    const type = operationType();
     if (type === 'add-story') return [task().left, task().right];
     if (type === 'add-bond') {
       const [target, known] = task();
@@ -20,7 +25,7 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
   }
 
   function additionPrompt() {
-    const type = lesson().type;
+    const type = operationType();
     const [first, extra] = addends();
     if (type === 'add-story') return task().story;
     if (type === 'add-bond') return placedCount < extra
@@ -46,7 +51,7 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
   }
 
   function additionBoard() {
-    const type = lesson().type;
+    const type = operationType();
     const [first, extra] = addends();
     const total = first + extra;
     const ready = type === 'add-story' ? storySignChosen : placedCount === extra;
@@ -83,13 +88,15 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
     const sentence = type === 'add-bond'
       ? `${first} + ${state.roundDone ? extra : '?'} = ${total}`
       : `${left} + ${right} = ${state.roundDone ? total : '?'}`;
+    const canMoveTen = lesson().type === 'within-20' && extra - placedCount >= 10;
     return board + `<p class="sum-equation">${sentence}</p>`
       + (state.roundDone ? '' : ready ? nearbyChoices(type === 'add-bond' ? extra : total)
-        : `<div class="frame-actions"><button class="quiet" id="step-addition" data-action="step-addition">${stepLabel}</button></div>`);
+        : `<div class="frame-actions"><button class="quiet" id="step-addition" data-action="step-addition">${stepLabel}</button>
+          ${canMoveTen ? '<button class="quiet" id="add-ten" data-action="add-ten">Move a full ten</button>' : ''}</div>`);
   }
 
   function subtractionRound() {
-    const type = lesson().type;
+    const type = operationType();
     if (type === 'subtract-story') {
       const { left, right, operation } = task();
       return { left, right, operation, expected: operation === '+' ? left + right : left - right };
@@ -106,7 +113,7 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
   }
 
   function subtractionReady(model) {
-    const type = lesson().type;
+    const type = operationType();
     if (type === 'subtract-story') return storySignChosen;
     if (type === 'subtract-mystery') return placedCount >= mysteryParts(model).known;
     return placedCount >= model.right;
@@ -118,7 +125,7 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
   }
 
   function subtractionPrompt() {
-    const type = lesson().type;
+    const type = operationType();
     const model = subtractionRound();
     const { left, right } = model;
     const ready = subtractionReady(model);
@@ -147,7 +154,7 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
     const left = !state.roundDone && model.missing === 'left' ? '□' : model.left;
     const right = !state.roundDone && model.missing === 'right' ? '□' : model.right;
     const result = model.total ?? (state.roundDone ? model.expected : '?');
-    const operation = lesson().type === 'subtract-story' && !storySignChosen ? '?' : model.operation;
+    const operation = operationType() === 'subtract-story' && !storySignChosen ? '?' : model.operation;
     return `${left} ${operation} ${right} = ${result}`;
   }
 
@@ -193,7 +200,7 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
   }
 
   function subtractionBoard() {
-    const type = lesson().type;
+    const type = operationType();
     const model = subtractionRound();
     const { left, right, expected } = model;
     const ready = subtractionReady(model);
@@ -228,13 +235,15 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
       <button class="number" id="detective-plus" data-action="detective-plus" aria-label="Plus">+</button>
       <button class="number" id="detective-minus" data-action="detective-minus" aria-label="Minus">−</button>
     </div>`;
+    const canMoveTen = lesson().type === 'within-20' && right - placedCount >= 10;
     return board + equation + (stepLabel
-      ? `<div class="frame-actions"><button class="quiet" id="subtraction-step" data-action="step-subtraction">${stepLabel}</button></div>`
+      ? `<div class="frame-actions"><button class="quiet" id="subtraction-step" data-action="step-subtraction">${stepLabel}</button>
+        ${canMoveTen ? '<button class="quiet" id="subtract-ten" data-action="subtract-ten">Move a full ten aside</button>' : ''}</div>`
       : '');
   }
 
   function subtractionHint() {
-    const type = lesson().type;
+    const type = operationType();
     if (type === 'subtract-pond') return 'Count only the ducks that are still in the pond.';
     if (type === 'subtract-rocket') return 'Start on the marked number. Move one space left for every jump.';
     if (type === 'subtract-compare') return 'Match one star from each row. Count the stars without a partner.';
@@ -244,13 +253,13 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
       : 'What happened in the story? Put together means add. Take away or find how many more means subtract.';
   }
 
-  function stepSubtraction() {
+  function stepSubtraction(amount = 1) {
     if (state.roundDone) return;
     const model = subtractionRound();
     if (subtractionReady(model)) return;
-    placedCount += 1;
+    placedCount = Math.min(model.right, placedCount + amount);
     const ready = subtractionReady(model);
-    const type = lesson().type;
+    const type = operationType();
     const tally = type === 'subtract-pond' ? `${placedCount} of ${model.right} moved to the reeds.`
       : type === 'subtract-rocket' ? `${placedCount} of ${model.right} jumps.`
         : type === 'subtract-compare' ? `${placedCount} ${placedCount === 1 ? 'pair' : 'pairs'} made.`
@@ -259,7 +268,7 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
   }
 
   function answer(n) {
-    const type = lesson().type;
+    const type = operationType();
     if (type.startsWith('add-')) {
       const [first, extra] = addends();
       if (type === 'add-story' ? !storySignChosen : placedCount !== extra) return;
@@ -284,24 +293,25 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
       storySignChosen = true;
       return report('Plus tells us to put the groups together. Choose the total.', 'instruction');
     }
-    if (action === 'step-subtraction') return stepSubtraction();
+    if (action === 'step-subtraction' || action === 'subtract-ten') return stepSubtraction(action === 'subtract-ten' ? 10 : 1);
     if (action === 'detective-plus' || action === 'detective-minus') {
       const sign = action === 'detective-plus' ? '+' : '−';
       if (sign !== task().operation) return error(subtractionHint(), action);
       storySignChosen = true;
       return report('You found the sign! Now choose the answer.', 'instruction');
     }
-    if (action === 'step-addition') {
+    if (action === 'step-addition' || action === 'add-ten') {
       const [first, extra] = addends();
-      placedCount = lesson().type === 'add-parade' ? extra : Math.min(extra, placedCount + 1);
-      const tally = state.stage === 'guided' && lesson().type !== 'add-bond' ? `${first + placedCount} so far.` : '';
+      const step = action === 'add-ten' ? 10 : 1;
+      placedCount = operationType() === 'add-parade' ? extra : Math.min(extra, placedCount + step);
+      const tally = state.stage === 'guided' && operationType() !== 'add-bond' ? `${first + placedCount} so far.` : '';
       return report(tally, placedCount === extra ? 'instruction' : 'step-addition');
     }
   }
 
   function hint() {
-    if (lesson().type.startsWith('subtract-')) return error(subtractionHint(), 'hint');
-    const type = lesson().type;
+    if (operationType().startsWith('subtract-')) return error(subtractionHint(), 'hint');
+    const type = operationType();
     const [first] = addends();
     if (type === 'add-bond') return error('Count the empty spaces first. They show how many berries are missing.', 'hint');
     if (type === 'add-story' && !storySignChosen) return error('Use plus when groups join or more toys arrive.', 'hint');
@@ -314,7 +324,7 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
 
   return {
     reset, answer, handle, hint, drop,
-    prompt: () => lesson().type.startsWith('add-') ? additionPrompt() : subtractionPrompt(),
-    board: () => lesson().type.startsWith('add-') ? additionBoard() : subtractionBoard(),
+    prompt: () => operationType().startsWith('add-') ? additionPrompt() : subtractionPrompt(),
+    board: () => operationType().startsWith('add-') ? additionBoard() : subtractionBoard(),
   };
 }

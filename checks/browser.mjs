@@ -62,7 +62,7 @@ try {
   assert.ok(await page.locator('.card.complete').isVisible());
   await page.reload();
   assert.equal(await page.locator('#activity-title').textContent(), gradeOneMaths.lessons[1].title);
-  assert.match(await page.locator('#unit-progress').textContent(), /^1 \/ 4 done$/);
+  assert.match(await page.locator('#unit-progress').textContent(), /^1 \/ 5 done$/);
 
   await page.getByRole('button', { name: 'All units' }).click();
   assert.equal(await page.locator('#unit-list > li').count(), 16);
@@ -72,13 +72,40 @@ try {
   await page.locator('#unit-picker').getByRole('button', { name: 'Close' }).click();
 
   // Simulate completions from a learner who finished the previous version of M01 and M02.
-  const originalIds = gradeOneMaths.lessons.slice(0, 10).map(lesson => lesson.id).filter(id => Number(id.slice(-3)) <= 7);
+  const originalIds = gradeOneMaths.lessons.map(lesson => lesson.id).filter(id => Number(id.slice(-3)) <= 7);
   await page.evaluate(ids => localStorage.setItem('number-explorers:guest-lessons', JSON.stringify(ids)), originalIds);
   await page.reload();
-  assert.equal(await page.locator('#activity-title').textContent(), 'Number Steps');
+  assert.equal(await page.locator('#activity-title').textContent(), 'Write Numbers 0–5');
   const play = () => page.getByRole('button', { name: 'Let’s play' }).click();
   const next = () => page.locator('#continue').click();
   const choose = n => page.locator(`#answer-${n}`).click();
+  await play();
+  const firstTracing = gradeOneMaths.lessons.find(lesson => lesson.id === 'M01-L080');
+  for (const { count } of [...firstTracing.guided, ...firstTracing.check]) {
+    assert.ok((await page.locator('[data-answer]').allTextContents()).every(value => Number(value) <= 5));
+    await choose(count);
+    if (count === 5) {
+      const pad = page.locator('#trace-pad');
+      await pad.scrollIntoViewIfNeeded();
+      const box = await pad.boundingBox();
+      const point = ([x, y]) => [box.x + (90 + x * 1.8) * box.width / 360, box.y + y * box.height / 100];
+      const [down, dash] = gradeOneMaths.visuals.digitStrokes[5];
+      for (const stroke of [down, dash]) {
+        await page.mouse.move(...point(stroke[0]));
+        await page.mouse.down();
+        for (const position of stroke.slice(1)) await page.mouse.move(...point(position), { steps: 8 });
+        await page.mouse.up();
+        if (stroke === down) assert.match(await page.locator('#trace-status').textContent(), /draw the dash/);
+      }
+    } else {
+      await page.getByRole('button', { name: 'Use paper instead' }).click();
+      await page.getByRole('button', { name: 'I wrote it on paper' }).click();
+    }
+    await next();
+  }
+  await page.reload();
+  assert.equal(await page.locator('#activity-title').textContent(), 'Number Steps');
+  assert.equal(await page.locator('#unit-progress').textContent(), '4 / 5 done');
   const numericOrder = async numbers => {
     for (const n of numbers) await choose(n);
   };
@@ -149,9 +176,210 @@ try {
   assert.equal(await page.locator('.card.complete [data-action="next"]').textContent(), 'Start M03');
   assert.equal(await page.locator('[data-quiz], #quiz').count(), 0);
   await page.reload();
-  assert.equal(await page.locator('#activity-title').textContent(), gradeOneMaths.lessons[10].title);
+  assert.equal(await page.locator('#activity-title').textContent(), gradeOneMaths.lessons.find(lesson => lesson.id === 'M03-L008').title);
+
+  // A learner who finished the previous M03 and M04 should resume at the new lessons.
+  const earlierMaths = gradeOneMaths.lessons.filter(({ id }) =>
+    id < 'M05' && (Number(id.slice(-3)) <= 17 || /^M0[12]-/.test(id))).map(({ id }) => id);
+  await page.evaluate(ids => localStorage.setItem('number-explorers:guest-lessons', JSON.stringify(ids)), earlierMaths);
+  await page.reload();
+  assert.equal(await page.locator('#activity-title').textContent(), 'Number Mail 1–20');
+  assert.equal(await page.locator('#unit-progress').textContent(), '4 / 5 done');
+  const writeNumber = async value => {
+    const field = page.locator('#number-response');
+    await field.fill(String(value));
+    await field.press('Enter');
+  };
+  const writeAndContinue = async value => { await writeNumber(value); await next(); };
+  await play();
+  await page.getByText('Number word guide', { exact: true }).click();
+  assert.equal(await page.locator('.number-writing-guide dd').count(), 20);
+  await choose(14);
+  await next();
+  await writeAndContinue(15);
+  await writeAndContinue('five');
+  await writeAndContinue(' Seven ');
+  await writeAndContinue('thirteen');
+  await writeAndContinue('twenty');
+  await choose(8);
+  await next();
+  await writeAndContinue(19);
+  assert.equal(await page.locator('#unit-progress').textContent(), '5 / 5 done');
+
+  const openUnit = async id => {
+    await page.getByRole('button', { name: 'All units' }).click();
+    await page.locator(`[data-unit="${id}"]`).click();
+  };
+  await openUnit('M04');
+  assert.equal(await page.locator('#activity-title').textContent(), 'Hundred Bridge');
+  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 9 done');
+  await play();
+  assert.equal(await page.locator('.hundred-chart span').count(), 100);
+  for (const number of [24, 68, 100]) await writeAndContinue(number);
+  assert.equal(await page.locator('.bridge-bundles span').count(), 9);
+  await page.locator('#add-piece').click();
+  assert.equal(await page.locator('.bridge-bundles span').count(), 10);
+  await next();
+  for (const number of [100, 101]) await writeNumber(number);
+  await next();
+  for (const number of [36, 70, 99, 100]) {
+    await page.locator('.dictation-clue details').evaluate(el => el.hasAttribute('open'))
+      .then(async open => { if (!open) await page.getByText('Read the number clue').click(); });
+    await writeAndContinue(number);
+  }
+  for (const path of [[98, 99, 100, 101, 102], [101, 100, 99, 98, 97]]) {
+    for (const number of path) await writeNumber(number);
+    await next();
+  }
+  await page.locator('[data-action="next"]').click();
+  assert.equal(await page.locator('#activity-title').textContent(), 'Which Way Does the Sign Face?');
+  await play();
+  const orderTeams = async () => {
+    for (const index of [1, 2, 0]) await page.locator(`#team-${index}`).click();
+    await next();
+  };
+  const compare = async label => {
+    await page.getByRole('button', { name: label, exact: true }).click();
+    await next();
+  };
+  await orderTeams();
+  await compare('is equal to');
+  await compare('is greater than');
+  await orderTeams();
+  await compare('is less than');
+  await compare('is greater than');
+  await compare('is equal to');
+  await page.locator('[data-action="next"]').click();
+  assert.equal(await page.locator('#activity-title').textContent(), 'Pattern Parade');
+  await play();
+  const buildParade = async (core, ordinal) => {
+    for (const piece of [...core, ...core]) await page.locator(`#parade-${piece}`).click();
+    await page.locator('#check-parade').click();
+    assert.match(await page.locator('#instruction').textContent(), /fourth/);
+    await page.locator(`#parade-${ordinal}`).click();
+    await next();
+  };
+  await buildParade(['triangle', 'triangle', 'square'], 'triangle');
+  await buildParade(['bear', 'kite'], 'kite');
+  await buildParade(['square', 'circle', 'triangle'], 'square');
+  assert.equal(await page.locator('#unit-progress').textContent(), '9 / 9 done');
+  assert.equal(await page.locator('.card.complete [data-action="next"]').textContent(), 'Start M05');
+  await page.reload();
+  assert.match(await page.locator('#unit-code').textContent(), /M05/);
+
+  await openUnit('M04');
+  await page.locator('#unit-activities summary').click();
+  await page.getByRole('button', { name: /Count in twos/ }).click();
+  await play();
+  for (const index of [0, 1, 2]) await page.locator(`#group-${index}`).click();
+  await choose(6);
+  await next();
+  await page.getByRole('button', { name: 'Odd', exact: true }).click();
+  assert.match(await page.locator('.feedback').textContent(), /left over/);
+  await next();
+  assert.match(await page.locator('#instruction').textContent(), /Start at 6/);
+  for (const index of [0, 1, 2]) await page.locator(`#group-${index}`).click();
+  await choose(12);
+  await next();
+  await page.getByRole('button', { name: 'Odd', exact: true }).click();
+  await next();
+  await page.getByRole('button', { name: 'Even', exact: true }).click();
+  await next();
+  assert.equal(await page.locator('#unit-progress').textContent(), '9 / 9 done');
+
+  const originalOperations = gradeOneMaths.lessons.filter(({ id }) =>
+    id < 'M05' || (id < 'M07' && Number(id.slice(-3)) <= 29)).map(({ id }) => id);
+  await page.evaluate(ids => localStorage.setItem('number-explorers:guest-lessons', JSON.stringify(ids)), originalOperations);
+  await page.reload();
+  assert.equal(await page.locator('#activity-title').textContent(), 'Three Snack Trays');
+  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 9 done');
+
+  const roundsFor = id => {
+    const lesson = gradeOneMaths.lessons.find(entry => entry.id === id);
+    return [...lesson.guided, ...lesson.check];
+  };
+  const startNext = async title => {
+    await page.locator('[data-action="next"]').click();
+    assert.equal(await page.locator('#activity-title').textContent(), title);
+    await play();
+  };
+  await play();
+  for (const trays of roundsFor('M05-L047')) {
+    for (const _ of trays) await page.locator('#join-tray').click();
+    await choose(trays.reduce((sum, count) => sum + count, 0));
+    await next();
+  }
+  const tile = symbol => page.locator(`[data-equation-tile="${symbol}"]`).click();
+  await startNext('Equation Translator');
+  await tile('−');
+  assert.match(await page.locator('.feedback').textContent(), /try the next tile again/);
+  for (const round of roundsFor('M05-L048')) {
+    if (round.reason) await page.locator('#verify-equation-0').click();
+    else {
+      const { left, operation, right } = round;
+      const answer = operation === '+' ? left + right : left - right;
+      const tokens = [left, operation, right, '=', answer];
+      for (const blank of round.blanks) await tile(tokens[blank]);
+    }
+    await next();
+  }
+
+  await startNext('Tens and Ones Market');
+  for (const [left, right] of roundsFor('M05-L049')) {
+    const total = left + right;
+    await choose(total % 10);
+    await choose(Math.floor(total / 10));
+    await next();
+  }
+  assert.equal(await page.locator('#unit-progress').textContent(), '9 / 9 done');
+  await openUnit('M06');
+  assert.equal(await page.locator('#activity-title').textContent(), 'Fact Family Keys');
+  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 10 done');
+  await play();
+  for (const { family: [first, second], reason } of roundsFor('M06-L050')) {
+    const total = first + second;
+    for (const value of [second, total, first, total, first, second, second, first]) await tile(value);
+    if (reason) await page.locator('#verify-equation-0').click();
+    await next();
+  }
+
+  await startNext('Zero Keeps It Still');
+  for (const [first, extra, operation] of roundsFor('M06-L051')) {
+    const addition = operation === '+';
+    const control = addition ? '#step-addition' : '#subtraction-step';
+    const bundle = addition ? '#add-ten' : '#subtract-ten';
+    if (extra >= 10) await page.locator(bundle).click();
+    for (let i = 0; i < extra % 10; i++) await page.locator(control).click();
+    const answer = addition ? first + extra : first - extra;
+    if (answer === 0) assert.equal(await page.locator('#answer--1').count(), 0);
+    await choose(answer);
+    await next();
+  }
+
+  await startNext('The Box on Either Side');
+  for (const { left, operation, right, missing, reversed } of roundsFor('M06-L052')) {
+    if (reversed) assert.match(await page.locator('.sum-equation').textContent(), /^7 = □ − 9$/);
+    await tile(missing === 'left' ? left : right);
+    assert.match(await page.locator('#instruction').textContent(), /Work out the result/);
+    await page.locator('#verify-equation-0').click();
+    await next();
+  }
+
+  await startNext('Check the Shop Count');
+  for (const { before, after } of roundsFor('M06-L053')) {
+    await page.locator(after > before ? '#stock-add' : '#stock-remove').click();
+    await choose(Math.abs(after - before));
+    await page.locator('#stock-check-0').click();
+    assert.match(await page.locator('#instruction').textContent(), /accurate count/);
+    await page.locator('#stock-check-0').click();
+    await next();
+  }
+  assert.equal(await page.locator('#unit-progress').textContent(), '10 / 10 done');
+  assert.equal(await page.locator('.card.complete [data-action="next"]').textContent(), 'Start M07');
+  await page.reload();
+  assert.match(await page.locator('#unit-code').textContent(), /M07/);
   assert.deepEqual(errors, []);
-  console.log('Passed mobile checks for the unit trail, M01 and M02 activities and saved progress.');
+  console.log('Passed mobile checks for the unit trail, M01–M06 activities and saved progress.');
 } finally {
   await browser?.close();
   preview?.server.close();

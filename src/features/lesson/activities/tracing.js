@@ -1,5 +1,5 @@
 import { tenFrame } from './boards.js';
-export function createTracing({ activity, state, task, choices, render, report, error, finishRound, visuals }) {
+export function createTracing({ activity, state, lesson, task, choices, render, report, error, finishRound, visuals }) {
   let traceReady = false;
   const { digitStrokes } = visuals;
 
@@ -27,7 +27,8 @@ export function createTracing({ activity, state, task, choices, render, report, 
   function numeralBoard() {
     const n = task().count;
     if (!traceReady) {
-      const numbers = [n, (n + 2) % 11, (n + 5) % 11];
+      const range = (lesson().largestChoice ?? 10) + 1;
+      const numbers = [n, (n + 2) % range, (n + 5) % range];
       const rotation = (state.round + (state.stage === 'check' ? 1 : 0) + (state.alternate ? 1 : 0)) % numbers.length;
       return tenFrame(n, '⭐', 'star') + choices([...numbers.slice(rotation), ...numbers.slice(0, rotation)]);
     }

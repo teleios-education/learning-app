@@ -27,7 +27,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   };
   const { choices, nearbyChoices } = createAnswerChoices(state);
   const activities = createActivityRegistry({
-    activity, state, lesson, task, choices, nearbyChoices, report, error, finishRound, render, visuals,
+    activity, state, lesson, task, choices, nearbyChoices, report, error, finishRound, render, visuals, narration,
   });
 
   function currentActivity() {
