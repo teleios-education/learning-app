@@ -29,7 +29,7 @@ npm run dev
 
 Open [localhost:4173](http://localhost:4173). For a guest-only preview, leave the environment file absent or leave both values blank. Use a separate Supabase project for testing if the pilot already has real users. The service worker supports offline lessons and queues completions locally for an account that has already signed in.
 
-Run `npm test` for the unit tests. Run `npm run build` to validate the curriculum and build the app. For the mobile browser checks, run `npx playwright install chromium`, then `npm run test:browser` after building. These checks cover completing a lesson, confirming a quiz exit, and reloading saved progress.
+Run `npm test` for the unit tests. Run `npm run build` to validate the curriculum and build the app. For the mobile browser checks, run `npx playwright install chromium`, then `npm run test:browser` after building. These checks cover completing a lesson, confirming a quiz exit, and reloading saved progress. The GitHub workflow runs all three checks on pull requests and pushes to `main`.
 
 ## Where to make changes
 
