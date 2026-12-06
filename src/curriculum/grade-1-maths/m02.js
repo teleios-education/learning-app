@@ -1,3 +1,12 @@
+function mixedParcels(first, firstCount, second, secondCount) {
+  const parcels = [];
+  for (let i = 0; i < Math.max(firstCount, secondCount); i++) {
+    if (i < firstCount) parcels.push(first);
+    if (i < secondCount) parcels.push(second);
+  }
+  return parcels;
+}
+
 export const m02 = [
   {
     id: 'M02-L004', title: 'The Empty Nest', short: 'Meet zero', art: ['🐦', '🪺', '0'],
@@ -36,5 +45,29 @@ export const m02 = [
     guided: [0, 1, 2, 3, 4, 5].map(count => ({ count })),
     check: [6, 7, 8, 9, 10].map(count => ({ count })),
     retry: [6, 7, 8, 9, 10].map(count => ({ count })),
+  },
+  {
+    id: 'M02-L041', title: 'Parcel Sorting Depot', short: 'Sort and order 6–9', art: ['📦', '🏠', '🏷️'],
+    intro: 'Sort the parcels by their picture, count each group and put the house numbers in order.',
+    model: 'Six parcels are five and one more. Start with the first five, then count on. Label the groups from the fewest parcels to the most.',
+    type: 'parcel-depot',
+    guided: [mixedParcels('apple', 6, 'star', 7), { numbers: [7, 6] }],
+    check: [
+      mixedParcels('shell', 7, 'bear', 9), mixedParcels('kite', 8, 'car', 6),
+      { numbers: [8, 6, 9, 7] },
+    ],
+    retry: [
+      mixedParcels('star', 6, 'car', 8), mixedParcels('apple', 9, 'bear', 7),
+      { numbers: [7, 9, 6, 8] },
+    ],
+  },
+  {
+    id: 'M02-L042', title: 'Bundle of Ten', short: 'Trade and build 10–12', art: ['🪵', '🔟', '🏪'],
+    intro: 'Pack sticks for the shop. Trade ten loose sticks for one bundle of ten.',
+    model: 'The left space is for bundles of ten. The right space is for loose ones. One bundle and no loose sticks makes 10.',
+    type: 'bundle-ten',
+    guided: [{ count: 10 }, { count: 11 }],
+    check: [{ count: 10 }, { count: 12 }],
+    retry: [{ count: 12 }, { count: 10 }],
   },
 ];

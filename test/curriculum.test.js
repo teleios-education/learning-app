@@ -4,7 +4,7 @@ import { gradeOneMaths, lessons } from '../src/curriculum/grade-1-maths/index.js
 import { validateCourse } from '../src/curriculum/validate.js';
 import { activityTypes } from '../src/features/lesson/activities/index.js';
 
-const { units, quizzes: unitQuizzes } = gradeOneMaths;
+const { units } = gradeOneMaths;
 
 test('Maths lessons have unique IDs, follow unit order and include all activity stages', () => {
   const ids = new Set();
@@ -25,25 +25,20 @@ test('Maths lessons have unique IDs, follow unit order and include all activity 
   }
 });
 
-test('every released pair of units has one quiz in trail order', () => {
-  const released = new Set(lessons.map(lesson => lesson.id.split('-')[0]));
-  const pairedUnits = units.filter(unit => released.has(unit.id)).map(unit => unit.id);
-  if (pairedUnits.length % 2 === 1) pairedUnits.pop();
-
-  assert.deepEqual(unitQuizzes.flatMap(quiz => quiz.units), pairedUnits);
-  for (const quiz of unitQuizzes) {
-    assert.equal(quiz.units.length, 2);
-    assert.equal(quiz.id, quiz.units.join('-'));
-  }
+test('the 16-unit trail and the first ten lessons match the Grade 1 workbook sequence', () => {
+  assert.deepEqual(units.map(unit => unit.id), Array.from({ length: 16 }, (_, index) => `M${String(index + 1).padStart(2, '0')}`));
+  assert.deepEqual(lessons.slice(0, 10).map(lesson => lesson.id), [
+    'M01-L001', 'M01-L002', 'M01-L003', 'M01-L040',
+    'M02-L004', 'M02-L005', 'M02-L006', 'M02-L007', 'M02-L041', 'M02-L042',
+  ]);
+  assert.ok(lessons.every(lesson => Number(lesson.id.slice(1, 3)) <= 8));
 });
 
-test('the build validator rejects unknown activities, duplicate IDs and broken quiz references', () => {
+test('the build validator rejects unknown activities, duplicate IDs and unknown units', () => {
   assert.doesNotThrow(() => validateCourse(gradeOneMaths, activityTypes));
   const unknown = { ...lessons[0], type: 'not-registered' };
   const courseWith = first => ({ ...gradeOneMaths, lessons: [first, ...lessons.slice(1)] });
   assert.throws(() => validateCourse(courseWith(unknown), activityTypes), /unknown activity type/);
   assert.throws(() => validateCourse(courseWith(lessons[1]), activityTypes), /duplicate lesson/);
-  const brokenQuiz = { ...unitQuizzes[0], units: ['M01', 'M08'] };
-  const invalidCourse = { ...gradeOneMaths, quizzes: [brokenQuiz, ...unitQuizzes.slice(1)] };
-  assert.throws(() => validateCourse(invalidCourse, activityTypes), /released pair/);
+  assert.throws(() => validateCourse(courseWith({ ...lessons[0], id: 'M17-L001' }), activityTypes), /outside its unit/);
 });

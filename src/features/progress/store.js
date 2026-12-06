@@ -2,37 +2,25 @@ import {
   readBrowserValue as read, readBrowserJSON as readJSON, writeBrowserJSON as save,
 } from '../../integrations/browser-storage.js';
 
-export function createProgress(lessonIds, quizLimits, { api = null, courseId = 'grade-1-maths' } = {}) {
+const originalMathsLessons = [
+  'M01-L001', 'M01-L002', 'M01-L003', 'M02-L004', 'M02-L005', 'M02-L006', 'M02-L007',
+];
+
+export function createProgress(lessonIds, { api = null, courseId = 'grade-1-maths' } = {}) {
   const prefix = courseId === 'grade-1-maths' ? 'number-explorers:' : `number-explorers:${courseId}:`;
   const guestKey = prefix + 'guest-lessons';
-  const guestScoreKey = prefix + 'guest-quiz-scores';
   const identityKey = prefix + 'active-account';
   const webApp = Boolean(api);
   const validIds = values => Array.isArray(values)
     ? [...new Set(values.filter(id => typeof id === 'string' && /^[A-Z]\d{2}-L\d{3}$/.test(id)))]
     : [];
   const union = (a, b) => [...new Set([...a, ...b])];
-  const validScore = (id, score) => Object.hasOwn(quizLimits, id)
-    && Number.isInteger(score) && score >= 0 && score <= quizLimits[id];
-  function mergeScores(...sources) {
-    const best = {};
-    for (const scores of sources) {
-      for (const [id, score] of Object.entries(scores ?? {})) {
-        if (validScore(id, score) && score > (best[id] ?? -1)) best[id] = score;
-      }
-    }
-    return best;
-  }
-
   const oldCount = courseId === 'grade-1-maths'
     ? Number(read(prefix + 'maths-progress') ?? read(prefix + 'm01')) : 0;
-  let guest = validIds(readJSON(guestKey) ?? lessonIds.slice(0, Number.isInteger(oldCount) ? Math.max(0, Math.min(oldCount, 7)) : 0));
+  const legacyLessons = originalMathsLessons.slice(0, Number.isInteger(oldCount) ? Math.max(0, oldCount) : 0);
+  let guest = validIds(readJSON(guestKey) ?? legacyLessons.filter(id => lessonIds.includes(id)));
   let account = webApp ? readJSON(identityKey) : null;
   const accountKey = id => prefix + 'account-lessons:' + id;
-  const scoreKey = id => id ? prefix + 'account-quiz-scores:' + id : guestScoreKey;
-  let guestScores = mergeScores(readJSON(guestScoreKey));
-  let scores = account ? mergeScores(readJSON(scoreKey(account.id))) : guestScores;
-  let confirmedScores = {};
   let confirmed = [];
   let current = account ? validIds(readJSON(accountKey(account.id))) : guest;
   const listeners = new Set();
@@ -48,24 +36,19 @@ export function createProgress(lessonIds, quizLimits, { api = null, courseId = '
   }
 
   function hasPendingProgress() {
-    return !!account && (current.some(id => lessonIds.includes(id) && !confirmed.includes(id))
-      || Object.entries(scores).some(([id, score]) => score > (confirmedScores[id] ?? -1)));
+    return !!account && current.some(id => lessonIds.includes(id) && !confirmed.includes(id));
   }
 
   function remember() {
-    const scoresKey = scoreKey(account?.id);
-    scores = mergeScores(readJSON(scoresKey), scores);
-    const savedScores = save(scoresKey, scores);
     if (account) {
       const key = accountKey(account.id);
       current = union(current, validIds(readJSON(key)));
-      storageAvailable = save(key, current) && savedScores;
+      storageAvailable = save(key, current);
       save(identityKey, account);
     } else {
       guest = union(guest, validIds(readJSON(guestKey)));
       current = guest;
-      storageAvailable = save(guestKey, guest) && savedScores;
-      guestScores = scores;
+      storageAvailable = save(guestKey, guest);
     }
   }
 
@@ -81,8 +64,8 @@ export function createProgress(lessonIds, quizLimits, { api = null, courseId = '
   function snapshot() {
     return {
       account, onlineSession, pending, storageAvailable,
-      hasGuestProgress: guest.length > 0 || Object.keys(guestScores).length > 0,
-      hasProgress: current.length > 0 || Object.keys(scores).length > 0,
+      hasGuestProgress: guest.length > 0,
+      hasProgress: current.length > 0,
     };
   }
 
@@ -91,17 +74,13 @@ export function createProgress(lessonIds, quizLimits, { api = null, courseId = '
     account = data.account;
     onlineSession = true;
     confirmed = validIds(data.completed);
-    confirmedScores = mergeScores(data.quizScores);
     if (account) {
       const cached = previous === account.id ? current : validIds(readJSON(accountKey(account.id)));
       current = union(confirmed, cached);
-      scores = mergeScores(confirmedScores, previous === account.id ? scores : readJSON(scoreKey(account.id)));
       remember();
     } else {
       save(identityKey, null);
       current = guest;
-      guestScores = mergeScores(guestScores, readJSON(guestScoreKey));
-      scores = guestScores;
     }
     pending = hasPendingProgress();
     publish(reset || previous !== account?.id);
@@ -130,11 +109,9 @@ export function createProgress(lessonIds, quizLimits, { api = null, courseId = '
     saving = (async () => {
       try {
         while (account?.id === id && pending) {
-          const result = await api('progress', { accountId: id, completed: current, quizScores: scores });
+          const result = await api('progress', { accountId: id, completed: current });
           if (account?.id !== id) return;
           confirmed = validIds(result.completed);
-          confirmedScores = mergeScores(result.quizScores);
-          scores = mergeScores(scores, confirmedScores);
           current = union(current, confirmed);
           onlineSession = true;
           remember();
@@ -162,33 +139,18 @@ export function createProgress(lessonIds, quizLimits, { api = null, courseId = '
     if (account) void sync();
   }
 
-  function bestQuizScore(id) {
-    return scores[id] ?? null;
-  }
-
-  function recordQuizScore(id, score) {
-    if (!validScore(id, score) || score <= (bestQuizScore(id) ?? -1)) return;
-    scores = mergeScores(scores, { [id]: score });
-    remember();
-    pending = hasPendingProgress();
-    publish();
-    if (pending) void sync();
-  }
-
-  const exportProgress = () => ({ format: 'number-explorers-progress', completed: current, quizScores: scores });
+  const exportProgress = () => ({ format: 'number-explorers-progress', completed: current });
 
   function importProgress(payload) {
     if (payload?.format !== 'number-explorers-progress' || !Array.isArray(payload.completed)) throw new Error('Wrong file');
     const imported = validIds(payload.completed).filter(id => lessonIds.includes(id));
-    const importedScores = mergeScores(payload.quizScores);
     current = union(current, imported);
-    scores = mergeScores(scores, importedScores);
     if (!account) guest = current;
     remember();
     pending = hasPendingProgress();
     if (pending) void sync();
     publish(true);
-    return imported.length > 0 || Object.keys(importedScores).length > 0;
+    return imported.length > 0;
   }
 
   async function authenticate(mode, credentials, carry = false) {
@@ -196,7 +158,6 @@ export function createProgress(lessonIds, quizLimits, { api = null, courseId = '
     const result = await api(mode, {
       ...credentials,
       completed: carry ? guest : [],
-      quizScores: carry ? guestScores : {},
     });
     if ('account' in result && !result.confirmationRequired) {
       applySession(result, true);
@@ -211,7 +172,7 @@ export function createProgress(lessonIds, quizLimits, { api = null, courseId = '
     await saving;
     if (account?.id !== id) return;
     try {
-      await api('signout', { accountId: id, completed: current, quizScores: scores });
+      await api('signout', { accountId: id, completed: current });
       applySession({ account: null, completed: [] }, true);
     } catch (error) {
       if (error.status === 401) await restore();
@@ -228,17 +189,10 @@ export function createProgress(lessonIds, quizLimits, { api = null, courseId = '
     window.addEventListener('online', restoreAndSync);
     window.addEventListener('storage', event => {
       const key = account ? accountKey(account.id) : guestKey;
-      const scoresKey = scoreKey(account?.id);
-      if (!event.newValue || (event.key !== key && event.key !== scoresKey)) return;
-      if (event.key === scoresKey) {
-        const incoming = mergeScores(readJSON(scoresKey));
-        if (!Object.entries(incoming).some(([id, score]) => score > (scores[id] ?? -1))) return;
-        scores = mergeScores(scores, incoming);
-      } else {
-        const incoming = validIds(readJSON(key));
-        if (incoming.every(id => current.includes(id))) return;
-        current = union(current, incoming);
-      }
+      if (!event.newValue || event.key !== key) return;
+      const incoming = validIds(readJSON(key));
+      if (incoming.every(id => current.includes(id))) return;
+      current = union(current, incoming);
       if (!account) guest = current;
       remember();
       pending = hasPendingProgress();
@@ -249,7 +203,7 @@ export function createProgress(lessonIds, quizLimits, { api = null, courseId = '
   }
 
   return {
-    count, complete, bestQuizScore, recordQuizScore, isComplete: lessonId => current.includes(lessonId),
+    count, complete, isComplete: lessonId => current.includes(lessonId),
     subscribe, start, snapshot, authenticate, signOut, restoreAndSync, exportProgress, importProgress,
   };
 }

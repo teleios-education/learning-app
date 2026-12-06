@@ -2,7 +2,7 @@ import { createActivityRegistry } from './activities/index.js';
 import { createAnswerChoices } from './answer-choices.js';
 import { bindDrag } from './drag.js';
 
-export function mountLessonRunner({ course, progress, narration, openReleasedUnits, quizzes, showUnits }) {
+export function mountLessonRunner({ course, progress, narration, openReleasedUnits, showUnits }) {
   const { lessons, units, grade, visuals } = course;
   const activity = document.querySelector('#activity');
   const trail = document.querySelector('#trail');
@@ -121,11 +121,8 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
       const nextUnit = unitAt(index + 1);
       const nextAvailable = canOpenLesson(index + 1);
       const nextLabel = unitAt(index) !== nextUnit ? `Start ${nextUnit}` : 'Next activity';
-      const quiz = unitAt(index) !== nextUnit ? quizzes.afterUnit(unitAt(index)) : null;
-      const showQuiz = quiz && quizzes.canTake(quiz);
       body = `<div class="hero-art victory" aria-hidden="true"><span>⭐</span><span>🏆</span><span>✨</span></div>
-        <div class="choices">${showQuiz ? `<button class="primary" data-quiz="${quiz.id}">Take the quiz</button>` : ''}
-          <button class="${showQuiz ? 'quiet' : 'primary'}" data-action="${nextAvailable ? 'next' : nextUnit ? 'choose-unit' : 'replay'}">${nextAvailable ? nextLabel : nextUnit ? 'Choose a unit' : `Play ${unitAt(index)} again`}</button></div>`;
+        <div class="choices"><button class="primary" data-action="${nextAvailable ? 'next' : nextUnit ? 'choose-unit' : 'replay'}">${nextAvailable ? nextLabel : nextUnit ? 'Choose a unit' : `Play ${unitAt(index)} again`}</button></div>`;
     } else {
       const game = currentActivity();
       const board = game.board(reveal);
@@ -203,10 +200,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     if (consumedClick(event)) return;
     const button = event.target.closest('button');
     if (!button) return;
-    const { action, quiz, answer, shape } = button.dataset;
-    if (quiz) return quizzes.start(quiz, () => {
-      (activity.querySelector('[data-quiz]') ?? document.querySelector('#activity-title'))?.focus();
-    });
+    const { action, answer, shape } = button.dataset;
     if (action === 'guided') return enter('guided');
     if (action === 'ife') return narration.playRecording(button);
     if (action === 'hear') return narration.speak(spokenPrompt());

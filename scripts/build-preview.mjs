@@ -19,7 +19,6 @@ await build({
 
 const catalogue = {
   lessons: gradeOneMaths.lessons.map(lesson => lesson.id),
-  quizzes: gradeOneMaths.quizzes.map(quiz => quiz.id),
 };
 await writeFile(output('catalogue.json'), JSON.stringify(catalogue) + '\n');
 

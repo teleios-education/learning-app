@@ -1,7 +1,6 @@
 export function validateCourse(course, activityTypes) {
   const unitPositions = new Map();
   const lessonIds = new Set();
-  const released = new Set();
   let previousUnit = -1;
 
   for (const [position, unit] of course.units.entries()) {
@@ -21,22 +20,6 @@ export function validateCourse(course, activityTypes) {
       }
     }
     lessonIds.add(lesson.id);
-    released.add(unit);
     previousUnit = position;
-  }
-
-  const releasedOrder = [...released];
-  const pairedUnits = course.quizzes.flatMap(quiz => quiz.units);
-  const expected = releasedOrder.slice(0, releasedOrder.length - releasedOrder.length % 2);
-  if (pairedUnits.length !== expected.length || pairedUnits.some((unit, i) => unit !== expected[i])) {
-    throw new Error(`${course.id}: quizzes must cover each released pair of units in order`);
-  }
-  for (const quiz of course.quizzes) {
-    if (quiz.units.length !== 2 || quiz.id !== quiz.units.join('-')) {
-      throw new Error(`${quiz.id}: quiz ID must identify its two units`);
-    }
-    if (!quiz.skills.length || quiz.skills.some(pool => pool.length < 2)) {
-      throw new Error(`${quiz.id}: every quiz skill needs at least two variants`);
-    }
   }
 }

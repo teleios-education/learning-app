@@ -1,4 +1,6 @@
 import { createCountingActivities } from './counting.js';
+import { createBundleTen } from './bundle-ten.js';
+import { createNumberSteps } from './number-steps.js';
 import { createEverydayMaths } from './everyday-maths.js';
 import { createOperations } from './operations.js';
 import { createSharingActivities } from './sharing.js';
@@ -24,6 +26,8 @@ const activityFamilies = [
     create: createEverydayMaths,
   },
   { types: ['trace'], create: createTracing },
+  { types: ['number-steps', 'parcel-depot'], create: createNumberSteps },
+  { types: ['bundle-ten'], create: createBundleTen },
 ];
 
 export const activityTypes = new Set(activityFamilies.flatMap(family => family.types));

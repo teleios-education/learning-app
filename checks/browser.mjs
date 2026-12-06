@@ -62,49 +62,96 @@ try {
   assert.ok(await page.locator('.card.complete').isVisible());
   await page.reload();
   assert.equal(await page.locator('#activity-title').textContent(), gradeOneMaths.lessons[1].title);
-  assert.match(await page.locator('#unit-progress').textContent(), /^1 \/ 3 done$/);
+  assert.match(await page.locator('#unit-progress').textContent(), /^1 \/ 4 done$/);
 
-  const quiz = gradeOneMaths.quizzes[0];
-  const openQuiz = async () => {
-    if (!(await page.locator('#unit-picker').isVisible())) await page.getByRole('button', { name: 'All units' }).click();
-    await page.locator(`#unit-list [data-quiz="${quiz.id}"]`).click();
-  };
-  await openQuiz();
-
-  for (let i = 0; i < quiz.skills.length; i++) {
-    const prompt = await page.locator('#quiz-step').textContent();
-    const art = await page.locator('.quiz-art span').allTextContents();
-    const task = quiz.skills.flat().find(candidate =>
-      candidate.prompt === prompt && JSON.stringify(candidate.art) === JSON.stringify(art));
-    assert.ok(task, prompt);
-    await page.getByRole('button', { name: String(task.answer), exact: true }).click();
-
-    if (i === 0) {
-      await page.getByRole('button', { name: 'Leave quiz', exact: true }).click();
-      assert.ok(await page.locator('#leave-quiz').isVisible());
-      await page.getByRole('button', { name: 'Keep playing' }).click();
-      assert.match(await page.locator('#quiz-feedback').textContent(), /That’s right/);
-    }
-
-    await page.locator('[data-quiz-action="next"]').click();
-  }
-
-  assert.equal(await page.locator('#quiz-content [data-quiz-best]').textContent(), 'Best score: 10/10');
-  await page.getByRole('button', { name: 'Try a new quiz' }).click();
-  await page.locator('.quiz-answers button').first().click();
-  await page.locator('#exit-quiz').click();
-  await page.locator('#discard-quiz').click();
-  await openQuiz();
-  assert.match(await page.locator('.quiz-number').textContent(), /Question 1 of 10/);
-  assert.equal(await page.locator('#quiz-feedback').count(), 0);
-
-  await page.locator('#exit-quiz').click();
-  await page.locator('#discard-quiz').click();
-  await page.reload();
   await page.getByRole('button', { name: 'All units' }).click();
-  assert.equal(await page.locator(`#unit-list [data-quiz-best="${quiz.id}"]`).textContent(), 'Best score: 10/10');
+  assert.equal(await page.locator('#unit-list > li').count(), 16);
+  assert.equal(await page.locator('#unit-list button[data-unit]').count(), 8);
+  assert.match(await page.locator('#unit-list > li').last().textContent(), /M16.*Coming later/);
+  assert.equal(await page.locator('[data-quiz], #quiz').count(), 0);
+  await page.locator('#unit-picker').getByRole('button', { name: 'Close' }).click();
+
+  // Simulate completions from a learner who finished the previous version of M01 and M02.
+  const originalIds = gradeOneMaths.lessons.slice(0, 10).map(lesson => lesson.id).filter(id => Number(id.slice(-3)) <= 7);
+  await page.evaluate(ids => localStorage.setItem('number-explorers:guest-lessons', JSON.stringify(ids)), originalIds);
+  await page.reload();
+  assert.equal(await page.locator('#activity-title').textContent(), 'Number Steps');
+  const play = () => page.getByRole('button', { name: 'Let’s play' }).click();
+  const next = () => page.locator('#continue').click();
+  const choose = n => page.locator(`#answer-${n}`).click();
+  const numericOrder = async numbers => {
+    for (const n of numbers) await choose(n);
+  };
+  const finishWritingWithPaper = async () => {
+    await page.locator('#paper-steps').click();
+    await page.locator('#check-writing').click();
+    await page.locator('#confirm-writing').click();
+    await next();
+  };
+  await play();
+  await numericOrder([2, 4]);
+  await finishWritingWithPaper();
+  await numericOrder([1, 2, 3, 4, 5]);
+  await page.locator('#check-writing').click();
+  assert.match(await page.locator('#writing-status').textContent(), /every box/);
+  for (const pad of await page.locator('[data-write-step]').all()) {
+    await pad.scrollIntoViewIfNeeded();
+    const bounds = await pad.boundingBox();
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height - 8, { steps: 4 });
+    await page.mouse.up();
+  }
+  await page.locator('#check-writing').click();
+  assert.deepEqual(await page.locator('[data-reference]').allTextContents(), ['1', '2', '3', '4', '5']);
+  await page.locator('#confirm-writing').click();
+  await next();
+  assert.ok(await page.locator('.card.complete').isVisible());
+
+  await page.reload();
+  assert.equal(await page.locator('#activity-title').textContent(), 'Parcel Sorting Depot');
+  assert.equal(await page.locator('#unit-progress').textContent(), '4 / 6 done');
+  await play();
+  const sortParcels = async parcels => {
+    for (const [i, parcel] of parcels.entries()) {
+      await page.locator(`#toy-${i}`).click();
+      await page.locator(`#basket-${parcel}`).click();
+    }
+    for (const parcel of new Set(parcels)) {
+      const amount = parcels.filter(item => item === parcel).length;
+      for (let i = 0; i < amount; i++) await page.locator(`#count-${i}`).click();
+      await choose(amount);
+    }
+    await next();
+  };
+  const depot = gradeOneMaths.lessons.find(lesson => lesson.id === 'M02-L041');
+  for (const stage of ['guided', 'check']) {
+    for (const task of depot[stage]) {
+      if (Array.isArray(task)) await sortParcels(task);
+      else {
+        await numericOrder([...task.numbers].sort((a, b) => a - b));
+        await finishWritingWithPaper();
+      }
+    }
+  }
+  await page.locator('[data-action="next"]').click();
+  assert.equal(await page.locator('#activity-title').textContent(), 'Bundle of Ten');
+  await play();
+  for (const count of [10, 11, 10, 12]) {
+    await page.locator('#bundle-sticks').click();
+    for (let i = 10; i < count; i++) await page.locator('#add-stick').click();
+    await page.locator('#tens-1').click();
+    await page.locator(`#ones-${count - 10}`).click();
+    await page.locator('#check-bundle').click();
+    await next();
+  }
+  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 6 done');
+  assert.equal(await page.locator('.card.complete [data-action="next"]').textContent(), 'Start M03');
+  assert.equal(await page.locator('[data-quiz], #quiz').count(), 0);
+  await page.reload();
+  assert.equal(await page.locator('#activity-title').textContent(), gradeOneMaths.lessons[10].title);
   assert.deepEqual(errors, []);
-  console.log('Passed mobile browser checks for lesson completion, quiz exit and recovery of saved progress.');
+  console.log('Passed mobile checks for the unit trail, M01 and M02 activities and saved progress.');
 } finally {
   await browser?.close();
   preview?.server.close();

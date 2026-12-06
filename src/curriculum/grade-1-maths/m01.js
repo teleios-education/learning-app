@@ -15,9 +15,9 @@ export const m01 = [
     intro: 'Pack a picnic for Teddy. Touch each snack once to find out how many there are.',
     model: 'Tap each snack once. Say a number every time you tap. The last number tells you how many snacks there are.',
     type: 'count',
-    guided: [{ toy: 'apple', count: 2 }],
-    check: [{ toy: 'banana', count: 4 }, { toy: 'apple', count: 5 }],
-    retry: [{ toy: 'apple', count: 3 }, { toy: 'banana', count: 5 }],
+    guided: [{ toy: 'apple', count: 2 }, { toy: 'banana', count: 1 }],
+    check: [{ toy: 'banana', count: 4, pack: 5 }, { toy: 'apple', count: 5, pack: 6 }],
+    retry: [{ toy: 'apple', count: 3, pack: 5 }, { toy: 'banana', count: 5, pack: 6 }],
   },
   {
     id: 'M01-L003', title: 'Number Detective 1–5', short: 'Match numbers', art: ['🐚', '⭐', '🔎'],
@@ -29,5 +29,14 @@ export const m01 = [
     guided: [{ toy: 'star', count: 2 }],
     check: [{ toy: 'shell', count: 4 }, { toy: 'star', count: 1 }, { toy: 'kite', count: 5 }, { toy: 'shell', count: 2 }, { toy: 'star', count: 3 }],
     retry: [{ toy: 'star', count: 3 }, { toy: 'kite', count: 1 }, { toy: 'shell', count: 4 }, { toy: 'star', count: 5 }, { toy: 'kite', count: 2 }],
+  },
+  {
+    id: 'M01-L040', title: 'Number Steps', short: 'Order and write 1–5', art: ['🪜', '⭐', '✏️'],
+    intro: 'Build a staircase for the stars. Start with the smallest number.',
+    model: 'One star goes on the first step, two on the next, then three, four and five. Put the cards in order, then write the numbers yourself.',
+    type: 'number-steps',
+    guided: [{ numbers: [3, 5, 1, 4, 2], steps: [1, null, 3, null, 5] }],
+    check: [{ numbers: [5, 2, 1, 4, 3] }],
+    retry: [{ numbers: [4, 1, 5, 3, 2] }],
   },
 ];

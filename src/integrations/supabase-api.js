@@ -36,28 +36,20 @@ export function createAccountApi(onRecovery, courseId) {
 
   async function read(current, user) {
     if (!user) return { account: null, completed: [] };
-    const [lessons, scores] = await Promise.all([
-      current.from('lesson_completions').select('lesson_id')
-        .eq('course_id', courseId).eq('user_id', user.id).order('lesson_id'),
-      current.from('quiz_best_scores').select('quiz_id, score')
-        .eq('course_id', courseId).eq('user_id', user.id),
-    ]);
+    const lessons = await current.from('lesson_completions').select('lesson_id')
+      .eq('course_id', courseId).eq('user_id', user.id).order('lesson_id');
     return {
       account: { id: user.id, username: user.email },
       completed: checked(lessons).map(row => row.lesson_id),
-      quizScores: Object.fromEntries(checked(scores).map(row => [row.quiz_id, row.score])),
     };
   }
 
-  async function save(current, lessonIds = [], quizScores = {}) {
+  async function save(current, lessonIds = []) {
     if (lessonIds.length) {
       checked(await current.from('lesson_completions').upsert(
         [...new Set(lessonIds)].map(lesson_id => ({ course_id: courseId, lesson_id })),
         { onConflict: 'user_id,course_id,lesson_id', ignoreDuplicates: true },
       ));
-    }
-    if (Object.keys(quizScores).length) {
-      checked(await current.rpc('save_grade_1_maths_quiz_scores', { p_scores: quizScores }));
     }
   }
 
@@ -70,12 +62,12 @@ export function createAccountApi(onRecovery, courseId) {
         options: { emailRedirectTo: new URL('/', location.origin).href },
       }));
       if (!session) return { confirmationRequired: true };
-      await save(current, data.completed, data.quizScores);
+      await save(current, data.completed);
       return read(current, user);
     }
     if (endpoint === 'signin') {
       const { user } = checked(await current.auth.signInWithPassword({ email: data.email, password: data.password }));
-      await save(current, data.completed, data.quizScores);
+      await save(current, data.completed);
       return read(current, user);
     }
     if (endpoint === 'resend-confirmation') {
@@ -103,7 +95,7 @@ export function createAccountApi(onRecovery, courseId) {
       error.status = 401;
       throw error;
     }
-    await save(current, data.completed, data.quizScores);
+    await save(current, data.completed);
     if (endpoint !== 'signout') return read(current, user);
     checked(await current.auth.signOut({ scope: 'local' }));
     return { account: null, completed: [] };

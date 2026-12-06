@@ -1,6 +1,5 @@
 import { units } from './units.js';
 import { digitStrokes, shapeTiles, toys } from './visuals.js';
-import { unitQuizzes } from './quizzes.js';
 import { m01 } from './m01.js';
 import { m02 } from './m02.js';
 import { m03 } from './m03.js';
@@ -19,6 +18,5 @@ export const gradeOneMaths = {
   completionTitle: 'You’re a Number Explorer!',
   units,
   lessons,
-  quizzes: unitQuizzes,
   visuals: { digitStrokes, shapeTiles, toys },
 };
