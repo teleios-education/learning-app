@@ -1,12 +1,12 @@
 export const m08 = [
   {
     id: 'M08-L034', title: 'Measure the Dragon’s Tail', short: 'Compare and measure length', art: ['🐉', '🧱', '🌉'],
-    intro: 'A dragon needs a bridge. Line up the bridges and measure them with blocks of the same size.',
+    intro: 'A dragon needs a bridge long enough to cross the river. Line up the bridges and measure them with blocks of the same size.',
     model: 'Start at the same edge. Lay blocks end to end with no gaps. The bridge that fits more blocks is longer.',
     type: 'home-length',
     guided: [{ kind: 'measure', sizes: [4] }, { kind: 'longer', sizes: [3, 5] }],
-    check: [{ kind: 'measure', sizes: [6] }, { kind: 'shorter', sizes: [7, 4] }, { kind: 'order', sizes: [6, 3, 5] }],
-    retry: [{ kind: 'measure', sizes: [5] }, { kind: 'longer', sizes: [4, 7] }, { kind: 'order', sizes: [4, 6, 3] }],
+    check: [{ kind: 'measure', sizes: [6] }, { kind: 'shorter', sizes: [7, 4] }, { kind: 'order', sizes: [6, 3, 5] }, { kind: 'river', sizes: [3, 6, 7], distance: 6 }],
+    retry: [{ kind: 'measure', sizes: [5] }, { kind: 'longer', sizes: [4, 7] }, { kind: 'order', sizes: [4, 6, 3] }, { kind: 'river', sizes: [7, 4, 5], distance: 5 }],
   },
   {
     id: 'M08-L035', title: 'Heavy, Light, Full', short: 'Compare weight and capacity', art: ['⚖️', '📚', '🪣'],
@@ -41,12 +41,14 @@ export const m08 = [
     check: [
       { kind: 'sequence', order: [2, 0, 3, 1], events: [['☀️', 'Play after lunch'], ['🌙', 'Sleep at night'], ['🌅', 'Wake up'], ['🍽️', 'Eat dinner']] },
       { kind: 'part', event: ['🌆', 'Ada watches the sun go down before bed.'], options: ['Morning', 'Afternoon', 'Evening', 'Night'], right: 2 },
+      { kind: 'part', event: ['🌙', 'Tomi is asleep and the stars are out.'], options: ['Morning', 'Afternoon', 'Evening', 'Night'], right: 3 },
       { kind: 'clock', hour: 8, half: false, options: ['Half past 8', '8 o’clock', '12 o’clock'], right: 1 },
       { kind: 'clock', hour: 2, half: true, options: ['Half past 3', '2 o’clock', 'Half past 2'], right: 2 },
     ],
     retry: [
       { kind: 'sequence', order: [1, 3, 0, 2], events: [['🌆', 'Read before bed'], ['🌅', 'Get up'], ['🌙', 'Go to sleep'], ['☀️', 'Play after lunch']] },
       { kind: 'part', event: ['🍲', 'Tomi has just finished lunch and goes out to play.'], options: ['Morning', 'Afternoon', 'Evening', 'Night'], right: 1 },
+      { kind: 'part', event: ['🌅', 'Ada wakes up and eats breakfast.'], options: ['Morning', 'Afternoon', 'Evening', 'Night'], right: 0 },
       { kind: 'clock', hour: 3, half: false, options: ['12 o’clock', 'Half past 3', '3 o’clock'], right: 2 },
       { kind: 'clock', hour: 7, half: true, options: ['Half past 7', '8 o’clock', '7 o’clock'], right: 0 },
     ],
@@ -54,7 +56,7 @@ export const m08 = [
   {
     id: 'M08-L037', title: 'Home Mini-Market', short: 'Recognise coins and pay the exact price', art: ['🪙', '🛒', '🍌'],
     intro: 'Visit the pretend shop with Nigerian naira or British pounds. Pick a set of play coins and pay the exact price.',
-    model: 'One 2 coin and one 1 coin make 3. Count the value of the coins to work out how much you have.',
+    model: 'In the naira shop, a two-naira coin and a one-naira coin make three naira. In the pounds shop, count only pound coins.',
     type: 'home-money',
     guided: [{ kind: 'coin', value: 1 }, { kind: 'coin', value: 2 }, { kind: 'pay', product: ['🍌', 'Banana'], value: 3 }],
     check: [{ kind: 'coin', value: 2 }, { kind: 'pay', product: ['✏️', 'Pencil'], value: 4 }, { kind: 'pay', product: ['🚗', 'Toy car'], value: 5 }],
@@ -78,6 +80,7 @@ export const m08 = [
       { object: 'Football', shape: 'sphere', options: ['sphere', 'cube', 'cylinder'] },
       { object: 'Food tin', shape: 'cylinder', options: ['sphere', 'cylinder', 'cuboid'] },
       { object: 'Coaster outline', shape: 'circle', options: ['triangle', 'square', 'circle'] },
+      { kind: 'find-example', shape: 'cylinder', objects: [['🎲', 'Dice'], ['🥫', 'Food tin'], ['⚽', 'Football']], right: 1 },
     ],
     retry: [
       { object: 'Sticky note', shape: 'square', options: ['triangle', 'circle', 'square'] },
@@ -88,12 +91,13 @@ export const m08 = [
       { object: 'Orange', shape: 'sphere', options: ['cylinder', 'sphere', 'cube'] },
       { object: 'Battery', shape: 'cylinder', options: ['cylinder', 'cube', 'sphere'] },
       { object: 'Clock outline', shape: 'circle', options: ['circle', 'triangle', 'rectangle'] },
+      { kind: 'find-example', shape: 'sphere', objects: [['📦', 'Shoe box'], ['🔋', 'Battery'], ['🍊', 'Orange']], right: 2 },
     ],
   },
   {
     id: 'M08-L039', title: 'Robot’s Home Map', short: 'Finish patterns and follow directions', art: ['🤖', '🧭', '🏡'],
     intro: 'Finish a repeating pattern to power the robot. Then follow directions to reach its toy.',
-    model: 'A circle, a square, then a circle, a square. The same part repeats. On the map, move one tile for each instruction.',
+    model: 'A circle, a square, then a circle, a square. The same part repeats. The robot faces up the map. A toy one tile down is behind it.',
     type: 'home-robot',
     guided: [
       { kind: 'pattern', tiles: ['circle', 'square', 'circle', null], shape: 'square', options: ['triangle', 'circle', 'square'] },
@@ -102,11 +106,13 @@ export const m08 = [
     check: [
       { kind: 'pattern', tiles: ['triangle', 'square', 'square', 'triangle', 'square', null], shape: 'square', options: ['square', 'triangle', 'circle'] },
       { kind: 'position', origin: 4, toy: 1, options: ['Below the robot', 'Next to the robot', 'Above the robot'], right: 2 },
+      { kind: 'position', origin: 4, toy: 7, behind: true, options: ['Behind the robot', 'Next to the robot', 'In front of the robot'], right: 0 },
       { kind: 'route', origin: 6, goal: 1, moves: ['up', 'right', 'up'] },
     ],
     retry: [
       { kind: 'pattern', tiles: ['circle', 'triangle', 'square', 'circle', 'triangle', null], shape: 'square', options: ['triangle', 'circle', 'square'] },
       { kind: 'position', origin: 4, toy: 5, options: ['Next to the robot', 'Below the robot', 'Above the robot'], right: 0 },
+      { kind: 'position', origin: 4, toy: 7, behind: true, options: ['In front of the robot', 'Behind the robot', 'Next to the robot'], right: 1 },
       { kind: 'route', origin: 2, goal: 7, moves: ['down', 'left', 'down'] },
     ],
   },

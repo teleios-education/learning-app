@@ -39,6 +39,8 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   const unitById = new Map(units.map(unit => [unit.id, unit]));
   const lessonIndexesByUnit = new Map(units.map(unit => [unit.id, []]));
   lessons.forEach((_, i) => lessonIndexesByUnit.get(unitAt(i)).push(i));
+  const lastReleasedUnit = unitAt(lessons.length - 1);
+  const nextPlannedUnit = units[units.findIndex(unit => unit.id === lastReleasedUnit) + 1];
 
   function isDone(i) {
     return progress.isComplete(lessons[i]?.id);
@@ -108,7 +110,8 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   function render(focus, reveal = false) {
     renderTrail();
     const entry = lesson();
-    const heading = stage === 'complete' ? (completed === lessons.length && index === lessons.length - 1 ? course.completionTitle ?? 'You finished the course!' : 'You did it!') : entry.title;
+    const finishedCourse = completed === lessons.length && index === lessons.length - 1 && !nextPlannedUnit;
+    const heading = stage === 'complete' ? (finishedCourse ? course.completionTitle ?? 'You finished the course!' : 'You did it!') : entry.title;
     const step = stage === 'check' && rounds().length > 1 ? ` · ${round + 1} of ${rounds().length}` : '';
     const art = entry.art.map(icon => `<span>${icon}</span>`).join('');
     const hasRecording = stage === 'intro' && entry.recording;
@@ -121,8 +124,9 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
       const nextUnit = unitAt(index + 1);
       const nextAvailable = canOpenLesson(index + 1);
       const nextLabel = unitAt(index) !== nextUnit ? `Start ${nextUnit}` : 'Next activity';
+      const hasMoreUnits = nextUnit || nextPlannedUnit;
       body = `<div class="hero-art victory" aria-hidden="true"><span>⭐</span><span>🏆</span><span>✨</span></div>
-        <div class="choices"><button class="primary" data-action="${nextAvailable ? 'next' : nextUnit ? 'choose-unit' : 'replay'}">${nextAvailable ? nextLabel : nextUnit ? 'Choose a unit' : `Play ${unitAt(index)} again`}</button></div>`;
+        <div class="choices"><button class="primary" data-action="${nextAvailable ? 'next' : hasMoreUnits ? 'choose-unit' : 'replay'}">${nextAvailable ? nextLabel : hasMoreUnits ? 'Choose a unit' : `Play ${unitAt(index)} again`}</button></div>`;
     } else {
       const game = currentActivity();
       const board = game.board(reveal);
@@ -151,7 +155,10 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     if (stage === 'complete') {
       const currentUnit = unitById.get(unitAt(index));
       const nextUnit = unitById.get(unitAt(index + 1));
-      if (!nextUnit) return currentUnit.celebration ?? `You finished ${currentUnit.title}!`;
+      if (!nextUnit) {
+        const celebration = currentUnit.celebration ?? `You finished ${currentUnit.title}!`;
+        return nextPlannedUnit ? `${celebration} Coming later: ${nextPlannedUnit.title}.` : celebration;
+      }
       if (currentUnit !== nextUnit && canOpenLesson(index + 1)) return `You finished ${currentUnit.title}! Next up: ${nextUnit.title}.`;
       return `You finished ${lesson().title}. Ready to try the next activity?`;
     }

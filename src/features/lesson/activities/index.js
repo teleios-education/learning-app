@@ -9,6 +9,7 @@ import { createOperations } from './operations.js';
 import { createEquationWorkshop } from './equation-workshop.js';
 import { createMarketTotals, createShopCheck, createSnackTrays } from './stock-activities.js';
 import { createSharingActivities } from './sharing.js';
+import { createEqualArrays } from './equal-arrays.js';
 import { createTracing } from './tracing.js';
 
 const activityFamilies = [
@@ -41,6 +42,7 @@ const activityFamilies = [
   { types: ['snack-trays'], create: createSnackTrays },
   { types: ['market-totals'], create: createMarketTotals },
   { types: ['shop-check'], create: createShopCheck },
+  { types: ['equal-arrays', 'share-party'], create: createEqualArrays },
 ];
 
 export const activityTypes = new Set(activityFamilies.flatMap(family => family.types));

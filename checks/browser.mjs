@@ -378,8 +378,118 @@ try {
   assert.equal(await page.locator('.card.complete [data-action="next"]').textContent(), 'Start M07');
   await page.reload();
   assert.match(await page.locator('#unit-code').textContent(), /M07/);
+
+  const completedLessons = gradeOneMaths.lessons.filter(({ id }) =>
+    id < 'M07' || (/^M07-/.test(id) && Number(id.slice(-3)) <= 33)).map(({ id }) => id);
+  await page.evaluate(ids => localStorage.setItem('number-explorers:guest-lessons', JSON.stringify(ids)), completedLessons);
+  await page.reload();
+  assert.equal(await page.locator('#activity-title').textContent(), 'Rows of Muffins');
+  assert.equal(await page.locator('#unit-progress').textContent(), '4 / 8 done');
+  await play();
+  for (const { rows, size } of roundsFor('M07-L054')) {
+    for (let i = 0; i < rows; i++) await choose(size);
+    await choose(rows * size);
+    await page.locator('#array-reason-0').click();
+    await next();
+  }
+  const share = async ({ count, guests }) => {
+    for (let i = 0; i < count; i++) await page.locator(`#give-${i % guests}`).click();
+    await choose(count / guests);
+  };
+  await startNext('Pack the Party Bags');
+  for (const round of roundsFor('M07-L055')) {
+    if (round.kind === 'collection') await share(round);
+    else {
+      for (let i = 0; i < round.count / round.size; i++) await choose(round.size);
+      await choose(round.count / round.size);
+    }
+    await next();
+  }
+  const fractions = async (id, parts) => {
+    for (const round of roundsFor(id)) {
+      if (round.kind === 'collection') await share(round);
+      else if (round.kind === 'strip') await choose(round.length / parts);
+      else if (round.kind === 'rebuild') {
+        for (let i = 0; i < parts; i++) await page.locator('#rebuild-fraction').click();
+      } else if (round.kind === 'notation') {
+        await choose(0);
+        assert.match(await page.locator('.feedback').textContent(), /numerator/);
+        await choose(1);
+        assert.match(await page.locator('.feedback').textContent(), /denominator/);
+      } else {
+        if (round.fold) await page.locator('#fold-fraction').click();
+        await choose(round.correct);
+      }
+      await next();
+    }
+  };
+  await startNext('Halfway Helpers');
+  await fractions('M07-L056', 2);
+  await startNext('Four Equal Pieces');
+  await fractions('M07-L057', 4);
+  assert.equal(await page.locator('#unit-progress').textContent(), '8 / 8 done');
+
+  await startNext('Measure the Dragon’s Tail');
+  for (const { kind, sizes, distance } of roundsFor('M08-L034')) {
+    if (kind === 'measure') {
+      for (let i = 0; i < sizes[0]; i++) await page.locator('#lay-block').click();
+      await choose(sizes[0]);
+    } else if (kind === 'order') {
+      for (const size of [...sizes].sort((a, b) => a - b)) await choose(sizes.indexOf(size));
+    } else {
+      const expected = kind === 'river' ? distance : kind === 'longer' ? Math.max(...sizes) : Math.min(...sizes);
+      await choose(sizes.indexOf(expected));
+    }
+    await next();
+  }
+  await startNext('Heavy, Light, Full');
+  for (const { kind, objects } of roundsFor('M08-L035')) {
+    const sizes = objects.map(object => object[2]);
+    const choice = sizes.indexOf(kind === 'heavier' || kind === 'holds more' ? Math.max(...sizes) : Math.min(...sizes));
+    await page.locator(`#guess-${1 - choice}`).click();
+    await page.locator('#test-measure').click();
+    await choose(choice);
+    await next();
+  }
+  await startNext('My Day Adventure');
+  for (const { kind, order, right } of roundsFor('M08-L036')) {
+    for (const number of kind === 'sequence' ? order : [right]) await choose(number);
+    await next();
+  }
+  await startNext('Home Mini-Market');
+  for (const { kind, value } of roundsFor('M08-L037')) {
+    await page.locator(kind === 'pay' ? '#market-gb' : '#market-ng').click();
+    if (kind === 'coin') await choose(value);
+    else {
+      for (let remaining = value; remaining > 0;) {
+        const coin = Math.min(remaining, 2);
+        await page.locator(`#add-coin-${coin}`).click();
+        remaining -= coin;
+      }
+      await page.locator('#pay-coins').click();
+    }
+    await next();
+  }
+  await startNext('Shape Safari at Home');
+  for (const { kind, shape, options, right } of roundsFor('M08-L038')) {
+    await choose(kind === 'find-example' ? right : options.indexOf(shape));
+    await next();
+  }
+  await startNext('Robot’s Home Map');
+  for (const { kind, shape, right, moves } of roundsFor('M08-L039')) {
+    if (kind === 'pattern') await page.locator(`#tile-${shape}`).click();
+    else if (kind === 'position') await choose(right);
+    else for (const move of moves) await page.locator(`#robot-${move}`).click();
+    await next();
+  }
+  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 6 done');
+  assert.match(await page.locator('#instruction').textContent(), /Coming later: Measuring length, mass and capacity/);
+  await page.getByRole('button', { name: 'Choose a unit' }).click();
+  assert.match(await page.locator('#unit-list > li').nth(8).textContent(), /M09.*Coming later/);
+  await page.reload();
+  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 6 done');
   assert.deepEqual(errors, []);
-  console.log('Passed mobile checks for the unit trail, M01–M06 activities and saved progress.');
+  console.log('Passed mobile checks for the unit trail, M01–M08 activities and saved progress.');
 } finally {
   await browser?.close();
   preview?.server.close();

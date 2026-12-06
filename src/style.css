@@ -164,7 +164,7 @@ h1 { margin: 0 0 9px; font-size: clamp(2rem, 5vw, 3.55rem); letter-spacing: -.05
 .fraction-choice:hover, .fraction-choice.fraction-correct { border-color: #347353; background: #d7edcf; }
 .fraction-choice.fraction-correct { opacity: 1; }
 .fraction-shape { display: grid; width: min(100%, 112px); aspect-ratio: 1; overflow: hidden; border: 2px solid #665b3c; border-radius: 4px; background: #665b3c; gap: 2px; }
-.fraction-pizza, .fraction-cake { border-radius: 50%; }
+.fraction-pizza, .fraction-cake, .fraction-apple { border-radius: 50%; }
 .fraction-map { border-color: #496542; background: #496542; }
 .fraction-halves, .fraction-quarters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .fraction-uneven-halves, .fraction-uneven-quarters { grid-template-columns: 1fr 2fr; }
@@ -172,7 +172,20 @@ h1 { margin: 0 0 9px; font-size: clamp(2rem, 5vw, 3.55rem); letter-spacing: -.05
 .fraction-shape > span { background: #fff3cc; }
 .fraction-map > span { background: #dbecc6; }
 .fraction-pizza > span { background: radial-gradient(circle, #ba804e 1.3px, transparent 2px) 2px 3px / 17px 19px, #fff3cc; }
+.fraction-apple { border-color: #9f5038; background: #9f5038; }
 .fraction-shape > .shaded-piece { background-color: #eea64a; }
+.equal-array { display: grid; justify-self: center; gap: 5px; width: min(100%, 340px); }
+.equal-array-row { display: flex; justify-content: flex-start; align-items: center; gap: 4px; min-height: 42px; padding: 3px 8px; border: 1px solid #afa077; border-radius: 10px; background: #fff3cf; font-size: clamp(1.2rem, 5vw, 1.7rem); }
+.equal-array-row small { font-size: .85rem; }
+.fraction-ribbon { display: flex; align-items: end; justify-content: center; gap: 1px; min-height: 40px; margin-bottom: 12px; }
+.fraction-ribbon > span:not(.ribbon-start) { position: relative; flex: 0 1 36px; min-width: 20px; min-height: 28px; border: 1px solid #6c598d; background: #e6daf6; }
+.fraction-ribbon > span.ribbon-picked { background: #edac5c; }
+.fraction-ribbon small { position: absolute; right: 0; top: 100%; font-size: .8rem; }
+.ribbon-start { margin-bottom: -1.15em; font-size: .8rem; }
+.stacked-fraction { display: grid; min-width: 34px; font-size: 1.55rem; line-height: 1; text-align: center; }
+.stacked-fraction strong { padding: 3px; }
+.stacked-fraction strong:first-child { border-bottom: 2px solid currentColor; }
+.stacked-fraction .active-fraction-number { background: #ffe4a0; }
 .teen-bus { justify-self: center; width: min(100%, 520px); padding: 10px 9px; border: 2px solid #bd782d; border-radius: 22px 22px 12px 12px; background: #ffe2a1; }
 .bus-title, .bus-tally { margin: 0 0 7px; font-weight: 750; }
 .bus-title strong, .bus-tally strong { font-size: 1.4rem; }
@@ -351,6 +364,7 @@ button.unit-option:hover { border-color: #398463; background: #e1efda; }
 .bridge-1 .bridge-plank { background: #bee3f4; border-color: #3d768f; }
 .bridge-2 .bridge-plank { background: #f7d67f; border-color: #a27830; }
 .bridge-track > .bridge-block { background: #e5a464; border: 2px solid #8e5029; border-radius: 2px; }
+.bridge-track > .river-water { display: grid; place-items: center; color: #295e70; background: #b7dfee; border-block: 1px solid #3d768f; }
 .measure-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; padding: 3px 4px 12px; }
 .measure-card { display: grid; justify-items: center; gap: 4px; min-height: 96px; padding: 7px; border: 1px solid #b1c7af; border-radius: 12px; background: #fffdf6; }
 .measure-card.scale-lower { transform: translateY(10px); }

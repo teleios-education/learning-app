@@ -1,7 +1,10 @@
-import { sumGroup } from './boards.js';
-export function createSharingActivities({ state, lesson, task, nearbyChoices, report, error, finishRound }) {
+import { equalArray, sumGroup } from './boards.js';
+export function createSharingActivities({ state, lesson, task, choices, nearbyChoices, report, error, finishRound }) {
   let placedCount = 0;
   let portions = [];
+  const isQuarter = () => lesson().type === 'fraction-quarter';
+  const fractionName = () => isQuarter() ? 'quarter' : 'half';
+  const partCount = () => isQuarter() ? 4 : 2;
 
   function reset() {
     placedCount = 0;
@@ -20,13 +23,13 @@ export function createSharingActivities({ state, lesson, task, nearbyChoices, re
   function sharingModel() {
     const { count, guests } = task();
     const double = lesson().type === 'share-double';
-    const half = task().kind === 'collection';
+    const fraction = lesson().type.startsWith('fraction-');
     const total = double ? count * guests : count;
     const perGuest = total / guests;
     return {
-      double, half, total, perGuest,
-      icon: double ? '🦴' : half ? '🍊' : '🍓',
-      food: double ? 'biscuits' : half ? 'oranges' : 'strawberries',
+      double, fraction, total, perGuest,
+      icon: double ? '🦴' : fraction ? '🍊' : '🍓',
+      food: double ? 'biscuits' : fraction ? 'oranges' : 'strawberries',
       expected: double ? total : perGuest,
       guests: double ? [{ icon: '🐶', name: 'Puppy' }, { icon: '🐱', name: 'Kitten' }] : picnicGuests.slice(0, guests),
     };
@@ -38,23 +41,27 @@ export function createSharingActivities({ state, lesson, task, nearbyChoices, re
 
   function sharingPrompt() {
     const model = sharingModel();
-    const { total, food, perGuest, guests, double, half } = model;
+    const { total, food, perGuest, guests, double, fraction } = model;
     if (sharingReady(model)) return double ? 'How many biscuits do the pets have altogether?'
-      : half ? 'One plate has half the oranges. How many oranges are on that plate?' : 'How many strawberries did each guest get?';
+      : fraction ? `One plate has one ${fractionName()} of the oranges. How many oranges are on that plate?` : 'How many strawberries did each guest get?';
     if (placedCount === total) return 'Some plates have more than others. Take one back and share again.';
     if (double) return `Give each pet ${perGuest} ${perGuest === 1 ? 'biscuit' : 'biscuits'}.`;
-    return `Share ${total} ${food} equally between ${guests.length} ${half ? 'plates' : 'guests'}.`;
+    return `Share ${total} ${food} equally between ${guests.length} ${fraction ? 'plates' : 'guests'}.`;
   }
 
   function sharingBoard() {
     const model = sharingModel();
     const { total, icon, guests, double, food, perGuest } = model;
     const ready = sharingReady(model);
+    if (ready && lesson().type === 'share-party') {
+      return equalArray(portions, icon, 'Each guest’s share in one row')
+        + (state.roundDone ? '' : nearbyChoices(model.expected));
+    }
     const plates = guests.map(({ name, icon: guest }, i) => {
-      const label = model.half ? `Plate ${i + 1}` : name;
+      const label = model.fraction ? `Plate ${i + 1}` : name;
       const canGive = placedCount < total && (!double || portions[i] < perGuest);
       return `<div class="sharing-plate" role="group" aria-label="${label} has ${portions[i]} ${food}">
-        <strong><span aria-hidden="true">${model.half ? '🍽️' : guest}</span> ${label}</strong>
+        <strong><span aria-hidden="true">${model.fraction ? '🍽️' : guest}</span> ${label}</strong>
         <div class="sharing-food" aria-hidden="true">${`<span>${icon}</span>`.repeat(portions[i]) || '<small>Empty</small>'}</div>
         ${ready ? '' : `<div class="plate-controls">
           <button class="quiet" id="give-${i}" data-portion="${i}" data-action="give-food" aria-label="Give one to ${label}" ${canGive ? '' : 'disabled'}>Give one</button>
@@ -99,7 +106,7 @@ export function createSharingActivities({ state, lesson, task, nearbyChoices, re
   }
 
   function fractionOptions() {
-    const quarter = lesson().type === 'fraction-quarter';
+    const quarter = isQuarter();
     const correct = { partition: quarter ? 'quarters' : 'halves', shaded: 1 };
     const options = quarter
       ? [{ partition: 'uneven-quarters', shaded: 1 }, { partition: 'quarters', shaded: 2 }]
@@ -109,21 +116,59 @@ export function createSharingActivities({ state, lesson, task, nearbyChoices, re
   }
 
   function fractionFoldCount() {
-    return task().fold ? lesson().type === 'fraction-quarter' ? 2 : 1 : 0;
+    return task().fold ? isQuarter() ? 2 : 1 : 0;
   }
 
   function fractionPrompt() {
-    const { shape } = task();
-    const quarter = lesson().type === 'fraction-quarter';
+    const { shape, kind } = task();
+    if (kind === 'strip') return `The whole ribbon starts at zero. Put the flag one ${fractionName()} of the way along it.`;
+    if (kind === 'rebuild') return `Put ${partCount()} equal ${isQuarter() ? 'quarters' : 'halves'} together to make the whole.`;
+    if (kind === 'notation') return placedCount ? 'What does the bottom number count?' : 'What does the top number count?';
     if (placedCount < fractionFoldCount()) {
       if (shape === 'pizza') return 'Cut the pizza into two equal pieces.';
-      return placedCount === 0 ? 'Fold the map in half.' : 'Fold it in half again. Then open the map to see the pieces.';
+      return placedCount === 0 ? `Fold the ${shape === 'apple' ? 'paper apple' : shape} in half.`
+        : `Fold it in half again. Then open the ${shape} to see the pieces.`;
     }
-    return `Which picture shows exactly one ${quarter ? 'quarter' : 'half'} in orange?`;
+    return `Which ${shape === 'apple' ? 'apple ' : ''}picture shows exactly one ${fractionName()} in orange?`;
+  }
+
+  function ribbonBoard() {
+    const { length } = task();
+    const end = length / partCount();
+    const cells = Array.from({ length }, (_, i) =>
+      `<span class="${state.roundDone && i < end ? 'ribbon-picked' : ''}"><small>${i + 1}${state.roundDone && i + 1 === end ? ' 🚩' : ''}</small></span>`);
+    return `<div class="fraction-ribbon" role="img" aria-label="Ribbon ${length} blocks long, numbered from zero to ${length}">
+      <span class="ribbon-start">0</span>${cells.join('')}</div>`
+      + (state.roundDone ? '' : choices([end - 1, end, end + 1]));
+  }
+
+  function rebuildBoard() {
+    const partition = isQuarter() ? 'quarters' : 'halves';
+    return `<div class="fraction-example">${fractionPicture(task().shape, partition, placedCount)}
+      <strong>${placedCount} of ${partCount()} pieces in place</strong></div>`
+      + (state.roundDone ? '' : `<div class="frame-actions"><button class="quiet" id="rebuild-fraction" data-action="rebuild-fraction">Put one ${fractionName()} in place</button></div>`);
+  }
+
+  function notationBoard() {
+    const { parts } = task();
+    const name = parts === 2 ? 'half' : 'quarter';
+    const options = ['The number of parts we chose', 'All the equal parts in the whole'];
+    const selected = state.roundDone ? -1 : placedCount ? 1 : 0;
+    return `<div class="fraction-example">
+      ${fractionPicture('paper', parts === 2 ? 'halves' : 'quarters', 1)}
+      <span class="stacked-fraction" aria-label="One ${name}. Top number one, bottom number ${parts}.">
+        <strong class="${selected === 0 ? 'active-fraction-number' : ''}">1</strong>
+        <strong class="${selected === 1 ? 'active-fraction-number' : ''}">${parts}</strong>
+      </span><strong>One ${name}</strong></div>`
+      + (state.roundDone ? '' : `<div class="equation-answers">${options.map((option, i) =>
+        `<button class="quiet" id="answer-${i}" data-answer="${i}">${option}</button>`).join('')}</div>`);
   }
 
   function fractionBoard() {
-    const { shape, correct, fold } = task();
+    const { shape, correct, fold, kind } = task();
+    if (kind === 'strip') return ribbonBoard();
+    if (kind === 'rebuild') return rebuildBoard();
+    if (kind === 'notation') return notationBoard();
     const folds = fractionFoldCount();
     const partition = ['whole', 'halves', 'quarters'][placedCount];
     const example = fold ? `<div class="fraction-example">
@@ -148,7 +193,10 @@ export function createSharingActivities({ state, lesson, task, nearbyChoices, re
       return model.double ? 'Put the same number on both plates. Count all the biscuits to find the double.'
         : 'Give one to each, then go around again. Check that the plates have the same number.';
     }
-    const pieces = lesson().type === 'fraction-quarter' ? 'four' : 'two';
+    if (task().kind === 'strip') return `Split the total length into ${partCount()} equal lengths, then count the blocks in one piece.`;
+    if (task().kind === 'rebuild') return 'Keep putting the equal pieces back together until none are left out.';
+    if (task().kind === 'notation') return 'The top counts the shaded part. The bottom counts all the equal parts.';
+    const pieces = isQuarter() ? 'four' : 'two';
     return `Look for ${pieces} pieces of the same size, with exactly one piece in orange.`;
   }
 
@@ -158,12 +206,22 @@ export function createSharingActivities({ state, lesson, task, nearbyChoices, re
       if (!sharingReady(model)) return;
       if (n !== model.expected) return error(groupsAndFractionsHint(), `answer-${n}`);
       const feedback = model.double ? `Double ${model.perGuest} is ${n}.`
-        : model.half ? `Half of ${model.total} is ${n}.` : `Each guest gets ${n}. That’s a fair share!`;
+        : model.fraction ? `One ${fractionName()} of ${model.total} is ${n}.` : `Each guest gets ${n}. That’s a fair share!`;
       return finishRound(feedback);
+    }
+    if (task().kind === 'strip') {
+      if (n !== task().length / partCount()) return error(groupsAndFractionsHint(), `answer-${n}`);
+      return finishRound(`The flag is ${n} blocks from the start. That is one ${fractionName()} of the ribbon.`);
+    }
+    if (task().kind === 'notation') {
+      if (n !== placedCount) return error(groupsAndFractionsHint(), `answer-${n}`);
+      if (placedCount) return finishRound(`The denominator is the bottom number. It counts all ${task().parts} equal parts.`);
+      placedCount = 1;
+      return report('The numerator is the top number. It counts the one part we chose.', 'instruction');
     }
     if (placedCount < fractionFoldCount()) return;
     if (n !== task().correct) return error(groupsAndFractionsHint(), `answer-${n}`);
-    return finishRound(lesson().type === 'fraction-quarter' ? 'One of four equal pieces is one quarter.'
+    return finishRound(isQuarter() ? 'One of four equal pieces is one quarter.'
       : 'One of two equal pieces is one half.');
   }
 
@@ -171,6 +229,11 @@ export function createSharingActivities({ state, lesson, task, nearbyChoices, re
     const { action } = button.dataset;
     if (action === 'give-food' || action === 'take-food') {
       return movePortion(Number(button.dataset.portion), action === 'give-food');
+    }
+    if (action === 'rebuild-fraction' && placedCount < partCount()) {
+      placedCount += 1;
+      if (placedCount === partCount()) return finishRound('All the equal pieces fit together to make one whole!');
+      return report(`${placedCount} in place.`, 'rebuild-fraction');
     }
     if (action === 'fold-fraction' && placedCount < fractionFoldCount()) {
       placedCount += 1;

@@ -29,6 +29,14 @@ export function tenFrame(count, piece, name, interactive = false) {
   return `<div class="ten-frame" ${interactive ? 'role="group"' : 'role="img"'} aria-label="Ten-frame with ${count} ${name} ${count === 1 ? 'counter' : 'counters'}">${cells.join('')}</div>`;
 }
 
+export function equalArray(rowCounts, icon, name) {
+  return `<div class="equal-array" role="group" aria-label="${name}">
+    ${rowCounts.map((count, i) => `<div class="equal-array-row" role="img" aria-label="Row ${i + 1}: ${count} items">
+      ${`<span aria-hidden="true">${icon}</span>`.repeat(count) || '<small>Empty</small>'}
+    </div>`).join('')}
+  </div>`;
+}
+
 export function patternBridge({ tiles, shape, options }, roundDone, shapeTiles) {
   return `<div class="number-path"><ol class="path-stones" aria-label="Shape pattern">
     ${tiles.map(tile => {

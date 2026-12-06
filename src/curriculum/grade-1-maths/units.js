@@ -6,7 +6,7 @@ export const units = [
   { id: 'M04', title: 'Counting, place value and patterns to 100', celebration: 'You counted across 100, compared team scores and made your own repeating patterns!' },
   { id: 'M05', title: 'Addition', celebration: 'You joined groups, wrote equations and added tens and ones to make totals up to 40!' },
   { id: 'M06', title: 'Subtraction and missing numbers', celebration: 'You found missing numbers, made fact families and checked your answers another way!' },
-  { id: 'M07', title: 'Groups, sharing and fractions', celebration: 'You made doubles, shared fairly, and found halves and quarters!' },
+  { id: 'M07', title: 'Groups, sharing and fractions', celebration: 'You built equal rows, packed fair shares and found halves and quarters!' },
   { id: 'M08', title: 'Measurement, time and money', celebration: 'You measured, read clocks, paid with coins, found shapes, and guided the robot home!' },
   { id: 'M09', title: 'Measuring length, mass and capacity' },
   { id: 'M10', title: 'Time, dates and clocks' },

@@ -4,6 +4,7 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
   let placedCount = 0;
   let counted = [];
   let robotTile = 0;
+  let prediction = null;
   let marketCoins = [];
   const marketCurrencyKey = 'number-explorers:market-currency';
   let marketCurrency = readBrowserValue(marketCurrencyKey) === 'gb' ? 'gb' : 'ng';
@@ -12,6 +13,7 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
     placedCount = 0;
     counted = [];
     robotTile = task().origin ?? 0;
+    prediction = null;
     marketCoins = [];
   }
 
@@ -28,14 +30,17 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
   const bridgeNames = ['Green bridge', 'Blue bridge', 'Gold bridge'];
 
   function lengthBoard() {
-    const { kind, sizes } = task();
+    const { kind, sizes, distance } = task();
     const measure = kind === 'measure';
     const lines = sizes.map((size, i) => `<div class="bridge-line bridge-${i}">
       <strong>${bridgeNames[i]}${counted.includes(i) ? ` · ${counted.indexOf(i) + 1}` : ''}</strong>
       <div class="bridge-track" role="img" aria-label="${bridgeNames[i]}: ${size} block lengths${measure ? `, ${placedCount} blocks placed` : ''}">
         ${Array.from({ length: 7 }, (_, j) => `<span class="${j < size ? 'bridge-plank' : ''} ${measure && j < placedCount ? 'bridge-block' : ''}"></span>`).join('')}
       </div></div>`).join('');
-    return `<div class="bridge-lines">${lines}</div>` + (measure
+    const river = kind === 'river' ? `<div class="bridge-line">
+      <strong>River · ${distance} blocks across</strong><div class="bridge-track" aria-hidden="true">
+        ${'<span class="river-water">≈</span>'.repeat(distance)}</div></div>` : '';
+    return `<div class="bridge-lines">${river}${lines}</div>` + (measure
       ? placedCount < sizes[0] ? homeStep('Lay one block', 'lay-block') : state.roundDone ? '' : nearbyChoices(sizes[0])
       : homeChoices(bridgeNames.slice(0, sizes.length), counted));
   }
@@ -53,13 +58,16 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
         ${!liquid ? `<span class="scale-pan"></span>${placedCount ? `<small>${heavier ? 'Side went down' : 'Side went up'}</small>` : ''}` : ''}
       </div>`;
     }).join('');
-    return `<div class="measure-pair" aria-label="${liquid ? 'Containers' : 'Balance scale'}">${cards}</div>`
-      + (placedCount ? homeChoices(objects.map(([, name]) => name))
-        : homeStep(liquid ? 'Fill with equal scoops' : 'Try the balance', 'test-measure'));
+    const guess = prediction === null ? '' : `<p class="frame-target">Your guess: <strong>${objects[prediction][1]}</strong></p>`;
+    const controls = placedCount ? homeChoices(objects.map(([, name]) => name))
+      : prediction !== null ? homeStep(liquid ? 'Fill with equal scoops' : 'Try the balance', 'test-measure')
+        : `<div class="choices" aria-label="Make a prediction">${objects.map(([, name], i) =>
+          `<button class="quiet" id="guess-${i}" data-guess="${i}">${name}</button>`).join('')}</div>`;
+    return `<div class="measure-pair" aria-label="${liquid ? 'Containers' : 'Balance scale'}">${cards}</div>` + guess + controls;
   }
 
   function clockFace(hour, half) {
-    return `<div class="lesson-clock" role="img" aria-label="Analogue clock. Long hand points to ${half ? '6' : '12'}. Short hand ${half ? `is between ${hour} and ${hour + 1}` : `points to ${hour}`}.">
+    return `<div class="lesson-clock" role="img" aria-label="Analogue clock. Long hand points to ${half ? '6' : '12'}. Short hand ${half ? `is between ${hour} and ${hour % 12 + 1}` : `points to ${hour}`}.">
       ${Array.from({ length: 12 }, (_, i) => `<span class="clock-number clock-n${i + 1}" aria-hidden="true">${i + 1}</span>`).join('')}
       <span class="clock-hand hour-hand clock-hour-${hour}${half ? '-half' : ''}"></span>
       <span class="clock-hand minute-hand${half ? ' clock-minute-half' : ''}"></span>
@@ -126,7 +134,10 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
   };
 
   function shapeSafari() {
-    const { object, shape, options } = task();
+    const { object, shape, options, kind, objects } = task();
+    if (kind === 'find-example') {
+      return homeChoices(objects.map(([icon, name]) => `<span aria-hidden="true">${icon} </span>${name}`));
+    }
     const icon = safariObjects[object];
     return `<div class="safari-object"><span class="safari-sample safari-${shape}" aria-hidden="true">${icon ?? ''}</span><strong>${object}</strong></div>`
       + homeChoices(options.map(option => option[0].toUpperCase() + option.slice(1)));
@@ -144,7 +155,7 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
     const robot = robotTile;
     const map = `<div class="robot-map" role="img" aria-label="Three by three map. Robot at row ${Math.floor(robot / 3) + 1}, column ${robot % 3 + 1}. Toy at row ${Math.floor(goal / 3) + 1}, column ${goal % 3 + 1}.">
       ${Array.from({ length: 9 }, (_, i) => `<span class="${i === goal ? 'robot-goal' : ''}" aria-hidden="true">
-        ${i === robot ? '🤖' : i === goal ? '🧸' : ''}</span>`).join('')}
+        ${i === robot ? (model.behind ? '🤖↑' : '🤖') : i === goal ? '🧸' : ''}</span>`).join('')}
     </div>`;
     if (model.kind === 'position') return map + homeChoices(model.options);
     return map + (state.roundDone ? '' : `<div class="choices robot-controls" aria-label="Move the robot">
@@ -160,10 +171,11 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
         if (model.kind === 'measure') return placedCount < model.sizes[0]
           ? 'Start at the left edge. Lay equal blocks end to end.' : 'How many blocks long is the bridge?';
         if (model.kind === 'order') return 'Tap the bridges in order, from shortest to longest.';
+        if (model.kind === 'river') return 'Which bridge is exactly long enough to reach across the river?';
         return `Which bridge is ${model.kind}?`;
       case 'home-capacity':
-        if (model.kind.startsWith('holds')) return `Which container ${model.kind}? ${placedCount ? '' : 'Make a guess, then fill them to check.'}`;
-        return `Which object is ${model.kind}? ${placedCount ? '' : 'Make a guess, then test the balance.'}`;
+        if (model.kind.startsWith('holds')) return `Which container ${model.kind}? ${placedCount ? 'Use the scoop counts to decide.' : 'Make a guess, then fill them to check.'}`;
+        return `Which object is ${model.kind}? ${placedCount ? 'Look at which side went down.' : 'Make a guess, then test the balance.'}`;
       case 'home-time':
         if (model.kind === 'sequence') return 'Tap each event in order. What happens first? What comes next?';
         return model.kind === 'clock' ? 'What time does the clock show?' : `${model.event[1]} What part of the day is it?`;
@@ -171,10 +183,12 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
         return model.kind === 'coin' ? `Tap the ${moneyName(model.value)} coin.`
           : `Put ${moneyName(model.value)} on the counter. Tap a coin on the counter to take it back.`;
       case 'home-shapes':
+        if (model.kind === 'find-example') return `Which object could you find at home that is shaped like a ${model.shape}?`;
         return `What shape is the ${model.object.toLowerCase()}?`;
       case 'home-robot':
         if (model.kind === 'pattern') return 'Which shape comes next in the repeating pattern?';
-        if (model.kind === 'position') return 'Where is the toy compared with the robot?';
+        if (model.kind === 'position') return model.behind ? 'The robot faces up the map. Where is the toy compared with the robot?'
+          : 'Where is the toy compared with the robot?';
         return `Step ${placedCount + 1} of ${model.moves.length}. Move one tile ${model.moves[placedCount]}.`;
     }
   }
@@ -223,6 +237,9 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
       } else if (kind === 'order') {
         const bySize = sizes.map((_, i) => i).sort((a, b) => sizes[a] - sizes[b]);
         expected = bySize[counted.length];
+      } else if (kind === 'river') {
+        expected = sizes.indexOf(model.distance);
+        success = `The ${bridgeNames[expected].toLowerCase()} matches the river’s width of ${model.distance} blocks.`;
       } else {
         expected = sizes.indexOf(kind === 'longer' ? Math.max(...sizes) : Math.min(...sizes));
         success = `Yes! The ${bridgeNames[expected].toLowerCase()} is ${kind}.`;
@@ -240,8 +257,8 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
       expected = model.value;
       success = `Yes! That coin is worth ${moneyName(expected)}.`;
     } else if (type === 'home-shapes') {
-      expected = options.indexOf(model.shape);
-      success = `Yes! That shape is a ${model.shape}.`;
+      if (kind !== 'find-example') expected = options.indexOf(model.shape);
+      success = `Yes! That object has the shape of a ${model.shape}.`;
     }
     if (n !== expected) return error(homeHint(), `answer-${n}`);
     if (kind === 'order' || kind === 'sequence') {
@@ -254,7 +271,11 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
   }
 
   function handle(button) {
-    const { action } = button.dataset;
+    const { action, guess } = button.dataset;
+    if (guess !== undefined) {
+      prediction = Number(guess);
+      return report('', 'test-measure');
+    }
     if (action === 'lay-block' && placedCount < task().sizes[0]) {
       placedCount += 1;
       const ready = placedCount === task().sizes[0];
