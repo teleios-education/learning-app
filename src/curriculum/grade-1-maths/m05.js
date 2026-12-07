@@ -63,7 +63,7 @@ export const m05 = [
   },
   {
     id: 'M05-L047', title: 'Three Snack Trays', short: 'Add two or three groups', art: ['🍎', '🍌', '🍐'],
-    intro: 'How many snacks are on the trays? Move the groups together to count the stock.',
+    intro: 'How many snacks are on the trays? Put the groups together and count all the snacks.',
     model: 'Join two and three to get five. Add four more and you have nine. An empty tray adds zero.',
     type: 'snack-trays',
     guided: [[2, 3, 4], [1, 8], [0, 8, 9]],
@@ -71,7 +71,7 @@ export const m05 = [
     retry: [[2, 4, 3], [9, 0, 8], [8, 8]],
   },
   {
-    id: 'M05-L048', title: 'Equation Translator', short: 'Write equations with +, − and =', art: ['🧸', '➕', '🟰'],
+    id: 'M05-L048', title: 'Number Sentence Builder', short: 'Make number sentences with +, − and =', art: ['🧸', '➕', '🟰'],
     intro: 'Turn pictures into number sentences. Then check what the equals sign tells you.',
     model: 'Three toys and two more make five. Take two away from five and three are left. You can write 5 = 3 + 2 because both sides show five.',
     type: 'equation-workshop',
@@ -93,7 +93,7 @@ export const m05 = [
   },
   {
     id: 'M05-L049', title: 'Tens and Ones Market', short: 'Add two-digit numbers to 40', art: ['🏪', '🪵', '📋'],
-    intro: 'Two stalls are sharing their stock. Put the tens with tens and ones with ones.',
+    intro: 'Put the two shops’ supplies together. Join the bundles of ten, then join the loose ones.',
     model: 'For 14 + 23, join four ones and three ones to make seven. Join one ten and two tens to make three tens. Write 37.',
     type: 'market-totals',
     guided: [[14, 23], [12, 15], [20, 20]],

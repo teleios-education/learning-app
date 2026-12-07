@@ -50,8 +50,8 @@ export function createMarketTotals({ state, task, choices, report, error, finish
   let ones;
 
   function prompt() {
-    return ones === null ? 'Combine the loose items in the ones column. Which digit belongs at the bottom?'
-      : 'Combine the bundles in the tens column. Which digit belongs at the bottom?';
+    return ones === null ? 'Combine the loose items in the ones column. What number goes in the box below?'
+      : 'Combine the bundles in the tens column. What number goes in the box below?';
   }
 
   function matCell(count, kind) {
@@ -87,7 +87,7 @@ export function createMarketTotals({ state, task, choices, report, error, finish
       ones = number;
       return report(`You recorded ${number} ones. Now combine the tens.`, 'instruction');
     }
-    return finishRound(`${number} tens and ${ones} ones make ${total}. Read the whole equation aloud.`);
+    return finishRound(`${number} tens and ${ones} ones make ${total}. Read the whole number sentence aloud.`);
   }
 
   function hint() {
@@ -105,8 +105,8 @@ export function createShopCheck({ state, task, nearbyChoices, report, error, fin
 
   function prompt() {
     if (stage === 'sign') return task().story;
-    if (stage === 'amount') return 'Find how many boxes changed. Pair up the boxes in the pictures to see the difference.';
-    if (stage === 'inverse') return 'Which equation checks the count by undoing what happened?';
+    if (stage === 'amount') return 'Find how many boxes changed. Match the boxes in the pictures. Count the boxes with no match.';
+    if (stage === 'inverse') return 'Which number sentence gets you back to the number you started with?';
     return 'Why does the shopkeeper need an accurate count? Say your reason, then choose one.';
   }
 

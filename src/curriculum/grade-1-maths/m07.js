@@ -36,8 +36,8 @@ export const m07 = [
     retry: [{ shape: 'paper', correct: 2 }, { shape: 'map', correct: 0 }, { shape: 'cake', correct: 1 }],
   },
   {
-    id: 'M07-L054', title: 'Rows of Muffins', short: 'Build and count an array', art: ['🧁', '🧑‍🍳', '🥣'],
-    intro: 'Fill the bakery tray in equal rows. How many muffins will you bake altogether?',
+    id: 'M07-L054', title: 'Rows of Muffins', short: 'Make rows with the same number', art: ['🧁', '🧑‍🍳', '🥣'],
+    intro: 'Put the same number of muffins in each line across the tray. Each line is a row. How many muffins are there altogether?',
     model: 'Put two muffins in each of three rows. Count two, four, six. Three rows of two make six muffins.',
     type: 'equal-arrays',
     guided: [{ rows: 3, size: 2 }, { rows: 3, size: 5 }],
@@ -45,8 +45,8 @@ export const m07 = [
     retry: [{ rows: 2, size: 3 }, { rows: 3, size: 4 }],
   },
   {
-    id: 'M07-L055', title: 'Pack the Party Bags', short: 'Share or make equal groups', art: ['🎁', '🍓', '🍽️'],
-    intro: 'Get the party snacks ready. Sometimes you know how many guests there are. Sometimes you know how many snacks go in each bag.',
+    id: 'M07-L055', title: 'Pack the Party Bags', short: 'Share snacks and fill bags', art: ['🎁', '🍓', '🍽️'],
+    intro: 'Give each guest the same number of snacks. Then fill bags with the same number of snacks in each.',
     model: 'Share twelve snacks among three guests. Each gets four. Put twelve snacks in bags of three and you fill four bags.',
     type: 'share-party',
     guided: [
@@ -58,9 +58,9 @@ export const m07 = [
     retry: [{ kind: 'collection', count: 6, guests: 3 }, { kind: 'pack', count: 12, size: 2 }],
   },
   {
-    id: 'M07-L056', title: 'Halfway Helpers', short: 'Find halves of sets, shapes and lengths', art: ['🎀', '🍎', '🍊'],
+    id: 'M07-L056', title: 'Halfway Helpers', short: 'Find half of a group, shape or ribbon', art: ['🎀', '🍎', '🍊'],
     intro: 'Help make fair shares, put a flag halfway along a ribbon, and fit two halves back together.',
-    model: 'Fold a ribbon so its ends meet. The fold marks halfway. Share eight oranges into two equal sets. One set of four is half.',
+    model: 'Fold a ribbon so its ends meet. The fold marks halfway. Share eight oranges into two groups of the same size. One group of four is half.',
     type: 'fraction-half',
     guided: [
       { kind: 'collection', count: 8, guests: 2 },

@@ -1,3 +1,25 @@
+export function measuringVessel(levels, filled, millilitres = 0) {
+  const ariaLabel = millilitres ? `Measuring jug with ${filled * millilitres} millilitres`
+    : `Jug with ${filled} of ${levels} scoop spaces filled`;
+  return `<div class="lab-vessel" role="img" aria-label="${ariaLabel}">
+    ${Array.from({ length: levels }, (_, i) => {
+      const n = levels - i;
+      return `<div class="${n <= filled ? 'water-level' : ''}">${millilitres ? `<span>${n * millilitres} ml</span>` : ''}</div>`;
+    }).join('')}</div>`;
+}
+
+export function weighingScale([icon, name, amount], placed) {
+  const tilt = Math.sign(amount - placed);
+  return `<div class="lab-scale" aria-label="${tilt === 0 ? 'Level balance' : tilt > 0 ? 'The parcel side is lower' : 'The weights side is lower'}" role="group">
+    <div class="lab-beam" aria-hidden="true" style="--tilt:${tilt * -8}deg"></div>
+    <div class="measure-pair"><div class="measure-card ${tilt > 0 ? 'scale-lower' : ''}">
+      <strong>${name}</strong><span class="home-object" aria-hidden="true">${icon}</span><span class="scale-pan"></span>
+    </div><div class="measure-card ${tilt < 0 ? 'scale-lower' : ''}">
+      <strong>Equal weights</strong><span class="lab-weights" aria-label="${placed} weights">${'🔵'.repeat(placed) || 'Empty'}</span><span class="scale-pan"></span>
+    </div></div><strong>${tilt === 0 ? 'The pans are level' : tilt > 0 ? 'Parcel side is lower' : 'Weights side is lower'}</strong>
+  </div>`;
+}
+
 export function createMeasureLab({ state, task, choices, nearbyChoices, report, error, finishRound }) {
   let phase;
   let placed;
@@ -15,28 +37,6 @@ export function createMeasureLab({ state, task, choices, nearbyChoices, report, 
     recorded = [];
     placed = start ?? 0;
     prediction = null;
-  }
-
-  function vessel(levels, filled, marked = false) {
-    const ariaLabel = marked ? `Measuring jug with ${filled * unitSize()} millilitres`
-      : `Jug with ${filled} of ${levels} scoop spaces filled`;
-    return `<div class="lab-vessel" role="img" aria-label="${ariaLabel}">
-      ${Array.from({ length: levels }, (_, i) => {
-        const n = levels - i;
-        return `<div class="${n <= filled ? 'water-level' : ''}">${marked ? `<span>${n * unitSize()} ml</span>` : ''}</div>`;
-      }).join('')}</div>`;
-  }
-
-  function balance([icon, name, amount]) {
-    const tilt = Math.sign(amount - placed);
-    return `<div class="lab-scale" aria-label="${tilt === 0 ? 'Level balance' : tilt > 0 ? 'The parcel side is lower' : 'The weights side is lower'}" role="group">
-      <div class="lab-beam" aria-hidden="true" style="--tilt:${tilt * -8}deg"></div>
-      <div class="measure-pair"><div class="measure-card ${tilt > 0 ? 'scale-lower' : ''}">
-        <strong>${name}</strong><span class="home-object" aria-hidden="true">${icon}</span><span class="scale-pan"></span>
-      </div><div class="measure-card ${tilt < 0 ? 'scale-lower' : ''}">
-        <strong>Equal weights</strong><span class="lab-weights" aria-label="${placed} weights">${'🔵'.repeat(placed) || 'Empty'}</span><span class="scale-pan"></span>
-      </div></div><strong>${tilt === 0 ? 'The pans are level' : tilt > 0 ? 'Parcel side is lower' : 'Weights side is lower'}</strong>
-    </div>`;
   }
 
   function prompt() {
@@ -61,15 +61,15 @@ export function createMeasureLab({ state, task, choices, nearbyChoices, report, 
     if (phase === 'predict') return '<p class="lab-level" aria-label="Empty level balance">⚖️</p>' + objectButtons();
     if (phase === 'fraction') {
       const labels = ['Empty', 'Quarter full', 'Half full', 'Full'];
-      return vessel(full, start) + (state.roundDone ? '' : `<div class="choices">${labels.map((label, i) =>
+      return measuringVessel(full, start) + (state.roundDone ? '' : `<div class="choices">${labels.map((label, i) =>
         `<button class="quiet" id="answer-${i}" data-answer="${i}">${label}</button>`).join('')}</div>`);
     }
     if (phase === 'compare' || state.roundDone && kind !== 'remaining') {
       return record + (state.roundDone ? '' : objectButtons());
     }
     const amount = full ?? entry()[2];
-    const visual = isMass() ? balance(entry())
-      : (full === undefined ? `<strong>${entry()[1]}</strong>` : '') + vessel(amount, placed, kind === 'jug');
+    const visual = isMass() ? weighingScale(entry(), placed)
+      : (full === undefined ? `<strong>${entry()[1]}</strong>` : '') + measuringVessel(amount, placed, kind === 'jug' ? unitSize() : 0);
     if (state.roundDone) return visual;
     const limit = amount + (isMass() ? 2 : 0);
     const loose = isMass() ? 'weight' : 'scoop';

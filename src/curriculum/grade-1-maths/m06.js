@@ -28,7 +28,7 @@ export const m06 = [
   },
   {
     id: 'M06-L027', title: 'Take-Away Trail', short: 'Subtract within 20', art: ['🥾', '🪨', '🌲'],
-    intro: 'Clear rocks from the trail. Use ten-frames to see how many rocks are left.',
+    intro: 'Clear rocks from the trail. Each tray holds ten rocks. Look at the trays to see how many are left.',
     model: 'Start with thirteen rocks. Move three to get back to ten, then move two more. Thirteen minus five equals eight.',
     type: 'subtract-trail',
     guided: [[9, 3], [13, 5]],
@@ -73,8 +73,8 @@ export const m06 = [
     ],
   },
   {
-    id: 'M06-L050', title: 'Fact Family Keys', short: 'Connect four related facts', art: ['🔑', '🔒', '🟰'],
-    intro: 'Find four number sentences that use the same whole and its two parts.',
+    id: 'M06-L050', title: 'Fact Family Keys', short: 'Use the same numbers four ways', art: ['🔑', '🔒', '🟰'],
+    intro: 'Use the same three numbers to make two adding sentences and two taking-away sentences.',
     model: 'Eleven and nine make twenty, in either order. Take eleven away from twenty and nine are left. Take nine away and eleven are left.',
     type: 'equation-workshop',
     guided: [{ family: [11, 9] }, { family: [6, 4] }, { family: [10, 8] }],
@@ -114,7 +114,7 @@ export const m06 = [
   },
   {
     id: 'M06-L053', title: 'Check the Shop Count', short: 'Explain and check a shop count', art: ['🏪', '📦', '📋'],
-    intro: 'The shopkeeper needs an accurate count. Find out what changed and check your answer another way.',
+    intro: 'Help the shopkeeper count the boxes. See how many were added or taken away, then check your answer.',
     model: 'Four boxes need five more to make nine. Check by taking the five extra boxes away from nine. Four are left.',
     type: 'shop-check',
     guided: [

@@ -19,7 +19,7 @@ export function createEqualArrays(context) {
   function prompt() {
     if (isSharing()) return sharing.prompt();
     const { size, count } = task();
-    if (explaining) return 'Say how you counted. Which addition sentence explains your total?';
+    if (explaining) return 'Which number sentence adds up all the rows?';
     if (built < rowCount()) return isPacking()
       ? `Pack ${count} snacks in bags of ${size}. Choose how many snacks go in the next bag.`
       : `Build ${rowCount()} rows with ${size} muffins in each. How many go in the next row?`;
@@ -70,7 +70,7 @@ export function createEqualArrays(context) {
     if (isSharing()) return sharing.handle(button);
     const reason = button.dataset.arrayReason;
     if (!explaining || reason === undefined || state.roundDone) return;
-    if (reason !== '0') return error('Look for one addend for each equal row.', button.id);
+    if (reason !== '0') return error('Count the muffins in each row. Look for one number for each row.', button.id);
     return finishRound(`${rowCount()} rows of ${task().size} make ${rowCount() * task().size}.`);
   }
 

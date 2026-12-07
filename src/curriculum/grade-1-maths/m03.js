@@ -63,7 +63,7 @@ export const m03 = [
   {
     id: 'M03-L043', title: 'Number Mail 1–20', short: 'Read and write number words', art: ['✉️', '📮', '✏️'],
     intro: 'The post office needs your help. Read the number words and write the right address on each envelope.',
-    model: '14 and fourteen name the same number. On a ten-frame, fourteen is one full ten and four more.',
+    model: '14 and fourteen name the same number. The digits in 14 are 1 and 4. On the ten-frame, one full frame and four more make fourteen.',
     type: 'number-mail',
     guided: [
       { kind: 'match', number: 14, options: [4, 14, 17] },

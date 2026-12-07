@@ -9,8 +9,8 @@ export const m08 = [
     retry: [{ kind: 'measure', sizes: [5] }, { kind: 'longer', sizes: [4, 7] }, { kind: 'order', sizes: [4, 6, 3] }, { kind: 'river', sizes: [7, 4, 5], distance: 5 }],
   },
   {
-    id: 'M08-L035', title: 'Heavy, Light, Full', short: 'Compare weight and capacity', art: ['⚖️', '📚', '🪣'],
-    intro: 'Pack a bag and fill containers. Use a balance to compare weight and equal scoops to compare how much each container holds.',
+    id: 'M08-L035', title: 'Heavy, Light, Full', short: 'Compare weight and how much fits', art: ['⚖️', '📚', '🪣'],
+    intro: 'Pack a bag and fill containers. Use the scales to see which object is heavier. Use scoops of the same size to see which container holds more.',
     model: 'The heavier object makes its side of the balance go down. The container that takes more scoops of the same size holds more.',
     type: 'home-capacity',
     guided: [

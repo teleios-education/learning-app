@@ -44,7 +44,7 @@ export function analogueClock(hourPosition, minutePosition) {
   const long = minutePosition === null ? 'Long hand is missing' : `Long hand points to ${minutePosition}`;
   const hand = (position, name) => position === null ? ''
     : `<span class="clock-hand ${name}-hand" style="--hand-angle:${position * 30}deg" aria-hidden="true"></span>`;
-  return `<div class="lesson-clock" role="img" aria-label="Analogue clock. ${long}. ${short}.">
+  return `<div class="lesson-clock" role="img" aria-label="Clock with hands. ${long}. ${short}.">
     ${Array.from({ length: 12 }, (_, i) => `<span class="clock-number clock-n${i + 1}" aria-hidden="true">${i + 1}</span>`).join('')}
     ${hand(hourPosition, 'hour')}${hand(minutePosition, 'minute')}<span class="clock-centre"></span>
   </div>`;

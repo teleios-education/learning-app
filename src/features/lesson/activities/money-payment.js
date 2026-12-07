@@ -26,7 +26,7 @@ export function createMoneyPayment({ state, task, choices, report, error, finish
     const shop = `<div class="money-price">
       <strong>${isKobo() ? 'Historical kobo play shop' : wallets[code()] + ' shop'}</strong>
       <span>${product ? `${product[0]} ${product[1]}` : 'Shop price'} · <strong>${symbol(price)}</strong></span>
-      ${isKobo() ? '<small>5k is an old denomination used here as a play token.</small>' : ''}
+      ${isKobo() ? '<small>The 5k coin is from long ago. Here we use a pretend one.</small>' : ''}
     </div>`;
     if (!isKobo() && !selectedWallet) {
       return shop + `<div class="choices" aria-label="Choose a wallet">${Object.entries(wallets).map(([id, name]) =>

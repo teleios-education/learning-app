@@ -25,8 +25,8 @@ export const m13 = [
   },
   {
     id: 'M13-L073', title: 'Box, Ball or Pyramid?', short: 'Sort and name solid shapes', art: ['🎲', '⚽', '📦'],
-    intro: 'Put each solid in its shape group. Turn the model to look from another side.',
-    model: 'A cube has six square faces. A long box is a cuboid too. A tin is shaped like a cylinder, a ball like a sphere, and a pyramid has faces that meet at a point.',
+    intro: 'Sort shapes you could pick up, like boxes and balls. Turn each shape to see another side.',
+    model: 'A flat side of a solid shape is called a face. A cube has six square faces. A cube and a long box are both cuboids. A tin is a cylinder. A ball is a sphere. A pyramid’s side faces meet at a point.',
     type: 'shape-studio',
     guided: [
       solid('cube', 0, 'Dice'), solid('cuboid', 0, 'Cereal box'), solid('cylinder', 0, 'Food tin'),

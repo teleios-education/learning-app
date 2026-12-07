@@ -14,8 +14,10 @@ import { m11 } from './m11.js';
 import { m12 } from './m12.js';
 import { m13 } from './m13.js';
 import { m14 } from './m14.js';
+import { m15 } from './m15.js';
+import { m16 } from './m16.js';
 
-export const lessons = [...m01, ...m02, ...m03, ...m04, ...m05, ...m06, ...m07, ...m08, ...m09, ...m10, ...m11, ...m12, ...m13, ...m14];
+export const lessons = [...m01, ...m02, ...m03, ...m04, ...m05, ...m06, ...m07, ...m08, ...m09, ...m10, ...m11, ...m12, ...m13, ...m14, ...m15, ...m16];
 
 export const gradeOneMaths = {
   id: 'grade-1-maths',

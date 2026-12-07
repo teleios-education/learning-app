@@ -215,9 +215,9 @@ export function createSharingActivities({ state, lesson, task, choices, nearbyCh
     }
     if (task().kind === 'notation') {
       if (n !== placedCount) return error(groupsAndFractionsHint(), `answer-${n}`);
-      if (placedCount) return finishRound(`The denominator is the bottom number. It counts all ${task().parts} equal parts.`);
+      if (placedCount) return finishRound(`The bottom number tells you how many equal parts there are in all. It is called the denominator. Here there are ${task().parts} equal parts.`);
       placedCount = 1;
-      return report('The numerator is the top number. It counts the one part we chose.', 'instruction');
+      return report('The top number shows how many parts we chose. It is called the numerator. Here we chose one part.', 'instruction');
     }
     if (placedCount < fractionFoldCount()) return;
     if (n !== task().correct) return error(groupsAndFractionsHint(), `answer-${n}`);

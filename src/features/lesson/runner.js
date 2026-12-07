@@ -110,7 +110,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   function render(focus, reveal = false) {
     renderTrail();
     const entry = lesson();
-    const finishedCourse = completed === lessons.length && index === lessons.length - 1 && !nextPlannedUnit;
+    const finishedCourse = courseFinished();
     const heading = stage === 'complete' ? (finishedCourse ? course.completionTitle ?? 'You finished the course!' : 'You did it!') : entry.title;
     const step = stage === 'check' && rounds().length > 1 ? ` · ${round + 1} of ${rounds().length}` : '';
     const art = entry.art.map(icon => `<span>${icon}</span>`).join('');
@@ -122,11 +122,10 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
           <button class="primary" data-action="guided">Let’s play</button>`;
     } else if (stage === 'complete') {
       const nextUnit = unitAt(index + 1);
-      const nextAvailable = canOpenLesson(index + 1);
+      const canContinue = !finishedCourse && canOpenLesson(index + 1);
       const nextLabel = unitAt(index) !== nextUnit ? `Start ${nextUnit}` : 'Next activity';
-      const hasMoreUnits = nextUnit || nextPlannedUnit;
       body = `<div class="hero-art victory" aria-hidden="true"><span>⭐</span><span>🏆</span><span>✨</span></div>
-        <div class="choices"><button class="primary" data-action="${nextAvailable ? 'next' : hasMoreUnits ? 'choose-unit' : 'replay'}">${nextAvailable ? nextLabel : hasMoreUnits ? 'Choose a unit' : `Play ${unitAt(index)} again`}</button></div>`;
+        <div class="choices"><button class="primary" data-action="${canContinue ? 'next' : 'choose-unit'}">${canContinue ? nextLabel : 'Choose a unit'}</button></div>`;
     } else {
       const game = currentActivity();
       const board = game.board(reveal);
@@ -151,8 +150,13 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     if (focus) document.getElementById(focus)?.focus();
   }
 
+  function courseFinished() {
+    return completed === lessons.length && !nextPlannedUnit;
+  }
+
   function promptForStage() {
     if (stage === 'complete') {
+      if (courseFinished()) return `You finished all ${units.length} units of Grade ${grade} ${course.subject}!`;
       const currentUnit = unitById.get(unitAt(index));
       const nextUnit = unitById.get(unitAt(index + 1));
       if (!nextUnit) {
@@ -213,9 +217,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     if (action === 'hear') return narration.speak(spokenPrompt());
     if (action === 'continue') return nextRound();
     if (action === 'choose-unit') return showUnits();
-    if (action === 'next' || action === 'replay') {
-      return openLesson(action === 'next' ? index + 1 : lessonIndexesByUnit.get(unitAt(index))[0]);
-    }
+    if (action === 'next') return openLesson(index + 1);
 
     const game = currentActivity();
     if (action === 'hint') return game.hint();

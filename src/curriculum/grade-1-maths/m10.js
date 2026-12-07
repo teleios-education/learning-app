@@ -40,7 +40,7 @@ export const m10 = [
     ],
   },
   {
-    id: 'M10-L063', title: 'Which Takes Longer?', short: 'Compare and record durations', art: ['⏱️', '🧸', '🕐'],
+    id: 'M10-L063', title: 'Which Takes Longer?', short: 'Compare how long things take', art: ['⏱️', '🧸', '🕐'],
     intro: 'Time everyday activities. Choose seconds, minutes or hours and record how long each activity takes.',
     model: 'A quick clap takes about a second. A short tidy-up can take a minute. A longer trip can take an hour. Use the same unit when comparing two times.',
     type: 'duration-lab',
@@ -69,7 +69,7 @@ export const m10 = [
   },
   {
     id: 'M10-L064', title: 'Clock Hands Workshop', short: 'Read and place clock hands', art: ['🕒', '✏️', '🕡'],
-    intro: 'Read an analogue clock, then make the long and short hands show the right time.',
+    intro: 'Read a clock with hands. Then move the long and short hands to show the right time.',
     model: 'At 3 o’clock, the long hand points to 12 and the short hand points to 3. At half past 3, the long hand points to 6 and the short hand is halfway to 4.',
     type: 'clock-workshop',
     guided: [

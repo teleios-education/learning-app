@@ -1,4 +1,4 @@
-function measuredObject([icon, name, size, dimension], unit, placed, ruler) {
+export function measuredObject([icon, name, size, dimension], unit, placed, ruler) {
   const marks = Array.from({ length: 8 }, (_, i) =>
     `<span class="${i < size ? 'measured-span' : ''} ${i < placed ? 'laid-unit' : ''}">${ruler ? `<small>${i + 1}</small>` : ''}</span>`).join('');
   const height = dimension === 'height';

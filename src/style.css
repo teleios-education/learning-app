@@ -572,3 +572,23 @@ button.delivery-cell .delivery-tap { align-self: end; justify-self: end; padding
 .turn-tally { font-size: .95rem; }
 @keyframes turn-on-spot { from { transform: rotate(var(--spin-from)); } to { transform: rotate(var(--spin-to)); } }
 @media (prefers-reduced-motion: reduce) { .turn-sweep { animation: none; } }
+
+.survey-current, .survey-measure { display: grid; justify-items: center; gap: 7px; }
+.survey-current > span { font-size: 2rem; }
+.survey-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; width: min(100%, 560px); margin-inline: auto; }
+.survey-group { padding: 5px; min-height: 78px; border: 1px solid #b5c9b0; border-radius: 12px; background: #fffaf0; }
+.survey-group > strong, .survey-group > button { display: block; width: 100%; font-size: clamp(.8rem, 3.2vw, 1rem); }
+.survey-group > button.quiet { padding: 4px; background: #e2efdc; }
+.survey-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: 6px; }
+.survey-card { min-width: 24px; padding: 2px 4px; border: 1px solid #d5b765; border-radius: 4px; background: #fff0bf; font-weight: 800; }
+.survey-ruler { position: relative; width: min(88%, 225px); height: 208px; margin: 15px 0 7px; text-align: left; }
+.survey-ruler::before { content: ''; position: absolute; inset: -10px 0 0 58%; border-left: 2px solid #254a3b; background: #fff4d7; }
+.survey-mark { display: flex; position: absolute; inset: auto 0 var(--mark) 54%; align-items: center; gap: 5px; translate: 0 50%; font-size: .79rem; }
+.survey-mark::before { content: ''; flex: 0 0 14%; border-block-start: 2px solid #254a3b; }
+.survey-height { position: absolute; bottom: 0; height: var(--height); left: 7%; width: 47%; background: #8fbb72; border: 2px solid #386b48; border-radius: 12px 12px 0 0; display: grid; place-items: center; font-size: 1.65rem; }
+.survey-chart .survey-height { border-bottom-style: dashed; }
+.model-story { max-width: 44ch; margin-inline: auto; }
+.model-side-by-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.model-pairs { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }
+.model-pairs > span { display: grid; place-items: center; width: clamp(24px, 8vw, 42px); min-height: 64px; border-radius: 7px; background: #fffaea; font-size: clamp(1rem, 4vw, 1.4rem); }
+.model-pairs > span > span + span { border-top: 1px solid #d7ceae; }

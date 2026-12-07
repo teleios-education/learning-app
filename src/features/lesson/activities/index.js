@@ -20,6 +20,9 @@ import { createEqualArrays } from './equal-arrays.js';
 import { createShapeStudio } from './shape-studio.js';
 import { createToyDelivery } from './toy-delivery.js';
 import { createRobotTurns } from './robot-turns.js';
+import { createSurveyCards } from './survey-cards.js';
+import { createMathsModel } from './maths-model.js';
+import { createPicnicMeasure } from './picnic-measure.js';
 import { createTracing } from './tracing.js';
 
 const activityFamilies = [
@@ -65,6 +68,9 @@ const activityFamilies = [
   { types: ['shape-studio'], create: createShapeStudio },
   { types: ['toy-delivery'], create: createToyDelivery },
   { types: ['robot-turns'], create: createRobotTurns },
+  { types: ['survey-cards', 'height-survey'], create: createSurveyCards },
+  { types: ['maths-model'], create: createMathsModel },
+  { types: ['picnic-measure'], create: createPicnicMeasure },
 ];
 
 export const activityTypes = new Set(activityFamilies.flatMap(family => family.types));

@@ -44,7 +44,7 @@ export const m14 = [
   {
     id: 'M14-L075', title: 'Turn the Robot', short: 'Make whole, half and quarter turns', art: ['🤖', '🧭', '🔄'],
     intro: 'Spin the robot on the spot. Watch where its arrow points after each quarter turn.',
-    model: 'One quarter turn is one step around the compass. Two quarter turns make a half turn, three make a three-quarter turn, and four make a whole turn.',
+    model: 'Turn the arrow from up to right. That is one quarter turn. Two quarter turns make a half turn, three make a three-quarter turn, and four make a whole turn. Clockwise goes the same way as a clock’s hands. Anticlockwise goes the other way.',
     type: 'robot-turns',
     guided: [turn('up', 1, 'clockwise'), turn('right', 2, 'anticlockwise'), turn('down', 3, 'clockwise'), turn('left', 4, 'anticlockwise')],
     check: [turn('up', 1, 'anticlockwise'), turn('up', 2, 'clockwise'), turn('up', 3, 'anticlockwise'), turn('up', 4, 'clockwise')],

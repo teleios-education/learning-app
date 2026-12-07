@@ -28,9 +28,9 @@ export function createNumberNotation({ activity, state, task, choices, narration
 
   function prompt() {
     const { kind, path } = task();
-    if (kind === 'match') return 'Read the envelope. Tap the numeral that matches.';
+    if (kind === 'match') return 'Read the envelope. Tap the number that matches.';
     if (kind === 'figure') return 'Read the number word. Write it in digits.';
-    if (kind === 'word') return 'Read the numeral aloud. Then write it in words.';
+    if (kind === 'word') return 'Say the number shown. Then write it in words.';
     if (kind === 'chart') return 'Find the gap in the hundred chart. Write the missing number.';
     if (kind === 'make-hundred') return 'Here are nine tens and nine ones. Add one more to make 100.';
     if (kind === 'dictation') return 'Listen to the number. Then write it in digits.';
@@ -146,7 +146,7 @@ export function createNumberNotation({ activity, state, task, choices, narration
     if (kind === 'chart') return report('Count along the row. Each step to the right adds one.', 'number-response');
     if (kind === 'make-hundred') return report('Tap the empty space on the frame. Ten full bundles of ten make 100.', 'add-piece');
     if (kind === 'word') return report(`Say the word before you write it. It begins with “${numberWord(number)[0]}”.`, 'number-response');
-    if (kind === 'match') return report('Say the word out loud. Which numeral would you say that way?', 'hint');
+    if (kind === 'match') return report('Say the word out loud. Which number matches the word?', 'hint');
     return report('Think about the tens digit first, then the ones digit.', 'number-response');
   }
 

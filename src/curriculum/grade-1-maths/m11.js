@@ -1,7 +1,7 @@
 export const m11 = [
   {
     id: 'M11-L065', title: 'Kobo Coin Detective', short: 'Read values and trace a coin', art: ['🪙', '🔎', '🖍️'],
-    intro: 'Look closely at Nigerian coins. Read the number and its unit, then trace around a coin model.',
+    intro: 'Look at the number on each coin. Is it in kobo or naira? Then trace around a play coin.',
     model: '1k means one kobo. ₦1 means one naira. Read the marked value, even when two coins look almost the same.',
     type: 'money-recognition',
     guided: [
@@ -21,7 +21,7 @@ export const m11 = [
   },
   {
     id: 'M11-L066', title: 'The Kobo Till', short: 'Add play kobo up to 25k', art: ['🪙', '🧮', '🏪'],
-    intro: 'Pay the exact price at the historical play shop. Count the value of the tokens.',
+    intro: 'Pretend to shop long ago. Add up your play coins to pay the price exactly.',
     model: 'Ten kobo and ten kobo make 20k. Add one old 5k play token to make 25k.',
     type: 'money-payment',
     guided: [{ kind: 'sum', price: 11 }, { kind: 'sum', price: 21 }],
@@ -30,7 +30,7 @@ export const m11 = [
   },
   {
     id: 'M11-L067', title: 'Little Change Counter', short: 'Find change from 10k or less', art: ['🧾', '🪙', '↗️'],
-    intro: 'Count from the price to what the shopper paid. Give back the difference as change.',
+    intro: 'Count up from the price to the amount paid. The extra money you give back is called change.',
     model: 'The price is 6k and the shopper pays 10k. Count up four steps from 6 to 10. Check that 6k plus 4k is 10k.',
     type: 'kobo-change',
     guided: [{ price: 5, paid: 8 }, { price: 7, paid: 10 }],

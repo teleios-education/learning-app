@@ -40,7 +40,7 @@ export function createEquationWorkshop({ state, task, report, error, finishRound
     const round = task();
     if (verifying && round.missing) return 'The box now has your number. Work out the result to check it.';
     if (verifying) return round.family ? 'Why does taking away one part leave the other part?'
-      : 'Read the equation from left to right. Why is it true?';
+      : 'Read the number sentence. Do both sides show the same amount?';
     if (round.family) return 'Use the two parts and the whole to finish each fact. Read it aloud when it’s complete.';
     if (round.missing) return 'Count using the picture. Choose the number that belongs in the box.';
     if (typeof tokens()[pending()] === 'string') return 'Which sign goes in the next box?';
@@ -124,8 +124,8 @@ export function createEquationWorkshop({ state, task, report, error, finishRound
       return report('', 'equation-tile-0');
     }
     if (verifyEquation !== undefined) {
-      if (verifyEquation !== '0') return error('Check both sides again. An equation is true when the amounts match.', button.id);
-      return finishRound(task().missing ? 'That number fits. Both sides match!' : 'You explained why the equation is true!');
+      if (verifyEquation !== '0') return error('Check both sides again. Both sides of the equals sign should show the same amount.', button.id);
+      return finishRound(task().missing ? 'That number fits. Both sides match!' : 'You showed that both sides match!');
     }
     if (equationTile === undefined || verifying) return;
     const expected = tokens()[pending()];
@@ -147,7 +147,7 @@ export function createEquationWorkshop({ state, task, report, error, finishRound
   function hint() {
     const { missing, family } = task();
     if (verifying) return report('Say what each side shows. The amounts have to match.', 'hint');
-    if (missing) return report('Use the two amounts you know. Count on to find the difference or join them to find the starting amount.', 'hint');
+    if (missing) return report('Look at the two numbers you know. Count up from the smaller number, or add the two numbers to find how many there were at the start.', 'hint');
     if (family) return report('The two parts join to make the whole. Start with the whole when you take one part away.', 'hint');
     return report('Start with the first picture. Choose plus to join, minus to take away, and equals when you show the result.', 'hint');
   }
