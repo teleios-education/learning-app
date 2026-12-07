@@ -66,7 +66,7 @@ try {
 
   await page.getByRole('button', { name: 'All units' }).click();
   assert.equal(await page.locator('#unit-list > li').count(), 16);
-  assert.equal(await page.locator('#unit-list button[data-unit]').count(), 12);
+  assert.equal(await page.locator('#unit-list button[data-unit]').count(), 14);
   assert.match(await page.locator('#unit-list > li').last().textContent(), /M16.*Coming later/);
   assert.equal(await page.locator('[data-quiz], #quiz').count(), 0);
   await page.locator('#unit-picker').getByRole('button', { name: 'Close' }).click();
@@ -706,13 +706,77 @@ try {
     await next();
   }
   assert.equal(await page.locator('#unit-progress').textContent(), '3 / 3 done');
-  assert.match(await page.locator('#instruction').textContent(), /Coming later: Flat and solid shapes/);
+  assert.match(await page.locator('#instruction').textContent(), /Next up: Flat and solid shapes/);
+  await startNext('Shape Match Studio');
+  const shapeLabel = shape => shape === 'cuboid' ? 'Other cuboid' : shape[0].toUpperCase() + shape.slice(1);
+  await page.locator('#turn-shape').press('Enter');
+  assert.equal(await page.locator('#turn-shape').getAttribute('aria-pressed'), 'true');
+  await page.getByRole('button', { name: 'Triangle', exact: true }).click();
+  assert.match(await page.locator('.feedback').textContent(), /Count the corners/);
+  for (const { kind, shape } of roundsFor('M13-L072')) {
+    if (kind === 'square-reason') await page.getByRole('button', { name: 'All four sides are equal' }).click();
+    else await page.getByRole('button', { name: shapeLabel(shape), exact: true }).click();
+    await next();
+  }
+
+  await startNext('Box, Ball or Pyramid?');
+  await page.locator('#turn-shape').click();
+  assert.equal(await page.locator('#turn-shape').getAttribute('aria-pressed'), 'true');
+  for (const { kind, shape } of roundsFor('M13-L073')) {
+    if (kind === 'cube-reason') await page.getByRole('button', { name: 'All six faces are squares' }).click();
+    else await page.getByRole('button', { name: shapeLabel(shape), exact: true }).click();
+    await next();
+  }
+  assert.equal(await page.locator('#unit-progress').textContent(), '2 / 2 done');
+  await startNext('Toy Delivery Route');
+  await choose(1);
+  assert.match(await page.locator('.feedback').textContent(), /Find the objects in the clue/);
+  const directionFor = { '-5': 'forwards', 5: 'backwards', '-1': 'left', 1: 'right' };
+  for (const { kind, path, goal, options } of roundsFor('M14-L074')) {
+    if (path) {
+      for (let i = 1; i < path.length; i++) {
+        const direction = directionFor[path[i] - path[i - 1]];
+        const expected = kind === 'describe' ? /marked square/ : new RegExp(direction);
+        assert.match(await page.locator('#instruction').textContent(), expected);
+        await page.locator(`#delivery-${direction}`).click();
+      }
+    } else await choose(kind === 'box' ? options.indexOf(goal) : goal);
+    await next();
+  }
+
+  await startNext('Turn the Robot');
+  const headings = ['up', 'right', 'down', 'left'];
+  const turnRound = async ({ start, quarters, direction }, rejectWrongDirection = false) => {
+    const signed = quarters * (direction === 'clockwise' ? 1 : -1);
+    const facing = headings[(headings.indexOf(start) + signed + 4) % 4];
+    await choose(headings.indexOf(facing));
+    if (rejectWrongDirection) {
+      for (let i = 0; i < quarters; i++) await page.locator('#turn-anticlockwise').click();
+      assert.equal(await page.locator('.turn-dial').getAttribute('aria-label'), `The robot faces ${facing}`);
+      await page.locator('#check-turn').click();
+      assert.match(await page.locator('.feedback').textContent(), /number of quarter turns and the direction/);
+      assert.equal(await page.locator('#continue').count(), 0);
+      await page.locator('#reset-turn').click();
+    }
+    for (let i = 0; i < quarters; i++) await page.locator(`#turn-${direction}`).click();
+    assert.equal(await page.locator('.turn-dial').getAttribute('aria-label'), `The robot faces ${facing}`);
+    await page.locator('#check-turn').click();
+    await next();
+  };
+  const turnLesson = gradeOneMaths.lessons.find(lesson => lesson.id === 'M14-L075');
+  for (const round of turnLesson.guided) await turnRound(round);
+  for (const round of turnLesson.check) await turnRound(round, round.quarters === 4);
+  assert.match(await page.locator('.feedback').textContent(), /Try this set by yourself/);
+  for (const round of turnLesson.retry) await turnRound(round);
+
+  assert.equal(await page.locator('#unit-progress').textContent(), '2 / 2 done');
+  assert.match(await page.locator('#instruction').textContent(), /Coming later: Collecting and grouping data/);
   await page.getByRole('button', { name: 'Choose a unit' }).click();
-  assert.match(await page.locator('#unit-list > li').nth(12).textContent(), /M13.*Coming later/);
+  assert.match(await page.locator('#unit-list > li').nth(14).textContent(), /M15.*Coming later/);
   await page.reload();
-  assert.equal(await page.locator('#unit-progress').textContent(), '3 / 3 done');
+  assert.equal(await page.locator('#unit-progress').textContent(), '2 / 2 done');
   assert.deepEqual(errors, []);
-  console.log('Passed mobile checks for the unit trail, M01–M12 activities and saved progress.');
+  console.log('Passed mobile checks for the unit trail, M01–M14 activities and saved progress.');
 } finally {
   await browser?.close();
   preview?.server.close();

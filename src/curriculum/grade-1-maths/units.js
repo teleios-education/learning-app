@@ -12,8 +12,8 @@ export const units = [
   { id: 'M10', title: 'Time, dates and clocks', celebration: 'You put events in order, measured time and placed both hands on the clock!' },
   { id: 'M11', title: 'Nigerian money and kobo', celebration: 'You read Nigerian coin values, counted change and split a kobo pot into equal shares!' },
   { id: 'M12', title: 'British money and pence', celebration: 'You read pounds and pence, named note values and paid with the right wallet!' },
-  { id: 'M13', title: 'Flat and solid shapes' },
-  { id: 'M14', title: 'Position, movement and turns' },
+  { id: 'M13', title: 'Flat and solid shapes', celebration: 'You turned, named and sorted flat and solid shapes!' },
+  { id: 'M14', title: 'Position, movement and turns', celebration: 'You followed delivery clues and made quarter, half, three-quarter and whole turns!' },
   { id: 'M15', title: 'Collecting and grouping data' },
   { id: 'M16', title: 'Putting maths to work' },
 ];

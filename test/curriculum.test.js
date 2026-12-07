@@ -25,7 +25,7 @@ test('Maths lessons have unique IDs, follow unit order and include all activity 
   }
 });
 
-test('the 16-unit trail keeps the M01–M12 sequence with tracing before Number Steps', () => {
+test('the 16-unit trail keeps the M01–M14 sequence with tracing before Number Steps', () => {
   assert.deepEqual(units.map(unit => unit.id), Array.from({ length: 16 }, (_, index) => `M${String(index + 1).padStart(2, '0')}`));
   assert.deepEqual(lessons.map(lesson => lesson.id), [
     'M01-L001', 'M01-L002', 'M01-L003', 'M01-L080', 'M01-L040',
@@ -41,6 +41,7 @@ test('the 16-unit trail keeps the M01–M12 sequence with tracing before Number 
     'M08-L034', 'M08-L035', 'M08-L036', 'M08-L037', 'M08-L038', 'M08-L039',
     'M09-L058', 'M09-L059', 'M09-L060', 'M10-L061', 'M10-L062', 'M10-L063', 'M10-L064',
     'M11-L065', 'M11-L066', 'M11-L067', 'M11-L068', 'M12-L069', 'M12-L070', 'M12-L071',
+    'M13-L072', 'M13-L073', 'M14-L074', 'M14-L075',
   ]);
 });
 

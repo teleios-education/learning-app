@@ -1,6 +1,6 @@
 # Learning App
 
-The first course is **Number Explorers · Grade 1 Maths**. The 16-unit trail follows the blended curriculum workbook. M01–M12 are playable, and M13–M16 are marked Coming later. The course supports learning at home with optional grown-up accounts. GitHub holds the source, Vercel serves the app, and Supabase Auth and Postgres handle accounts and progress.
+The first course is **Number Explorers · Grade 1 Maths**. The 16-unit trail follows the blended curriculum workbook. M01–M14 are playable, and M15–M16 are marked Coming later. The course supports learning at home with optional grown-up accounts. GitHub holds the source, Vercel serves the app, and Supabase Auth and Postgres handle accounts and progress.
 
 ## Set up the first deployment
 

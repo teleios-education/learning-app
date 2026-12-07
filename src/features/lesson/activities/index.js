@@ -17,6 +17,9 @@ import { createEquationWorkshop } from './equation-workshop.js';
 import { createMarketTotals, createShopCheck, createSnackTrays } from './stock-activities.js';
 import { createSharingActivities } from './sharing.js';
 import { createEqualArrays } from './equal-arrays.js';
+import { createShapeStudio } from './shape-studio.js';
+import { createToyDelivery } from './toy-delivery.js';
+import { createRobotTurns } from './robot-turns.js';
 import { createTracing } from './tracing.js';
 
 const activityFamilies = [
@@ -59,6 +62,9 @@ const activityFamilies = [
   { types: ['money-payment'], create: createMoneyPayment },
   { types: ['kobo-change'], create: createKoboChange },
   { types: ['kobo-shares'], create: createKoboShares },
+  { types: ['shape-studio'], create: createShapeStudio },
+  { types: ['toy-delivery'], create: createToyDelivery },
+  { types: ['robot-turns'], create: createRobotTurns },
 ];
 
 export const activityTypes = new Set(activityFamilies.flatMap(family => family.types));
