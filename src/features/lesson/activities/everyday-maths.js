@@ -161,14 +161,15 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
       case 'home-length':
         if (model.kind === 'measure') return placedCount < model.sizes[0]
           ? 'Start at the left edge. Lay equal blocks end to end.' : 'How many blocks long is the bridge?';
-        if (model.kind === 'order') return 'Tap the bridges in order, from shortest to longest.';
+        if (model.kind === 'order') return 'Arrange the bridges in order from shortest to longest. Tap a bridge’s name below to give it the next place.';
         if (model.kind === 'river') return 'Which bridge is exactly long enough to reach across the river?';
         return `Which bridge is ${model.kind}?`;
       case 'home-capacity':
         if (model.kind.startsWith('holds')) return `Which container ${model.kind}? ${placedCount ? 'Use the scoop counts to decide.' : 'Make a guess, then fill them to check.'}`;
         return `Which object is ${model.kind}? ${placedCount ? 'Look at which side went down.' : 'Make a guess, then test the balance.'}`;
       case 'home-time':
-        if (model.kind === 'sequence') return counted.length ? 'What happens after the last card? Tap the event that comes next.' : 'What happens first? Tap the earliest event.';
+        if (model.kind === 'sequence') return counted.length ? 'What happens after the last card? Tap the event that comes next.'
+          : 'Arrange the events in order from first to last. Tap an event below to add it to the list.';
         return model.kind === 'clock' ? 'What time does the clock show?' : `${model.event[1]} What part of the day is it?`;
       case 'home-money':
         return model.kind === 'coin' ? `Tap the ${moneyName(model.value)} coin.`

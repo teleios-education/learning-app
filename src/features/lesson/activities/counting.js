@@ -36,7 +36,7 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     if (lesson().type === 'frame') return `Put ${task().count} ${lesson().piecePlural} in the frame. Tap an empty space to add one.`;
     if (lesson().type === 'teen-bus') return `Put ${task().count} passengers on the bus. Ten are already on board. Tap an empty seat to add one.`;
     if (lesson().type === 'number-path' || lesson().type === 'number-order') {
-      if (task().delivery) return 'Help the robot deliver parcels. Tap the house numbers below from smallest to biggest.';
+      if (task().delivery) return 'Arrange the house numbers in order from smallest to biggest. Tap a number below to send the robot to that house.';
       if (!task().path) return 'Arrange the numbers in order from smallest to biggest. Tap a number below to place it on the next stone';
       return lesson().type === 'number-path' ? 'Which number goes on the stone with the question mark?'
         : 'Tap the number that belongs on the stone with the question mark.';

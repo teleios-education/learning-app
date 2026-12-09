@@ -12,7 +12,7 @@ export function createCompareSigns({ state, task, report, error, finishRound }) 
 
   function prompt() {
     if (task().pair) return 'Say the comparison aloud. Tap the sign that goes between the numbers.';
-    if (ordered.length === 0) return 'Which team has the least? Choose it to start your line-up.';
+    if (ordered.length === 0) return 'Arrange the teams in order from the fewest points to the most. Tap a team’s button to add its score to the list.';
     return ordered.length === 1 ? 'Of the teams left, choose the one with fewer.'
       : 'Which team has the most? Put it last.';
   }

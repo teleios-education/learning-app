@@ -116,6 +116,7 @@ try {
     await next();
   };
   await play();
+  assert.match(await page.locator('#instruction').textContent(), /^Arrange the numbers in order from smallest to biggest/);
   await numericOrder([2, 4]);
   await finishWritingWithPaper();
   await numericOrder([1, 2, 3, 4, 5]);
@@ -156,6 +157,7 @@ try {
     for (const task of depot[stage]) {
       if (Array.isArray(task)) await sortParcels(task);
       else {
+        assert.match(await page.locator('#instruction').textContent(), /^Arrange the house numbers in order from smallest to biggest/);
         await numericOrder([...task.numbers].sort((a, b) => a - b));
         await finishWritingWithPaper();
       }
@@ -226,7 +228,8 @@ try {
   assert.equal(await page.locator('.path-stones .missing-stone').count(), 0);
   assert.match(await page.locator('.path-stones .landed').textContent(), /13/);
   await next();
-  assert.match(await page.locator('#instruction').textContent(), /Help the robot deliver parcels/);
+  assert.equal(await page.locator('#instruction').textContent(),
+    'Arrange the house numbers in order from smallest to biggest. Tap a number below to send the robot to that house.');
   await choose(12);
   assert.match(await page.locator('.feedback').textContent(), /house numbers below/);
   await choose(8);
@@ -321,6 +324,7 @@ try {
   assert.equal(await page.locator('#activity-title').textContent(), 'Which Way Does the Sign Face?');
   await play();
   const orderTeams = async () => {
+    assert.match(await page.locator('#instruction').textContent(), /^Arrange the teams in order from the fewest points to the most/);
     for (const index of [1, 2, 0]) await page.locator(`#team-${index}`).click();
     await next();
   };
@@ -524,6 +528,7 @@ try {
       for (let i = 0; i < sizes[0]; i++) await page.locator('#lay-block').click();
       await choose(sizes[0]);
     } else if (kind === 'order') {
+      assert.match(await page.locator('#instruction').textContent(), /^Arrange the bridges in order from shortest to longest/);
       for (const size of [...sizes].sort((a, b) => a - b)) await choose(sizes.indexOf(size));
     } else {
       const expected = kind === 'river' ? distance : kind === 'longer' ? Math.max(...sizes) : Math.min(...sizes);
@@ -542,6 +547,7 @@ try {
   }
   await startNext('My Day Adventure');
   for (const { kind, order, right } of roundsFor('M08-L036')) {
+    if (kind === 'sequence') assert.match(await page.locator('#instruction').textContent(), /^Arrange the events in order from first to last/);
     for (const number of kind === 'sequence' ? order : [right]) await choose(number);
     await next();
   }
@@ -581,6 +587,7 @@ try {
       await choose(size);
     }
     if (compare?.startsWith('order')) {
+      assert.match(await page.locator('#instruction').textContent(), /^Arrange the objects in order from the smallest measurement to the biggest/);
       for (const size of [...sizes].sort((a, b) => a - b)) await page.locator(`#room-object-${sizes.indexOf(size)}`).click();
       await page.locator(sizes[0] < sizes[1] ? '#room-less' : '#room-more').click();
     }

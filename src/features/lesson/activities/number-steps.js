@@ -62,8 +62,8 @@ export function createNumberSteps(context) {
     if (revealed) return 'Look at the number shown beside each writing box. Does your number match?';
     if (writing) return depot() ? 'Count each group of parcels. Write the number in the box below that group.'
       : 'Count each group of stars. Write the number in the box below that group.';
-    return depot() ? 'Tap the house numbers below from smallest to biggest.'
-      : 'Tap the numbers below from smallest to biggest. The steps fill in from left to right.';
+    return depot() ? 'Arrange the house numbers in order from smallest to biggest. Tap a number below to fill the next empty step.'
+      : 'Arrange the numbers in order from smallest to biggest. Tap a number below to fill the next empty step.';
   }
 
   function board() {
