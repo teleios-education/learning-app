@@ -6,7 +6,7 @@ const originalMathsLessons = [
   'M01-L001', 'M01-L002', 'M01-L003', 'M02-L004', 'M02-L005', 'M02-L006', 'M02-L007',
 ];
 
-export function createProgress(lessonIds, { api = null, courseId = 'grade-1-maths' } = {}) {
+export function createProgress(lessonIds, { api = null, courseId = 'grade-1-maths', quizIds = [] } = {}) {
   const prefix = courseId === 'grade-1-maths' ? 'number-explorers:' : `number-explorers:${courseId}:`;
   const guestKey = prefix + 'guest-lessons';
   const identityKey = 'number-explorers:active-account';
@@ -22,7 +22,16 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
   let guest = validIds(readJSON(guestKey) ?? legacyLessons.filter(id => lessonIds.includes(id)));
   let account = webApp ? readJSON(identityKey) : null;
   const accountKey = id => prefix + 'account-lessons:' + id;
+  const practiceKey = lesson => `${prefix}practice:${account?.id ?? 'guest'}:${lesson}`;
+  const scoreKey = id => `${prefix}review-best:${id ?? 'guest'}`;
+  const mergeScores = (...sources) => Object.fromEntries(quizIds.flatMap(id => {
+    const values = sources.map(source => source?.[id]).filter(n => Number.isInteger(n) && n >= 0 && n <= 10);
+    return values.length ? [[id, Math.max(...values)]] : [];
+  }));
+  const readScores = id => mergeScores(readJSON(scoreKey(id)));
   let confirmed = [];
+  let confirmedScores = {};
+  let scores = readScores(account?.id);
   let current = account ? validIds(readJSON(accountKey(account.id))) : guest;
   const listeners = new Set();
   let onlineSession = false;
@@ -37,8 +46,11 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
   }
 
   function hasPendingProgress() {
-    return !!account && current.some(id => lessonIds.includes(id) && !confirmed.includes(id));
+    return !!account && (current.some(id => lessonIds.includes(id) && !confirmed.includes(id))
+      || newerScores(scores, confirmedScores));
   }
+
+  const newerScores = (candidate, existing) => Object.entries(candidate).some(([id, value]) => value > (existing[id] ?? -1));
 
   function remember() {
     if (account) {
@@ -49,6 +61,10 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
       guest = union(guest, validIds(readJSON(guestKey)));
       current = guest;
       storageAvailable = save(guestKey, guest);
+    }
+    if (quizIds.length) {
+      scores = mergeScores(scores, readScores(account?.id));
+      storageAvailable = save(scoreKey(account?.id), scores) && storageAvailable;
     }
   }
 
@@ -64,8 +80,8 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
   function snapshot() {
     return {
       account, onlineSession, pending, storageAvailable,
-      hasGuestProgress: guest.length > 0,
-      hasProgress: current.length > 0,
+      hasGuestProgress: guest.length > 0 || Object.keys(readScores()).length > 0,
+      hasProgress: current.length > 0 || Object.keys(scores).length > 0,
     };
   }
 
@@ -74,14 +90,17 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
     account = data.account;
     onlineSession = true;
     confirmed = validIds(data.completed);
+    confirmedScores = mergeScores(data.quizScores);
     if (account) {
       const cached = previous === account.id ? current : validIds(readJSON(accountKey(account.id)));
       current = union(confirmed, cached);
+      scores = mergeScores(confirmedScores, readScores(account.id), previous === account.id ? scores : null);
       remember();
       save(identityKey, account);
     } else {
       save(identityKey, null);
       current = guest;
+      scores = readScores();
     }
     pending = hasPendingProgress();
     publish(reset || previous !== account?.id);
@@ -111,11 +130,16 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
       try {
         while (account?.id === id && pending) {
           const submitted = belongsToCourse(current);
-          const result = await api('progress', { accountId: id, completed: submitted });
+          const submittedScores = scores;
+          const result = await api('progress', { accountId: id, completed: submitted, quizScores: submittedScores });
           if (account?.id !== id) return;
           confirmed = validIds(result.completed);
-          if (submitted.some(lesson => !confirmed.includes(lesson))) throw new Error('Some activities are still waiting to sync.');
+          confirmedScores = mergeScores(result.quizScores);
+          if (submitted.some(lesson => !confirmed.includes(lesson)) || newerScores(submittedScores, confirmedScores)) {
+            throw new Error('Some activities are still waiting to sync.');
+          }
           current = union(current, confirmed);
+          scores = mergeScores(scores, confirmedScores);
           onlineSession = true;
           remember();
           pending = hasPendingProgress();
@@ -142,19 +166,32 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
     if (account) void sync();
   }
 
-  const exportProgress = () => ({ format: 'number-explorers-progress', courseId, completed: belongsToCourse(current) });
+  function completeQuiz(id, score) {
+    const next = mergeScores(scores, { [id]: score });
+    if (!newerScores(next, scores)) return;
+    scores = next;
+    remember();
+    pending = hasPendingProgress();
+    publish();
+    if (pending) void sync();
+  }
+
+  const exportProgress = () => ({ format: 'number-explorers-progress', courseId, completed: belongsToCourse(current),
+    ...(quizIds.length ? { quizScores: scores } : {}) });
 
   function importProgress(payload) {
     if (payload?.format !== 'number-explorers-progress' || !Array.isArray(payload.completed)
       || (payload.courseId && payload.courseId !== courseId)) throw new Error('Wrong file');
     const imported = belongsToCourse(validIds(payload.completed));
+    const importedScores = mergeScores(payload.quizScores);
+    scores = mergeScores(scores, importedScores);
     current = union(current, imported);
     if (!account) guest = current;
     remember();
     pending = hasPendingProgress();
     if (pending) void sync();
     publish(true);
-    return imported.length > 0;
+    return imported.length > 0 || Object.keys(importedScores).length > 0;
   }
 
   async function authenticate(mode, credentials, carry = false) {
@@ -162,6 +199,7 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
     const result = await api(mode, {
       ...credentials,
       completed: carry ? belongsToCourse(guest) : [],
+      quizScores: carry ? readScores() : {},
     });
     if ('account' in result && !result.confirmationRequired) {
       applySession(result, true);
@@ -176,7 +214,7 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
     await saving;
     if (account?.id !== id) return;
     try {
-      await api('signout', { accountId: id, completed: belongsToCourse(current) });
+      await api('signout', { accountId: id, completed: belongsToCourse(current), quizScores: scores });
       applySession({ account: null, completed: [] }, true);
     } catch (error) {
       if (error.status === 401) await restore();
@@ -198,11 +236,22 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
           account = identity;
           current = account ? validIds(readJSON(accountKey(account.id))) : guest;
           confirmed = [];
+          confirmedScores = {};
+          scores = readScores(account?.id);
           onlineSession = false;
           pending = hasPendingProgress();
           publish(true);
           void restoreAndSync();
         }
+        return;
+      }
+      if (event.key === scoreKey(account?.id)) {
+        const incoming = readScores(account?.id);
+        if (!newerScores(incoming, scores)) return;
+        scores = mergeScores(scores, incoming);
+        pending = hasPendingProgress();
+        publish();
+        if (pending) void sync();
         return;
       }
       const key = account ? accountKey(account.id) : guestKey;
@@ -221,6 +270,9 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
 
   return {
     count, complete, isComplete: lessonId => current.includes(lessonId),
+    bestQuizScore: id => scores[id], completeQuiz,
+    readPractice: lesson => readJSON(practiceKey(lesson)),
+    savePractice: (lesson, value) => save(practiceKey(lesson), value),
     subscribe, start, snapshot, authenticate, signOut, restoreAndSync, exportProgress, importProgress,
   };
 }

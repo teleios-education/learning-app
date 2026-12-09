@@ -22,7 +22,8 @@ COOKIE = "explorer_session"
 SESSION_AGE = 30 * 24 * 60 * 60
 AUTH_WINDOW = 600
 CATALOGUE = json.loads((ROOT / "catalogue.json").read_text())
-LESSONS = {course: set(lessons) for course, lessons in CATALOGUE.items()}
+LESSONS = {course: set(entry["lessons"]) for course, entry in CATALOGUE.items()}
+QUIZZES = {course: set(entry["quizzes"]) for course, entry in CATALOGUE.items()}
 PUBLIC = {
     "/", "/index.html", "/style.css", "/app.js",
     "/app.webmanifest", "/sw.js", "/IfeMath.m4a", "/icon-192.png", "/icon-512.png",
@@ -71,6 +72,12 @@ class Server(ThreadingHTTPServer):
                     course TEXT NOT NULL,
                     lesson TEXT NOT NULL,
                     PRIMARY KEY (account_id, course, lesson)
+                );
+                CREATE TABLE IF NOT EXISTS course_quiz_best (
+                    account_id TEXT NOT NULL REFERENCES accounts(id),
+                    course TEXT NOT NULL, quiz TEXT NOT NULL,
+                    score INTEGER NOT NULL CHECK (score BETWEEN 0 AND 10),
+                    PRIMARY KEY (account_id, course, quiz)
                 );
                 INSERT OR IGNORE INTO course_completions
                     SELECT account_id, 'grade-1-maths', lesson FROM completions;
@@ -168,16 +175,28 @@ class Handler(SimpleHTTPRequestHandler):
             "SELECT lesson FROM course_completions WHERE account_id = ? AND course = ? ORDER BY lesson",
             (account_id, course),
         )
+        scores = db.execute(
+            "SELECT quiz, score FROM course_quiz_best WHERE account_id = ? AND course = ?",
+            (account_id, course),
+        )
         return {"account": {"id": account_id, "username": username},
-                "completed": [row[0] for row in rows]}
+                "completed": [row[0] for row in rows], "quizScores": dict(scores)}
 
     @staticmethod
-    def merge(db, account_id, course, completed):
+    def merge(db, account_id, course, completed, scores):
         if (not isinstance(completed, list) or len(completed) > 500
                 or any(not isinstance(lesson, str) or lesson not in LESSONS[course] for lesson in completed)):
             raise APIError(400, "The progress could not be read.")
+        if (not isinstance(scores, dict)
+                or any(quiz not in QUIZZES[course] or type(score) is not int or not 0 <= score <= 10
+                       for quiz, score in scores.items())):
+            raise APIError(400, "The review scores could not be read.")
         db.executemany("INSERT OR IGNORE INTO course_completions VALUES (?, ?, ?)",
                        ((account_id, course, lesson) for lesson in completed))
+        db.executemany("""
+            INSERT INTO course_quiz_best VALUES (?, ?, ?, ?)
+            ON CONFLICT (account_id, course, quiz) DO UPDATE SET score = max(score, excluded.score)
+        """, ((account_id, course, quiz, score) for quiz, score in scores.items()))
 
     def data(self):
         origin = self.headers.get("Origin")
@@ -231,7 +250,7 @@ class Handler(SimpleHTTPRequestHandler):
                     db.execute("INSERT INTO accounts VALUES (?, ?, ?, ?)", (*record, salt, hashed))
                 except sqlite3.IntegrityError:
                     raise APIError(409, "That username is taken. Try another or sign in.")
-            self.merge(db, record[0], course, data.get("completed", []))
+            self.merge(db, record[0], course, data.get("completed", []), data.get("quizScores", {}))
             db.execute("DELETE FROM sessions WHERE token = ? OR expires <= ?", (token_hash(self.session_token()), now))
             db.execute("INSERT INTO sessions VALUES (?, ?, ?)", (token_hash(token), record[0], now + SESSION_AGE))
             result = self.state(db, record, course)
@@ -271,7 +290,7 @@ class Handler(SimpleHTTPRequestHandler):
                 account = self.account(db)
                 if not account or data.get("accountId") != account[0]:
                     raise APIError(401, "Please sign in again to sync your progress.")
-                self.merge(db, account[0], course, data.get("completed", []))
+                self.merge(db, account[0], course, data.get("completed", []), data.get("quizScores", {}))
                 if path == "/api/signout":
                     db.execute("DELETE FROM sessions WHERE token = ?", (token_hash(self.session_token()),))
                 result = self.state(db, None if path == "/api/signout" else account, course)

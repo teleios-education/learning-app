@@ -74,7 +74,15 @@ test('Grade 2 M01 uses its workbook lesson IDs and has an account catalogue entr
   assert.equal(courseFromSearch('?course=grade-2-maths'), gradeTwoMaths);
   assert.equal(courseFromSearch('?course=unknown'), gradeOneMaths);
   const planned = Array.from({ length: 5 }, (_, i) => `G2-M01-L0${i + 1}`);
-  assert.deepEqual(gradeTwoMaths.lessons.map(lesson => lesson.id), planned);
+  assert.deepEqual(gradeTwoMaths.lessons.filter(lesson => lesson.unitId === 'M01').map(lesson => lesson.id), planned);
   const sql = readFileSync(new URL('../supabase/migrations/20261209000100_add_grade_2_maths_m01.sql', import.meta.url), 'utf8');
   assert.deepEqual([...sql.matchAll(/\('grade-2-maths', '(G2-M01-L\d+)'\)/g)].map(match => match[1]), planned);
+});
+
+test('Grade 2 M02–M04 use the workbook IDs and match the account catalogue', () => {
+  const planned = [6, 6, 7].flatMap((count, i) => Array.from({ length: count }, (_, j) => `G2-M0${i + 2}-L0${j + 1}`));
+  const released = gradeTwoMaths.lessons.filter(lesson => lesson.unitId !== 'M01').map(lesson => lesson.id);
+  assert.deepEqual(released, planned);
+  const sql = readFileSync(new URL('../supabase/migrations/20261209000200_add_grade_2_maths_m02_m04.sql', import.meta.url), 'utf8');
+  assert.deepEqual([...sql.matchAll(/\('grade-2-maths', '(G2-M\d+-L\d+)'\)/g)].map(match => match[1]), planned);
 });

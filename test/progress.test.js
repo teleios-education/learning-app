@@ -88,3 +88,17 @@ test('Grade 2 workbook IDs survive reload and transfer within the right course',
   }));
   assert.equal(openGradeTwo().count(), 2);
 });
+
+test('a saved review retains the highest score and keeps courses separate', t => {
+  const { open } = guestBrowser(t);
+  const openGradeTwo = () => createProgress(['G2-M02-L01'], { courseId: 'grade-2-maths', quizIds: ['G2-Q01', 'G2-Q02'] });
+  const progress = openGradeTwo();
+  progress.completeQuiz('G2-Q01', 0);
+  assert.equal(openGradeTwo().bestQuizScore('G2-Q01'), 0);
+  progress.completeQuiz('G2-Q01', 8);
+  progress.completeQuiz('G2-Q01', 4);
+  progress.completeQuiz('G2-Q02', 11);
+  assert.equal(openGradeTwo().bestQuizScore('G2-Q01'), 8);
+  assert.equal(openGradeTwo().bestQuizScore('G2-Q02'), undefined);
+  assert.equal(open().bestQuizScore('G2-Q01'), undefined);
+});

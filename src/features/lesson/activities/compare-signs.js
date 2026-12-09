@@ -1,4 +1,5 @@
 import { tenFrame } from './boards.js';
+import { placeBlocks, placeDigits } from './place-blocks.js';
 
 const signs = { '<': 'is less than', '=': 'is equal to', '>': 'is greater than' };
 const signLabels = { '<': '&lt;', '=': '=', '>': '&gt;' };
@@ -11,7 +12,8 @@ export function createCompareSigns({ state, task, report, error, finishRound }) 
   ];
 
   function prompt() {
-    if (task().pair) return 'Say the comparison aloud. Tap the sign that goes between the numbers.';
+    if (task().pair) return task().gates ? 'Compare both sides. Tap the sign to put on the gate.'
+      : 'Say the comparison aloud. Tap the sign that goes between the numbers.';
     if (ordered.length === 0) return 'Arrange the teams in order from the fewest points to the most. Tap a team’s button to add its score to the list.';
     return ordered.length === 1 ? 'Of the teams left, choose the one with fewer.'
       : 'Which team has the most? Put it last.';
@@ -31,9 +33,11 @@ export function createCompareSigns({ state, task, report, error, finishRound }) 
   function signBoard() {
     const [left, right] = task().pair;
     const correctSign = left === right ? '=' : left > right ? '>' : '<';
-    const score = amount => `<div class="compare-side"><strong>${amount}</strong>${tenFrame(amount, '⭐', 'star')}</div>`;
+    const score = (amount, i) => `<div class="compare-side"><strong>${task().labels?.[i] ?? amount}</strong>${task().gates
+      ? (state.stage === 'guided' || task().labels ? placeBlocks(placeDigits(amount), { columns: amount >= 100 ? [0, 1, 2] : [1, 2] }) : '')
+      : tenFrame(amount, '⭐', 'star')}</div>`;
     return `<div class="sign-comparison">
-      ${score(left)}<strong class="sign-slot" aria-label="${state.roundDone ? signs[correctSign] : 'Missing sign'}">${state.roundDone ? signLabels[correctSign] : '?'}</strong>${score(right)}
+      ${score(left, 0)}<strong class="sign-slot" aria-label="${state.roundDone ? signs[correctSign] : 'Missing sign'}">${state.roundDone ? signLabels[correctSign] : '?'}</strong>${score(right, 1)}
       </div>${state.roundDone ? '' : `<div class="choices comparison-choices" aria-label="Choose a comparison sign">${Object.keys(signs).map((sign, i) =>
       `<button class="number" id="sign-${i}" data-sign="${signLabels[sign]}" aria-label="${signs[sign]}">${signLabels[sign]}</button>`).join('')}</div>`}`;
   }
@@ -53,13 +57,16 @@ export function createCompareSigns({ state, task, report, error, finishRound }) 
     if (sign !== undefined) {
       const [left, right] = task().pair;
       const correctSign = left === right ? '=' : left > right ? '>' : '<';
-      if (sign !== correctSign) return error('Match the stars in the same spots. The open end of the sign faces the side with extra stars.', button.id);
+      if (sign !== correctSign) return error(task().gates
+        ? 'Compare the hundreds, then tens and ones. The wide end faces the bigger number.'
+        : 'Match the stars in the same spots. The open end of the sign faces the side with extra stars.', button.id);
       return finishRound(`${left} ${signs[sign]} ${right}.`);
     }
   }
 
   function hint() {
-    return report(task().pair ? 'Pair the stars. If both sides have the same number, use the equals sign.'
+    return report(task().gates ? 'Compare the places from left to right. If the amounts match, use the equals sign.'
+      : task().pair ? 'Pair the stars. If both sides have the same number, use the equals sign.'
       : 'Say the scores in order. Pick the smallest score still waiting.', 'hint');
   }
 

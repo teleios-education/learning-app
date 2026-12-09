@@ -6,6 +6,7 @@ import { createProgress } from './features/progress/store.js';
 import { mountUnitPicker } from './features/trail/unit-picker.js';
 import { mountCoursePicker } from './features/trail/course-picker.js';
 import { createNarration } from './integrations/narration.js';
+import { mountReviews } from './features/quiz/reviews.js';
 
 export function mountLearningApp(createAccountApi) {
   const course = courseFromSearch(location.search);
@@ -14,8 +15,9 @@ export function mountLearningApp(createAccountApi) {
   const { lessons, units } = course;
 
   let accountDialog;
-  const api = /^https?:$/.test(location.protocol) ? createAccountApi?.(() => accountDialog.recoverPassword(), course.id) : null;
-  const progress = createProgress(lessons.map(lesson => lesson.id), { api, courseId: course.id });
+  const quizIds = course.quizzes?.map(quiz => quiz.id) ?? [];
+  const api = /^https?:$/.test(location.protocol) ? createAccountApi?.(() => accountDialog.recoverPassword(), course.id, quizIds) : null;
+  const progress = createProgress(lessons.map(lesson => lesson.id), { api, courseId: course.id, quizIds });
   const narration = createNarration();
 
   const runner = mountLessonRunner({
@@ -29,6 +31,7 @@ export function mountLearningApp(createAccountApi) {
   mountCoursePicker(courses, course, narration);
   accountDialog = mountAccountDialog({ progress, courseLabel, enabled: Boolean(api) });
   mountGuide(narration, course);
+  mountReviews(course, progress, narration);
 
   progress.subscribe(runner.updateProgress);
   progress.start();

@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 import { gradeOneMaths } from '../src/curriculum/grade-1-maths/index.js';
 import { checkGradeTwoMaths } from './grade-2-maths.mjs';
+import { checkGradeTwoUnits } from './grade-2-units.mjs';
 
 const files = {
   '/': 'text/html', '/index.html': 'text/html', '/app.js': 'text/javascript', '/sw.js': 'text/javascript',
@@ -950,6 +951,8 @@ try {
   console.log('Passed mobile checks for all 16 units, saved progress and course completion.');
   await checkGradeTwoMaths(browser, url);
   console.log('Passed Grade 2 M01, grade switching, separate progress and offline navigation.');
+  await checkGradeTwoUnits(browser, url);
+  console.log('Passed Grade 2 M02–M04, resumed tracing and review scores.');
 } finally {
   await browser?.close();
   preview?.server.close();

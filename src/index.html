@@ -37,6 +37,7 @@
         <ol id="trail"></ol>
       </details>
       <button class="quiet resume" type="button" id="resume-lesson" hidden>Resume my next activity</button>
+      <button class="quiet resume" type="button" id="open-reviews" aria-haspopup="dialog" hidden>Maths reviews</button>
     </aside>
     <section class="lesson" aria-labelledby="activity-title">
       <div id="activity"></div>
@@ -79,6 +80,10 @@
   <dialog class="unit-dialog" id="course-picker" aria-labelledby="course-picker-title">
     <div class="guide-head"><h2 id="course-picker-title">Grades &amp; subjects</h2><form method="dialog"><button class="quiet">Close</button></form></div>
     <div class="course-list" id="course-list"></div>
+  </dialog>
+  <dialog class="unit-dialog" id="review-dialog" aria-labelledby="review-title">
+    <div class="guide-head"><h2 id="review-title">Maths reviews</h2><button class="quiet" id="review-close" type="button">Close</button></div>
+    <div id="review-content"></div>
   </dialog>
   <dialog class="unit-dialog" id="unit-picker" aria-labelledby="unit-picker-title">
     <div class="guide-head"><h2 id="unit-picker-title">Units</h2><form method="dialog"><button class="quiet">Close</button></form></div>

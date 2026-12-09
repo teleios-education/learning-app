@@ -642,6 +642,28 @@ button.place-token.one::before { width: 10px; height: 10px; border-radius: 50%; 
 .estimate-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 1px; width: min(110px, 100%); background: #96b19a; padding: 1px; }
 .estimate-grid > span { aspect-ratio: 1; background: #fffcf4; }
 .estimate-grid > span.filled { background: #28735a; }
+.numeral-pad { display: block; width: min(100%, 360px); height: auto; margin: 0 auto; border: 1px solid #aac2ac;
+  background: #fbfcf4; border-radius: 12px; touch-action: none; }
+.sign-set { margin: 0; font-weight: 850; }
+#sign-confirmation[hidden] { display: none; }
+.practice-bars { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.practice-bars > span { background: #e7f2eb; border: 1px solid #aac2ac; border-radius: 9px; padding: 8px; }
+.practice-ribbons { display: grid; width: min(100%, 380px); gap: 5px; margin-inline: auto; }
+.practice-ribbons label { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
+.practice-ribbons meter { width: 100%; height: 24px; }
+.practice-choices > button { text-align: left; }
+.column-calculation { width: min(100%, 390px); margin-inline: auto; table-layout: fixed; border-spacing: 3px; }
+.column-calculation th:first-child { width: 1.8rem; }
+.column-calculation thead { font-size: .86rem; }
+.column-calculation th, .column-calculation td { padding: 5px 2px; border-radius: 6px; background: #fffdf6; }
+.column-calculation td { font-size: 1.45rem; font-weight: 800; border: 1px solid #afc8ad; }
+.column-calculation td.current-place { background: #fee7a6; border-color: #96651e; }
+.column-calculation .column-total > * { box-shadow: inset 0 2px #427a60; }
+.mini-hundred-chart { margin-inline: auto; max-width: 450px; }
+.review-option { padding: 14px; margin-block: 10px; background: #eaf3e9; border: 1px solid var(--line); border-radius: 12px; }
+.review-option h3 { margin: 0 0 8px; }
+#review-content { display: grid; gap: 8px; }
+#review-content > button { justify-self: start; }
 .pencil-pack {
   display: block;
   width: min(100%, 28px);

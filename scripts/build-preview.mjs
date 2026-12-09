@@ -30,7 +30,9 @@ await build({
   target: ['es2022'],
 });
 
-const catalogue = Object.fromEntries(courses.map(course => [course.id, course.lessons.map(lesson => lesson.id)]));
+const catalogue = Object.fromEntries(courses.map(course => [course.id, {
+  lessons: course.lessons.map(lesson => lesson.id), quizzes: course.quizzes?.map(quiz => quiz.id) ?? [],
+}]));
 await writeFile(output('catalogue.json'), JSON.stringify(catalogue) + '\n');
 
 const assets = ['index.html', 'app.js', ...publicFiles];

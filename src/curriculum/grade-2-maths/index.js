@@ -1,18 +1,32 @@
 import { m01 } from './m01.js';
+import { m02 } from './m02.js';
+import { m03 } from './m03.js';
+import { m04 } from './m04.js';
+import { digitStrokes } from '../grade-1-maths/visuals.js';
+import { gradeTwoReviews } from './reviews.js';
 
 export const gradeTwoMaths = {
   id: 'grade-2-maths',
   grade: 2,
   subject: 'Maths',
-  lessons: m01,
+  lessons: [...m01, ...m02, ...m03, ...m04],
+  visuals: { digitStrokes },
+  quizzes: gradeTwoReviews,
   units: [
     { id: 'M01', title: 'Counting and place value', celebration: 'You counted to 200 and showed numbers in different ways!' },
-    { id: 'M02', title: 'Number order and counting steps' },
+    { id: 'M02', title: 'Number order and counting steps', celebration: 'You ordered numbers, wrote shop signs and counted in steps!' },
+    { id: 'M03', title: 'Addition facts and methods', celebration: 'You joined groups, traded tens and added to hundreds!' },
+    { id: 'M04', title: 'Subtraction and missing numbers', celebration: 'You solved missing numbers and used addition to check subtraction!' },
+    { id: 'M05', title: 'Multiplication and fact fluency' },
   ],
   homeGuide: [
     'Make paper seeds and put ten in each envelope. Count across 99 to 100 and across 199 to 200. Swap ten envelopes for a hundred card.',
     'Write number words on pretend envelopes and match them to numeral cards. Swap roles and write a new address.',
     'Give your child 34 with bundles and loose counters. Ask them to trade one ten, show that they still have 34, then take away six.',
     'Stretch a string across a table. Mark 0, 50 and 100. Ask your child to place 72 near the right spot, then check it with a closer scale.',
+    'Write shelf labels on cards and arrange them both ways. Pick four to six numbers to trace and write a couple from memory. Put a peg on the number chart to mark where to start next time.',
+    'Use a pretend delivery van to count in twos, threes, fives or tens. Start the tens route at a number like 7 and see which digit stays the same.',
+    'Make a toy warehouse with paper parcels. Pack them in groups of ten and trade a bundle for loose parcels when you need more ones.',
+    'Tell a pantry story with two changes. Write one number sentence for what came in, then another for what went out.',
   ],
 };

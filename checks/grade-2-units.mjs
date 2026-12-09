@@ -1,0 +1,187 @@
+import assert from 'node:assert/strict';
+import { gradeTwoMaths as course } from '../src/curriculum/grade-2-maths/index.js';
+import { placeDigits } from '../src/features/lesson/activities/place-blocks.js';
+
+export async function checkGradeTwoUnits(browser, url) {
+  const context = await browser.newContext({ viewport: { width: 360, height: 780 }, isMobile: true });
+  try {
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.setDefaultTimeout(7500);
+    await page.goto(new URL('?course=grade-2-maths', url).href);
+    const guestKey = 'number-explorers:grade-2-maths:guest-lessons';
+    await page.evaluate(([key, ids]) => localStorage.setItem(key, JSON.stringify(ids)),
+      [guestKey, course.lessons.filter(lesson => lesson.unitId === 'M01').map(lesson => lesson.id)]);
+    await page.reload();
+    const click = selector => page.locator(selector).click();
+    const next = () => click('#continue');
+    const choose = value => click(`#answer-${value}`);
+    const enter = async (id, value) => {
+      await page.locator(`#${id} input`).fill(String(value));
+      await click(`#${id} button`);
+    };
+    const paperGuide = async () => {
+      await click('#paper-guide');
+      await click('#paper-traced');
+    };
+    async function traceTwoHundred() {
+      const pad = page.locator('#sign-guide');
+      await pad.scrollIntoViewIfNeeded();
+      const box = await pad.boundingBox();
+      for (const [i, digit] of ['2', '0', '0'].entries()) {
+        const point = ([x,y]) => [box.x + (i*120 + x*1.2)*box.width/360, box.y + y*box.height/100];
+        for (const stroke of course.visuals.digitStrokes[digit]) {
+          await page.mouse.move(...point(stroke[0]));
+          await page.mouse.down();
+          for (const p of stroke.slice(1)) await page.mouse.move(...point(p), {steps: 8});
+          await page.mouse.up();
+        }
+      }
+      assert.equal(await page.locator('#sign-memory').count(), 1);
+    }
+    const compareWriting = async () => {
+      await click('#paper-memory');
+      await click('#reveal-sign');
+      await click('#accept-sign');
+    };
+    await click('#open-reviews');
+    assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 0);
+    await click('#review-close');
+    let testedTraceLibrary = false;
+
+    async function playRound(task, defaultType) {
+      const type = task.activityType ?? defaultType;
+      if (type === 'sign-studio') {
+        if (task.route) {
+          for (const [i, sign] of task.route.entries()) {
+            if (i && sign.setStart) await click('#start-next-set');
+            if (i === 1 && !testedTraceLibrary) {
+              await page.reload();
+              await page.getByRole('button', { name: 'Let’s play' }).click();
+              assert.equal(await page.locator('.trace-target strong').textContent(), String(sign.number));
+              await click('#open-sign-library');
+              await enter('sign-library-form', 200);
+              assert.equal(await page.locator('.trace-target strong').textContent(), '200');
+              await traceTwoHundred();
+              await compareWriting();
+              await click('#resume-signs');
+              assert.equal(await page.locator('.trace-target strong').textContent(), String(sign.number));
+              testedTraceLibrary = true;
+            }
+            await paperGuide();
+            if (sign.write) await compareWriting();
+          }
+          await click('#complete-signs');
+        } else {
+          await paperGuide();
+          await compareWriting();
+        }
+      } else if (type === 'compare-signs') {
+        const [left, right] = task.pair;
+        await click(`#sign-${left < right ? 0 : left === right ? 1 : 2}`);
+      } else if (type === 'number-sequences') {
+        const ordered = task.numbers && [...task.numbers].sort((a,b) => task.reverse ? b-a : a-b);
+        for (const value of ordered ?? task.path.slice(1)) {
+          if (task.write) await enter('sequence-entry', value);
+          else await choose(value);
+        }
+        if (task.writeOrder) await enter('sequence-entry', ordered.join(', '));
+      } else if (type === 'place-value-lab') {
+        for (const [i, count] of placeDigits(task.target).entries()) {
+          for (let j = 0; j < count; j++) await click(`#place-add-${i}`);
+        }
+        await click('#check-place-build');
+      } else if (type === 'column-calculation') {
+        const { a, b, operation } = task;
+        const result = operation === '+' ? a+b : a-b;
+        const digits = [...String(result).padStart(Math.max(String(a).length, String(b).length), '0')].reverse();
+        for (const digit of digits) {
+          if (await page.locator('#column-trade').count()) {
+            await click('#column-trade');
+            assert.match(await page.locator('.feedback').textContent(), /After the trade/);
+          }
+          await enter('column-entry', digit);
+        }
+        assert.match(await page.locator('.feedback').textContent(), new RegExp(`= ${result}\\.`));
+      } else {
+        for (const card of task.steps ?? [task]) {
+          for (let i = 0; i < (card.move ?? 0); i++) await click('#move-practice-piece');
+          if (card.options) await click(`#practice-option-${card.options.indexOf(card.answer)}`);
+          else await enter('practice-entry', card.answer);
+        }
+      }
+      await next();
+    }
+
+    const newLessons = course.lessons.filter(lesson => lesson.unitId !== 'M01');
+    for (const [i, lesson] of newLessons.entries()) {
+      await page.getByRole('heading', { name: lesson.title, exact: true }).waitFor();
+      await page.getByRole('button', { name: 'Let’s play' }).click();
+      for (const task of [...lesson.guided, ...lesson.check]) await playRound(task, lesson.type);
+      if (i < newLessons.length - 1) await click('[data-action="next"]');
+    }
+    assert.equal(await page.locator('#unit-progress').textContent(), '7 / 7 done');
+    await page.reload();
+    assert.match(await page.locator('#instruction').textContent(), /Coming later: Multiplication and fact fluency/);
+    await click('#open-reviews');
+    const startFirst = () => page.getByRole('button', { name: 'Start ten-question review' }).first().click();
+    assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 2);
+
+    async function playReview(quiz, wrongFirst = false) {
+      const variants = await page.evaluate(([id]) => JSON.parse(localStorage.getItem(`teleios:recent-quiz:grade-2-maths:${id}`)), [quiz.id]);
+      async function respond(item, wrong) {
+        if (item.options) {
+          const value = wrong ? item.options.find(option => option !== item.answer) : item.answer;
+          await page.locator('#review-dialog').getByRole('button', { name: String(value), exact: true }).click();
+        } else await enter('review-content', wrong ? '1' : item.answer);
+      }
+      for (const [i, variant] of variants.entries()) {
+        const item = quiz.slots[i][variant];
+        if (item.numeral !== undefined) {
+          await page.getByRole('button', { name: 'I traced it on paper' }).click();
+          await page.getByRole('button', { name: 'Use paper instead' }).click();
+          await page.getByRole('button', { name: 'Compare my number' }).click();
+          await page.getByRole('button', { name: 'My number matches' }).click();
+        } else {
+          if (item.options) await respond(item, wrongFirst && i === 0);
+          else {
+            await page.locator('#review-answer').fill(String(wrongFirst && !i ? '1' : item.answer));
+            await click('#review-content form button');
+          }
+          if (item.followUp) await respond(item.followUp, false);
+        }
+        await page.locator('#review-dialog').getByRole('button', { name: 'Continue', exact: true }).click();
+      }
+      return variants;
+    }
+
+    await startFirst();
+    const first = await playReview(course.quizzes[0]);
+    assert.match(await page.locator('#review-content').textContent(), /You scored 10 out of 10Best score: 10 \/ 10/);
+    await page.getByRole('button', { name: 'Try new questions' }).click();
+    const second = await playReview(course.quizzes[0], true);
+    assert.ok(second.every((value, i) => value !== first[i]));
+    assert.match(await page.locator('#review-content').textContent(), /You scored 9 out of 10Best score: 10 \/ 10/);
+    await page.getByRole('button', { name: 'All reviews' }).click();
+    await page.getByRole('button', { name: 'Start ten-question review' }).last().click();
+    const abandoned = new Promise((resolve, reject) => page.once('dialog', async prompt => {
+      try {
+        assert.match(prompt.message(), /progress on this attempt will be lost/);
+        await prompt.accept();
+        resolve();
+      } catch (error) { reject(error); }
+    }));
+    await click('#review-close');
+    await abandoned;
+    await page.reload();
+    await click('#open-reviews');
+    assert.equal(await page.getByText('Best score: 10 / 10', {exact:true}).count(), 1);
+    await page.getByRole('button', { name: 'Start ten-question review' }).last().click();
+    await playReview(course.quizzes[1]);
+    assert.match(await page.locator('#review-content').textContent(), /You scored 10 out of 10Best score: 10 \/ 10/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+}

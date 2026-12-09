@@ -26,6 +26,10 @@ import { createPicnicMeasure } from './picnic-measure.js';
 import { createTracing } from './tracing.js';
 import { createPlaceValueLab } from './place-value-lab.js';
 import { createNumberLineLab } from './number-line-lab.js';
+import { createNumberSequences } from './number-sequences.js';
+import { createSignStudio } from './sign-studio.js';
+import { createColumnCalculation } from './column-calculation.js';
+import { createMathPractice } from './math-practice.js';
 
 const activityFamilies = [
   {
@@ -50,6 +54,10 @@ const activityFamilies = [
   { types: ['trace'], create: createTracing },
   { types: ['place-value-lab'], create: createPlaceValueLab },
   { types: ['number-line-lab'], create: createNumberLineLab },
+  { types: ['number-sequences'], create: createNumberSequences },
+  { types: ['sign-studio'], create: createSignStudio },
+  { types: ['column-calculation'], create: createColumnCalculation },
+  { types: ['math-practice'], create: createMathPractice },
   { types: ['number-steps', 'parcel-depot'], create: createNumberSteps },
   { types: ['bundle-ten'], create: createBundleTen },
   { types: ['number-mail', 'hundred-bridge'], create: createNumberNotation },

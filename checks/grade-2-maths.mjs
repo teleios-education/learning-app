@@ -32,7 +32,7 @@ export async function checkGradeTwoMaths(browser, url) {
     assert.equal(await page.locator('#unit-progress').textContent(), '0 / 5 done');
     assert.equal(await page.locator('#trail button:disabled').count(), 4);
     await click('#open-units');
-    assert.match(await page.locator('#unit-list').textContent(), /Number order and counting stepsComing later/);
+    assert.match(await page.locator('#unit-list').textContent(), /Multiplication and fact fluencyComing later/);
     await page.locator('#unit-picker').getByRole('button', { name: 'Close' }).click();
     await click('#grown');
     assert.match(await page.locator('#course-guide').textContent(), /199 to 200/);
@@ -103,18 +103,19 @@ export async function checkGradeTwoMaths(browser, url) {
       await click('#continue');
     }
 
-    for (const [i, entry] of gradeTwoMaths.lessons.entries()) {
+    const firstUnit = gradeTwoMaths.lessons.filter(lesson => lesson.unitId === 'M01');
+    for (const [i, entry] of firstUnit.entries()) {
       assert.equal(await heading(), entry.title);
       await page.getByRole('button', { name: 'Let’s play' }).click();
       for (const [index, round] of entry.guided.entries()) await playRound(round, i === 0 && index === 0);
       for (const round of entry.check) await playRound(round);
       assert.equal(await page.locator('#unit-progress').textContent(), `${i + 1} / 5 done`);
-      if (i < gradeTwoMaths.lessons.length - 1) await click('[data-action="next"]');
+      if (i < firstUnit.length - 1) await click('[data-action="next"]');
     }
-    assert.match(await page.locator('#instruction').textContent(), /counted to 200.*Coming later/);
+    assert.match(await page.locator('#instruction').textContent(), /finished Counting and place value.*Number order and counting steps/);
     await page.reload();
-    await page.locator('#unit-progress').filter({ hasText: '5 / 5 done' }).waitFor();
-    assert.equal(await page.locator('#unit-progress').textContent(), '5 / 5 done');
+    await page.getByRole('heading', { name: 'Number Gates', exact: true }).waitFor();
+    assert.equal(await page.locator('#unit-progress').textContent(), '0 / 6 done');
     await chooseGrade(1);
     assert.equal(await page.locator('#active-course').textContent(), 'Grade 1 Maths');
     assert.equal(await heading(), gradeOneMaths.lessons[1].title);
@@ -123,7 +124,7 @@ export async function checkGradeTwoMaths(browser, url) {
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await context.setOffline(true);
     await chooseGrade(2);
-    assert.equal(await page.locator('#unit-progress').textContent(), '5 / 5 done');
+    assert.equal(await heading(), 'Number Gates');
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

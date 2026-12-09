@@ -38,5 +38,35 @@ export function validateCatalogue(courses, activityTypes) {
     if (!course.lessons.length) throw new Error(`${course.id}: has no released lessons`);
     courseIds.add(course.id);
     validateCourse(course, activityTypes);
+    validateReviews(course);
+  }
+}
+
+function validateReviews(course) {
+  const released = new Set(course.lessons.map(lessonUnit));
+  const ids = new Set();
+  for (const [index, quiz] of (course.quizzes ?? []).entries()) {
+    const expectedUnits = course.units.slice(index * 2, index * 2 + 2).map(unit => unit.id);
+    if (ids.has(quiz.id) || expectedUnits.length !== 2 || quiz.units.join() !== expectedUnits.join()
+      || quiz.units.some(unit => !released.has(unit))) throw new Error(`${course.id}: invalid review ${quiz.id}`);
+    ids.add(quiz.id);
+    if (quiz.slots.length !== 10 || quiz.slots.some(variants =>
+      new Set(variants.map(item => item.prompt ?? item.numeral)).size < 2)) {
+      throw new Error(`${quiz.id}: expected ten slots with distinct variants`);
+    }
+    for (const item of quiz.slots.flat()) {
+      if (item.numeral !== undefined) {
+        if (!course.visuals?.digitStrokes || !Number.isInteger(item.numeral) || item.numeral < 0 || item.numeral > 999) {
+          throw new Error(`${quiz.id}: invalid tracing question`);
+        }
+        continue;
+      }
+      for (const question of [item, item.followUp].filter(Boolean)) {
+        if (!question.prompt || question.answer === undefined
+          || (question.options && (new Set(question.options).size !== question.options.length || !question.options.includes(question.answer)))) {
+          throw new Error(`${quiz.id}: invalid question`);
+        }
+      }
+    }
   }
 }
