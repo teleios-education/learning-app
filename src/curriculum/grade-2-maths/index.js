@@ -2,6 +2,8 @@ import { m01 } from './m01.js';
 import { m02 } from './m02.js';
 import { m03 } from './m03.js';
 import { m04 } from './m04.js';
+import { m05 } from './m05.js';
+import { m06 } from './m06.js';
 import { digitStrokes } from '../grade-1-maths/visuals.js';
 import { gradeTwoReviews } from './reviews.js';
 
@@ -9,7 +11,7 @@ export const gradeTwoMaths = {
   id: 'grade-2-maths',
   grade: 2,
   subject: 'Maths',
-  lessons: [...m01, ...m02, ...m03, ...m04],
+  lessons: [...m01, ...m02, ...m03, ...m04, ...m05, ...m06],
   visuals: { digitStrokes },
   quizzes: gradeTwoReviews,
   units: [
@@ -17,7 +19,9 @@ export const gradeTwoMaths = {
     { id: 'M02', title: 'Number order and counting steps', celebration: 'You ordered numbers, wrote shop signs and counted in steps!' },
     { id: 'M03', title: 'Addition facts and methods', celebration: 'You joined groups, traded tens and added to hundreds!' },
     { id: 'M04', title: 'Subtraction and missing numbers', celebration: 'You solved missing numbers and used addition to check subtraction!' },
-    { id: 'M05', title: 'Multiplication and fact fluency' },
+    { id: 'M05', title: 'Multiplication and fact fluency', celebration: 'You made equal groups and multiplied by two, five and ten!' },
+    { id: 'M06', title: 'Division and equal sharing', celebration: 'You shared equally and checked division with multiplication!' },
+    { id: 'M07', title: 'Finding fractions' },
   ],
   homeGuide: [
     'Make paper seeds and put ten in each envelope. Count across 99 to 100 and across 199 to 200. Swap ten envelopes for a hundred card.',
@@ -28,5 +32,8 @@ export const gradeTwoMaths = {
     'Use a pretend delivery van to count in twos, threes, fives or tens. Start the tens route at a number like 7 and see which digit stays the same.',
     'Make a toy warehouse with paper parcels. Pack them in groups of ten and trade a bundle for loose parcels when you need more ones.',
     'Tell a pantry story with two changes. Write one number sentence for what came in, then another for what went out.',
+    'Arrange paper rolls or blocks in equal rows. Say the repeated addition and multiplication. Turn the tray and ask what stays the same.',
+    'Share paper snacks between toy plates, then pack the same total into bags of a fixed size. Ask what the division answer counts each time.',
+    'Fill two cups equally from 50 ml of water. Estimate first, then check how many millilitres are in each cup.',
   ],
 };

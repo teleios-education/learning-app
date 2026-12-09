@@ -651,6 +651,19 @@ button.place-token.one::before { width: 10px; height: 10px; border-radius: 50%; 
 .practice-ribbons { display: grid; width: min(100%, 380px); gap: 5px; margin-inline: auto; }
 .practice-ribbons label { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; }
 .practice-ribbons meter { width: 100%; height: 24px; }
+.share-workshop { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 91px), 1fr)); gap: 7px; }
+.group-workshop { display: grid; justify-items: center; gap: 8px; width: 100%; }
+.group-workshop .equal-array-row { gap: 3px; font-size: clamp(.85rem, 3.8vw, 1.5rem); }
+.group-workshop .share-workshop { width: 100%; }
+.share-drop { display: grid; place-items: center; gap: 4px; min-height: 76px; }
+.share-drop.drop-hover { background: #e0efcf; border-color: #467f63; }
+.share-drop meter { width: 100%; }
+.share-pieces { overflow-wrap: anywhere; }
+[data-action="share-piece"] { touch-action: none; cursor: grab; }
+.unpaired-pieces { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.highlighted-clock-mark { background: #f5cd71; border-radius: 12px; }
+.support-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(97px, 1fr)); gap: 5px; padding: 6px; }
+.support-facts span { background: #f7fbf6; border-radius: 7px; padding: 3px; }
 .practice-choices > button { text-align: left; }
 .column-calculation { width: min(100%, 390px); margin-inline: auto; table-layout: fixed; border-spacing: 3px; }
 .column-calculation th:first-child { width: 1.8rem; }

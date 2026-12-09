@@ -1,5 +1,5 @@
 import { placeBlocks, placeDigits } from './place-blocks.js';
-import { sumPockets } from './boards.js';
+import { equalArray, sumPockets } from './boards.js';
 
 const escape = value => String(value).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
 const normalize = value => String(value).trim().toLowerCase().replace(/\s/g, '').replace(/-/g, '−');
@@ -15,6 +15,13 @@ export function createMathPractice({ activity, state, task, report, error, finis
   }
 
   function illustration(card) {
+    if (card.rows) return equalArray(card.rows, '🥐', 'Rows of rolls');
+    if (card.factTable && state.stage === 'guided') {
+      const factor = card.factTable;
+      return `<details class="number-writing-guide"><summary>See the ${factor} times table</summary>
+        <div class="support-facts">${Array.from({ length: 12 }, (_, i) =>
+          `<span>${i+1} × ${factor} = ${(i+1)*factor}</span>`).join('')}</div></details>`;
+    }
     if (card.frame) return `<div class="sum-frames">${sumPockets(...card.frame, moved || (card.move ? 0 : card.frame[1]), '🍓')}</div>`;
     if (card.blocks !== undefined) return placeBlocks(placeDigits(card.blocks), { columns: card.blocks >= 100 ? [0, 1, 2] : [1, 2] });
     if (card.ribbons) {

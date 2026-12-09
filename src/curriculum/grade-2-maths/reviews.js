@@ -15,6 +15,38 @@ const unknown = (display, answer, equation, others) => ({
   ...compute(display, answer, 'Find the whole and the part that you know.'),
   followUp: question('Which calculation checks the missing number?', equation, 'Try the inverse operation.', others),
 });
+const rowsFact = (rows, size) => ({
+  ...question('Which number sentence matches the rolls on the tray?', `${rows} × ${size} = ${rows*size}`, 'Count the rows, then count how many are in each.',
+    [`${rows} × ${size} = ${rows*size}`, `${rows} + ${size} = ${rows+size}`, `${rows} × ${size} = ${rows*size-size}`]),
+  rows: [rows,size],
+});
+const parity = (pairs, extra) => ({
+  ...question(`There are ${pairs} pairs of socks${extra ? ' and one extra sock' : ''}. How many socks are there altogether?`,
+    pairs*2+extra, 'Count two for each pair, then add any sock left over.'),
+  followUp: question('Is the total odd or even?', extra ? 'Odd' : 'Even', 'Check if every sock has a partner.', ['Odd','Even']),
+});
+const link = (groups, size) => ({
+  ...compute(`${groups} × ${size} = □`, groups*size, 'Think in equal bundles.'),
+  followUp: question(`How do ${groups} × 5 and ${groups} × 10 compare?`, 'The ten-times answer is twice the five-times answer.',
+    'Each group of ten is twice as big as a group of five.', ['The ten-times answer is twice the five-times answer.', 'The answers are the same.']),
+});
+const turn = (rows, size) => ({
+  ...question('Think of a quarter turn. Which tray would have the same rolls after you turn it?', `${size} rows of ${rows}`,
+    'The number of rows and the number in each row swap places.', [`${size} rows of ${rows}`, `${size} rows of ${size}`, `${rows} rows of ${rows}`]),
+  rows: [rows,size],
+});
+const picnicOrder = (tables, cups) => question(`Each of ${tables} tables needs ${cups} cups. You have ${(tables-1)*cups} cups. How many cups should there be altogether?`,
+  tables*cups, 'The order is short by one group. Count the same number for every table.');
+const packStory = (total, size, item) => question(`Pack ${total} ${item} into bags with ${size} in each. How many bags will you fill?`,
+  `${total/size} bags`, 'Count the bags. The number in each bag was already given.', [`${total/size} bags`, `${total/size} ${item} per bag`, `${size} bags`]);
+const shareStory = (total, size, item) => question(`Share ${total} ${item} equally among ${size} toys. What does each toy get?`,
+  `${total/size} ${item}`, 'Count what one toy has. The number of toys was already given.', [`${total/size} ${item}`, `${total/size} toys`, `${size} ${item}`]);
+const inverseFact = (groups, size) => question(`Which multiplication checks ${groups*size} ÷ ${size} = ${groups}?`,
+  `${groups} × ${size} = ${groups*size}`, 'Put the number of groups and the amount in each together.',
+  [`${groups} × ${size} = ${groups*size}`, `${groups*size} × ${size} = ${groups*size*size}`, `${groups} + ${size} = ${groups+size}`]);
+const measuredShare = (total, unit, portions, material) =>
+  question(`Share ${total} ${unit} of ${material} into ${portions} equal parts. How many ${unit} are in each part?`,
+    total/portions, 'Split the total into equal parts, then find the amount in one part.');
 
 export const gradeTwoReviews = [
   {
@@ -57,6 +89,21 @@ export const gradeTwoReviews = [
         question('There were 65 jars. A shopper bought 28. How many are left?',37,'Take 28 away from 65.'),
         question('There are 34 apples and 19 pears. How many pieces of fruit altogether?',53,'Join the two groups.'),
       ],
+    ],
+  },
+  {
+    id: 'G2-Q03', units: ['M05', 'M06'], title: 'Review multiplication and division',
+    slots: [
+      [rowsFact(4,5), rowsFact(3,4), rowsFact(5,2)],
+      [parity(9,0), parity(8,1), parity(12,0)],
+      [link(8,10), link(12,5), link(7,5), link(11,10)],
+      [turn(5,4), turn(3,5), turn(4,2)],
+      [picnicOrder(6,5), picnicOrder(9,2), picnicOrder(4,10), picnicOrder(7,3)],
+      [packStory(30,5,'snacks'), shareStory(20,5,'tickets'), packStory(45,5,'rolls'), shareStory(24,4,'berries')],
+      [compute('18 ÷ 2 = □',9,'Think of the two times table.'), compute('14 ÷ 2 = □',7,'Think of the two times table.'), compute('24 ÷ 2 = □',12,'Think of the two times table.')],
+      [compute('70 ÷ 10 = □',7,'How many tens are in 70?'), compute('45 ÷ 5 = □',9,'Count in fives to reach 45.'), compute('120 ÷ 10 = □',12,'How many tens are in 120?')],
+      [inverseFact(6,5), inverseFact(7,2), inverseFact(8,10)],
+      [measuredShare(50,'ml',2,'juice'), measuredShare(45,'cm',3,'ribbon'), measuredShare(40,'ml',2,'water')],
     ],
   },
 ];

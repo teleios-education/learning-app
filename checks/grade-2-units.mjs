@@ -50,9 +50,54 @@ export async function checkGradeTwoUnits(browser, url) {
     await click('#review-close');
     let testedTraceLibrary = false;
 
+    let testedDrag = false;
+    async function playWorkshop(task) {
+      const { kind, total, size, rows, step = 1 } = task;
+      if (kind === 'build') {
+        for (let i = task.start ?? 0; i < rows; i++) await click('#add-group');
+        await choose(rows * size);
+      } else if (kind === 'rotate') {
+        assert.equal(await page.locator('.equal-array-row').count(), rows);
+        await click('#rotate-tray');
+        assert.equal(await page.locator('.equal-array-row').count(), size);
+        await choose(size);
+      } else if (kind === 'pair') {
+        for (let i = 0; i < Math.floor(total / 2); i++) await click('#pair-items');
+        assert.match(await page.locator('.group-workshop .frame-target').textContent(), new RegExp(`^${total % 2} `));
+        await click(total % 2 ? '#choose-odd' : '#choose-even');
+      } else if (kind === 'clock') {
+        for (let i = 0; i < size; i++) await click('#clock-step');
+        assert.equal(await page.locator('.highlighted-clock-mark').textContent(), String(size));
+        await choose(size * 5);
+      } else if (kind === 'pack') {
+        for (let i = 0; i < total / size; i++) {
+          assert.equal(await page.locator('.equal-array-row').count(), i);
+          await click('#pack-group');
+        }
+        await choose(total / size);
+      } else {
+        const firstShare = page.locator('#share-place-0');
+        if (kind === 'share' && !testedDrag) {
+          const piece = page.locator('#share-piece');
+          await page.locator('.share-workshop').scrollIntoViewIfNeeded();
+          await piece.dragTo(firstShare);
+          assert.equal(await firstShare.locator('small').textContent(), '1');
+          testedDrag = true;
+        } else {
+          await firstShare.click();
+        }
+        for (let i = 0; i < total / size / step; i++) await click('#deal-round');
+        assert.deepEqual(await page.locator('.share-drop small').allTextContents(),
+          Array(size).fill(String(total / size) + (kind === 'pour' ? ' ml' : '')));
+        await choose(total / size);
+      }
+    }
+
     async function playRound(task, defaultType) {
       const type = task.activityType ?? defaultType;
-      if (type === 'sign-studio') {
+      if (type === 'group-workshop') {
+        await playWorkshop(task);
+      } else if (type === 'sign-studio') {
         if (task.route) {
           for (const [i, sign] of task.route.entries()) {
             if (i && sign.setStart) await click('#start-next-set');
@@ -119,14 +164,19 @@ export async function checkGradeTwoUnits(browser, url) {
       await page.getByRole('heading', { name: lesson.title, exact: true }).waitFor();
       await page.getByRole('button', { name: 'Let’s play' }).click();
       for (const task of [...lesson.guided, ...lesson.check]) await playRound(task, lesson.type);
+      if (lesson.id === 'G2-M05-L05') {
+        await click('#open-reviews');
+        assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 2);
+        await click('#review-close');
+      }
       if (i < newLessons.length - 1) await click('[data-action="next"]');
     }
-    assert.equal(await page.locator('#unit-progress').textContent(), '7 / 7 done');
+    assert.equal(await page.locator('#unit-progress').textContent(), '5 / 5 done');
     await page.reload();
-    assert.match(await page.locator('#instruction').textContent(), /Coming later: Multiplication and fact fluency/);
+    assert.match(await page.locator('#instruction').textContent(), /Coming later: Finding fractions/);
     await click('#open-reviews');
     const startFirst = () => page.getByRole('button', { name: 'Start ten-question review' }).first().click();
-    assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 2);
+    assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 3);
 
     async function playReview(quiz, wrongFirst = false) {
       const variants = await page.evaluate(([id]) => JSON.parse(localStorage.getItem(`teleios:recent-quiz:grade-2-maths:${id}`)), [quiz.id]);
@@ -177,9 +227,16 @@ export async function checkGradeTwoUnits(browser, url) {
     await page.reload();
     await click('#open-reviews');
     assert.equal(await page.getByText('Best score: 10 / 10', {exact:true}).count(), 1);
-    await page.getByRole('button', { name: 'Start ten-question review' }).last().click();
+    await page.getByRole('button', { name: 'Start ten-question review' }).nth(1).click();
     await playReview(course.quizzes[1]);
     assert.match(await page.locator('#review-content').textContent(), /You scored 10 out of 10Best score: 10 \/ 10/);
+    await page.getByRole('button', { name: 'All reviews' }).click();
+    await page.getByRole('button', { name: 'Start ten-question review' }).nth(2).click();
+    await playReview(course.quizzes[2]);
+    assert.match(await page.locator('#review-content').textContent(), /You scored 10 out of 10Best score: 10 \/ 10/);
+    await page.reload();
+    await click('#open-reviews');
+    assert.equal(await page.getByText('Best score: 10 / 10', { exact: true }).count(), 3);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
