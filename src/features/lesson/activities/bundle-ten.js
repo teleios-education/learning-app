@@ -12,9 +12,9 @@ export function createBundleTen({ task, state, report, error, finishRound }) {
   }
 
   function prompt() {
-    if (step === 'tie') return 'Trade the full frame of ten sticks for one bundle.';
-    if (step === 'build') return `Build ${task().count}. Add or remove loose sticks, then check your sticks.`;
-    return `Pick the tens digit and the ones digit to write ${task().count}.`;
+    if (step === 'tie') return 'Tap “Tie ten sticks together” to make one bundle.';
+    if (step === 'build') return `Make ${task().count} sticks altogether. The bundle has ten. Add or remove loose sticks, then tap “Check my sticks”.`;
+    return `Write ${task().count}. Choose how many bundles are in Tens and how many loose sticks are in Ones.`;
   }
 
   function board() {

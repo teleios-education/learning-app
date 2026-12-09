@@ -201,6 +201,68 @@ try {
   await page.reload();
   assert.equal(await page.locator('#activity-title').textContent(), gradeOneMaths.lessons.find(lesson => lesson.id === 'M03-L008').title);
 
+  const orderLesson = gradeOneMaths.lessons.findIndex(({ id }) => id === 'M03-L011');
+  const beforeOrdering = gradeOneMaths.lessons.slice(0, orderLesson).map(({ id }) => id);
+  await page.evaluate(ids => localStorage.setItem('number-explorers:guest-lessons', JSON.stringify(ids)), beforeOrdering);
+  await page.reload();
+  assert.equal(await page.locator('#activity-title').textContent(), 'Number Line Adventure');
+  await play();
+  assert.match(await page.locator('#instruction').textContent(), /Tap the numbers below from smallest to biggest/);
+  const stones = async () => (await page.locator('.path-stones .path-stone').allTextContents())
+    .map(text => text.replace(/\s/g, ''));
+  assert.deepEqual(await stones(), ['?', '?', '?']);
+  await choose(12);
+  assert.match(await page.locator('.feedback').textContent(), /number buttons below the stones/);
+  await choose(8);
+  assert.equal(await page.locator('#answer-8').count(), 0);
+  assert.deepEqual(await stones(), ['8', '?', '?']);
+  await choose(10);
+  await choose(12);
+  assert.deepEqual(await stones(), ['8', '10', '🐇12']);
+  await next();
+  assert.match(await page.locator('#instruction').textContent(), /stone with the question mark/);
+  await choose(13);
+  assert.equal(await page.locator('.path-stones .missing-stone').count(), 0);
+  assert.match(await page.locator('.path-stones .landed').textContent(), /13/);
+  await next();
+  assert.match(await page.locator('#instruction').textContent(), /Help the robot deliver parcels/);
+  await choose(12);
+  assert.match(await page.locator('.feedback').textContent(), /house numbers below/);
+  await choose(8);
+  assert.match(await page.locator('.delivery-number-path .landed').textContent(), /🤖[\s\S]*8/);
+  assert.match(await page.locator('.feedback').textContent(), /Parcel delivered to house 8/);
+  for (const number of [10, 12]) await choose(number);
+  assert.match(await page.locator('.feedback').textContent(), /All parcels delivered/);
+
+  const cityLesson = gradeOneMaths.lessons.findIndex(({ id }) => id === 'M04-L016');
+  const beforeCity = gradeOneMaths.lessons.slice(0, cityLesson).map(({ id }) => id);
+  await page.evaluate(ids => localStorage.setItem('number-explorers:guest-lessons', JSON.stringify(ids)), beforeCity);
+  await page.reload();
+  assert.equal(await page.locator('#activity-title').textContent(), 'Build a Number City');
+  await play();
+  const buildCityNumber = async count => {
+    for (let i = 0; i < Math.floor(count / 10); i++) await page.locator('#add-tower').click();
+    for (let i = 0; i < count % 10; i++) await page.locator('#add-house').click();
+    await page.locator('#check-city').click();
+  };
+  const city = gradeOneMaths.lessons[cityLesson];
+  for (const { count, pencilOrder } of [...city.guided, ...city.check]) {
+    if (pencilOrder) {
+      assert.match(await page.locator('#instruction').textContent(), new RegExp(`needs ${count} pencils`));
+      assert.equal(await page.locator('#add-tower').textContent(), 'Add a pack');
+      if (count === 43) {
+        await page.locator('#check-city').click();
+        assert.match(await page.locator('.feedback').textContent(), /You packed 0 pencils/);
+      }
+    }
+    await buildCityNumber(count);
+    if (pencilOrder) {
+      assert.equal(await page.locator('.pencil-pack').count(), Math.floor(count / 10));
+      assert.match(await page.locator('.feedback').textContent(), /Order filled/);
+    }
+    await next();
+  }
+
   // A learner who finished the previous M03 and M04 should resume at the new lessons.
   const earlierMaths = gradeOneMaths.lessons.filter(({ id }) =>
     id < 'M05' && (Number(id.slice(-3)) <= 17 || /^M0[12]-/.test(id))).map(({ id }) => id);
@@ -393,7 +455,7 @@ try {
     await page.locator(after > before ? '#stock-add' : '#stock-remove').click();
     await choose(Math.abs(after - before));
     await page.locator('#stock-check-0').click();
-    assert.match(await page.locator('#instruction').textContent(), /accurate count/);
+    assert.match(await page.locator('#instruction').textContent(), /know exactly how many boxes/);
     await page.locator('#stock-check-0').click();
     await next();
   }
@@ -596,7 +658,8 @@ try {
     await next();
   }
   await startNext('Clock Hands Workshop');
-  for (const { kind, hour, half } of roundsFor('M10-L064')) {
+  for (const { kind, hour, half, outing } of roundsFor('M10-L064')) {
+    if (outing) assert.match(await page.locator('#instruction').textContent(), new RegExp(outing));
     if (kind === 'read') await choose(0);
     else {
       await page.locator(`#clock-position-${half ? 6 : 12}`).click();
@@ -606,6 +669,7 @@ try {
         await page.locator('#clock-between').click();
       }
       await page.locator(`#clock-position-${hour}`).click();
+      if (outing) assert.match(await page.locator('.feedback').textContent(), /Teddy is ready/);
       if (hour === 12 && half) assert.match(await page.locator('.lesson-clock').getAttribute('aria-label'), /between 12 and 1/);
     }
     await next();
@@ -716,9 +780,20 @@ try {
   assert.equal(await page.locator('#turn-shape').getAttribute('aria-pressed'), 'true');
   await page.getByRole('button', { name: 'Triangle', exact: true }).click();
   assert.match(await page.locator('.feedback').textContent(), /Count the corners/);
-  for (const { kind, shape } of roundsFor('M13-L072')) {
+  for (const { kind, shape, part } of roundsFor('M13-L072')) {
+    if (kind === 'bus-part' && part === 'wheel') {
+      assert.match(await page.locator('.geometry-bus').getAttribute('aria-label'), /empty wheel spot/);
+      await page.getByRole('button', { name: 'Triangle', exact: true }).click();
+      assert.equal(await page.locator('.bus-part-slot .geometry-triangle').count(), 1);
+      assert.match(await page.locator('.feedback').textContent(), /does not fit/);
+      assert.equal(await page.locator('#continue').count(), 0);
+    }
     if (kind === 'square-reason') await page.getByRole('button', { name: 'All four sides are equal' }).click();
     else await page.getByRole('button', { name: shapeLabel(shape), exact: true }).click();
+    if (kind === 'bus-part') {
+      assert.match(await page.locator('.geometry-bus').getAttribute('aria-label'), new RegExp(`fitted ${part}`));
+      assert.equal(await page.locator(`.bus-part-slot .geometry-${shape}`).count(), 1);
+    }
     await next();
   }
 
@@ -739,7 +814,7 @@ try {
     if (path) {
       for (let i = 1; i < path.length; i++) {
         const direction = directionFor[path[i] - path[i - 1]];
-        const expected = kind === 'describe' ? /marked square/ : new RegExp(direction);
+        const expected = kind === 'describe' ? /square with the pin/ : new RegExp(direction);
         assert.match(await page.locator('#instruction').textContent(), expected);
         await page.locator(`#delivery-${direction}`).click();
       }

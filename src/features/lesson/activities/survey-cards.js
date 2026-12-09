@@ -18,7 +18,7 @@ export function createSurveyCards({ lesson, state, task, choices, nearbyChoices,
     if (index === count()) return `How many cards are in the ${labels()[task().target]} group?`;
     if (value !== null) return `You wrote down ${value} ${unit()}. Which group does this card go in?`;
     if (!measuring()) return `Open birthday card ${index + 1} of ${count()} to find the age.`;
-    return `Measure height ${index + 1} of ${count()}. Start from zero at the floor. What number lines up with the top?`;
+    return `Find the ruler mark at the top of the coloured strip. Tap the matching number below.`;
   }
 
   function ruler() {

@@ -23,7 +23,7 @@ export function createEqualArrays(context) {
     if (built < rowCount()) return isPacking()
       ? `Pack ${count} snacks in bags of ${size}. Choose how many snacks go in the next bag.`
       : `Build ${rowCount()} rows with ${size} muffins in each. How many go in the next row?`;
-    return isPacking() ? 'How many equal bags did you fill?' : 'How many muffins are on the tray altogether?';
+    return isPacking() ? 'How many bags did you fill? Each row of snacks is one bag.' : 'How many muffins are on the tray altogether?';
   }
 
   function board() {

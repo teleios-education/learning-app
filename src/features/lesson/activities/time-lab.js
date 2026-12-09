@@ -74,7 +74,7 @@ export function createDurationLab({ state, task, nearbyChoices, report, error, f
   function prompt() {
     const { kind, activity, question, start, end, unit, amount } = task();
     if (kind === 'unit') return `Would you count in seconds, minutes or hours for “${activity.toLowerCase()}”?`;
-    if (kind === 'timer') return ticks < amount ? `Run the practice timer for “${activity}”.` : `Record how many ${unit} the activity took.`;
+    if (kind === 'timer') return ticks < amount ? `Tap “Advance one ${unit === 'minutes' ? 'minute' : 'second'}” until the practice timer stops.` : `Look at the timer. Tap the number of ${unit} it shows.`;
     if (kind === 'hours') return `From ${start} o’clock to ${end} o’clock, how many hours does the activity last?`;
     return `Which activity ${kind === 'start' ? 'starts' : 'is'} ${question}?`;
   }

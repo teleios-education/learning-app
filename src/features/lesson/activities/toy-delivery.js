@@ -27,9 +27,9 @@ export function createToyDelivery({ task, state, report, error, finishRound }) {
     const { kind, clue, path, scene } = task();
     if (clue) return clue;
     const count = `Step ${step + 1} of ${path.length - 1}.`;
-    if (kind === 'describe') return `${count} Which direction takes the toy to the marked square?`;
+    if (kind === 'describe') return `${count} Which arrow moves the toy to the square with the pin?`;
     const lead = step === 0 && scene ? `${scene} ` : '';
-    return `${lead}${count} Move one square ${nextDirection()}.`;
+    return `${lead}${count} Tap the ${nextDirection()} arrow to move one square.`;
   }
 
   function boxBoard() {

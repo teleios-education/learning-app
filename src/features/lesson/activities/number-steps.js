@@ -59,11 +59,11 @@ export function createNumberSteps(context) {
 
   function prompt() {
     if (sorting()) return depotSort.prompt();
-    if (revealed) return 'Compare your numbers with the cards.';
-    if (writing) return depot() ? 'Count the parcels at each house. Write each house number.'
-      : 'Count the stars in each step and write its number.';
-    return depot() ? 'Put the house numbers in order from fewest parcels to most.'
-      : 'Put the smallest number still left on the next step.';
+    if (revealed) return 'Look at the number shown beside each writing box. Does your number match?';
+    if (writing) return depot() ? 'Count each group of parcels. Write the number in the box below that group.'
+      : 'Count each group of stars. Write the number in the box below that group.';
+    return depot() ? 'Tap the house numbers below from smallest to biggest.'
+      : 'Tap the numbers below from smallest to biggest. The steps fill in from left to right.';
   }
 
   function board() {
@@ -96,8 +96,7 @@ export function createNumberSteps(context) {
     if (writing) return;
     const next = steps.indexOf(null);
     if (n !== ordered[next]) {
-      const direction = next ? `Count one more after ${ordered[next - 1]}.` : 'Find the smallest number left.';
-      return error(direction, `answer-${n}`);
+      return error('Look below the steps. Tap the smallest number you can see there.', `answer-${n}`);
     }
     steps[next] = n;
     writing = !steps.includes(null);
@@ -119,7 +118,7 @@ export function createNumberSteps(context) {
     if (!paper && written.size !== ordered.length) return status('Write one number in every box, then compare.');
     revealed = true;
     activity.querySelectorAll('[data-reference]').forEach(reference => { reference.hidden = false; });
-    status('Check each digit against the card. If one looks different, try it again before you continue.');
+    status('Check your writing against the numbers beside the boxes. If a number looks different, try writing it again.');
     const confirm = activity.querySelector('#confirm-writing');
     confirm.hidden = false;
     confirm.focus();
@@ -147,7 +146,7 @@ export function createNumberSteps(context) {
   function hint() {
     if (sorting()) return depotSort.hint();
     if (writing) return status('Touch the objects one at a time. Write the last number you say.');
-    return report('Look for the smallest number that still needs a place.', 'hint');
+    return report('Look below the steps. Which of those numbers would you say first when counting?', 'hint');
   }
 
   return {

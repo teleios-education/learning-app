@@ -1,5 +1,6 @@
 const flat = (shape, angle, scale, variant = 0) => ({ shape, angle, scale, variant });
 const solid = (shape, variant, object) => ({ shape, variant, object });
+const busPart = (shape, part) => ({ kind: 'bus-part', shape, part });
 
 export const m13 = [
   {
@@ -13,14 +14,17 @@ export const m13 = [
       { kind: 'match', ...flat('rectangle', 90, 1, 1), object: 'Face of a long box' },
       { kind: 'match', ...flat('triangle', -30, 1, 1) },
       { kind: 'square-reason', ...flat('square', 45, 1) },
+      busPart('circle', 'wheel'),
     ],
     check: [
       flat('rectangle', 69, .9), flat('triangle', 98, 1, 1), flat('circle', 0, .65), flat('square', 27, .85),
       { kind: 'square-reason', ...flat('square', 32, .95) },
+      busPart('square', 'window'),
     ],
     retry: [
       flat('square', -36, .76), flat('circle', 0, .96), flat('triangle', -55, .82), flat('rectangle', -42, 1, 1),
       { kind: 'square-reason', ...flat('square', -20, .84) },
+      busPart('rectangle', 'window'),
     ],
   },
   {

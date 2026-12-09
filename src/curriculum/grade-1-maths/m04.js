@@ -55,9 +55,9 @@ export const m04 = [
     intro: 'Build a city with towers of ten and houses worth one.',
     model: 'A tower has ten floors. A house is one. Two towers and three houses make 23.',
     type: 'place-value',
-    guided: [14, 23].map(count => ({ count })),
-    check: [30, 46, 78, 100].map(count => ({ count })),
-    retry: [20, 35, 92, 100].map(count => ({ count })),
+    guided: [{ count: 14 }, { count: 23 }, { count: 43, pencilOrder: true }],
+    check: [{ count: 30 }, { count: 46 }, { count: 78 }, { count: 100 }, { count: 57, pencilOrder: true }],
+    retry: [{ count: 20 }, { count: 35 }, { count: 92 }, { count: 100 }, { count: 62, pencilOrder: true }],
   },
   {
     id: 'M04-L017', title: 'What Comes Next?', short: 'Fix the patterns', art: ['🟢', '🔶', '🌉'],

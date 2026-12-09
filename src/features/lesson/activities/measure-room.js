@@ -27,8 +27,8 @@ export function createMeasureRoom({ state, task, nearbyChoices, report, error, f
   }
 
   function prompt() {
-    if (phase === 'order') return 'Put the measurements in order, from smallest to largest.';
-    if (phase === 'sign') return 'Choose a sign to record this comparison.';
+    if (phase === 'order') return 'Look at the numbers you measured. Tap the names below in order from the smallest number to the biggest.';
+    if (phase === 'sign') return 'Look at the two numbers. Tap the sign that goes in the empty box between them.';
     if (phase === 'double') return `Which object is twice as long as the ${task().objects[0][1].toLowerCase()}?`;
     if (phase === 'shortest') return 'Which route is shortest? Choose it for the toy.';
     const { ruler, unit } = task();

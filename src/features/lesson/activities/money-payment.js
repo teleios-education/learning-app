@@ -16,9 +16,9 @@ export function createMoneyPayment({ state, task, choices, report, error, finish
   }
 
   function prompt() {
-    if (recount) return 'Count the amounts again. Which total is on the counter?';
-    if (!isKobo() && !selectedWallet) return 'Read the currency on the price tag. Which wallet matches it?';
-    return `Make exactly ${symbol(task().price)}. Count the values of the coins or tokens.`;
+    if (recount) return 'Add up the numbers on the coins on the counter. Tap the total.';
+    if (!isKobo() && !selectedWallet) return 'Look at the price tag. Tap the pounds wallet for £ or the naira wallet for ₦.';
+    return `Tap coins below the counter to add them. Make exactly ${symbol(task().price)}, then tap “Check my payment”.`;
   }
 
   function board() {

@@ -6,7 +6,7 @@ export function createSnackTrays({ state, task, nearbyChoices, report, error, fi
   const total = () => task().reduce((sum, count) => sum + count, 0);
 
   function prompt() {
-    return joined < task().length ? 'Move the trays into the shop stock. Join two groups first, then add any extras.'
+    return joined < task().length ? 'Tap “Add tray” to bring the snacks together. Add one tray at a time.'
       : 'Count all the snacks. Choose the number to record the total.';
   }
 
@@ -107,7 +107,7 @@ export function createShopCheck({ state, task, nearbyChoices, report, error, fin
     if (stage === 'sign') return task().story;
     if (stage === 'amount') return 'Find how many boxes changed. Match the boxes in the pictures. Count the boxes with no match.';
     if (stage === 'inverse') return 'Which number sentence gets you back to the number you started with?';
-    return 'Why does the shopkeeper need an accurate count? Say your reason, then choose one.';
+    return 'Why does the shopkeeper need to know exactly how many boxes there are? Tap a reason below.';
   }
 
   function checkOptions() {

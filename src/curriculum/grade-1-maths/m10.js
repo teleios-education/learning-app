@@ -75,14 +75,17 @@ export const m10 = [
     guided: [
       { kind: 'set', hour: 3 }, { kind: 'set', hour: 3, half: true },
       { kind: 'read', hour: 5 }, { kind: 'read', hour: 7, half: true }, { kind: 'set', hour: 5 }, { kind: 'set', hour: 7, half: true },
+      { kind: 'set', hour: 2, half: true, outing: 'the picnic', icon: '🧺' },
     ],
     check: [
       { kind: 'read', hour: 4 }, { kind: 'read', hour: 9, half: true },
       { kind: 'set', hour: 8 }, { kind: 'set', hour: 12, half: true },
+      { kind: 'set', hour: 4, outing: 'the puppet show', icon: '🎭' },
     ],
     retry: [
       { kind: 'read', hour: 10 }, { kind: 'read', hour: 1, half: true },
       { kind: 'set', hour: 11 }, { kind: 'set', hour: 6, half: true },
+      { kind: 'set', hour: 3, half: true, outing: 'the toy parade', icon: '🪁' },
     ],
   },
 ];

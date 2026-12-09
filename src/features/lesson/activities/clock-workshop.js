@@ -18,8 +18,12 @@ export function createClockWorkshop({ state, task, report, error, finishRound })
 
   function prompt() {
     if (task().kind === 'read') return 'What time does this clock show?';
-    if (placement === 'long') return `Show ${timeLabel(task())}. Put the long hand in place first.`;
-    return `Show ${timeLabel(task())}. Where should the short hand go?`;
+    const { outing } = task();
+    const time = timeLabel(task());
+    if (outing) return `Teddy is going to ${outing}. It starts at ${time}. ${placement === 'long'
+      ? 'Set the long hand first.' : 'Now set the short hand.'}`;
+    return placement === 'long' ? `Show ${time}. Put the long hand in place first.`
+      : `Show ${time}. Where should the short hand go?`;
   }
 
   function readBoard() {
@@ -61,7 +65,8 @@ export function createClockWorkshop({ state, task, report, error, finishRound })
         : 'At o’clock, the short hand sits right on the hour named.', button.id);
     }
     shortHand = position + (between ? 0.5 : 0);
-    return finishRound(`Your hands show ${timeLabel(task())}.`);
+    return finishRound(task().outing ? `Teddy’s clock shows ${timeLabel(task())}. Teddy is ready for ${task().outing}!`
+      : `Your hands show ${timeLabel(task())}.`);
   }
 
   function answer(value) {
@@ -69,8 +74,12 @@ export function createClockWorkshop({ state, task, report, error, finishRound })
     return finishRound(`Yes, the clock shows ${timeLabel(task())}.`);
   }
 
-  const board = () => task().kind === 'read' ? readBoard()
-    : analogueClock(shortHand, longHand) + (state.roundDone ? '' : handControls());
+  function board() {
+    if (task().kind === 'read') return readBoard();
+    const { outing, icon } = task();
+    const scene = outing ? `<div class="clock-outing" aria-hidden="true">🧸 ${icon}</div>` : '';
+    return scene + analogueClock(shortHand, longHand) + (state.roundDone ? '' : handControls());
+  }
   const hint = () => report('Long hand on 12 means o’clock. Long hand on 6 means half past. The short hand shows the hour.', 'hint');
   return { reset, prompt, board, answer, handle, hint };
 }

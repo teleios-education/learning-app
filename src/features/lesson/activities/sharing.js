@@ -44,9 +44,9 @@ export function createSharingActivities({ state, lesson, task, choices, nearbyCh
     const { total, food, perGuest, guests, double, fraction } = model;
     if (sharingReady(model)) return double ? 'How many biscuits do the pets have altogether?'
       : fraction ? `One plate has one ${fractionName()} of the oranges. How many oranges are on that plate?` : 'How many strawberries did each guest get?';
-    if (placedCount === total) return 'Some plates have more than others. Take one back and share again.';
+    if (placedCount === total) return 'Tap “Take one back” under a plate that has too much. Then give that piece to a plate that has less.';
     if (double) return `Give each pet ${perGuest} ${perGuest === 1 ? 'biscuit' : 'biscuits'}.`;
-    return `Share ${total} ${food} equally between ${guests.length} ${fraction ? 'plates' : 'guests'}.`;
+    return `Share ${total} ${food} among ${guests.length} ${fraction ? 'plates' : 'guests'}. Tap “Give one” on each plate in turn.`;
   }
 
   function sharingBoard() {

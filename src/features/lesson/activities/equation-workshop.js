@@ -40,11 +40,11 @@ export function createEquationWorkshop({ state, task, report, error, finishRound
     const round = task();
     if (verifying && round.missing) return 'The box now has your number. Work out the result to check it.';
     if (verifying) return round.family ? 'Why does taking away one part leave the other part?'
-      : 'Read the number sentence. Do both sides show the same amount?';
-    if (round.family) return 'Use the two parts and the whole to finish each fact. Read it aloud when it’s complete.';
-    if (round.missing) return 'Count using the picture. Choose the number that belongs in the box.';
+      : 'Choose the sentence that explains why both sides show the same amount.';
+    if (round.family) return 'Look at the two groups and their total. Tap numbers below to fill the empty boxes.';
+    if (round.missing) return 'Look at the picture or the numbers you know. Tap the number that belongs in the empty box.';
     if (typeof tokens()[pending()] === 'string') return 'Which sign goes in the next box?';
-    return 'Use the pictures to write the next number in the sentence.';
+    return 'Count the objects in the picture. Tap the number for the next empty box.';
   }
 
   function model() {

@@ -16,8 +16,8 @@ export function createMoneyRecognition({ activity, state, task, report, error, f
     }
     if (round.kind === 'pair') return 'Match this coin to its other side.';
     if (round.kind === 'note-price') return `Which one note pays exactly ${round.value}?`;
-    if (round.kind === 'unit') return 'Read the unit aloud. Which coin tray does it go in?';
-    return 'Say the marked value aloud. Then choose its label.';
+    if (round.kind === 'unit') return 'Look at the sign or letter beside the number. Tap the name of the money it shows.';
+    return 'Read the amount printed on the money. Tap the same amount below.';
   }
 
   function valueOptions() {

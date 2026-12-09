@@ -42,7 +42,7 @@ export function createPicnicMeasure({ state, task, nearbyChoices, report, error,
     }
     if (phase === 'reason') return 'Which sentence explains your choice?';
     if (phase === 'compare') return goalPrompt();
-    if (steps === amount()) return `How many ${unit()} did you count? Write down the number.`;
+    if (steps === amount()) return `How many ${unit()} did you count? Tap the number to save it.`;
     if (kind === 'time') return 'Run the pretend timer one second at a time until the job is done.';
     if (kind === 'weight') return 'Add weights of the same size until both sides are level.';
     if (kind === 'liquid') return 'Fill the cup with scoops of the same size.';

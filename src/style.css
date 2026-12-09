@@ -592,3 +592,74 @@ button.delivery-cell .delivery-tap { align-self: end; justify-self: end; padding
 .model-pairs { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }
 .model-pairs > span { display: grid; place-items: center; width: clamp(24px, 8vw, 42px); min-height: 64px; border-radius: 7px; background: #fffaea; font-size: clamp(1rem, 4vw, 1.4rem); }
 .model-pairs > span > span + span { border-top: 1px solid #d7ceae; }
+
+.delivery-number-path .path-stones { margin-top: 22px; }
+.pencil-pack {
+  display: block;
+  width: min(100%, 28px);
+  height: 45px;
+  border: 1px solid #996317;
+  border-radius: 4px;
+  background:
+    linear-gradient(transparent 48%, #53816a 49% 62%, transparent 63%),
+    repeating-linear-gradient(90deg, #f8c857 0 7%, #9f6b25 7% 10%);
+}
+.clock-outing { font-size: clamp(1.6rem, 5vw, 2.4rem); }
+.geometry-bus {
+  display: grid;
+  place-items: center;
+  min-height: 133px;
+}
+.geometry-bus-body {
+  position: relative;
+  width: min(79%, 228px);
+  height: 80px;
+  border: 3px solid #95601f;
+  border-radius: 18px 24px 9px 9px;
+  background: #ffce69;
+}
+.bus-window, .bus-wheel, .bus-part-slot { position: absolute; }
+.bus-window {
+  top: 10px;
+  width: 36px;
+  height: 27px;
+  border: 2px solid #567d99;
+  border-radius: 4px;
+  background: #e5f3fd;
+}
+.bus-driver { right: 12px; }
+.bus-passenger { left: 36%; }
+.bus-wheel {
+  bottom: -17px;
+  width: 34px;
+  height: 34px;
+  border: 6px solid #36443b;
+  border-radius: 50%;
+  background: #cbd9ce;
+}
+.bus-front-wheel { right: 17px; }
+.bus-rear-wheel { left: 17px; }
+.bus-part-slot {
+  box-sizing: content-box;
+  top: 8px;
+  left: 34%;
+  width: 34px;
+  height: 34px;
+  border: 2px dashed #6a583b;
+  background: #fffaf0;
+  display: grid;
+  place-items: center;
+}
+.bus-part-wheel { top: auto; bottom: -18px; left: 15px; border-radius: 50%; }
+.bus-slot-rectangle { width: 43px; height: 26px; }
+.bus-part-slot .geometry-model {
+  width: 54px;
+  position: absolute;
+  inset: auto;
+}
+.bus-part-slot .geometry-drawing { transform: none; }
+.bus-part-slot .geometry-face { background: #315d9d; }
+.bus-part-wheel .geometry-circle .geometry-body {
+  background: #cbd9ce;
+  border: 6px solid #36443b;
+}
