@@ -44,7 +44,7 @@ export const m03 = [
   {
     id: 'M03-L011', title: 'Number Line Adventure', short: 'Order to 20', art: ['🐇', '🥕', '🗺️'],
     intro: 'Help the rabbit fill the empty stones. Tap the numbers below the path.',
-    model: 'Tap the numbers from smallest to biggest. The stones fill from left to right. When there is just one question mark, pick the number that belongs there.',
+    model: 'Arrange the numbers in order from smallest to biggest. Tap a number below to place it on the next stone. When there is just one question mark, pick the number that belongs there.',
     type: 'number-order',
     guided: [
       { options: [12, 8, 10] },

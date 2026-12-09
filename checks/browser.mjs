@@ -207,7 +207,8 @@ try {
   await page.reload();
   assert.equal(await page.locator('#activity-title').textContent(), 'Number Line Adventure');
   await play();
-  assert.match(await page.locator('#instruction').textContent(), /Tap the numbers below from smallest to biggest/);
+  assert.equal(await page.locator('#instruction').textContent(),
+    'Arrange the numbers in order from smallest to biggest. Tap a number below to place it on the next stone');
   const stones = async () => (await page.locator('.path-stones .path-stone').allTextContents())
     .map(text => text.replace(/\s/g, ''));
   assert.deepEqual(await stones(), ['?', '?', '?']);
