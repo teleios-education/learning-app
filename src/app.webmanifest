@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Learning App",
-  "short_name": "Learning",
+  "name": "Teleios Learning",
+  "short_name": "Teleios",
   "description": "Interactive lessons and progress for learning at home.",
   "start_url": "./",
   "scope": "./",

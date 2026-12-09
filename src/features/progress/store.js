@@ -9,11 +9,12 @@ const originalMathsLessons = [
 export function createProgress(lessonIds, { api = null, courseId = 'grade-1-maths' } = {}) {
   const prefix = courseId === 'grade-1-maths' ? 'number-explorers:' : `number-explorers:${courseId}:`;
   const guestKey = prefix + 'guest-lessons';
-  const identityKey = prefix + 'active-account';
+  const identityKey = 'number-explorers:active-account';
   const webApp = Boolean(api);
   const validIds = values => Array.isArray(values)
-    ? [...new Set(values.filter(id => typeof id === 'string' && /^[A-Z]\d{2}-L\d{3}$/.test(id)))]
+    ? [...new Set(values.filter(id => typeof id === 'string' && /^(?:G\d+-)?[A-Z]\d{2}-L\d{2,3}$/.test(id)))]
     : [];
+  const belongsToCourse = values => values.filter(id => lessonIds.includes(id));
   const union = (a, b) => [...new Set([...a, ...b])];
   const oldCount = courseId === 'grade-1-maths'
     ? Number(read(prefix + 'maths-progress') ?? read(prefix + 'm01')) : 0;
@@ -44,7 +45,6 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
       const key = accountKey(account.id);
       current = union(current, validIds(readJSON(key)));
       storageAvailable = save(key, current);
-      save(identityKey, account);
     } else {
       guest = union(guest, validIds(readJSON(guestKey)));
       current = guest;
@@ -78,6 +78,7 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
       const cached = previous === account.id ? current : validIds(readJSON(accountKey(account.id)));
       current = union(confirmed, cached);
       remember();
+      save(identityKey, account);
     } else {
       save(identityKey, null);
       current = guest;
@@ -109,9 +110,11 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
     saving = (async () => {
       try {
         while (account?.id === id && pending) {
-          const result = await api('progress', { accountId: id, completed: current });
+          const submitted = belongsToCourse(current);
+          const result = await api('progress', { accountId: id, completed: submitted });
           if (account?.id !== id) return;
           confirmed = validIds(result.completed);
+          if (submitted.some(lesson => !confirmed.includes(lesson))) throw new Error('Some activities are still waiting to sync.');
           current = union(current, confirmed);
           onlineSession = true;
           remember();
@@ -139,11 +142,12 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
     if (account) void sync();
   }
 
-  const exportProgress = () => ({ format: 'number-explorers-progress', completed: current });
+  const exportProgress = () => ({ format: 'number-explorers-progress', courseId, completed: belongsToCourse(current) });
 
   function importProgress(payload) {
-    if (payload?.format !== 'number-explorers-progress' || !Array.isArray(payload.completed)) throw new Error('Wrong file');
-    const imported = validIds(payload.completed).filter(id => lessonIds.includes(id));
+    if (payload?.format !== 'number-explorers-progress' || !Array.isArray(payload.completed)
+      || (payload.courseId && payload.courseId !== courseId)) throw new Error('Wrong file');
+    const imported = belongsToCourse(validIds(payload.completed));
     current = union(current, imported);
     if (!account) guest = current;
     remember();
@@ -157,7 +161,7 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
     await requestState;
     const result = await api(mode, {
       ...credentials,
-      completed: carry ? guest : [],
+      completed: carry ? belongsToCourse(guest) : [],
     });
     if ('account' in result && !result.confirmationRequired) {
       applySession(result, true);
@@ -172,7 +176,7 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
     await saving;
     if (account?.id !== id) return;
     try {
-      await api('signout', { accountId: id, completed: current });
+      await api('signout', { accountId: id, completed: belongsToCourse(current) });
       applySession({ account: null, completed: [] }, true);
     } catch (error) {
       if (error.status === 401) await restore();
@@ -188,6 +192,19 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
   function start() {
     window.addEventListener('online', restoreAndSync);
     window.addEventListener('storage', event => {
+      if (webApp && event.key === identityKey) {
+        const identity = readJSON(identityKey);
+        if (identity?.id !== account?.id) {
+          account = identity;
+          current = account ? validIds(readJSON(accountKey(account.id))) : guest;
+          confirmed = [];
+          onlineSession = false;
+          pending = hasPendingProgress();
+          publish(true);
+          void restoreAndSync();
+        }
+        return;
+      }
       const key = account ? accountKey(account.id) : guestKey;
       if (!event.newValue || event.key !== key) return;
       const incoming = validIds(readJSON(key));

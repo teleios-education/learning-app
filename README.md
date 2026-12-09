@@ -1,6 +1,6 @@
-# Learning App
+# Teleios Learning
 
-The first course is **Number Explorers · Grade 1 Maths**. The 16-unit trail follows the blended curriculum workbook. All 16 units are playable. The course supports learning at home with optional grown-up accounts. GitHub holds the source, Vercel serves the app, and Supabase Auth and Postgres handle accounts and progress.
+**Grades & subjects** opens the course catalogue. Grade 1 Maths has 16 playable units. Grade 2 Maths starts with M01, Counting and place value. Each course follows the blended curriculum workbook and saves progress separately under the same grown-up account. GitHub holds the source, Vercel serves the app, and Supabase Auth and Postgres handle accounts and progress.
 
 ## Set up the first deployment
 
@@ -14,7 +14,7 @@ The build uses only the Supabase publishable key. Keep secret keys, mail credent
 
 ## Bring progress from localhost
 
-The local Python accounts use usernames, while the hosted app uses a grown-up’s email address. Create a hosted account, then use **Progress or Account → Transfer progress from another copy → Export progress** in the old app and **Import progress** in the hosted app after signing in. The transfer includes completed lesson IDs. The local passwords and SQLite database stay on your machine.
+The local Python accounts use usernames, while the hosted app uses a grown-up’s email address. Select the same course on both copies. Use **Progress or Account → Transfer progress from another copy → Export progress** in the local app and **Import progress** in the hosted app after signing in. Each file contains the selected course’s completed activities.
 
 ## Develop locally
 
@@ -28,6 +28,8 @@ npm run dev
 ```
 
 Open [localhost:4173](http://localhost:4173). For a guest-only preview, leave the environment file absent or leave both values blank. Use a separate Supabase project for testing if the pilot already has real users. The service worker supports offline lessons and queues completions locally for an account that has already signed in.
+
+To preview local username accounts, run `node scripts/build-preview.mjs /tmp/teleios-preview` and then `python3 /tmp/teleios-preview/server.py --database /tmp/teleios-preview.sqlite3`. Reuse the same database path across preview builds to retain local accounts and progress.
 
 Run `npm test` for the unit tests. Run `npm run build` to validate the curriculum and build the app. For the mobile browser checks, run `npx playwright install chromium`, then `npm run test:browser` after building. The checks cover activities and saved progress on reload. The GitHub workflow runs all three checks on pull requests and pushes to `main`.
 

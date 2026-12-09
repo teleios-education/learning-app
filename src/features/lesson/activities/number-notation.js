@@ -1,4 +1,5 @@
 import { tenFrame } from './boards.js';
+import { placeBlocks, placeDigits } from './place-blocks.js';
 
 const smallNumbers = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight',
   'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen',
@@ -8,7 +9,10 @@ const wordsToTwenty = [...smallNumbers.slice(1), tens[0]];
 
 function numberWord(number) {
   if (number < 20) return smallNumbers[number];
-  if (number === 100) return 'one hundred';
+  if (number >= 100) {
+    const hundred = `${smallNumbers[Math.floor(number / 100)]} hundred`;
+    return number % 100 ? `${hundred} and ${numberWord(number % 100)}` : hundred;
+  }
   const tensWord = tens[Math.floor(number / 10) - 2];
   return number % 10 ? `${tensWord}-${smallNumbers[number % 10]}` : tensWord;
 }
@@ -29,6 +33,7 @@ export function createNumberNotation({ activity, state, task, choices, narration
   function prompt() {
     const { kind, path } = task();
     if (kind === 'match') return 'Read the envelope. Tap the number that matches.';
+    if (kind === 'read') return 'Say the number on the card. Tap the words that match.';
     if (kind === 'figure') return 'Read the number word. Write it in digits.';
     if (kind === 'word') return 'Say the number shown. Then write it in words.';
     if (kind === 'chart') return 'Find the gap in the hundred chart. Write the missing number.';
@@ -47,15 +52,17 @@ export function createNumberNotation({ activity, state, task, choices, narration
   function numberMailCard(kind, number) {
     const address = kind === 'word' ? number : numberWord(number);
     const modelling = state.stage === 'guided' && kind === 'match' && number > 10;
+    const showBlocks = state.stage === 'guided' && task().modelBundles;
     return `<div class="number-envelope"><span aria-hidden="true">✉️</span><strong>${address}</strong></div>
-      ${modelling ? `<div class="bus-seating">
+      ${showBlocks ? placeBlocks(placeDigits(number), { columns: number >= 100 ? [0, 1, 2] : [1, 2] })
+        : modelling ? `<div class="bus-seating">
         <div class="seat-group">${tenFrame(10, '⭐', 'star')}<strong>One full ten</strong></div>
         <div class="seat-group">${tenFrame(number - 10, '⭐', 'star')}<strong>${number - 10} more</strong></div>
       </div>` : ''}`;
   }
 
   function writingGuide() {
-    if (state.stage !== 'guided') return '';
+    if (state.stage !== 'guided' || task().modelBundles) return '';
     return `<details class="number-writing-guide"><summary>Number word guide</summary>
       <dl>${wordsToTwenty.map((word, i) => `<div><dt>${i + 1}</dt><dd>${word}</dd></div>`).join('')}</dl>
     </details>`;
@@ -64,6 +71,12 @@ export function createNumberNotation({ activity, state, task, choices, narration
   function board() {
     const { kind, number, path, options } = task();
     if (kind === 'make-hundred') return makeHundredBoard();
+    if (kind === 'read') {
+      return `<div class="number-envelope"><strong>${number}</strong></div>${state.roundDone
+        ? `<p class="frame-target">${numberWord(number)}</p>`
+        : `<div class="choices">${options.map(n => `<button class="quiet" type="button" id="read-word-${n}"
+          data-read-word="${n}">${numberWord(n)}</button>`).join('')}</div>`}`;
+    }
     const wordAnswer = kind === 'word';
     let clue;
     if (kind === 'chart') clue = hundredChart(number, state.roundDone);
@@ -85,7 +98,7 @@ export function createNumberNotation({ activity, state, task, choices, narration
     return `${clue}<form class="number-entry" id="number-entry">
       <label for="number-response">${wordAnswer ? 'Number in words' : 'Number in digits'}</label>
       <input id="number-response" name="answer" inputmode="${wordAnswer ? 'text' : 'numeric'}"
-        maxlength="${wordAnswer ? 12 : 3}" autocomplete="off" autocapitalize="off" spellcheck="false">
+        maxlength="${wordAnswer ? 36 : 3}" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button class="primary" type="submit">Check my answer</button>
     </form>${kind === 'word' || kind === 'figure' ? writingGuide() : ''}`;
   }
@@ -108,10 +121,12 @@ export function createNumberNotation({ activity, state, task, choices, narration
     const { kind, path } = task();
     const number = currentNumber();
     const expected = kind === 'word' ? numberWord(number) : String(number);
+    const normaliseWords = text => text.replace(/[-–]/g, ' ').replace(/\band\b/g, '').replace(/\s+/g, ' ').trim();
     const entry = String(value).trim().toLowerCase();
     const focus = kind === 'match' ? `answer-${value}` : 'number-response';
     if (!entry) return report('Write your answer first.', focus);
-    if (entry !== expected) {
+    const matches = kind === 'word' ? normaliseWords(entry) === normaliseWords(expected) : entry === expected;
+    if (!matches) {
       return error(kind === 'word' ? 'Say the number slowly. Check each letter and try again.'
         : kind === 'bridge' ? 'Start at the last number you wrote and move just one step.'
           : 'Read or hear the clue once more, then check the digits.', focus);
@@ -133,6 +148,11 @@ export function createNumberNotation({ activity, state, task, choices, narration
   }
 
   function handle(button) {
+    if (button.dataset.readWord !== undefined && !state.roundDone) {
+      const { number } = task();
+      return Number(button.dataset.readWord) === number ? finishRound(`Yes. ${number} is ${numberWord(number)}.`)
+        : error('Say the number slowly. Look at each digit in order.', button.id);
+    }
     if (button.dataset.action === 'hear-number') narration.speak(numberWord(currentNumber()));
     if (button.dataset.action === 'add-piece') {
       return finishRound('Ten ones make another ten. Now you have ten tens. That makes 100!');
@@ -147,6 +167,7 @@ export function createNumberNotation({ activity, state, task, choices, narration
     if (kind === 'make-hundred') return report('Tap the empty space on the frame. Ten full bundles of ten make 100.', 'add-piece');
     if (kind === 'word') return report(`Say the word before you write it. It begins with “${numberWord(number)[0]}”.`, 'number-response');
     if (kind === 'match') return report('Say the word out loud. Which number matches the word?', 'hint');
+    if (kind === 'read') return report('Look at the places in order. A zero shows an empty place.', 'hint');
     return report('Think about the tens digit first, then the ones digit.', 'number-response');
   }
 

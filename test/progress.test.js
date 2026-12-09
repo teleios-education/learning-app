@@ -74,3 +74,17 @@ test('additional courses keep their own progress', t => {
   assert.equal(openEnglish().count(), 1);
   assert.equal(open().count(), 2);
 });
+
+test('Grade 2 workbook IDs survive reload and transfer within the right course', t => {
+  const { open } = guestBrowser(t);
+  const openGradeTwo = () => createProgress(['G2-M01-L01', 'G2-M01-L02'], { courseId: 'grade-2-maths' });
+  openGradeTwo().complete('G2-M01-L01');
+  const reloaded = openGradeTwo();
+  assert.equal(reloaded.count(), 1);
+  assert.throws(() => open().importProgress(reloaded.exportProgress()), /Wrong file/);
+  assert.equal(open().count(), 0);
+  assert.ok(reloaded.importProgress({
+    format: 'number-explorers-progress', courseId: 'grade-2-maths', completed: ['G2-M01-L02'],
+  }));
+  assert.equal(openGradeTwo().count(), 2);
+});

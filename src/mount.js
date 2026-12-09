@@ -1,17 +1,20 @@
+import { courses, courseFromSearch } from './curriculum/catalogue.js';
 import { mountAccountDialog } from './features/account/dialog.js';
 import { mountGuide } from './features/account/guide.js';
 import { mountLessonRunner } from './features/lesson/runner.js';
 import { createProgress } from './features/progress/store.js';
 import { mountUnitPicker } from './features/trail/unit-picker.js';
+import { mountCoursePicker } from './features/trail/course-picker.js';
 import { createNarration } from './integrations/narration.js';
 
-export function mountLearningApp(course, createAccountApi) {
+export function mountLearningApp(createAccountApi) {
+  const course = courseFromSearch(location.search);
   // Temporary access to the first unfinished activity in every released unit.
   const openReleasedUnits = true;
   const { lessons, units } = course;
 
   let accountDialog;
-  const api = /^https?:$/.test(location.protocol) ? createAccountApi?.(() => accountDialog.recoverPassword()) : null;
+  const api = /^https?:$/.test(location.protocol) ? createAccountApi?.(() => accountDialog.recoverPassword(), course.id) : null;
   const progress = createProgress(lessons.map(lesson => lesson.id), { api, courseId: course.id });
   const narration = createNarration();
 
@@ -20,8 +23,12 @@ export function mountLearningApp(course, createAccountApi) {
     showUnits: () => picker.show(),
   });
   const picker = mountUnitPicker({ units, unitStatus: runner.unitStatus, openUnit: runner.openUnit });
-  accountDialog = mountAccountDialog({ progress, enabled: Boolean(api) });
-  mountGuide(narration);
+  const courseLabel = `Grade ${course.grade} ${course.subject}`;
+  document.querySelector('#active-course').textContent = courseLabel;
+  document.querySelector('#unit-picker-title').textContent = `${courseLabel} units`;
+  mountCoursePicker(courses, course, narration);
+  accountDialog = mountAccountDialog({ progress, courseLabel, enabled: Boolean(api) });
+  mountGuide(narration, course);
 
   progress.subscribe(runner.updateProgress);
   progress.start();

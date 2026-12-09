@@ -1,3 +1,4 @@
+import { lessonUnit } from '../../curriculum/lesson-unit.js';
 import { createActivityRegistry } from './activities/index.js';
 import { createAnswerChoices } from './answer-choices.js';
 import { bindDrag } from './drag.js';
@@ -31,11 +32,12 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   });
 
   function currentActivity() {
-    return activities.get(lesson().type);
+    const roundType = stage === 'guided' || stage === 'check' ? task().activityType : undefined;
+    return activities.get(roundType ?? lesson().type);
   }
 
   function lesson() { return lessons[index]; }
-  function unitAt(i) { return lessons[i]?.id.split('-')[0]; }
+  function unitAt(i) { return lessons[i] && lessonUnit(lessons[i]); }
   const unitById = new Map(units.map(unit => [unit.id, unit]));
   const lessonIndexesByUnit = new Map(units.map(unit => [unit.id, []]));
   lessons.forEach((_, i) => lessonIndexesByUnit.get(unitAt(i)).push(i));

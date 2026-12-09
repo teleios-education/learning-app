@@ -1,14 +1,27 @@
 import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
-import { gradeOneMaths } from '../src/curriculum/grade-1-maths/index.js';
-import { validateCourse } from '../src/curriculum/validate.js';
+import { courses } from '../src/curriculum/catalogue.js';
+import { validateCatalogue } from '../src/curriculum/validate.js';
 import { activityTypes } from '../src/features/lesson/activities/index.js';
 
-validateCourse(gradeOneMaths, activityTypes);
+validateCatalogue(courses, activityTypes);
 const directory = resolve(process.argv[2]);
 const output = name => resolve(directory, name);
+await mkdir(directory, { recursive: true });
+
+const publicFiles = ['style.css', 'app.webmanifest', 'icon-192.png', 'icon-512.png', 'IfeMath.m4a'];
+await Promise.all(publicFiles.map(name => copyFile(`src/${name}`, output(name))));
+await copyFile('scripts/preview-server.py', output('server.py'));
+const html = await readFile('src/index.html', 'utf8');
+await writeFile(output('index.html'), html
+  .replace('Grown-up’s email', 'Grown-up’s username')
+  .replace('for="account-email"', 'for="account-username"')
+  .replace('id="account-email" type="email" autocomplete="email"', 'id="account-username" type="text" autocomplete="username"')
+  .replace('id="forgot-password">', 'id="forgot-password" hidden>')
+  .replace('id="resend-confirmation">', 'id="resend-confirmation" hidden>'));
+
 await build({
   entryPoints: ['src/local-preview.js'],
   outfile: output('app.js'),
@@ -17,12 +30,10 @@ await build({
   target: ['es2022'],
 });
 
-const catalogue = {
-  lessons: gradeOneMaths.lessons.map(lesson => lesson.id),
-};
+const catalogue = Object.fromEntries(courses.map(course => [course.id, course.lessons.map(lesson => lesson.id)]));
 await writeFile(output('catalogue.json'), JSON.stringify(catalogue) + '\n');
 
-const assets = ['index.html', 'style.css', 'app.js', 'app.webmanifest', 'icon-192.png', 'icon-512.png', 'IfeMath.m4a'];
+const assets = ['index.html', 'app.js', ...publicFiles];
 const worker = await readFile('src/sw.js', 'utf8');
 const hash = createHash('sha256').update(worker);
 for (const name of assets) hash.update(await readFile(output(name)));

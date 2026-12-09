@@ -1,4 +1,4 @@
-export function mountAccountDialog({ progress, enabled }) {
+export function mountAccountDialog({ progress, courseLabel, enabled }) {
   const dialog = document.querySelector('#account-dialog');
   const accountButton = document.querySelector('#open-account');
   const form = document.querySelector('#account-form');
@@ -25,6 +25,7 @@ export function mountAccountDialog({ progress, enabled }) {
       : enabled ? 'Create a grown-up account or sign in to keep completed activities across devices.'
         : 'Progress in this preview is saved in this browser.';
     if (!storageAvailable) status.textContent += ' This browser could not save a local copy.';
+    document.querySelector('#account-title').textContent = `${courseLabel} progress`;
     document.querySelector('#export-progress').disabled = !hasProgress;
   }
 
@@ -156,7 +157,7 @@ export function mountAccountDialog({ progress, enabled }) {
     const url = URL.createObjectURL(file);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'Number-Explorers-Progress.json';
+    link.download = `Teleios-${courseLabel.replaceAll(' ', '-')}-Progress.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
@@ -170,7 +171,7 @@ export function mountAccountDialog({ progress, enabled }) {
       const imported = progress.importProgress(JSON.parse(await file.text()));
       feedback.textContent = imported ? 'Progress imported.' : 'This file has no recognised progress.';
     } catch {
-      feedback.textContent = 'Choose a progress file exported from Number Explorers.';
+      feedback.textContent = `Choose a progress file for ${courseLabel}.`;
     }
   });
 

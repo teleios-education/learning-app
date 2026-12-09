@@ -1,5 +1,18 @@
-export function mountGuide(narration) {
+export function mountGuide(narration, course) {
   const guide = document.querySelector('#guide');
+  document.querySelector('#grade-one-guide').hidden = course.id !== 'grade-1-maths';
+  if (course.homeGuide?.length) {
+    const section = document.querySelector('#course-guide');
+    const heading = document.createElement('h3');
+    heading.textContent = 'Try it away from the screen';
+    section.append(heading);
+    for (const activity of course.homeGuide) {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = activity;
+      section.append(paragraph);
+    }
+    section.hidden = false;
+  }
   guide.addEventListener('close', narration.stop);
   document.querySelector('#grown').addEventListener('click', () => {
     narration.stop();

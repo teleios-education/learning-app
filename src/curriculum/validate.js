@@ -1,3 +1,5 @@
+import { lessonUnit } from './lesson-unit.js';
+
 export function validateCourse(course, activityTypes) {
   const unitPositions = new Map();
   const lessonIds = new Set();
@@ -9,7 +11,7 @@ export function validateCourse(course, activityTypes) {
   }
 
   for (const lesson of course.lessons) {
-    const unit = lesson.id.split('-')[0];
+    const unit = lessonUnit(lesson);
     const position = unitPositions.get(unit);
     if (lessonIds.has(lesson.id)) throw new Error(`${course.id}: duplicate lesson ${lesson.id}`);
     if (position === undefined || position < previousUnit) throw new Error(`${lesson.id}: lesson is outside its unit or out of order`);
@@ -18,8 +20,23 @@ export function validateCourse(course, activityTypes) {
       if (!Array.isArray(lesson[stage]) || !lesson[stage].length) {
         throw new Error(`${lesson.id}: missing ${stage} activities`);
       }
+      for (const round of lesson[stage]) {
+        if (round.activityType && !activityTypes.has(round.activityType)) {
+          throw new Error(`${lesson.id}: unknown round activity type ${round.activityType}`);
+        }
+      }
     }
     lessonIds.add(lesson.id);
     previousUnit = position;
+  }
+}
+
+export function validateCatalogue(courses, activityTypes) {
+  const courseIds = new Set();
+  for (const course of courses) {
+    if (courseIds.has(course.id)) throw new Error(`Duplicate course ${course.id}`);
+    if (!course.lessons.length) throw new Error(`${course.id}: has no released lessons`);
+    courseIds.add(course.id);
+    validateCourse(course, activityTypes);
   }
 }

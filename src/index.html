@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#183c32">
   <meta name="description" content="Find your lessons and keep track of your learning.">
-  <title>Learning App · Grade 1 Maths</title>
+  <title>Teleios Learning</title>
   <link rel="manifest" href="./app.webmanifest">
   <link rel="icon" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -15,8 +15,9 @@
 <body>
   <header class="top">
     <div class="top-inner">
-      <a class="brand" href="./"><img src="./icon-192.png" width="40" height="40" alt=""><span>Learning App<small>Grade 1 Maths · Number Explorers</small></span></a>
+      <a class="brand" href="./"><img src="./icon-192.png" width="40" height="40" alt=""><span>Teleios Learning<small id="active-course"></small></span></a>
       <div class="top-actions">
+        <button class="quiet grown" type="button" id="open-courses" aria-haspopup="dialog">Grades &amp; subjects</button>
         <button class="quiet grown" type="button" id="open-account" aria-haspopup="dialog">Progress</button>
         <button class="quiet grown" type="button" id="grown">For grown-ups</button>
       </div>
@@ -26,8 +27,8 @@
     <aside class="trail" aria-labelledby="trail-heading">
       <div class="trail-head">
         <div>
-          <p class="eyebrow" id="unit-code">GRADE 1 · MATHS</p>
-          <h2 id="trail-heading">Your Maths trail</h2>
+          <p class="eyebrow" id="unit-code"></p>
+          <h2 id="trail-heading">Your learning trail</h2>
         </div>
         <button class="quiet" type="button" id="open-units" aria-haspopup="dialog">All units</button>
       </div>
@@ -51,7 +52,7 @@
       <label for="account-password">Password</label>
       <input id="account-password" type="password" autocomplete="current-password" maxlength="128" required>
       <p class="account-note" id="account-password-note" hidden>Use at least 12 characters.</p>
-      <label class="carry-choice" id="carry-choice" hidden><input id="carry-progress" type="checkbox"> Add guest activities from this browser to my account</label>
+      <label class="carry-choice" id="carry-choice" hidden><input id="carry-progress" type="checkbox"> Add this course’s guest activities to my account</label>
       <div class="account-actions">
         <button class="primary" type="submit" id="account-submit">Sign in</button>
         <button class="quiet" type="button" id="account-switch">Create a grown-up account</button>
@@ -75,8 +76,12 @@
       </div>
     </details>
   </dialog>
+  <dialog class="unit-dialog" id="course-picker" aria-labelledby="course-picker-title">
+    <div class="guide-head"><h2 id="course-picker-title">Grades &amp; subjects</h2><form method="dialog"><button class="quiet">Close</button></form></div>
+    <div class="course-list" id="course-list"></div>
+  </dialog>
   <dialog class="unit-dialog" id="unit-picker" aria-labelledby="unit-picker-title">
-    <div class="guide-head"><h2 id="unit-picker-title">Maths units</h2><form method="dialog"><button class="quiet">Close</button></form></div>
+    <div class="guide-head"><h2 id="unit-picker-title">Units</h2><form method="dialog"><button class="quiet">Close</button></form></div>
     <ol class="unit-list" id="unit-list"></ol>
   </dialog>
   <dialog id="guide" aria-labelledby="guide-title">
@@ -90,6 +95,7 @@
       </div>
       <p>Automatic prefers a more natural English voice when your browser offers one.</p>
     </div>
+    <div id="grade-one-guide">
     <h3>Try it away from the screen</h3>
     <p>Mix two kinds of toys. Ask your child to put matching toys together, touch each toy once to count it, then draw or write the number for each group.</p>
     <p>For Number Steps, make five paper doors. Write 1 to 5 on them and put the same number of toys behind each door.</p>
@@ -111,8 +117,10 @@
     <p>For M16, ask your child to draw how they solved a toy-shop problem. Plan a pretend picnic together. Measure with blocks, scales, scoops or a timer, then ask what the numbers tell you.</p>
     <h3>Look for understanding</h3>
     <p>Rearrange a group and ask, “How many now?” Listen for a count that includes every object once, and check that the last number tells them how many there are.</p>
-    <p>Progress is saved in this browser when local storage is available. The lesson can work offline after it has loaded on a supported browser.</p>
     <p class="references"><a href="https://www.nerdc.gov.ng/content_manager/primary/pri1-3_maths.pdf#page=1">Nigeria Primary 1 · Whole numbers 1–5</a><br><a href="https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study/national-curriculum-in-england-mathematics-programmes-of-study#year-1-programme-of-study">England Year 1 · Number and place value</a></p>
+    </div>
+    <div id="course-guide" hidden></div>
+    <p>Progress is saved in this browser when local storage is available. The lesson can work offline after it has loaded on a supported browser.</p>
     <button class="quiet" id="install" hidden>Install app</button>
   </dialog>
 </body>

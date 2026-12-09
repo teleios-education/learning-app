@@ -24,6 +24,8 @@ import { createSurveyCards } from './survey-cards.js';
 import { createMathsModel } from './maths-model.js';
 import { createPicnicMeasure } from './picnic-measure.js';
 import { createTracing } from './tracing.js';
+import { createPlaceValueLab } from './place-value-lab.js';
+import { createNumberLineLab } from './number-line-lab.js';
 
 const activityFamilies = [
   {
@@ -46,6 +48,8 @@ const activityFamilies = [
     create: createEverydayMaths,
   },
   { types: ['trace'], create: createTracing },
+  { types: ['place-value-lab'], create: createPlaceValueLab },
+  { types: ['number-line-lab'], create: createNumberLineLab },
   { types: ['number-steps', 'parcel-depot'], create: createNumberSteps },
   { types: ['bundle-ten'], create: createBundleTen },
   { types: ['number-mail', 'hundred-bridge'], create: createNumberNotation },
@@ -74,12 +78,15 @@ const activityFamilies = [
 ];
 
 export const activityTypes = new Set(activityFamilies.flatMap(family => family.types));
+const activityFactory = new Map(activityFamilies.flatMap(({ types, create }) => types.map(type => [type, create])));
 
 export function createActivityRegistry(context) {
-  const registry = new Map();
-  for (const { types, create } of activityFamilies) {
-    const activity = create(context);
-    for (const type of types) registry.set(type, activity);
-  }
-  return registry;
+  const instances = new Map();
+  return {
+    get(type) {
+      const create = activityFactory.get(type);
+      if (!instances.has(create)) instances.set(create, create(context));
+      return instances.get(create);
+    },
+  };
 }

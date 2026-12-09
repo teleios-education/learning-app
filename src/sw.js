@@ -4,6 +4,8 @@ const assets = ['./', './index.html', './style.css', './app.js',
   './app.webmanifest', './icon-192.png', './icon-512.png', './IfeMath.m4a'];
 const appAssets = new Set(assets.map(path => new URL(path, self.registration.scope).href));
 const recording = new URL('./IfeMath.m4a', self.registration.scope).href;
+const shell = new URL('./', self.registration.scope).href;
+const shellFile = new URL('./index.html', self.registration.scope).href;
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)).then(() => self.skipWaiting()));
@@ -19,8 +21,18 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET' || !appAssets.has(event.request.url)) return;
-  event.respondWith(serveAsset(event.request));
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  if (appAssets.has(request.url)) {
+    event.respondWith(serveAsset(request));
+  } else if (request.mode === 'navigate') {
+    const url = new URL(request.url);
+    const base = `${url.origin}${url.pathname}`;
+    if ((base === shell || base === shellFile) && url.searchParams.has('course')
+      && [...url.searchParams.keys()].every(key => key === 'course')) {
+      event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(base)) ?? fetch(request)));
+    }
+  }
 });
 
 async function serveAsset(request) {

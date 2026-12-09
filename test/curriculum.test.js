@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { gradeOneMaths, lessons } from '../src/curriculum/grade-1-maths/index.js';
-import { validateCourse } from '../src/curriculum/validate.js';
+import { courses, courseFromSearch } from '../src/curriculum/catalogue.js';
+import { gradeTwoMaths } from '../src/curriculum/grade-2-maths/index.js';
+import { validateCatalogue, validateCourse } from '../src/curriculum/validate.js';
 import { activityTypes } from '../src/features/lesson/activities/index.js';
 
 const { units } = gradeOneMaths;
@@ -63,4 +66,15 @@ test('the build validator rejects unknown activities, duplicate IDs and unknown 
   assert.throws(() => validateCourse(courseWith(unknown), activityTypes), /unknown activity type/);
   assert.throws(() => validateCourse(courseWith(lessons[1]), activityTypes), /duplicate lesson/);
   assert.throws(() => validateCourse(courseWith({ ...lessons[0], id: 'M17-L001' }), activityTypes), /outside its unit/);
+});
+
+test('Grade 2 M01 uses its workbook lesson IDs and has an account catalogue entry for each', () => {
+  assert.doesNotThrow(() => validateCatalogue(courses, activityTypes));
+  assert.equal(courseFromSearch(''), gradeOneMaths);
+  assert.equal(courseFromSearch('?course=grade-2-maths'), gradeTwoMaths);
+  assert.equal(courseFromSearch('?course=unknown'), gradeOneMaths);
+  const planned = Array.from({ length: 5 }, (_, i) => `G2-M01-L0${i + 1}`);
+  assert.deepEqual(gradeTwoMaths.lessons.map(lesson => lesson.id), planned);
+  const sql = readFileSync(new URL('../supabase/migrations/20261209000100_add_grade_2_maths_m01.sql', import.meta.url), 'utf8');
+  assert.deepEqual([...sql.matchAll(/\('grade-2-maths', '(G2-M01-L\d+)'\)/g)].map(match => match[1]), planned);
 });
