@@ -15,6 +15,14 @@ export function writeBrowserValue(key, value) {
   }
 }
 
+export function removeBrowserValue(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Account confirmation still works if browser storage is unavailable.
+  }
+}
+
 export function readBrowserJSON(key) {
   try {
     return JSON.parse(readBrowserValue(key));

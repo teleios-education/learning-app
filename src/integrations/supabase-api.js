@@ -1,8 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
+import { readBrowserValue, removeBrowserValue, writeBrowserValue } from './browser-storage.js';
 
 const projectUrl = process.env.SUPABASE_URL;
 const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
 export const accountsConfigured = Boolean(projectUrl && publishableKey);
+
+const signupCourseKey = email => `teleios:pending-signup-course:${email.trim().toLowerCase()}`;
 
 function checked({ data, error }) {
   if (error) {
@@ -16,6 +19,12 @@ function checked({ data, error }) {
 
 export function createAccountApi(onRecovery, courseId, quizIds = []) {
   let client;
+
+  function confirmationOptions(returnCourse) {
+    const url = new URL('/', location.origin);
+    url.searchParams.set('course', returnCourse);
+    return { emailRedirectTo: url.href };
+  }
 
   function getClient() {
     if (!accountsConfigured) throw new Error('Accounts are not connected in this preview.');
@@ -36,6 +45,7 @@ export function createAccountApi(onRecovery, courseId, quizIds = []) {
 
   async function read(current, user) {
     if (!user) return { account: null, completed: [] };
+    if (user.email) removeBrowserValue(signupCourseKey(user.email));
     const [lessons, scores] = await Promise.all([
       current.from('lesson_completions').select('lesson_id').eq('course_id', courseId).eq('user_id', user.id).order('lesson_id'),
       quizIds.length ? current.from('course_quiz_best').select('quiz_id,score').eq('course_id', courseId).eq('user_id', user.id) : null,
@@ -62,12 +72,17 @@ export function createAccountApi(onRecovery, courseId, quizIds = []) {
   return async function api(endpoint, data) {
     const current = getClient();
     if (endpoint === 'signup') {
+      const key = signupCourseKey(data.email);
+      const returnCourse = readBrowserValue(key) || courseId;
       const { session, user } = checked(await current.auth.signUp({
         email: data.email,
         password: data.password,
-        options: { emailRedirectTo: new URL('/', location.origin).href },
+        options: confirmationOptions(returnCourse),
       }));
-      if (!session) return { confirmationRequired: true };
+      if (!session) {
+        writeBrowserValue(key, returnCourse);
+        return { confirmationRequired: true };
+      }
       await save(current, data.completed, data.quizScores);
       return read(current, user);
     }
@@ -77,10 +92,12 @@ export function createAccountApi(onRecovery, courseId, quizIds = []) {
       return read(current, user);
     }
     if (endpoint === 'resend-confirmation') {
+      // Keep the original course if the same browser requests a resend from another course.
+      const returnCourse = readBrowserValue(signupCourseKey(data.email)) || courseId;
       checked(await current.auth.resend({
         type: 'signup',
         email: data.email,
-        options: { emailRedirectTo: new URL('/', location.origin).href },
+        options: confirmationOptions(returnCourse),
       }));
       return {};
     }
