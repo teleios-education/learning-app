@@ -59,6 +59,21 @@ test('M01 teaches tracing from 0 to 5 and M02 repeats tracing through 10', () =>
   assert.deepEqual([...m02.guided, ...m02.check].map(({ count }) => count), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 });
 
+test('Grade 1 has one catalogue-backed ten-question review per workbook unit pair', () => {
+  const pairs = units.filter((_, i) => i % 2 === 0).map((unit, i) => [unit.id, units[i * 2 + 1].id]);
+  assert.deepEqual(gradeOneMaths.quizzes.map(quiz => quiz.units), pairs);
+  for (const quiz of gradeOneMaths.quizzes) {
+    assert.equal(quiz.slots.length, 10);
+    for (const variants of quiz.slots) {
+      assert.ok(variants.length >= 3);
+      assert.equal(new Set(variants.map(variant => JSON.stringify(variant))).size, variants.length);
+    }
+  }
+  const sql = readFileSync(new URL('../supabase/migrations/20261210000600_add_grade_1_maths_reviews.sql', import.meta.url), 'utf8');
+  assert.deepEqual([...sql.matchAll(/\('grade-1-maths', '(G1-Q\d+)'\)/g)].map(match => match[1]),
+    gradeOneMaths.quizzes.map(quiz => quiz.id));
+});
+
 test('the build validator rejects unknown activities, duplicate IDs and unknown units', () => {
   assert.doesNotThrow(() => validateCourse(gradeOneMaths, activityTypes));
   const unknown = { ...lessons[0], type: 'not-registered' };

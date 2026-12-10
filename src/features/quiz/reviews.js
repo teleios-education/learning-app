@@ -2,7 +2,7 @@ import { drawAttempt, matchesMoneyBuild, matchesReviewAnswer } from './attempt.j
 import { mountDigitTracing } from '../lesson/activities/digit-tracing.js';
 import { useWritingPad } from '../lesson/activities/writing-pad.js';
 import { lessonUnit } from '../../curriculum/lesson-unit.js';
-import { equalArray } from '../lesson/activities/boards.js';
+import { equalArray, sumFrame } from '../lesson/activities/boards.js';
 import { shownFractions } from '../lesson/activities/fraction-boards.js';
 import { playMoney, shownMoney } from '../lesson/activities/money-models.js';
 import { measurementPicture } from '../lesson/activities/measurement-boards.js';
@@ -45,10 +45,10 @@ export function mountReviews(course, progress, narration, showAccount) {
   }
 
   function showList() {
-    title.textContent = 'Maths reviews';
+    title.textContent = 'Unit reviews';
     content.replaceChildren();
     if (!owner()) {
-      add('p', 'Sign in to unlock maths reviews.');
+      add('p', 'Sign in to unlock unit reviews.');
       if (showAccount) button('Sign in', () => {
         dialog.close();
         showAccount('signin');
@@ -120,6 +120,10 @@ export function mountReviews(course, progress, narration, showAccount) {
     if (question.routeFigure) add('div', '').innerHTML = robotReviewPicture(question.routeFigure);
     if (question.patternFigure) add('div', '').innerHTML = patternStrip(question.patternFigure);
     if (question.dataFigure) add('div', '').innerHTML = dataPicture(question.dataFigure);
+    if (question.counterFrame) {
+      const { size, filled } = question.counterFrame;
+      add('div', '').innerHTML = sumFrame(size, filled, 0, '🟠');
+    }
     if (question.timePicture) add('div', '').innerHTML = timeOnClock(question.timePicture.hour, question.timePicture.minute);
     if (question.shapeFigure) add('div', '').innerHTML = shapeLessonPicture(question.shapeFigure);
     if (question.measurePicture) add('div', '').innerHTML = measurementPicture(question.measurePicture);

@@ -5,6 +5,7 @@ import { checkGradeTwoMaths } from './grade-2-maths.mjs';
 import { checkGradeTwoUnits } from './grade-2-units.mjs';
 import { seedTestLearner, serveAccountPreview } from './account-preview.mjs';
 import { checkGuestAccess } from './guest-access.mjs';
+import { checkGradeOneReviews } from './grade-1-reviews.mjs';
 
 const urlOverride = process.env.LEARNING_APP_BROWSER_URL;
 if (urlOverride && !['127.0.0.1', 'localhost', '[::1]'].includes(new URL(urlOverride).hostname)) {
@@ -904,6 +905,8 @@ try {
   assert.match(await page.locator('[data-unit="M16"]').textContent(), /Complete/);
   assert.deepEqual(errors, []);
   console.log('Passed mobile checks for all 16 units, saved progress and course completion.');
+  await checkGradeOneReviews(browser, url);
+  console.log('Passed all eight Grade 1 Unit Reviews, changed questions, and synced best scores.');
   await checkGradeTwoMaths(browser, url);
   console.log('Passed Grade 2 M01, grade switching, separate progress and offline navigation.');
   await checkGradeTwoUnits(browser, url);

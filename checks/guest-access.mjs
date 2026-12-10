@@ -25,6 +25,11 @@ export async function checkGuestAccess(page, url) {
 
   await heading(gradeOneMaths.lessons[0].title);
   await checkGuestUnits(gradeOneMaths);
+  await click('#open-reviews');
+  await heading('Unit reviews');
+  assert.match(await page.locator('#review-content').textContent(), /Sign in to unlock unit reviews/);
+  assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 0);
+  await click('#review-close');
   await page.goto(gradeTwoUrl);
   await heading(gradeTwoMaths.lessons[0].title);
   await checkGuestUnits(gradeTwoMaths);
@@ -35,7 +40,7 @@ export async function checkGuestAccess(page, url) {
   await page.reload();
   await checkGuestUnits(gradeTwoMaths);
   await click('#open-reviews');
-  assert.match(await page.locator('#review-content').textContent(), /Sign in to unlock maths reviews/);
+  assert.match(await page.locator('#review-content').textContent(), /Sign in to unlock unit reviews/);
   assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 0);
   await click('#review-close');
 

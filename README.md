@@ -1,6 +1,6 @@
 # Teleios Learning
 
-**Grades & subjects** opens the course catalogue. Grade 1 and Grade 2 Maths each have 16 playable units. Grade 2 Maths also has eight optional reviews. Each course follows the blended curriculum workbook and saves progress separately under the same grown-up account. GitHub holds the source, Vercel serves the app, and Supabase Auth and Postgres handle accounts and progress.
+**Grades & subjects** opens the course catalogue. Grade 1 and Grade 2 Maths each have 16 playable units and eight optional Unit Reviews. Each course follows the blended curriculum workbook and saves progress separately under the same grown-up account. GitHub holds the source, Vercel serves the app, and Supabase Auth and Postgres handle accounts and progress.
 
 Guests can try the first activity of each course. A grown-up account unlocks all released units, and each unit opens its activities in order.
 

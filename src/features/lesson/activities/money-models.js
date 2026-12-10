@@ -36,5 +36,5 @@ export function playMoney(value, code, { reverse = false } = {}) {
 
 export function shownMoney(cards) {
   return `<div class="choices money-model-choices">${cards.map(({ value, code, reverse }) =>
-    playMoney(value, code, { reverse })).join('')}</div>`;
+    code === 'kobo' ? coinModel(value, code, { reverse }) : playMoney(value, code, { reverse })).join('')}</div>`;
 }
