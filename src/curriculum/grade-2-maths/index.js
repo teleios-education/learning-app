@@ -8,6 +8,8 @@ import { m07 } from './m07.js';
 import { m08 } from './m08.js';
 import { m09 } from './m09.js';
 import { m10 } from './m10.js';
+import { m11 } from './m11.js';
+import { m12 } from './m12.js';
 import { digitStrokes } from '../grade-1-maths/visuals.js';
 import { gradeTwoReviews } from './reviews.js';
 
@@ -15,7 +17,7 @@ export const gradeTwoMaths = {
   id: 'grade-2-maths',
   grade: 2,
   subject: 'Maths',
-  lessons: [...m01, ...m02, ...m03, ...m04, ...m05, ...m06, ...m07, ...m08, ...m09, ...m10],
+  lessons: [...m01, ...m02, ...m03, ...m04, ...m05, ...m06, ...m07, ...m08, ...m09, ...m10, ...m11, ...m12],
   visuals: { digitStrokes },
   quizzes: gradeTwoReviews,
   units: [
@@ -29,7 +31,9 @@ export const gradeTwoMaths = {
     { id: 'M08', title: 'Equivalent and ordered fractions', celebration: 'You matched equal fractions, arranged ribbons and drove the train to ten!' },
     { id: 'M09', title: 'Nigerian money', celebration: 'You counted naira and kobo and ran a market on a ₦50 budget!' },
     { id: 'M10', title: 'Pounds and pence', celebration: 'You made prices in different ways and gave the right change!' },
-    { id: 'M11', title: 'Length, height and area' },
+    { id: 'M11', title: 'Length, height and area', celebration: 'You measured ribbons and bridges and covered floors with equal tiles!' },
+    { id: 'M12', title: 'Weight, capacity and temperature', celebration: 'You weighed fruit, filled containers and read a thermometer!' },
+    { id: 'M13', title: 'Time, clocks and the week' },
   ],
   homeReferences: [
     { label: 'Nigerian coins and notes from the Central Bank of Nigeria', url: 'https://www.cbn.gov.ng/currency/legaltender.html' },
@@ -51,5 +55,8 @@ export const gradeTwoMaths = {
     'Draw a train line on paper with four equal steps between whole numbers. Move a toy train in half or quarter steps and name each stop.',
     'Put pretend prices on a few items. Give your child a ₦50 play note and ask them to pick two items, work out the cost and give change.',
     'Make a toy café menu using either pounds or pence. Ask your child to build one price using two different sets of coins.',
+    'Measure the same table with your hand span and your child’s. Use a centimetre ruler to check why the span counts can differ.',
+    'Use the same cup to fill a tall jar and a wide tub. Guess which will hold more, count the cupfuls and write the results.',
+    'Read the room temperature together. Ask your child to show what each tick represents and point to the mark closest to the reading.',
   ],
 };

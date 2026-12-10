@@ -1,3 +1,4 @@
+import { measurementReview } from './measurement-review.js';
 import { moneyReview } from './money-review.js';
 import { fractionReview } from './fraction-review.js';
 
@@ -111,4 +112,5 @@ export const gradeTwoReviews = [
   },
   fractionReview,
   moneyReview,
+  measurementReview,
 ];

@@ -33,6 +33,7 @@ import { createMathPractice } from './math-practice.js';
 import { createGroupWorkshop } from './group-workshop.js';
 import { createFractionWorkshop } from './fraction-workshop.js';
 import { createCashCounter } from './cash-counter.js';
+import { createMeasurementStation } from './measurement-station.js';
 
 const activityFamilies = [
   {
@@ -64,6 +65,7 @@ const activityFamilies = [
   { types: ['group-workshop'], create: createGroupWorkshop },
   { types: ['fraction-workshop'], create: createFractionWorkshop },
   { types: ['cash-counter'], create: createCashCounter },
+  { types: ['measurement-station'], create: createMeasurementStation },
   { types: ['number-steps', 'parcel-depot'], create: createNumberSteps },
   { types: ['bundle-ten'], create: createBundleTen },
   { types: ['number-mail', 'hundred-bridge'], create: createNumberNotation },

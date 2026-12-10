@@ -176,9 +176,59 @@ export async function checkGradeTwoUnits(browser, url) {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     }
 
+    let testedOverlap = false;
+    async function playMeasurements(task) {
+      if (task.kind === 'lay') {
+        for (const size of task.sizes) {
+          for (let i = 0; i < task.length / size; i++) await click('#lay-measure-unit');
+          await choose(task.length / size);
+        }
+      } else if (task.kind === 'ruler') {
+        for (let i = 0; i < Math.abs(task.offset); i++) {
+          assert.equal(await page.locator('#continue').count(), 0);
+          await click(task.offset > 0 ? '#shift-ruler-left' : '#shift-ruler-right');
+        }
+        assert.match(await page.locator('.measurement-diagram').getAttribute('aria-label'), /Zero lines up/);
+        await choose(Math.round(task.length));
+      } else if (task.kind === 'garden' || task.kind === 'balance') {
+        await click(task.kind === 'garden' ? '#overlay-garden' : '#weigh-both');
+        await click(task.kind === 'garden' ? `#garden-area-${task.correct}` : `#balance-weight-${task.correct}`);
+      } else if (task.kind === 'tiles') {
+        let total = 0;
+        for (const [i,row] of task.rows.entries()) for (const [j,cell] of [...row].entries()) {
+          if (cell === '0') continue;
+          await click(`#floor-${i}-${j}`);
+          total++;
+          if (!testedOverlap) {
+            await click(`#floor-${i}-${j}`);
+            assert.match(await page.locator('.feedback').textContent(), /already has a tile/);
+            assert.equal(await page.locator('.floor-filled').count(), 1);
+            testedOverlap = true;
+          }
+        }
+        await choose(total);
+      } else if (task.kind === 'arrange' || task.kind === 'cups') {
+        const items = task.items ?? task.vessels;
+        if (task.kind === 'cups') for (const [index, item] of items.entries()) {
+          for (let i = 0; i < item.value; i++) await click(`#pour-measure-${index}`);
+        }
+        const ordered = items.map(({ value },i) => [value,i]).sort(([a],[b]) => task.reverse ? b-a : a-b);
+        for (const [,i] of ordered) await click(`#measure-order-${i}`);
+      } else {
+        if (task.zero) await click('#zero-measure-scale');
+        if (task.movement) for (let i = task.start; i < task.reading; i += task.movement) await click('#raise-measure-mark');
+        const reading = task.start + Math.round((task.reading - task.start) / task.step) * task.step;
+        if (reading !== task.reading) assert.match(await page.locator('.measurement-diagram').getAttribute('aria-label'), new RegExp(`closer to ${reading}\\.`));
+        await choose(reading);
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    }
+
     async function playRound(task, defaultType) {
       const type = task.activityType ?? defaultType;
-      if (type === 'cash-counter') {
+      if (type === 'measurement-station') {
+        await playMeasurements(task);
+      } else if (type === 'cash-counter') {
         await playCash(task);
       } else if (type === 'fraction-workshop') {
         await playFractions(task);
@@ -268,14 +318,20 @@ export async function checkGradeTwoUnits(browser, url) {
         assert.equal(await page.getByText('Finish M09 and M10 to open this review.').count(), 1);
         await click('#review-close');
       }
+      if (lesson.id === 'G2-M11-L05') {
+        await click('#open-reviews');
+        assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 5);
+        assert.equal(await page.getByText('Finish M11 and M12 to open this review.').count(), 1);
+        await click('#review-close');
+      }
       if (i < newLessons.length - 1) await click('[data-action="next"]');
     }
-    assert.equal(await page.locator('#unit-progress').textContent(), '4 / 4 done');
+    assert.equal(await page.locator('#unit-progress').textContent(), '5 / 5 done');
     await page.reload();
-    assert.match(await page.locator('#instruction').textContent(), /Coming later: Length, height and area/);
+    assert.match(await page.locator('#instruction').textContent(), /Coming later: Time, clocks and the week/);
     await click('#open-reviews');
     const startFirst = () => page.getByRole('button', { name: 'Start ten-question review' }).first().click();
-    assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 5);
+    assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 6);
 
     async function playReview(quiz, wrongFirst = false) {
       const variants = await page.evaluate(([id]) => JSON.parse(localStorage.getItem(`teleios:recent-quiz:grade-2-maths:${id}`)), [quiz.id]);
@@ -349,9 +405,17 @@ export async function checkGradeTwoUnits(browser, url) {
     const secondMoney = await playReview(course.quizzes[4], true);
     assert.ok(secondMoney.every((value, i) => value !== firstMoney[i]));
     assert.match(await page.locator('#review-content').textContent(), /You scored 9 out of 10Best score: 10 \/ 10/);
+    await page.getByRole('button', { name: 'All reviews' }).click();
+    await page.getByRole('button', { name: 'Start ten-question review' }).nth(5).click();
+    const firstMeasurements = await playReview(course.quizzes[5]);
+    assert.match(await page.locator('#review-content').textContent(), /You scored 10 out of 10Best score: 10 \/ 10/);
+    await page.getByRole('button', { name: 'Try new questions' }).click();
+    const secondMeasurements = await playReview(course.quizzes[5], true);
+    assert.ok(secondMeasurements.every((value, i) => value !== firstMeasurements[i]));
+    assert.match(await page.locator('#review-content').textContent(), /You scored 9 out of 10Best score: 10 \/ 10/);
     await page.reload();
     await click('#open-reviews');
-    assert.equal(await page.getByText('Best score: 10 / 10', { exact: true }).count(), 5);
+    assert.equal(await page.getByText('Best score: 10 / 10', { exact: true }).count(), 6);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

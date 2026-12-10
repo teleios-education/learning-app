@@ -32,7 +32,7 @@ export async function checkGradeTwoMaths(browser, url) {
     assert.equal(await page.locator('#unit-progress').textContent(), '0 / 5 done');
     assert.equal(await page.locator('#trail button:disabled').count(), 4);
     await click('#open-units');
-    assert.match(await page.locator('#unit-list').textContent(), /Length, height and areaComing later/);
+    assert.match(await page.locator('#unit-list').textContent(), /Time, clocks and the weekComing later/);
     await page.locator('#unit-picker').getByRole('button', { name: 'Close' }).click();
     await click('#grown');
     assert.match(await page.locator('#course-guide').textContent(), /199 to 200/);
