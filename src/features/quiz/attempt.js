@@ -1,3 +1,4 @@
+import { moneyLabel } from '../lesson/activities/money-models.js';
 import { readBrowserJSON, writeBrowserJSON } from '../../integrations/browser-storage.js';
 
 export function chooseVariants(slots, previous = [], random = Math.random) {
@@ -26,4 +27,13 @@ export function matchesReviewAnswer(answer, expected) {
   const normalise = value => String(value).trim().toLowerCase().replace(/\band\b/g, ' ').replace(/[-–]/g, ' ')
     .replace(/ *, */g, ',').replace(/\s+/g, ' ');
   return normalise(answer) === normalise(expected);
+}
+
+export function matchesMoneyBuild(answer, { code, values, target, ways }) {
+  const labels = new Map(values.flatMap(value => [[String(value), value], [moneyLabel(code, value), value]]));
+  const groups = String(answer).trim().toLowerCase().split(',').map(group => group.split('+')
+    .map(piece => labels.get(piece.trim().replace(/\s+/g, ''))));
+  if (groups.length !== ways || groups.some(group => group.some(value => value === undefined)
+    || group.reduce((sum, value) => sum + value, 0) !== target)) return false;
+  return new Set(groups.map(group => group.sort((a, b) => a - b).join('+'))).size === ways;
 }

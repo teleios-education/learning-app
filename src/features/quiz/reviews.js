@@ -1,9 +1,10 @@
-import { drawAttempt, matchesReviewAnswer } from './attempt.js';
+import { drawAttempt, matchesMoneyBuild, matchesReviewAnswer } from './attempt.js';
 import { mountDigitTracing } from '../lesson/activities/digit-tracing.js';
 import { useWritingPad } from '../lesson/activities/writing-pad.js';
 import { lessonUnit } from '../../curriculum/lesson-unit.js';
 import { equalArray } from '../lesson/activities/boards.js';
 import { shownFractions } from '../lesson/activities/fraction-boards.js';
+import { playMoney, shownMoney } from '../lesson/activities/money-models.js';
 
 export function mountReviews(course, progress, narration) {
   if (!course.quizzes?.length) return;
@@ -101,6 +102,7 @@ export function mountReviews(course, progress, narration) {
     const heading = add('h3', question.prompt);
     heading.tabIndex = -1;
     heading.focus();
+    if (question.moneyCards) add('div', '').innerHTML = shownMoney(question.moneyCards);
     if (question.fractionStrips) add('div', '').innerHTML = shownFractions(question.fractionStrips);
     if (question.rows) {
       const [rows, size] = question.rows;
@@ -110,7 +112,7 @@ export function mountReviews(course, progress, narration) {
     }
     if (narration.available) button('Hear it', () => narration.speak(question.prompt));
     const submit = value => {
-      const correct = matchesReviewAnswer(value, question.answer);
+      const correct = question.moneyBuild ? matchesMoneyBuild(value, question.moneyBuild) : matchesReviewAnswer(value, question.answer);
       if (question === item && item.followUp) {
         attempt.firstCorrect = correct;
         return showQuestion();
@@ -121,7 +123,14 @@ export function mountReviews(course, progress, narration) {
     if (question.options) {
       const choices = add('div', '');
       choices.className = 'choices';
-      question.options.forEach(option => button(option, () => submit(option), choices));
+      question.options.forEach(option => {
+        const choice = button(option, () => submit(option), choices);
+        if (question.moneyOptions) {
+          choice.className = 'coin-button';
+          choice.setAttribute('aria-label', option);
+          choice.innerHTML = playMoney(option, question.moneyOptions, { reverse: question.reverse });
+        }
+      });
     } else {
       const form = add('form', '');
       form.className = 'number-entry';

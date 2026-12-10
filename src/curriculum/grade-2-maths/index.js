@@ -6,6 +6,8 @@ import { m05 } from './m05.js';
 import { m06 } from './m06.js';
 import { m07 } from './m07.js';
 import { m08 } from './m08.js';
+import { m09 } from './m09.js';
+import { m10 } from './m10.js';
 import { digitStrokes } from '../grade-1-maths/visuals.js';
 import { gradeTwoReviews } from './reviews.js';
 
@@ -13,7 +15,7 @@ export const gradeTwoMaths = {
   id: 'grade-2-maths',
   grade: 2,
   subject: 'Maths',
-  lessons: [...m01, ...m02, ...m03, ...m04, ...m05, ...m06, ...m07, ...m08],
+  lessons: [...m01, ...m02, ...m03, ...m04, ...m05, ...m06, ...m07, ...m08, ...m09, ...m10],
   visuals: { digitStrokes },
   quizzes: gradeTwoReviews,
   units: [
@@ -25,7 +27,13 @@ export const gradeTwoMaths = {
     { id: 'M06', title: 'Division and equal sharing', celebration: 'You shared equally and checked division with multiplication!' },
     { id: 'M07', title: 'Finding fractions', celebration: 'You made equal parts and found halves, thirds and quarters!' },
     { id: 'M08', title: 'Equivalent and ordered fractions', celebration: 'You matched equal fractions, arranged ribbons and drove the train to ten!' },
-    { id: 'M09', title: 'Nigerian money' },
+    { id: 'M09', title: 'Nigerian money', celebration: 'You counted naira and kobo and ran a market on a ₦50 budget!' },
+    { id: 'M10', title: 'Pounds and pence', celebration: 'You made prices in different ways and gave the right change!' },
+    { id: 'M11', title: 'Length, height and area' },
+  ],
+  homeReferences: [
+    { label: 'Nigerian coins and notes from the Central Bank of Nigeria', url: 'https://www.cbn.gov.ng/currency/legaltender.html' },
+    { label: 'British coin denominations from The Royal Mint', url: 'https://www.royalmint.com/collect/collector-resources/uk-coin-mintage-figures/' },
   ],
   homeGuide: [
     'Make paper seeds and put ten in each envelope. Count across 99 to 100 and across 199 to 200. Swap ten envelopes for a hundred card.',
@@ -41,5 +49,7 @@ export const gradeTwoMaths = {
     'Fill two cups equally from 50 ml of water. Estimate first, then check how many millilitres are in each cup.',
     'Fold two equal paper strips into halves and quarters. Colour one half and two quarters, then line up the ends to compare.',
     'Draw a train line on paper with four equal steps between whole numbers. Move a toy train in half or quarter steps and name each stop.',
+    'Put pretend prices on a few items. Give your child a ₦50 play note and ask them to pick two items, work out the cost and give change.',
+    'Make a toy café menu using either pounds or pence. Ask your child to build one price using two different sets of coins.',
   ],
 };

@@ -127,9 +127,60 @@ export async function checkGradeTwoUnits(browser, url) {
       }
     }
 
+    // Generate a different set of denominations for the second valid payment.
+    function* cashChoices(values, target, i = 0) {
+      if (!target) { yield []; return; }
+      if (i === values.length) return;
+      const value = values[i];
+      for (let count = Math.floor(target / value); count >= 0; count--) {
+        for (const tail of cashChoices(values, target - count * value, i + 1)) {
+          yield [...Array(count).fill(value), ...tail];
+        }
+      }
+    }
+
+    let triedDuplicate = false;
+    async function playCash(task) {
+      let target = task.target ?? task.paid - task.price;
+      if (task.kind === 'shop') {
+        await click('#basket-item-0');
+        await click('#basket-item-1');
+        await click('#basket-item-2');
+        assert.match(await page.locator('.feedback').textContent(), /more than your ₦50 budget/);
+        assert.equal(await page.locator('#basket-item-2').getAttribute('aria-pressed'), 'false');
+        await click('#check-basket');
+        await click(`#pay-cash-${task.paid}`);
+        target = task.paid - task.items[0].price - task.items[1].price;
+      }
+      for (const _ of task.jumps ?? []) await click('#jump-change');
+      const amounts = cashChoices(task.values, target);
+      const put = async values => {
+        for (const value of values) await click(`#add-cash-${value}`);
+        await click('#check-cash');
+      };
+      const first = amounts.next().value;
+      await put(first);
+      if (task.ways) {
+        if (!triedDuplicate) {
+          await put([...first].reverse());
+          assert.match(await page.locator('.feedback').textContent(), /same pieces as the first way/);
+          for (let i = first.length - 1; i >= 0; i--) await click(`[data-remove-cash="${i}"]`);
+          triedDuplicate = true;
+        }
+        await put(amounts.next().value);
+      }
+      if (task.kind !== 'bundle') {
+        const receipt = await page.locator('.money-price').textContent();
+        assert.match(receipt, /\+.*=/);
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    }
+
     async function playRound(task, defaultType) {
       const type = task.activityType ?? defaultType;
-      if (type === 'fraction-workshop') {
+      if (type === 'cash-counter') {
+        await playCash(task);
+      } else if (type === 'fraction-workshop') {
         await playFractions(task);
       } else if (type === 'group-workshop') {
         await playWorkshop(task);
@@ -211,14 +262,20 @@ export async function checkGradeTwoUnits(browser, url) {
         assert.match(await page.getByText('Finish M07 and M08 to open this review.').textContent(), /M07 and M08/);
         await click('#review-close');
       }
+      if (lesson.id === 'G2-M09-L04') {
+        await click('#open-reviews');
+        assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 4);
+        assert.equal(await page.getByText('Finish M09 and M10 to open this review.').count(), 1);
+        await click('#review-close');
+      }
       if (i < newLessons.length - 1) await click('[data-action="next"]');
     }
     assert.equal(await page.locator('#unit-progress').textContent(), '4 / 4 done');
     await page.reload();
-    assert.match(await page.locator('#instruction').textContent(), /Coming later: Nigerian money/);
+    assert.match(await page.locator('#instruction').textContent(), /Coming later: Length, height and area/);
     await click('#open-reviews');
     const startFirst = () => page.getByRole('button', { name: 'Start ten-question review' }).first().click();
-    assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 4);
+    assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 5);
 
     async function playReview(quiz, wrongFirst = false) {
       const variants = await page.evaluate(([id]) => JSON.parse(localStorage.getItem(`teleios:recent-quiz:grade-2-maths:${id}`)), [quiz.id]);
@@ -284,9 +341,17 @@ export async function checkGradeTwoUnits(browser, url) {
     const secondFractions = await playReview(course.quizzes[3], true);
     assert.ok(secondFractions.every((value, i) => value !== firstFractions[i]));
     assert.match(await page.locator('#review-content').textContent(), /You scored 9 out of 10Best score: 10 \/ 10/);
+    await page.getByRole('button', { name: 'All reviews' }).click();
+    await page.getByRole('button', { name: 'Start ten-question review' }).nth(4).click();
+    const firstMoney = await playReview(course.quizzes[4]);
+    assert.match(await page.locator('#review-content').textContent(), /You scored 10 out of 10Best score: 10 \/ 10/);
+    await page.getByRole('button', { name: 'Try new questions' }).click();
+    const secondMoney = await playReview(course.quizzes[4], true);
+    assert.ok(secondMoney.every((value, i) => value !== firstMoney[i]));
+    assert.match(await page.locator('#review-content').textContent(), /You scored 9 out of 10Best score: 10 \/ 10/);
     await page.reload();
     await click('#open-reviews');
-    assert.equal(await page.getByText('Best score: 10 / 10', { exact: true }).count(), 4);
+    assert.equal(await page.getByText('Best score: 10 / 10', { exact: true }).count(), 5);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

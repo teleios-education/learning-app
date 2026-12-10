@@ -11,6 +11,20 @@ export function mountGuide(narration, course) {
       paragraph.textContent = activity;
       section.append(paragraph);
     }
+    if (course.homeReferences?.length) {
+      const references = document.createElement('ul');
+      for (const { label, url } of course.homeReferences) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.textContent = label;
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        item.append(link);
+        references.append(item);
+      }
+      section.append(references);
+    }
     section.hidden = false;
   }
   guide.addEventListener('close', narration.stop);

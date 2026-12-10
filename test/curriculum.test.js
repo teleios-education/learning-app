@@ -108,3 +108,13 @@ test('Grade 2 fraction lessons and review match the account catalogue', () => {
   assert.deepEqual([...sql.matchAll(/\('grade-2-maths', '(G2-M\d+-L\d+)'\)/g)].map(match => match[1]), planned);
   assert.match(sql, /\('grade-2-maths', 'G2-Q04'\)/);
 });
+
+test('Grade 2 money lessons and review match the account catalogue', () => {
+  const units = ['M09', 'M10'];
+  const planned = units.flatMap(unit => Array.from({ length: 4 }, (_, i) => `G2-${unit}-L0${i + 1}`));
+  assert.deepEqual(gradeTwoMaths.lessons.filter(lesson => units.includes(lesson.unitId)).map(lesson => lesson.id), planned);
+  assert.deepEqual(gradeTwoMaths.quizzes.find(quiz => quiz.id === 'G2-Q05').units, units);
+  const sql = readFileSync(new URL('../supabase/migrations/20261210000200_add_grade_2_maths_m09_m10.sql', import.meta.url), 'utf8');
+  assert.deepEqual([...sql.matchAll(/\('grade-2-maths', '(G2-M\d+-L\d+)'\)/g)].map(match => match[1]), planned);
+  assert.match(sql, /\('grade-2-maths', 'G2-Q05'\)/);
+});

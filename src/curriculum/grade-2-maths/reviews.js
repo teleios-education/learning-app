@@ -1,3 +1,4 @@
+import { moneyReview } from './money-review.js';
 import { fractionReview } from './fraction-review.js';
 
 const question = (prompt, answer, hint, options) => ({ prompt, answer, hint, options });
@@ -109,4 +110,5 @@ export const gradeTwoReviews = [
     ],
   },
   fractionReview,
+  moneyReview,
 ];
