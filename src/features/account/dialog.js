@@ -11,6 +11,13 @@ export function mountAccountDialog({ progress, courseLabel, enabled }) {
   const resend = document.querySelector('#resend-confirmation');
   const isEmail = identifier.type === 'email';
   let mode = 'signin';
+  let pendingConfirmationEmail = null;
+
+  function updateResend() {
+    if (resend) {
+      resend.hidden = mode !== 'signin' || pendingConfirmationEmail !== identifier.value.trim();
+    }
+  }
 
   function update() {
     const { account, onlineSession, pending, storageAvailable, hasGuestProgress, hasProgress } = progress.snapshot();
@@ -27,6 +34,7 @@ export function mountAccountDialog({ progress, courseLabel, enabled }) {
     if (!storageAvailable) status.textContent += ' This browser could not save a local copy.';
     document.querySelector('#account-title').textContent = `${courseLabel} progress`;
     document.querySelector('#export-progress').disabled = !hasProgress;
+    updateResend();
   }
 
   function changeMode(next) {
@@ -34,6 +42,7 @@ export function mountAccountDialog({ progress, courseLabel, enabled }) {
     const signup = mode === 'signup';
     const reset = mode === 'recover';
     const newPassword = mode === 'new-password';
+    if (mode !== 'signin') pendingConfirmationEmail = null;
     const labels = {
       signup: 'Create account', signin: 'Sign in', recover: 'Send reset link', 'new-password': 'Save new password',
     };
@@ -43,7 +52,6 @@ export function mountAccountDialog({ progress, courseLabel, enabled }) {
     toggle.hidden = reset || newPassword;
     if (isEmail) {
       document.querySelector('#forgot-password').hidden = mode !== 'signin';
-      resend.hidden = mode !== 'signin';
       document.querySelector('#back-to-sign-in').hidden = !reset;
       document.querySelector('label[for="account-email"]').hidden = newPassword;
       document.querySelector('label[for="account-password"]').hidden = reset;
@@ -94,12 +102,19 @@ export function mountAccountDialog({ progress, courseLabel, enabled }) {
     changeMode('signin');
     identifier.focus();
   });
+  identifier.addEventListener('input', () => {
+    if (pendingConfirmationEmail === null || pendingConfirmationEmail === identifier.value.trim()) return;
+    pendingConfirmationEmail = null;
+    feedback.textContent = '';
+    updateResend();
+  });
   resend?.addEventListener('click', async () => {
-    if (!identifier.reportValidity()) return;
+    const email = identifier.value.trim();
+    if (mode !== 'signin' || email !== pendingConfirmationEmail || !identifier.reportValidity()) return;
     resend.disabled = true;
     feedback.textContent = '';
     try {
-      await progress.authenticate('resend-confirmation', { email: identifier.value.trim() });
+      await progress.authenticate('resend-confirmation', { email });
       feedback.textContent = 'If this address needs confirmation and can receive mail, a link is on its way. Check your inbox and spam folder.';
     } catch (error) {
       feedback.textContent = errorMessage(error);
@@ -110,15 +125,19 @@ export function mountAccountDialog({ progress, courseLabel, enabled }) {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const submit = document.querySelector('#account-submit');
+    const accountMode = mode;
+    const value = identifier.value.trim();
+    pendingConfirmationEmail = null;
+    updateResend();
     submit.disabled = true;
     feedback.textContent = '';
     try {
-      const accountMode = mode;
       const result = await progress.authenticate(accountMode, {
-        [isEmail ? 'email' : 'username']: identifier.value.trim(),
+        [isEmail ? 'email' : 'username']: value,
         password: password.value,
       }, carry.checked);
       if (result.confirmationRequired) {
+        pendingConfirmationEmail = value;
         changeMode('signin');
         feedback.textContent = 'Check your inbox or spam folder for the confirmation link. Open it in this browser, then sign in if asked.';
         return;
@@ -132,8 +151,12 @@ export function mountAccountDialog({ progress, courseLabel, enabled }) {
       dialog.close();
       document.querySelector('#activity-title')?.focus();
     } catch (error) {
+      if (accountMode === 'signin' && error.code === 'email_not_confirmed') {
+        pendingConfirmationEmail = value;
+      }
       feedback.textContent = errorMessage(error);
     } finally {
+      updateResend();
       password.value = '';
       submit.disabled = false;
     }
