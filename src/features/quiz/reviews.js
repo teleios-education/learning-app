@@ -9,7 +9,7 @@ import { measurementPicture } from '../lesson/activities/measurement-boards.js';
 import { timeOnClock } from '../lesson/activities/time-boards.js';
 import { shapeLessonPicture } from '../lesson/activities/geometry-boards.js';
 
-export function mountReviews(course, progress, narration) {
+export function mountReviews(course, progress, narration, showAccount) {
   if (!course.quizzes?.length) return;
   const launcher = document.querySelector('#open-reviews');
   const dialog = document.querySelector('#review-dialog');
@@ -22,7 +22,8 @@ export function mountReviews(course, progress, narration) {
     event.preventDefault();
     event.returnValue = true;
   };
-  const allowed = quiz => course.lessons.filter(lesson => quiz.units.includes(lessonUnit(lesson)))
+  const owner = () => progress.snapshot().account?.id;
+  const allowed = quiz => Boolean(owner()) && course.lessons.filter(lesson => quiz.units.includes(lessonUnit(lesson)))
     .every(lesson => progress.isComplete(lesson.id));
 
   function add(tag, text, parent = content) {
@@ -43,6 +44,14 @@ export function mountReviews(course, progress, narration) {
   function showList() {
     title.textContent = 'Maths reviews';
     content.replaceChildren();
+    if (!owner()) {
+      add('p', 'Sign in to unlock maths reviews.');
+      if (showAccount) button('Sign in', () => {
+        dialog.close();
+        showAccount('signin');
+      }, content, 'primary');
+      return;
+    }
     for (const quiz of course.quizzes) {
       const card = add('section', '');
       card.className = 'review-option';
@@ -56,7 +65,7 @@ export function mountReviews(course, progress, narration) {
 
   function start(quiz) {
     if (!allowed(quiz)) return;
-    attempt = { quiz, questions: drawAttempt(course.id, quiz), index: 0, score: 0, firstCorrect: null, owner: progress.snapshot().account?.id };
+    attempt = { quiz, questions: drawAttempt(course.id, quiz), index: 0, score: 0, firstCorrect: null, owner: owner() };
     result = null;
     window.addEventListener('beforeunload', guard);
     showQuestion();
@@ -75,7 +84,7 @@ export function mountReviews(course, progress, narration) {
       if (attempt.index < 10) return showQuestion();
       const { quiz, score: final } = attempt;
       progress.completeQuiz(quiz.id, final);
-      result = { quiz, score: final };
+      result = { quiz, score: final, owner: attempt.owner };
       clearAttempt();
       showResult();
     }, content, 'primary');
@@ -216,7 +225,8 @@ export function mountReviews(course, progress, narration) {
   leave.addEventListener('click', requestClose);
   dialog.addEventListener('cancel', event => { event.preventDefault(); requestClose(); });
   progress.subscribe(() => {
-    if (attempt && attempt.owner !== progress.snapshot().account?.id) {
+    const currentReview = attempt ?? result;
+    if (currentReview && currentReview.owner !== owner()) {
       clearAttempt();
       result = null;
       narration.stop();

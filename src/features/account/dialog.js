@@ -56,7 +56,6 @@ export function mountAccountDialog({ progress, courseLabel, enabled }) {
     password.autocomplete = signup || newPassword ? 'new-password' : 'current-password';
     password.minLength = signup || newPassword ? 12 : 1;
     password.value = '';
-    carry.checked = false;
     feedback.textContent = '';
     update();
   }
@@ -76,10 +75,13 @@ export function mountAccountDialog({ progress, courseLabel, enabled }) {
     }
   }
 
-  accountButton.addEventListener('click', () => {
-    if (mode !== 'new-password') changeMode('signin');
-    dialog.showModal();
-  });
+  function show(next = 'signin') {
+    carry.checked = progress.snapshot().hasGuestPreview;
+    if (mode !== 'new-password') changeMode(next);
+    if (!dialog.open) dialog.showModal();
+  }
+
+  accountButton.addEventListener('click', () => show());
   document.querySelector('#account-switch').addEventListener('click', () => {
     changeMode(mode === 'signin' ? 'signup' : 'signin');
     identifier.focus();
@@ -179,6 +181,7 @@ export function mountAccountDialog({ progress, courseLabel, enabled }) {
   update();
 
   return {
+    show,
     recoverPassword() {
       changeMode('new-password');
       if (!dialog.open) dialog.showModal();

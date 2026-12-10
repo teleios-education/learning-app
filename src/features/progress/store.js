@@ -10,6 +10,7 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
   const prefix = courseId === 'grade-1-maths' ? 'number-explorers:' : `number-explorers:${courseId}:`;
   const guestKey = prefix + 'guest-lessons';
   const identityKey = 'number-explorers:active-account';
+  const pendingCarryKey = prefix + 'pending-guest-transfer';
   const webApp = Boolean(api);
   const validIds = values => Array.isArray(values)
     ? [...new Set(values.filter(id => typeof id === 'string' && /^(?:G\d+-)?[A-Z]\d{2}-L\d{2,3}$/.test(id)))]
@@ -81,8 +82,14 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
     return {
       account, onlineSession, pending, storageAvailable,
       hasGuestProgress: guest.length > 0 || Object.keys(readScores()).length > 0,
+      hasGuestPreview: guest.includes(lessonIds[0]) && belongsToCourse(guest).length === 1 && !Object.keys(readScores()).length,
       hasProgress: current.length > 0 || Object.keys(scores).length > 0,
     };
+  }
+
+  function pendingGuestTransfer(identifier) {
+    const transfer = readJSON(pendingCarryKey);
+    return identifier && transfer?.identifier === identifier.toLowerCase() ? transfer : null;
   }
 
   function applySession(data, reset = false) {
@@ -93,8 +100,10 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
     confirmedScores = mergeScores(data.quizScores);
     if (account) {
       const cached = previous === account.id ? current : validIds(readJSON(accountKey(account.id)));
-      current = union(confirmed, cached);
-      scores = mergeScores(confirmedScores, readScores(account.id), previous === account.id ? scores : null);
+      const transfer = pendingGuestTransfer(account.username);
+      current = union(union(confirmed, cached), belongsToCourse(validIds(transfer?.completed)));
+      scores = mergeScores(confirmedScores, readScores(account.id), previous === account.id ? scores : null, transfer?.quizScores);
+      if (transfer) save(pendingCarryKey, null);
       remember();
       save(identityKey, account);
     } else {
@@ -196,12 +205,16 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
 
   async function authenticate(mode, credentials, carry = false) {
     await requestState;
-    const result = await api(mode, {
-      ...credentials,
-      completed: carry ? belongsToCourse(guest) : [],
-      quizScores: carry ? readScores() : {},
-    });
+    const completed = carry ? belongsToCourse(guest) : [];
+    const quizScores = carry ? readScores() : {};
+    const identifier = (credentials.email ?? credentials.username)?.toLowerCase();
+    const result = await api(mode, { ...credentials, completed, quizScores });
+    if (mode === 'signup' && result.confirmationRequired && identifier) {
+      if (carry) save(pendingCarryKey, { identifier, completed, quizScores });
+      else if (pendingGuestTransfer(identifier)) save(pendingCarryKey, null);
+    }
     if ('account' in result && !result.confirmationRequired) {
+      if (['signin', 'signup'].includes(mode) && pendingGuestTransfer(identifier)) save(pendingCarryKey, null);
       applySession(result, true);
       if (pending) void sync();
     }

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { seedTestLearner } from './account-preview.mjs';
 import { gradeTwoMaths as course } from '../src/curriculum/grade-2-maths/index.js';
 import { placeDigits } from '../src/features/lesson/activities/place-blocks.js';
 
@@ -10,10 +11,8 @@ export async function checkGradeTwoUnits(browser, url) {
     page.on('pageerror', error => errors.push(error.message));
     page.setDefaultTimeout(7500);
     await page.goto(new URL('?course=grade-2-maths', url).href);
-    const guestKey = 'number-explorers:grade-2-maths:guest-lessons';
-    await page.evaluate(([key, ids]) => localStorage.setItem(key, JSON.stringify(ids)),
-      [guestKey, course.lessons.filter(lesson => lesson.unitId === 'M01').map(lesson => lesson.id)]);
-    await page.reload();
+    const firstUnit = course.lessons.filter(lesson => lesson.unitId === 'M01').map(lesson => lesson.id);
+    await seedTestLearner(page, course.id, firstUnit);
     const click = selector => page.locator(selector).click();
     const next = () => click('#continue');
     const choose = value => click(`#answer-${value}`);

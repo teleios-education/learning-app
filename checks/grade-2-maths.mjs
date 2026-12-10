@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { seedTestLearner } from './account-preview.mjs';
 import { gradeOneMaths } from '../src/curriculum/grade-1-maths/index.js';
 import { gradeTwoMaths } from '../src/curriculum/grade-2-maths/index.js';
 import { placeDigits } from '../src/features/lesson/activities/place-blocks.js';
@@ -12,8 +13,7 @@ export async function checkGradeTwoMaths(browser, url) {
     page.setDefaultTimeout(7500);
     await page.goto(url);
     assert.equal(await page.title(), 'Teleios Learning');
-    await page.evaluate(id => localStorage.setItem('number-explorers:guest-lessons', JSON.stringify([id])),
-      gradeOneMaths.lessons[0].id);
+    await seedTestLearner(page, 'grade-1-maths', [gradeOneMaths.lessons[0].id]);
     const click = selector => page.locator(selector).click();
     const choose = number => click(`#answer-${number}`);
     const feedback = () => page.locator('.feedback').textContent();

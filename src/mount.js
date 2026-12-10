@@ -10,7 +10,7 @@ import { mountReviews } from './features/quiz/reviews.js';
 
 export function mountLearningApp(createAccountApi) {
   const course = courseFromSearch(location.search);
-  // Temporary access to the first unfinished activity in every released unit.
+  // Signed-in learners can start any released unit.
   const openReleasedUnits = true;
   const { lessons, units } = course;
 
@@ -19,10 +19,11 @@ export function mountLearningApp(createAccountApi) {
   const api = /^https?:$/.test(location.protocol) ? createAccountApi?.(() => accountDialog.recoverPassword(), course.id, quizIds) : null;
   const progress = createProgress(lessons.map(lesson => lesson.id), { api, courseId: course.id, quizIds });
   const narration = createNarration();
+  const showAccount = api ? mode => accountDialog.show(mode) : undefined;
 
   const runner = mountLessonRunner({
     course, progress, narration, openReleasedUnits,
-    showUnits: () => picker.show(),
+    showUnits: () => picker.show(), showAccount,
   });
   const picker = mountUnitPicker({ units, unitStatus: runner.unitStatus, openUnit: runner.openUnit });
   const courseLabel = `Grade ${course.grade} ${course.subject}`;
@@ -31,9 +32,12 @@ export function mountLearningApp(createAccountApi) {
   mountCoursePicker(courses, course, narration);
   accountDialog = mountAccountDialog({ progress, courseLabel, enabled: Boolean(api) });
   mountGuide(narration, course);
-  mountReviews(course, progress, narration);
+  mountReviews(course, progress, narration, showAccount);
 
-  progress.subscribe(runner.updateProgress);
+  progress.subscribe((completed, reset) => {
+    runner.updateProgress(completed, reset);
+    picker.refresh();
+  });
   progress.start();
 
   if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator) {

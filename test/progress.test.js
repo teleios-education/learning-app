@@ -102,3 +102,33 @@ test('a saved review retains the highest score and keeps courses separate', t =>
   assert.equal(openGradeTwo().bestQuizScore('G2-Q02'), undefined);
   assert.equal(open().bestQuizScore('G2-Q01'), undefined);
 });
+
+test('a guest preview can be carried after email confirmation into the matching account only', async t => {
+  guestBrowser(t);
+  let signedInAccount = null;
+  let synced = [];
+  const api = async (endpoint, data) => {
+    if (endpoint === 'signup') return { confirmationRequired: true };
+    if (endpoint === 'session') return { account: signedInAccount, completed: [] };
+    if (endpoint === 'progress') {
+      synced = data.completed;
+      return { account: signedInAccount, completed: synced };
+    }
+    throw new Error(`Unexpected request for ${endpoint}`);
+  };
+  const progress = createProgress(lessons, { api });
+  progress.complete(lessons[0]);
+  assert.equal(progress.snapshot().hasGuestPreview, true);
+  await progress.authenticate('signup', { email: 'learner@example.test' }, true);
+
+  const reopened = createProgress(lessons, { api });
+  signedInAccount = { id: 'another-account', username: 'other@example.test' };
+  await reopened.restoreAndSync();
+  assert.equal(reopened.count(), 0);
+  assert.deepEqual(synced, []);
+
+  signedInAccount = { id: 'confirmed-account', username: 'Learner@example.test' };
+  await reopened.restoreAndSync();
+  assert.equal(reopened.count(), 1);
+  assert.deepEqual(synced, [lessons[0]]);
+});

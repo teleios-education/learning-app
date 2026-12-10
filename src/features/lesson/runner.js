@@ -3,7 +3,7 @@ import { createActivityRegistry } from './activities/index.js';
 import { createAnswerChoices } from './answer-choices.js';
 import { bindDrag } from './drag.js';
 
-export function mountLessonRunner({ course, progress, narration, openReleasedUnits, showUnits }) {
+export function mountLessonRunner({ course, progress, narration, openReleasedUnits, showUnits, showAccount }) {
   const { lessons, units, grade, visuals } = course;
   const activity = document.querySelector('#activity');
   const trail = document.querySelector('#trail');
@@ -11,8 +11,8 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   document.querySelector('#unit-activities').open = !matchMedia('(max-width: 690px)').matches;
 
   let completed = progress.count();
-  let index = Math.min(completed, lessons.length - 1);
-  let stage = completed === lessons.length ? 'complete' : 'intro';
+  let index = resumeIndex();
+  let stage = resumeStage();
   let round = 0;
   let alternate = false;
   let message = '';
@@ -52,8 +52,21 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     return lessonIndexesByUnit.get(unitId).find(i => !isDone(i));
   }
 
+  function signedIn() {
+    return Boolean(progress.snapshot().account);
+  }
+
+  function resumeIndex() {
+    return signedIn() ? Math.min(completed, lessons.length - 1) : 0;
+  }
+
+  function resumeStage() {
+    return (signedIn() ? completed === lessons.length : isDone(0)) ? 'complete' : 'intro';
+  }
+
   function canOpenLesson(i) {
     if (!lessons[i]) return false;
+    if (!signedIn()) return i === 0;
     const next = openReleasedUnits ? firstUnfinishedInUnit(unitAt(i)) : completed;
     return isDone(i) || i === next;
   }
@@ -79,15 +92,16 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     return currentActivity().spokenPrompt?.() ?? currentActivity().prompt();
   }
 
-  function enter(next) {
+  function enter(next, focus = 'activity-title') {
     narration.stop();
     stage = next;
     round = 0;
     alternate = false;
     message = '';
     needsFreshCheck = false;
+    roundDone = false;
     if (next === 'guided' || next === 'check') initRound();
-    render('activity-title');
+    render(focus);
   }
 
   function renderTrail() {
@@ -96,14 +110,15 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     const done = indexes.filter(isDone).length;
     document.querySelector('#unit-code').textContent = `GRADE ${grade} · ${activeUnit.id}`;
     document.querySelector('#trail-heading').textContent = activeUnit.title;
-    document.querySelector('#unit-progress').textContent = `${done} / ${indexes.length} done`;
-    resumeLesson.hidden = completed >= lessons.length || index === completed
+    const guest = !signedIn();
+    document.querySelector('#unit-progress').textContent = guest ? 'Sign in to unlock more' : `${done} / ${indexes.length} done`;
+    resumeLesson.hidden = guest || completed >= lessons.length || index === completed
       || (stage === 'complete' && index + 1 === completed);
     trail.innerHTML = indexes.map((i, position) => {
       const entry = lessons[i];
-      const finished = isDone(i);
+      const finished = (!guest || i === 0) && isDone(i);
       const locked = !canOpenLesson(i);
-      const status = finished ? 'Done' : locked ? 'Locked' : 'Ready to play';
+      const status = finished ? 'Done' : locked ? (guest ? 'Sign in to unlock' : 'Locked') : 'Ready to play';
       return `<li><button type="button" class="trail-item" data-lesson="${i}" ${locked ? 'disabled' : ''} ${i === index ? 'aria-current="step"' : ''}>
         <span class="step-n" aria-hidden="true">${finished ? '✓' : position + 1}</span><span>${entry.short}<small>${status}</small></span></button></li>`;
     }).join('');
@@ -127,7 +142,10 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
       const canContinue = !finishedCourse && canOpenLesson(index + 1);
       const nextLabel = unitAt(index) !== nextUnit ? `Start ${nextUnit}` : 'Next activity';
       body = `<div class="hero-art victory" aria-hidden="true"><span>⭐</span><span>🏆</span><span>✨</span></div>
-        <div class="choices"><button class="primary" data-action="${canContinue ? 'next' : 'choose-unit'}">${canContinue ? nextLabel : 'Choose a unit'}</button></div>`;
+        <div class="choices">${signedIn()
+          ? `<button class="primary" data-action="${canContinue ? 'next' : 'choose-unit'}">${canContinue ? nextLabel : 'Choose a unit'}</button>`
+          : `${showAccount ? '<button class="primary" data-action="signin">Sign in</button><button class="quiet" data-action="signup">Create an account</button>' : ''}
+             <button class="quiet" data-action="replay">Play again</button>`}</div>`;
     } else {
       const game = currentActivity();
       const board = game.board(reveal);
@@ -153,11 +171,12 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   }
 
   function courseFinished() {
-    return completed === lessons.length && !nextPlannedUnit;
+    return signedIn() && completed === lessons.length && !nextPlannedUnit;
   }
 
   function promptForStage() {
     if (stage === 'complete') {
+      if (!signedIn()) return 'You finished the first activity! Ask a grown-up to sign in or create an account to keep learning.';
       if (courseFinished()) return `You finished all ${units.length} units of Grade ${grade} ${course.subject}!`;
       const currentUnit = unitById.get(unitAt(index));
       const nextUnit = unitById.get(unitAt(index + 1));
@@ -220,6 +239,8 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     if (action === 'continue') return nextRound();
     if (action === 'choose-unit') return showUnits();
     if (action === 'next') return openLesson(index + 1);
+    if (action === 'replay') return openLesson(index);
+    if (action === 'signin' || action === 'signup') return showAccount?.(action);
 
     const game = currentActivity();
     if (action === 'hint') return game.hint();
@@ -240,7 +261,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
 
   function openUnit(id) {
     if (id === unitAt(index)) return;
-    const indexes = lessonIndexesByUnit.get(id);
+    const indexes = lessonIndexesByUnit.get(id) ?? [];
     const next = firstUnfinishedInUnit(id);
     openLesson(canOpenLesson(next) ? next : indexes.find(canOpenLesson));
   }
@@ -251,6 +272,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
       active: id === unitAt(index),
       available: indexes.some(canOpenLesson),
       total: indexes.length,
+      guest: !signedIn(),
       done: indexes.filter(isDone).length,
     };
   }
@@ -258,16 +280,10 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   function updateProgress(saved, reset) {
     const previous = completed;
     completed = saved;
-    if (reset || !canOpenLesson(index) || (saved !== previous && stage === 'intro' && index === previous)) {
-      index = Math.min(saved, lessons.length - 1);
-      if (reset) {
-        narration.stop();
-        stage = saved === lessons.length ? 'complete' : 'intro';
-        message = '';
-        render();
-      } else {
-        enter(saved === lessons.length ? 'complete' : 'intro');
-      }
+    const wasAtResume = index === (signedIn() ? previous : 0);
+    if (reset || !canOpenLesson(index) || (saved !== previous && stage === 'intro' && wasAtResume)) {
+      index = resumeIndex();
+      enter(resumeStage(), reset ? null : 'activity-title');
     } else renderTrail();
   }
 

@@ -1,68 +1,30 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 import { gradeOneMaths } from '../src/curriculum/grade-1-maths/index.js';
 import { checkGradeTwoMaths } from './grade-2-maths.mjs';
 import { checkGradeTwoUnits } from './grade-2-units.mjs';
-
-const files = {
-  '/': 'text/html', '/index.html': 'text/html', '/app.js': 'text/javascript', '/sw.js': 'text/javascript',
-  '/style.css': 'text/css', '/app.webmanifest': 'application/manifest+json', '/IfeMath.m4a': 'audio/mp4',
-  '/icon-192.png': 'image/png', '/icon-512.png': 'image/png',
-};
-
-async function serveBuild() {
-  const dist = new URL('../dist/', import.meta.url);
-  const responses = new Map(await Promise.all(Object.entries(files).map(async ([path, type]) => {
-    const file = path === '/' ? 'index.html' : path.slice(1);
-    return [path, { type, body: await readFile(new URL(file, dist)) }];
-  })));
-  const server = createServer((request, response) => {
-    const path = new URL(request.url, 'http://localhost').pathname;
-    const asset = responses.get(path);
-    if (!asset) return response.writeHead(404).end();
-    response.writeHead(200, { 'Content-Type': asset.type }).end(asset.body);
-  });
-  await new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
-  });
-  return { server, url: `http://127.0.0.1:${server.address().port}/` };
-}
+import { seedTestLearner, serveAccountPreview } from './account-preview.mjs';
+import { checkGuestAccess } from './guest-access.mjs';
 
 const urlOverride = process.env.LEARNING_APP_BROWSER_URL;
-const preview = urlOverride ? null : await serveBuild();
+if (urlOverride && !['127.0.0.1', 'localhost', '[::1]'].includes(new URL(urlOverride).hostname)) {
+  throw new Error('Use a disposable local account preview for browser checks.');
+}
+const preview = urlOverride ? null : await serveAccountPreview();
 const url = urlOverride || preview.url;
 let browser;
 
 try {
   browser = await chromium.launch({ executablePath: process.env.LEARNING_APP_CHROMIUM });
-  const page = await browser.newPage({ viewport: { width: 360, height: 780 }, isMobile: true });
+  const context = await browser.newContext({ viewport: { width: 360, height: 780 }, isMobile: true });
+  const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.setDefaultTimeout(7500);
   await page.goto(url);
 
-  const firstLesson = gradeOneMaths.lessons[0];
-  assert.equal(await page.locator('#activity-title').textContent(), firstLesson.title);
-  await page.getByRole('button', { name: 'Let’s play' }).click();
-  for (const stage of ['guided', 'check']) {
-    for (const toys of firstLesson[stage]) {
-      for (const [i, toy] of toys.entries()) {
-        await page.locator(`#toy-${i}`).click();
-        await page.locator(`#basket-${toy}`).click();
-      }
-      for (const toy of new Set(toys)) {
-        const amount = toys.filter(item => item === toy).length;
-        for (let i = 0; i < amount; i++) await page.locator(`#count-${i}`).click();
-        await page.locator(`#answer-${amount}`).click();
-      }
-      await page.getByRole('button', { name: 'Continue', exact: true }).click();
-    }
-  }
-  assert.ok(await page.locator('.card.complete').isVisible());
-  await page.reload();
+  await checkGuestAccess(page, url);
+  await seedTestLearner(page, 'grade-1-maths', [gradeOneMaths.lessons[0].id]);
   assert.equal(await page.locator('#activity-title').textContent(), gradeOneMaths.lessons[1].title);
   assert.match(await page.locator('#unit-progress').textContent(), /^1 \/ 5 done$/);
 
@@ -75,8 +37,7 @@ try {
 
   // Simulate completions from a learner who finished the previous version of M01 and M02.
   const originalIds = gradeOneMaths.lessons.map(lesson => lesson.id).filter(id => Number(id.slice(-3)) <= 7);
-  await page.evaluate(ids => localStorage.setItem('number-explorers:guest-lessons', JSON.stringify(ids)), originalIds);
-  await page.reload();
+  await seedTestLearner(page, 'grade-1-maths', originalIds);
   assert.equal(await page.locator('#activity-title').textContent(), 'Write Numbers 0–5');
   const play = () => page.getByRole('button', { name: 'Let’s play' }).click();
   const next = () => page.locator('#continue').click();
@@ -207,8 +168,7 @@ try {
 
   const orderLesson = gradeOneMaths.lessons.findIndex(({ id }) => id === 'M03-L011');
   const beforeOrdering = gradeOneMaths.lessons.slice(0, orderLesson).map(({ id }) => id);
-  await page.evaluate(ids => localStorage.setItem('number-explorers:guest-lessons', JSON.stringify(ids)), beforeOrdering);
-  await page.reload();
+  await seedTestLearner(page, 'grade-1-maths', beforeOrdering);
   assert.equal(await page.locator('#activity-title').textContent(), 'Number Line Adventure');
   await play();
   assert.equal(await page.locator('#instruction').textContent(),
@@ -242,8 +202,7 @@ try {
 
   const cityLesson = gradeOneMaths.lessons.findIndex(({ id }) => id === 'M04-L016');
   const beforeCity = gradeOneMaths.lessons.slice(0, cityLesson).map(({ id }) => id);
-  await page.evaluate(ids => localStorage.setItem('number-explorers:guest-lessons', JSON.stringify(ids)), beforeCity);
-  await page.reload();
+  await seedTestLearner(page, 'grade-1-maths', beforeCity);
   assert.equal(await page.locator('#activity-title').textContent(), 'Build a Number City');
   await play();
   const buildCityNumber = async count => {
@@ -272,8 +231,7 @@ try {
   // A learner who finished the previous M03 and M04 should resume at the new lessons.
   const earlierMaths = gradeOneMaths.lessons.filter(({ id }) =>
     id < 'M05' && (Number(id.slice(-3)) <= 17 || /^M0[12]-/.test(id))).map(({ id }) => id);
-  await page.evaluate(ids => localStorage.setItem('number-explorers:guest-lessons', JSON.stringify(ids)), earlierMaths);
-  await page.reload();
+  await seedTestLearner(page, 'grade-1-maths', earlierMaths);
   assert.equal(await page.locator('#activity-title').textContent(), 'Number Mail 1–20');
   assert.equal(await page.locator('#unit-progress').textContent(), '4 / 5 done');
   const writeNumber = async value => {
@@ -381,8 +339,7 @@ try {
 
   const originalOperations = gradeOneMaths.lessons.filter(({ id }) =>
     id < 'M05' || (id < 'M07' && Number(id.slice(-3)) <= 29)).map(({ id }) => id);
-  await page.evaluate(ids => localStorage.setItem('number-explorers:guest-lessons', JSON.stringify(ids)), originalOperations);
-  await page.reload();
+  await seedTestLearner(page, 'grade-1-maths', originalOperations);
   assert.equal(await page.locator('#activity-title').textContent(), 'Three Snack Trays');
   assert.equal(await page.locator('#unit-progress').textContent(), '6 / 9 done');
 
@@ -473,8 +430,7 @@ try {
 
   const completedLessons = gradeOneMaths.lessons.filter(({ id }) =>
     id < 'M07' || (/^M07-/.test(id) && Number(id.slice(-3)) <= 33)).map(({ id }) => id);
-  await page.evaluate(ids => localStorage.setItem('number-explorers:guest-lessons', JSON.stringify(ids)), completedLessons);
-  await page.reload();
+  await seedTestLearner(page, 'grade-1-maths', completedLessons);
   assert.equal(await page.locator('#activity-title').textContent(), 'Rows of Muffins');
   assert.match(await page.locator('#trail [aria-current="step"]').textContent(), /Make rows with the same number/);
   assert.match(await page.locator('#instruction').textContent(), /Each line is a row/);
@@ -941,8 +897,7 @@ try {
 
   // A learner can finish M16 early while first-unit activities still need practice.
   const finalLessonIds = gradeOneMaths.lessons.slice(-2).map(lesson => lesson.id);
-  await page.evaluate(ids => localStorage.setItem('number-explorers:guest-lessons', JSON.stringify(ids)), finalLessonIds);
-  await page.reload();
+  await seedTestLearner(page, 'grade-1-maths', finalLessonIds);
   assert.equal(await page.locator('.card.complete').count(), 0);
   assert.match(await page.locator('#unit-code').textContent(), /M01/);
   await page.getByRole('button', { name: 'All units' }).click();
@@ -955,5 +910,5 @@ try {
   console.log('Passed Grade 2 M02–M14, resumed tracing and review scores.');
 } finally {
   await browser?.close();
-  preview?.server.close();
+  await preview?.close();
 }

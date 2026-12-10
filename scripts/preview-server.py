@@ -44,10 +44,7 @@ class APIError(Exception):
 
 
 class Server(ThreadingHTTPServer):
-    def __init__(self, address, origin, database, aliases):
-        self.origin = origin
-        self.hosts = {urlsplit(origin).netloc, *aliases}
-        self.secure = origin.startswith("https://")
+    def __init__(self, address, origin, database, aliases=()):
         self.database = database
         self.attempts = {}
         self.rate_lock = threading.Lock()
@@ -83,6 +80,12 @@ class Server(ThreadingHTTPServer):
                     SELECT account_id, 'grade-1-maths', lesson FROM completions;
             """)
         super().__init__(address, Handler)
+        port = self.server_address[1]
+        self.origin = origin or f"http://localhost:{port}"
+        self.hosts = {urlsplit(self.origin).netloc, *aliases}
+        if not origin:
+            self.hosts.add(f"127.0.0.1:{port}")
+        self.secure = self.origin.startswith("https://")
 
     @contextmanager
     def db(self):
@@ -122,7 +125,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "same-origin")
         self.send_header("Content-Security-Policy",
-                         "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+                         "default-src 'self'; style-src-attr 'unsafe-inline'; "
+                         "base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         super().end_headers()
 
     def check_host(self):
@@ -305,15 +309,14 @@ def main():
     parser.add_argument("--origin", help="Public HTTPS origin when a reverse proxy handles TLS")
     parser.add_argument("--database", type=Path, default=Path.home() / "Library/Application Support/Number Explorers/accounts.sqlite3")
     args = parser.parse_args()
-    origin = (args.origin or f"http://localhost:{args.port}").rstrip("/").lower()
-    parsed = urlsplit(origin)
+    origin = args.origin.rstrip("/").lower() if args.origin else None
+    parsed = urlsplit(origin or "")
     if args.origin and (parsed.scheme != "https" or not parsed.hostname or parsed.path or parsed.query or parsed.fragment or parsed.username):
         parser.error("--origin must be an HTTPS origin, for example https://app.example.org")
     args.database.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
     args.database.touch(mode=0o600, exist_ok=True)
-    aliases = set() if args.origin else {f"127.0.0.1:{args.port}"}
-    with Server(("127.0.0.1", args.port), origin, args.database, aliases) as server:
-        print(f"Teleios Learning: {origin}", flush=True)
+    with Server(("127.0.0.1", args.port), origin, args.database) as server:
+        print(f"Teleios Learning: {server.origin}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
