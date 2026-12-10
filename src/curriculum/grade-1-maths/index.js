@@ -1,6 +1,7 @@
 import { units } from './units.js';
 import { digitStrokes, shapeTiles, toys } from './visuals.js';
 import { m01 } from './m01.js';
+import { m01Narration } from './m01-narration.js';
 import { m02 } from './m02.js';
 import { m03 } from './m03.js';
 import { m04 } from './m04.js';
@@ -30,6 +31,7 @@ export const gradeOneMaths = {
   completionTitle: 'You’re a Number Explorer!',
   units,
   lessons,
+  unitNarration: { M01: m01Narration },
   quizzes: [...countingReviews, ...operationsReviews, ...everydayReviews, ...shapesDataReviews],
   visuals: { digitStrokes, shapeTiles, toys },
 };

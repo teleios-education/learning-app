@@ -92,6 +92,10 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     return currentActivity().spokenPrompt?.() ?? currentActivity().prompt();
   }
 
+  function narrationClip(prompt) {
+    return course.unitNarration?.[unitAt(index)]?.[prompt];
+  }
+
   function enter(next, focus = 'activity-title') {
     narration.stop();
     stage = next;
@@ -157,13 +161,14 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
             : '<button class="quiet" id="hint" data-action="hint">Hint</button>'}</div>`;
     }
     const instruction = promptForStage();
-    const hearButton = hasRecording
-      ? '<button class="quiet hear" id="hear-ife" data-action="ife">Hear it with Ife</button>'
-      : narration.available && stage !== 'complete'
-        ? '<button class="quiet hear" id="hear" data-action="hear">◖)) Hear it</button>'
-        : '';
+    const clip = stage !== 'complete' && course.unitNarration?.[unitAt(index)] && narrationClip(spokenPrompt());
+    const hearButton = (clip || (narration.available && !hasRecording)) && stage !== 'complete'
+      ? '<button class="quiet hear" id="hear" data-action="hear">◖)) Hear it</button>'
+      : '';
+    const voiceControls = `${hearButton}${clip ? '<small>AI-generated voice</small>' : ''}
+      ${hasRecording ? '<button class="quiet hear" id="hear-ife" data-action="ife">Hear it with Ife</button>' : ''}`;
     activity.innerHTML = `<div class="card ${stage}">
-      <div class="card-meta"><span class="pill">${phases[stage]}${step}</span>${hearButton}</div>
+      <div class="card-meta"><span class="pill">${phases[stage]}${step}</span>${clip ? `<div class="narration-controls">${voiceControls}</div>` : voiceControls}</div>
       <h1 id="activity-title" tabindex="-1">${heading}</h1>
       <p id="instruction" class="instruction" tabindex="-1">${instruction}</p>${body}</div>`;
     currentActivity().afterRender?.();
@@ -209,6 +214,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   function nextRound() {
     if (!roundDone) return;
     if (round + 1 < rounds().length) {
+      narration.stop();
       round += 1;
       initRound();
       return render('instruction');
@@ -235,7 +241,11 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     const { action, answer, shape } = button.dataset;
     if (action === 'guided') return enter('guided');
     if (action === 'ife') return narration.playRecording(button);
-    if (action === 'hear') return narration.speak(spokenPrompt());
+    if (action === 'hear') {
+      const prompt = spokenPrompt();
+      const clip = narrationClip(prompt);
+      return clip ? narration.playClip(clip, prompt) : narration.speak(prompt);
+    }
     if (action === 'continue') return nextRound();
     if (action === 'choose-unit') return showUnits();
     if (action === 'next') return openLesson(index + 1);

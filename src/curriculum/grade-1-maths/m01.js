@@ -11,7 +11,7 @@ export const m01 = [
   },
   {
     id: 'M01-L002', title: 'Count the Picnic', short: 'Count snacks', art: ['🍎', '🍌', '🧺'],
-    narration: 'Teddy’s ready for a picnic! Let’s pack some snacks. Touch one snack at a time, and count out loud. The last number you say tells you how many there are.',
+    narration: 'Teddy’s ready for a picnic! Let’s pack some snacks. Touch one snack at a time, and count out loud with me. One. Two. Three. Four. Five. The last number you say tells you how many snacks there are.',
     intro: 'Pack a picnic for Teddy. Touch each snack once to find out how many there are.',
     model: 'Tap each snack once. Say a number every time you tap. The last number tells you how many snacks there are.',
     type: 'count',

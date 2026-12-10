@@ -1,9 +1,10 @@
 const prefix = 'number-explorers-';
 const cacheName = prefix + 'learning-__BUILD_HASH__';
+const narration = /*__NARRATION_ASSETS__*/ [];
 const assets = ['./', './index.html', './style.css', './app.js',
-  './app.webmanifest', './icon-192.png', './icon-512.png', './IfeMath.m4a'];
+  './app.webmanifest', './icon-192.png', './icon-512.png', './IfeMath.m4a', ...narration];
 const appAssets = new Set(assets.map(path => new URL(path, self.registration.scope).href));
-const recording = new URL('./IfeMath.m4a', self.registration.scope).href;
+const recordings = new Set(['./IfeMath.m4a', ...narration].map(path => new URL(path, self.registration.scope).href));
 const shell = new URL('./', self.registration.scope).href;
 const shellFile = new URL('./index.html', self.registration.scope).href;
 
@@ -40,7 +41,7 @@ async function serveAsset(request) {
   const cached = await cache.match(request.url);
   if (!cached) return fetch(request);
   const range = request.headers.get('Range');
-  if (request.url !== recording || !range) return cached;
+  if (!recordings.has(request.url) || !range) return cached;
 
   const match = /^bytes=(\d*)-(\d*)$/.exec(range);
   if (!match || (!match[1] && !match[2])) return fetch(request);

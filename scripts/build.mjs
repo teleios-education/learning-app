@@ -4,11 +4,14 @@ import { build } from 'esbuild';
 import { courses } from '../src/curriculum/catalogue.js';
 import { validateCatalogue } from '../src/curriculum/validate.js';
 import { activityTypes } from '../src/features/lesson/activities/index.js';
+import { narrationFiles } from './narration-files.mjs';
 
 validateCatalogue(courses, activityTypes);
 
+const narratedAudio = courses.flatMap(narrationFiles);
 const publicFiles = [
   'index.html', 'style.css', 'app.webmanifest', 'icon-192.png', 'icon-512.png', 'IfeMath.m4a',
+  ...narratedAudio,
 ];
 const projectUrl = process.env.SUPABASE_URL || '';
 const projectKey = process.env.SUPABASE_PUBLISHABLE_KEY || '';
@@ -37,7 +40,8 @@ await build({
 const worker = await readFile('src/sw.js', 'utf8');
 const hash = createHash('sha256').update(worker);
 for (const file of [...publicFiles, 'app.js']) hash.update(await readFile(`dist/${file}`));
-await writeFile('dist/sw.js', worker.replace('__BUILD_HASH__', hash.digest('hex').slice(0, 16)));
+await writeFile('dist/sw.js', worker.replace('__BUILD_HASH__', hash.digest('hex').slice(0, 16))
+  .replace('/*__NARRATION_ASSETS__*/ []', JSON.stringify(narratedAudio.map(name => './' + name))));
 
 if (process.argv.includes('--serve')) {
   const { createServer } = await import('node:http');

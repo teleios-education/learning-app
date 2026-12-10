@@ -28,6 +28,7 @@ PUBLIC = {
     "/", "/index.html", "/style.css", "/app.js",
     "/app.webmanifest", "/sw.js", "/IfeMath.m4a", "/icon-192.png", "/icon-512.png",
 }
+PUBLIC.update(f"/{filename}" for entry in CATALOGUE.values() for filename in entry.get("narration", []))
 
 
 def password_hash(password, salt):
@@ -118,6 +119,8 @@ class Server(ThreadingHTTPServer):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".m4a": "audio/mp4"}
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 

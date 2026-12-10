@@ -5,13 +5,15 @@ import { build } from 'esbuild';
 import { courses } from '../src/curriculum/catalogue.js';
 import { validateCatalogue } from '../src/curriculum/validate.js';
 import { activityTypes } from '../src/features/lesson/activities/index.js';
+import { narrationFiles } from './narration-files.mjs';
 
 validateCatalogue(courses, activityTypes);
 const directory = resolve(process.argv[2]);
 const output = name => resolve(directory, name);
 await mkdir(directory, { recursive: true });
 
-const publicFiles = ['style.css', 'app.webmanifest', 'icon-192.png', 'icon-512.png', 'IfeMath.m4a'];
+const narratedAudio = courses.flatMap(narrationFiles);
+const publicFiles = ['style.css', 'app.webmanifest', 'icon-192.png', 'icon-512.png', 'IfeMath.m4a', ...narratedAudio];
 await Promise.all(publicFiles.map(name => copyFile(`src/${name}`, output(name))));
 await copyFile('scripts/preview-server.py', output('server.py'));
 const html = await readFile('src/index.html', 'utf8');
@@ -32,6 +34,7 @@ await build({
 
 const catalogue = Object.fromEntries(courses.map(course => [course.id, {
   lessons: course.lessons.map(lesson => lesson.id), quizzes: course.quizzes?.map(quiz => quiz.id) ?? [],
+  narration: narrationFiles(course),
 }]));
 await writeFile(output('catalogue.json'), JSON.stringify(catalogue) + '\n');
 
@@ -39,4 +42,5 @@ const assets = ['index.html', 'app.js', ...publicFiles];
 const worker = await readFile('src/sw.js', 'utf8');
 const hash = createHash('sha256').update(worker);
 for (const name of assets) hash.update(await readFile(output(name)));
-await writeFile(output('sw.js'), worker.replace('__BUILD_HASH__', hash.digest('hex').slice(0, 16)));
+await writeFile(output('sw.js'), worker.replace('__BUILD_HASH__', hash.digest('hex').slice(0, 16))
+  .replace('/*__NARRATION_ASSETS__*/ []', JSON.stringify(narratedAudio.map(name => './' + name))));

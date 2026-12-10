@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import { m01 } from '../src/curriculum/grade-1-maths/m01.js';
+import { m01Narration } from '../src/curriculum/grade-1-maths/m01-narration.js';
+import { seedTestLearner } from './account-preview.mjs';
+
+export async function checkM01Narration(browser, url) {
+  const context = await browser.newContext({ viewport: { width: 360, height: 780 }, isMobile: true });
+  const page = await context.newPage();
+  const click = selector => page.locator(selector).click();
+  const play = () => click('[data-action="guided"]');
+
+  async function hear(name, button = '#hear') {
+    const index = await page.evaluate(() => window.testAudioStarts.length);
+    await click(button);
+    await page.waitForFunction(([position, filename]) =>
+      window.testAudioStarts[position] === filename, [index, name], { timeout: 7500 });
+  }
+
+  try {
+    page.setDefaultTimeout(7500);
+    await page.addInitScript(() => {
+      window.testAudioStarts = [];
+      const playAudio = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function (...args) {
+        return playAudio.apply(this, args).then(() => {
+          window.testAudioStarts.push(new URL(this.currentSrc).pathname.split('/').pop());
+        });
+      };
+    });
+    await page.goto(url);
+    await page.getByText('AI-generated voice', { exact: true }).waitFor();
+    await hear('g1-m01-toy-sort-intro.m4a');
+    await play();
+    await hear('g1-m01-sort-toys.m4a');
+    await click('#toy-0');
+    await hear('g1-m01-basket-for-bear.m4a');
+
+    await seedTestLearner(page, 'grade-1-maths', m01.map(lesson => lesson.id));
+    await click('#open-units');
+    await click('#unit-list [data-unit="M01"]');
+    await click('#unit-activities summary');
+    const openActivity = index => click(`#trail [data-lesson="${index}"]`);
+    await openActivity(1);
+    await hear('g1-m01-picnic-intro.m4a');
+    await play();
+    await hear('g1-m01-pack-apples.m4a');
+    await openActivity(2);
+    await hear('g1-m01-number-detective-intro.m4a');
+    await hear('IfeMath.m4a', '#hear-ife');
+    await play();
+    await hear('g1-m01-open-chest.m4a');
+    await click('#open-chest');
+    await hear('g1-m01-count-treasures.m4a');
+    await openActivity(3);
+    await hear('g1-m01-write-numbers-intro.m4a');
+    await play();
+    await hear('g1-m01-count-stars.m4a');
+    await click('#answer-0');
+    await hear('g1-m01-trace-0.m4a');
+    await openActivity(4);
+    await hear('g1-m01-number-steps-intro.m4a');
+    await play();
+    await hear('g1-m01-order-steps.m4a');
+    await click('#answer-2');
+    await click('#answer-4');
+    await hear('g1-m01-write-steps.m4a');
+    await click('#paper-steps');
+    await click('#check-writing');
+    await hear('g1-m01-compare-writing.m4a');
+
+    const filenames = Object.values(m01Narration);
+    await page.waitForFunction(async names => {
+      if (!navigator.serviceWorker.controller) return false;
+      const cacheName = (await caches.keys()).find(key => key.startsWith('number-explorers-learning-'));
+      if (!cacheName) return false;
+      const cache = await caches.open(cacheName);
+      const cached = await Promise.all(names.map(name => cache.match(new URL(name, location.href))));
+      return cached.every(response => response?.ok);
+    }, filenames);
+    await context.setOffline(true);
+    await openActivity(1);
+    await hear('g1-m01-picnic-intro.m4a');
+
+    await context.setOffline(false);
+    await click('#open-units');
+    await click('#unit-list [data-unit="M02"]');
+    assert.equal(await page.getByText('AI-generated voice', { exact: true }).count(), 0);
+  } finally {
+    await context.close();
+  }
+}

@@ -7,6 +7,7 @@ export function createNarration() {
   const voicePicker = document.querySelector('#narration-voice');
   const voiceKey = 'number-explorers:narration-voice';
   let voiceChoice = readBrowserValue(voiceKey) || '';
+  let clipAudio = null;
 
   function voiceRank(voice) {
     const locale = voice.lang.toLowerCase().replace('_', '-');
@@ -31,9 +32,8 @@ export function createNarration() {
   }
 
   function speak(text) {
+    stop();
     if (!sounds) return;
-    stopIfe();
-    speechSynthesis.cancel();
     const voices = englishVoices();
     const voice = voices.find(option => option.voiceURI === voiceChoice) ?? voices[0];
     const speech = new SpeechSynthesisUtterance(text);
@@ -54,7 +54,7 @@ export function createNarration() {
 
   async function playIfe(button) {
     if (!ifeRecording.paused) return stopIfe();
-    if (sounds) speechSynthesis.cancel();
+    stop();
     button.textContent = 'Stop recording';
     try {
       await ifeRecording.play();
@@ -62,6 +62,17 @@ export function createNarration() {
       if (error.name !== 'AbortError' && button.isConnected) {
         button.textContent = 'Try recording again';
       }
+    }
+  }
+
+  async function playClip(filename, fallbackText) {
+    stop();
+    const audio = new Audio(`./${filename}`);
+    clipAudio = audio;
+    try {
+      await audio.play();
+    } catch (error) {
+      if (clipAudio === audio && error.name !== 'AbortError') speak(fallbackText);
     }
   }
 
@@ -79,9 +90,11 @@ export function createNarration() {
   }
 
   function stop() {
+    clipAudio?.pause();
+    clipAudio = null;
     stopIfe();
     if (sounds) speechSynthesis.cancel();
   }
 
-  return { available: sounds, speak, stop, updateVoicePicker, playRecording: playIfe };
+  return { available: sounds, speak, stop, updateVoicePicker, playClip, playRecording: playIfe };
 }
