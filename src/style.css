@@ -804,3 +804,43 @@ button.place-token.one::before { width: 10px; height: 10px; border-radius: 50%; 
 .measure-cup { border: 2px solid #406a7a; border-top-width: 1px; border-radius: 3px 3px 12px 12px; display: flex; align-items: end; background: #fffefa; overflow: hidden; }
 .measure-cup span { display: block; width: 100%; background: #85cce1; }
 .measurement-diagram[aria-label^="vertical strip"] { height: min(52vh, 360px); }
+
+.time-studio { display: grid; width: 100%; gap: 12px; justify-items: center; }
+.time-studio .clock-positions { width: min(100%, 410px); }
+.time-studio .calendar-week { width: 100%; }
+.time-studio [data-drag-icon] { touch-action: none; cursor: grab; }
+.time-studio [aria-pressed="true"], .time-filled { background: #d7edcf; border-color: #347353; }
+.time-track { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; }
+.time-track li { border: 1px solid #8eac98; border-radius: 8px; padding: 6px; min-width: 2rem; }
+
+.geometry-lab, .geometry-review-grid { display: grid; width: 100%; gap: 10px; justify-items: center; }
+.shape-diagram { display: block; width: min(100%, 240px); height: auto; margin-inline: auto; }
+.shape-fill { fill: #b0d7ca; stroke: #2a694e; stroke-width: 2; stroke-linejoin: round; }
+.shape-face-0 { fill: #baded3; stroke: #366e60; stroke-width: 1.4; }
+.shape-face-1 { fill: #a4c7ec; stroke: #365f87; stroke-width: 1.4; }
+.shape-face-2 { fill: #e7c484; stroke: #927441; stroke-width: 1.4; }
+.box-edge, .shape-shine { fill: none; stroke: #365d5f; stroke-width: 1.25; }
+.box-ruled-hidden { stroke-dasharray: 2 2; }
+.shape-shine { stroke: #eff8ff; stroke-width: 3; stroke-linecap: round; }
+.geometry-plot { position: relative; width: min(100%, 300px); aspect-ratio: 1; background: #f7fbef; border-radius: 12px; }
+.geometry-plot svg { width: 100%; }
+.geometry-marker { position: absolute; transform: translate(-50%,-50%); min-width: 35px; min-height: 35px; border: 2px solid #6a9681; border-radius: 50%; background: #fffcef; padding: 2px; }
+.geometry-marker[aria-pressed="true"], .shape-net [aria-pressed="true"] { background: #a9ddc0; border-color: #33714f; }
+.shape-net { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px; width: min(100%, 310px); }
+.shape-net button { min-width: 0; min-height: 42px; padding: 2px; }
+.shape-net button:first-child, .shape-net button:last-child { grid-column: 2; }
+.shape-net button:nth-child(2) { grid-column: 1; }
+.face-paper { display: grid; place-items: center; min-height: 90px; width: min(100%, 200px); border: 2px dashed #829f92; border-radius: 10px; background: #fffefa; }
+.face-paper svg { width: 120px; }
+.mirror-grid { display: grid; gap: 3px; width: min(100%,350px); }
+.mirror-row { display: grid; grid-template-columns: repeat(var(--mirror-cols),minmax(0,1fr)) 3px repeat(var(--mirror-cols),minmax(0,1fr)); gap: 3px; }
+.mirror-row > :not(.mirror-divider) { aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border: 1px solid #91af9f; border-radius: 4px; background: #fffefa; }
+.mirror-row > .mirror-coloured { background: repeating-linear-gradient(45deg,#fbd783 0 6px,#eab763 6px 9px); border-color: #84602b; }
+.mirror-divider { background: #257859; }
+.geometry-bins { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
+.geometry-bin { flex: 1 1 105px; padding: 5px; background: #e6f4e7; border: 1px solid #aac5a7; border-radius: 9px; display: grid; align-content: start; gap: 5px; }
+.geometry-bin button { padding: 5px; min-height: 44px; }
+.mirror-axis-board { position: relative; display: grid; width: min(100%,350px); grid-template-columns: repeat(var(--axis-columns),1fr); gap: 2px; }
+.mirror-axis-board > span:not(.mirror-axis-marker) { aspect-ratio: 1; background: #fffefa; border: 1px solid #91af9f; border-radius: 4px; }
+.mirror-axis-board > .mirror-coloured:not(.mirror-axis-marker) { background: #f3cb73; }
+.mirror-axis-marker { position: absolute; top: -3px; bottom: -3px; left: var(--axis-percent); border-left: 3px dashed #245c51; transform: translateX(-50%); }

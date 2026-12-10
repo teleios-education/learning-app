@@ -10,6 +10,8 @@ import { m09 } from './m09.js';
 import { m10 } from './m10.js';
 import { m11 } from './m11.js';
 import { m12 } from './m12.js';
+import { m13 } from './m13.js';
+import { m14 } from './m14.js';
 import { digitStrokes } from '../grade-1-maths/visuals.js';
 import { gradeTwoReviews } from './reviews.js';
 
@@ -17,7 +19,7 @@ export const gradeTwoMaths = {
   id: 'grade-2-maths',
   grade: 2,
   subject: 'Maths',
-  lessons: [...m01, ...m02, ...m03, ...m04, ...m05, ...m06, ...m07, ...m08, ...m09, ...m10, ...m11, ...m12],
+  lessons: [...m01, ...m02, ...m03, ...m04, ...m05, ...m06, ...m07, ...m08, ...m09, ...m10, ...m11, ...m12, ...m13, ...m14],
   visuals: { digitStrokes },
   quizzes: gradeTwoReviews,
   units: [
@@ -33,7 +35,9 @@ export const gradeTwoMaths = {
     { id: 'M10', title: 'Pounds and pence', celebration: 'You made prices in different ways and gave the right change!' },
     { id: 'M11', title: 'Length, height and area', celebration: 'You measured ribbons and bridges and covered floors with equal tiles!' },
     { id: 'M12', title: 'Weight, capacity and temperature', celebration: 'You weighed fruit, filled containers and read a thermometer!' },
-    { id: 'M13', title: 'Time, clocks and the week' },
+    { id: 'M13', title: 'Time, clocks and the week', celebration: 'You set clocks, timed trips and put the week in order!' },
+    { id: 'M14', title: 'Flat and solid shapes', celebration: 'You made mirror pictures and counted faces, edges and corners!' },
+    { id: 'M15', title: 'Patterns, position and turns' },
   ],
   homeReferences: [
     { label: 'Nigerian coins and notes from the Central Bank of Nigeria', url: 'https://www.cbn.gov.ng/currency/legaltender.html' },
@@ -58,5 +62,8 @@ export const gradeTwoMaths = {
     'Measure the same table with your hand span and your child’s. Use a centimetre ruler to check why the span counts can differ.',
     'Use the same cup to fill a tall jar and a wide tub. Guess which will hold more, count the cupfuls and write the results.',
     'Read the room temperature together. Ask your child to show what each tick represents and point to the mark closest to the reading.',
+    'Make a paper clock with independently moving hands. Choose a family activity and show when it starts.',
+    'Plan the next week on a Sunday-first calendar. Find the day before a Sunday and the day after a Saturday.',
+    'Trace flat faces of a tin, a die and a box onto paper. Talk about which flat shapes the faces make.',
   ],
 };

@@ -952,7 +952,7 @@ try {
   await checkGradeTwoMaths(browser, url);
   console.log('Passed Grade 2 M01, grade switching, separate progress and offline navigation.');
   await checkGradeTwoUnits(browser, url);
-  console.log('Passed Grade 2 M02–M12, resumed tracing and review scores.');
+  console.log('Passed Grade 2 M02–M14, resumed tracing and review scores.');
 } finally {
   await browser?.close();
   preview?.server.close();

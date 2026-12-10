@@ -39,8 +39,12 @@ export function equalArray(rowCounts, icon, name) {
 
 export function analogueClock(hourPosition, minutePosition) {
   const hour = Math.floor(hourPosition ?? 0);
+  const next = hour % 12 + 1;
+  const fraction = hourPosition - hour;
   const short = hourPosition === null ? 'Short hand is missing'
-    : Number.isInteger(hourPosition) ? `Short hand points to ${hour}` : `Short hand is halfway between ${hour} and ${hour % 12 + 1}`;
+    : fraction === 0 ? `Short hand points to ${hour}`
+    : fraction === 0.5 ? `Short hand is halfway between ${hour} and ${next}`
+    : `Short hand is between ${hour} and ${next}, closer to ${fraction < 0.5 ? hour : next}`;
   const long = minutePosition === null ? 'Long hand is missing' : `Long hand points to ${minutePosition}`;
   const hand = (position, name) => position === null ? ''
     : `<span class="clock-hand ${name}-hand" style="--hand-angle:${position * 30}deg" aria-hidden="true"></span>`;

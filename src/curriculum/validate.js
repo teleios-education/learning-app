@@ -51,7 +51,7 @@ function validateReviews(course) {
       || quiz.units.some(unit => !released.has(unit))) throw new Error(`${course.id}: invalid review ${quiz.id}`);
     ids.add(quiz.id);
     if (quiz.slots.length !== 10 || quiz.slots.some(variants =>
-      new Set(variants.map(item => item.numeral ?? JSON.stringify([item.prompt, item.rows, item.fractionStrips, item.measurePicture, item.answer]))).size < 2)) {
+      new Set(variants.map(item => item.numeral ?? JSON.stringify([item.prompt, item.rows, item.fractionStrips, item.measurePicture, item.shapeFigure, item.timePicture, item.answer]))).size < 2)) {
       throw new Error(`${quiz.id}: expected ten slots with distinct variants`);
     }
     for (const item of quiz.slots.flat()) {

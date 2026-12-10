@@ -224,9 +224,76 @@ export async function checkGradeTwoUnits(browser, url) {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     }
 
+    let testedClockDrag = false;
+    let testedHalfPast = false;
+    async function playTime(task) {
+      const { kind } = task;
+      if (kind === 'clock') {
+        const long = task.minute / 5 || 12;
+        if (!testedClockDrag) {
+          await page.locator('#select-long').dragTo(page.locator(`#time-dial-${long}`));
+          assert.match(await page.locator('.lesson-clock').getAttribute('aria-label'), new RegExp(`Long hand points to ${long}`));
+          testedClockDrag = true;
+        } else await click(`#time-dial-${long}`);
+        await click('#select-short');
+        await click(`#time-dial-${task.hour}`);
+        if (task.minute === 30 && !testedHalfPast) {
+          await click('#check-time-hands');
+          assert.match(await page.locator('.feedback').textContent(), /move it towards the next hour/);
+          assert.equal(await page.locator('#continue').count(), 0);
+          testedHalfPast = true;
+        }
+        for (let i = 0; i < task.minute / 5; i++) await click('#short-step-forward');
+        await click('#check-time-hands');
+        assert.equal(await page.locator('.time-studio .sum-equation').textContent(), `${task.hour}:${String(task.minute).padStart(2,'0')}`);
+      } else if (kind === 'week') {
+        for (const day of ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']) await click(`#week-card-${day}`);
+      } else if (kind === 'neighbour') {
+        await click(`#weekday-${task.today + (task.direction === 'after' ? 1 : -1)}`);
+      } else {
+        const interval = kind === 'day' ? 2 : (task.end-task.start)/5;
+        for (let i = 0; i < interval; i++) await click('#time-step');
+        await choose(kind === 'day' ? 24 : task.end-task.start);
+      }
+    }
+
+    async function playGeometry(task) {
+      const { kind } = task;
+      if (kind === 'name') {
+        await click('#turn-lab-shape');
+        await click(`#shape-answer-${task.shape}`);
+      } else if (kind === 'sort') {
+        for (const card of task.cards) await click(`#shape-bin-${card.group}`);
+      } else if (kind === 'print') {
+        await click('#stamp-shape');
+        assert.equal(await page.locator('.face-paper svg').count(), 1);
+        await click(`#face-answer-${task.face}`);
+      } else {
+        if (kind === 'triangle') for (const i of [0,1,2]) await click(`#geo-mark-${i}`);
+        if (kind === 'corners') {
+          const points = task.shape === 'rightTriangle' ? [1] : [0,1,2,3];
+          for (const i of points) await click(`#geo-mark-${i}`);
+        }
+        if (kind === 'mirror-line') for (let i = 1; i < task.rows[0].length/2; i++) await click('#mirror-axis-right');
+        if (kind === 'mirror') for (const [i,row] of task.rows.entries()) {
+          for (const [j,cell] of [...row].reverse().entries()) if (cell === '1') await click(`#mirror-cell-${i}-${j}`);
+        }
+        if (kind === 'box') {
+          await click('#turn-lab-shape');
+          for (let i = 0; i < { faces:6,edges:12,vertices:8 }[task.feature]; i++) await click(`#geo-mark-${i}`);
+        }
+        await click('#check-geometry');
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    }
+
     async function playRound(task, defaultType) {
       const type = task.activityType ?? defaultType;
-      if (type === 'measurement-station') {
+      if (type === 'time-studio') {
+        await playTime(task);
+      } else if (type === 'geometry-lab') {
+        await playGeometry(task);
+      } else if (type === 'measurement-station') {
         await playMeasurements(task);
       } else if (type === 'cash-counter') {
         await playCash(task);
@@ -324,14 +391,20 @@ export async function checkGradeTwoUnits(browser, url) {
         assert.equal(await page.getByText('Finish M11 and M12 to open this review.').count(), 1);
         await click('#review-close');
       }
+      if (lesson.id === 'G2-M13-L06') {
+        await click('#open-reviews');
+        assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 6);
+        assert.equal(await page.getByText('Finish M13 and M14 to open this review.').count(), 1);
+        await click('#review-close');
+      }
       if (i < newLessons.length - 1) await click('[data-action="next"]');
     }
-    assert.equal(await page.locator('#unit-progress').textContent(), '5 / 5 done');
+    assert.equal(await page.locator('#unit-progress').textContent(), '7 / 7 done');
     await page.reload();
-    assert.match(await page.locator('#instruction').textContent(), /Coming later: Time, clocks and the week/);
+    assert.match(await page.locator('#instruction').textContent(), /Coming later: Patterns, position and turns/);
     await click('#open-reviews');
     const startFirst = () => page.getByRole('button', { name: 'Start ten-question review' }).first().click();
-    assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 6);
+    assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 7);
 
     async function playReview(quiz, wrongFirst = false) {
       const variants = await page.evaluate(([id]) => JSON.parse(localStorage.getItem(`teleios:recent-quiz:grade-2-maths:${id}`)), [quiz.id]);
@@ -339,7 +412,10 @@ export async function checkGradeTwoUnits(browser, url) {
         if (item.options) {
           const value = wrong ? item.options.find(option => option !== item.answer) : item.answer;
           await page.locator('#review-dialog').getByRole('button', { name: String(value), exact: true }).click();
-        } else await enter('review-content', wrong ? '1' : item.answer);
+        } else {
+          await page.locator('#review-answer').fill(String(wrong ? '10000' : item.answer));
+          await click('#review-content form button');
+        }
       }
       for (const [i, variant] of variants.entries()) {
         const item = quiz.slots[i][variant];
@@ -413,9 +489,17 @@ export async function checkGradeTwoUnits(browser, url) {
     const secondMeasurements = await playReview(course.quizzes[5], true);
     assert.ok(secondMeasurements.every((value, i) => value !== firstMeasurements[i]));
     assert.match(await page.locator('#review-content').textContent(), /You scored 9 out of 10Best score: 10 \/ 10/);
+    await page.getByRole('button', { name: 'All reviews' }).click();
+    await page.getByRole('button', { name: 'Start ten-question review' }).nth(6).click();
+    const firstClockShapes = await playReview(course.quizzes[6]);
+    assert.match(await page.locator('#review-content').textContent(), /You scored 10 out of 10Best score: 10 \/ 10/);
+    await page.getByRole('button', { name: 'Try new questions' }).click();
+    const secondClockShapes = await playReview(course.quizzes[6], true);
+    assert.ok(secondClockShapes.every((value, i) => value !== firstClockShapes[i]));
+    assert.match(await page.locator('#review-content').textContent(), /You scored 9 out of 10Best score: 10 \/ 10/);
     await page.reload();
     await click('#open-reviews');
-    assert.equal(await page.getByText('Best score: 10 / 10', { exact: true }).count(), 6);
+    assert.equal(await page.getByText('Best score: 10 / 10', { exact: true }).count(), 7);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

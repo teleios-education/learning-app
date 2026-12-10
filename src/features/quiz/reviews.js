@@ -6,6 +6,8 @@ import { equalArray } from '../lesson/activities/boards.js';
 import { shownFractions } from '../lesson/activities/fraction-boards.js';
 import { playMoney, shownMoney } from '../lesson/activities/money-models.js';
 import { measurementPicture } from '../lesson/activities/measurement-boards.js';
+import { timeOnClock } from '../lesson/activities/time-boards.js';
+import { shapeLessonPicture } from '../lesson/activities/geometry-boards.js';
 
 export function mountReviews(course, progress, narration) {
   if (!course.quizzes?.length) return;
@@ -103,6 +105,8 @@ export function mountReviews(course, progress, narration) {
     const heading = add('h3', question.prompt);
     heading.tabIndex = -1;
     heading.focus();
+    if (question.timePicture) add('div', '').innerHTML = timeOnClock(question.timePicture.hour, question.timePicture.minute);
+    if (question.shapeFigure) add('div', '').innerHTML = shapeLessonPicture(question.shapeFigure);
     if (question.measurePicture) add('div', '').innerHTML = measurementPicture(question.measurePicture);
     if (question.moneyCards) add('div', '').innerHTML = shownMoney(question.moneyCards);
     if (question.fractionStrips) add('div', '').innerHTML = shownFractions(question.fractionStrips);
