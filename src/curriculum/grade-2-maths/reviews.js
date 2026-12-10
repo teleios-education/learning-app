@@ -1,3 +1,4 @@
+import { patternDataReview } from './pattern-data-review.js';
 import { timeShapesReview } from './time-shapes-review.js';
 import { measurementReview } from './measurement-review.js';
 import { moneyReview } from './money-review.js';
@@ -115,4 +116,5 @@ export const gradeTwoReviews = [
   moneyReview,
   measurementReview,
   timeShapesReview,
+  patternDataReview,
 ];

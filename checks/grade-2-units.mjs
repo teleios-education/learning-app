@@ -286,9 +286,86 @@ export async function checkGradeTwoUnits(browser, url) {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     }
 
+    let testedTileDrag = false;
+    async function playRotatedPattern(task) {
+      const expected = task.motif ?? ['up','right','square'];
+      for (const [i,tile] of task.tiles.entries()) {
+        if (tile !== null) continue;
+        const id = `#pattern-tile-${expected[i % expected.length]}`;
+        if (!testedTileDrag) {
+          await page.locator(id).dragTo(page.locator('[data-basket="pattern-slot"]'));
+          testedTileDrag = true;
+        } else await click(id);
+      }
+      await click('#pattern-check');
+      await choose(expected.length);
+    }
+
+    async function playRoute(task) {
+      const code = task.kind === 'code';
+      const selector = command => `#robot-choice-${task.options.findIndex(option => option.turn === command.turn
+        && option.move === command.move && option.steps === command.steps)}`;
+      if (code && task.starter?.length) {
+        await click('#robot-run');
+        await click('#robot-next');
+        assert.match(await page.locator('.feedback').textContent(), /stopped away from the parcel/);
+        await click('#robot-clear');
+      }
+      const commands = code ? task.plan : task.route;
+      for (const command of commands) await click(selector(command));
+      if (code) {
+        await click('#robot-run');
+        assert.match(await page.locator('.feedback').textContent(), /turned in its own square/);
+        for (let i = 1; i < commands.length; i++) await click('#robot-next');
+      }
+      const {x,y,facing} = task.goal;
+      assert.match(await page.locator('.robot-current').getAttribute('aria-label'),
+        new RegExp(`^Row ${y+1}, column ${x+1}.*facing ${['up','right','down','left'][facing]}`));
+    }
+
+    async function playCompass(task) {
+      const start = ['up','right','down','left'].indexOf(task.start);
+      const turn = task.direction === 'clockwise' ? task.quarters : -task.quarters;
+      await choose((start + turn + 4) % 4);
+      for (let i = 0; i < task.quarters; i++) await click(`#turn-${task.direction}`);
+      await click('#check-turn');
+    }
+
+    async function playData(task) {
+      if (task.kind === 'survey') {
+        await click(`#survey-question-${task.questionIndex}`);
+        for (const group of task.cards) await click(`#survey-group-${group}`);
+        await choose(task.cards.length);
+      } else if (task.kind === 'tally') {
+        for (const card of task.cards) await click('#add-data-tally');
+        assert.ok(await page.locator('.tally-five').count() > 0);
+        for (const [, , count] of task.rows) await enter('data-entry', count);
+      } else if (task.kind === 'question') {
+        await click('#question-group-1');
+        assert.match(await page.locator('#instruction').textContent(), new RegExp(task.rows[1][0]));
+        await choose(task.rows[1][2]);
+      } else {
+        for (const [i,[, , count]] of task.rows.entries()) {
+          for (let j = 0; j < count / task.key; j++) await click(`#data-add-${i}`);
+        }
+        if (task.kind === 'blocks') assert.equal(await page.locator('.vote-filled').count(),
+          task.rows.reduce((total,row) => total + row[2], 0));
+        await click('#check-data-chart');
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    }
+
     async function playRound(task, defaultType) {
       const type = task.activityType ?? defaultType;
-      if (type === 'time-studio') {
+      if (type === 'rotated-pattern') {
+        await playRotatedPattern(task);
+      } else if (type === 'robot-route') {
+        await playRoute(task);
+      } else if (type === 'robot-turns') {
+        await playCompass(task);
+      } else if (type === 'data-workshop') {
+        await playData(task);
+      } else if (type === 'time-studio') {
         await playTime(task);
       } else if (type === 'geometry-lab') {
         await playGeometry(task);
@@ -396,14 +473,20 @@ export async function checkGradeTwoUnits(browser, url) {
         assert.equal(await page.getByText('Finish M13 and M14 to open this review.').count(), 1);
         await click('#review-close');
       }
+      if (lesson.id === 'G2-M15-L04') {
+        await click('#open-reviews');
+        assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 7);
+        assert.equal(await page.getByText('Finish M15 and M16 to open this review.').count(), 1);
+        await click('#review-close');
+      }
       if (i < newLessons.length - 1) await click('[data-action="next"]');
     }
-    assert.equal(await page.locator('#unit-progress').textContent(), '7 / 7 done');
+    assert.equal(await page.locator('#unit-progress').textContent(), '6 / 6 done');
     await page.reload();
-    assert.match(await page.locator('#instruction').textContent(), /Coming later: Patterns, position and turns/);
+    assert.match(await page.locator('#instruction').textContent(), /You finished all 16 units of Grade 2 Maths/);
     await click('#open-reviews');
     const startFirst = () => page.getByRole('button', { name: 'Start ten-question review' }).first().click();
-    assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 7);
+    assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 8);
 
     async function playReview(quiz, wrongFirst = false) {
       const variants = await page.evaluate(([id]) => JSON.parse(localStorage.getItem(`teleios:recent-quiz:grade-2-maths:${id}`)), [quiz.id]);
@@ -496,9 +579,17 @@ export async function checkGradeTwoUnits(browser, url) {
     const secondClockShapes = await playReview(course.quizzes[6], true);
     assert.ok(secondClockShapes.every((value, i) => value !== firstClockShapes[i]));
     assert.match(await page.locator('#review-content').textContent(), /You scored 9 out of 10Best score: 10 \/ 10/);
+    await page.getByRole('button', { name: 'All reviews' }).click();
+    await page.getByRole('button', { name: 'Start ten-question review' }).nth(7).click();
+    const firstPatternData = await playReview(course.quizzes[7]);
+    assert.match(await page.locator('#review-content').textContent(), /You scored 10 out of 10Best score: 10 \/ 10/);
+    await page.getByRole('button', { name: 'Try new questions' }).click();
+    const secondPatternData = await playReview(course.quizzes[7], true);
+    assert.ok(secondPatternData.every((value, i) => value !== firstPatternData[i]));
+    assert.match(await page.locator('#review-content').textContent(), /You scored 9 out of 10Best score: 10 \/ 10/);
     await page.reload();
     await click('#open-reviews');
-    assert.equal(await page.getByText('Best score: 10 / 10', { exact: true }).count(), 7);
+    assert.equal(await page.getByText('Best score: 10 / 10', { exact: true }).count(), 8);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

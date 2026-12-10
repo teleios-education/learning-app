@@ -36,6 +36,9 @@ import { createCashCounter } from './cash-counter.js';
 import { createMeasurementStation } from './measurement-station.js';
 import { createTimeStudio } from './time-studio.js';
 import { createGeometryLab } from './geometry-lab.js';
+import { createRobotRoute } from './robot-route.js';
+import { createRotatedPattern } from './rotated-pattern.js';
+import { createDataWorkshop } from './data-workshop.js';
 
 const activityFamilies = [
   {
@@ -70,6 +73,9 @@ const activityFamilies = [
   { types: ['measurement-station'], create: createMeasurementStation },
   { types: ['time-studio'], create: createTimeStudio },
   { types: ['geometry-lab'], create: createGeometryLab },
+  { types: ['robot-route'], create: createRobotRoute },
+  { types: ['rotated-pattern'], create: createRotatedPattern },
+  { types: ['data-workshop'], create: createDataWorkshop },
   { types: ['number-steps', 'parcel-depot'], create: createNumberSteps },
   { types: ['bundle-ten'], create: createBundleTen },
   { types: ['number-mail', 'hundred-bridge'], create: createNumberNotation },

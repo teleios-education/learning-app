@@ -4,6 +4,8 @@ import { shownFractions } from './fraction-boards.js';
 import { shownMoney } from './money-models.js';
 import { timeOnClock } from './time-boards.js';
 import { shapeLessonPicture } from './geometry-boards.js';
+import { robotReviewPicture } from './route-boards.js';
+import { dataPicture } from './data-boards.js';
 
 const escape = value => String(value).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
 const normalize = value => String(value).trim().toLowerCase().replace(/\s/g, '').replace(/-/g, '−');
@@ -19,6 +21,8 @@ export function createMathPractice({ activity, state, task, report, error, finis
   }
 
   function illustration(card) {
+    if (card.routeFigure) return robotReviewPicture(card.routeFigure);
+    if (card.dataFigure) return dataPicture(card.dataFigure);
     if (card.timePicture) return timeOnClock(card.timePicture.hour, card.timePicture.minute);
     if (card.shapeFigure) return shapeLessonPicture(card.shapeFigure);
     if (card.moneyCards) return shownMoney(card.moneyCards);
