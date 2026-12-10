@@ -746,3 +746,29 @@ button.place-token.one::before { width: 10px; height: 10px; border-radius: 50%; 
   background: #cbd9ce;
   border: 6px solid #36443b;
 }
+
+.fraction-workshop, .fraction-visuals { display: grid; width: 100%; gap: 12px; }
+.fraction-workshop { justify-items: center; }
+.fraction-visuals .fraction-example { width: 100%; }
+.fraction-strip {
+  display: grid; grid-template-columns: repeat(var(--parts), minmax(0, 1fr));
+  width: min(100%, 340px); min-height: 44px; margin-inline: auto;
+  border: 2px solid #625537; border-radius: 8px; overflow: hidden; background: #fff3cc;
+}
+.fraction-strip-grid { width: min(100%, 160px); aspect-ratio: 1; grid-template: repeat(2, 1fr) / repeat(2, 1fr); }
+.fraction-strip-unequal { grid-template-columns: 2fr repeat(calc(var(--parts) - 1), 1fr); }
+.fraction-strip > * { min-width: 0; border: 1px solid #625537; background: transparent; padding: 0; border-radius: 0; }
+.fraction-strip > .fraction-filled, .fraction-strip > button[aria-pressed="true"] {
+  background: repeating-linear-gradient(135deg, #f8c770 0 6px, #e59c41 6px 9px);
+}
+.fraction-strip > button:focus-visible { outline-offset: -5px; }
+.fraction-alignment, .fraction-cards { width: min(100%, 440px); }
+.fraction-alignment:not(.aligned) .fraction-example:nth-child(even) { transform: translateX(6%); }
+.fraction-alignment:not(.aligned) .fraction-visuals { width: 92%; margin-inline: auto; }
+.fraction-cards { display: grid; gap: 6px; }
+.fraction-cards button { display: grid; grid-template-columns: 3.3rem minmax(0, 1fr); align-items: center; gap: 6px; }
+.fraction-reading-order, .fraction-rail { list-style: none; padding: 0; margin: 0; display: flex; justify-content: center; gap: 5px; width: 100%; }
+.fraction-reading-order li { background: #fffdf6; border: 1px solid #9ab19a; border-radius: 8px; padding: 5px; min-width: 40px; }
+.fraction-rail { display: grid; grid-template-columns: repeat(var(--stations), minmax(0, 1fr)); gap: 0; }
+.fraction-rail li { display: grid; grid-template-rows: 2rem auto; align-items: end; border-bottom: 3px solid #756044; min-width: 0; }
+.fraction-rail .train-here { background: #f7d88e; border-radius: 8px 8px 0 0; }

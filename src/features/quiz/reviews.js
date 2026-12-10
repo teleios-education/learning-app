@@ -3,6 +3,7 @@ import { mountDigitTracing } from '../lesson/activities/digit-tracing.js';
 import { useWritingPad } from '../lesson/activities/writing-pad.js';
 import { lessonUnit } from '../../curriculum/lesson-unit.js';
 import { equalArray } from '../lesson/activities/boards.js';
+import { shownFractions } from '../lesson/activities/fraction-boards.js';
 
 export function mountReviews(course, progress, narration) {
   if (!course.quizzes?.length) return;
@@ -100,6 +101,7 @@ export function mountReviews(course, progress, narration) {
     const heading = add('h3', question.prompt);
     heading.tabIndex = -1;
     heading.focus();
+    if (question.fractionStrips) add('div', '').innerHTML = shownFractions(question.fractionStrips);
     if (question.rows) {
       const [rows, size] = question.rows;
       const tray = add('div', '');

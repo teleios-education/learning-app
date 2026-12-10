@@ -31,6 +31,7 @@ import { createSignStudio } from './sign-studio.js';
 import { createColumnCalculation } from './column-calculation.js';
 import { createMathPractice } from './math-practice.js';
 import { createGroupWorkshop } from './group-workshop.js';
+import { createFractionWorkshop } from './fraction-workshop.js';
 
 const activityFamilies = [
   {
@@ -60,6 +61,7 @@ const activityFamilies = [
   { types: ['column-calculation'], create: createColumnCalculation },
   { types: ['math-practice'], create: createMathPractice },
   { types: ['group-workshop'], create: createGroupWorkshop },
+  { types: ['fraction-workshop'], create: createFractionWorkshop },
   { types: ['number-steps', 'parcel-depot'], create: createNumberSteps },
   { types: ['bundle-ten'], create: createBundleTen },
   { types: ['number-mail', 'hundred-bridge'], create: createNumberNotation },

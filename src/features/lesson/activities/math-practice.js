@@ -1,5 +1,6 @@
 import { placeBlocks, placeDigits } from './place-blocks.js';
 import { equalArray, sumPockets } from './boards.js';
+import { shownFractions } from './fraction-boards.js';
 
 const escape = value => String(value).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
 const normalize = value => String(value).trim().toLowerCase().replace(/\s/g, '').replace(/-/g, '−');
@@ -15,6 +16,7 @@ export function createMathPractice({ activity, state, task, report, error, finis
   }
 
   function illustration(card) {
+    if (card.fractionStrips) return shownFractions(card.fractionStrips);
     if (card.rows) return equalArray(card.rows, '🥐', 'Rows of rolls');
     if (card.factTable && state.stage === 'guided') {
       const factor = card.factTable;

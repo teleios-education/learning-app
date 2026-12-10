@@ -1,3 +1,5 @@
+import { fractionReview } from './fraction-review.js';
+
 const question = (prompt, answer, hint, options) => ({ prompt, answer, hint, options });
 const compute = (statement, answer, hint) => question(`Find the missing number. ${statement}`, answer, hint);
 const trace = numeral => ({ numeral });
@@ -106,4 +108,5 @@ export const gradeTwoReviews = [
       [measuredShare(50,'ml',2,'juice'), measuredShare(45,'cm',3,'ribbon'), measuredShare(40,'ml',2,'water')],
     ],
   },
+  fractionReview,
 ];
