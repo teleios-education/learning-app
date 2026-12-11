@@ -27,7 +27,7 @@ try {
 
   await checkGuestAccess(page, url);
   await checkM01Narration(browser, url);
-  console.log('Passed Cedar playback in all five M01 activities, including offline audio.');
+  console.log('Passed Cedar and Marin selection, M01 playback and offline audio.');
   await seedTestLearner(page, 'grade-1-maths', [gradeOneMaths.lessons[0].id]);
   assert.equal(await page.locator('#activity-title').textContent(), gradeOneMaths.lessons[1].title);
   assert.match(await page.locator('#unit-progress').textContent(), /^1 \/ 5 done$/);

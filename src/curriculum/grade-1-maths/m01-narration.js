@@ -25,4 +25,9 @@ export const m01Narration = Object.fromEntries([
   ['Count each group of stars. Write the number in the box below that group.', 'write-steps'],
   ['Look at the number shown beside each writing box. Does your number match?', 'compare-writing'],
   ['You got it! Tap continue when you’re ready.', 'continue'],
-].map(([prompt, filename]) => [prompt, `g1-m01-${filename}.m4a`]));
+].map(([prompt, filename]) => [prompt, {
+  cedar: `g1-m01-${filename}.m4a`,
+  marin: `g1-m01-marin-${filename}.m4a`,
+}]));
+
+export const m01VoiceSamples = m01Narration[m01[1].narration];

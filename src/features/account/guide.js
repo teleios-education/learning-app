@@ -30,7 +30,6 @@ export function mountGuide(narration, course) {
   guide.addEventListener('close', narration.stop);
   document.querySelector('#grown').addEventListener('click', () => {
     narration.stop();
-    if (narration.available) narration.updateVoicePicker();
     guide.showModal();
   });
   const install = document.querySelector('#install');

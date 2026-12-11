@@ -1,4 +1,5 @@
 import { readBrowserValue, writeBrowserValue } from './browser-storage.js';
+import { m01VoiceSamples } from '../curriculum/grade-1-maths/m01-narration.js';
 
 export function createNarration() {
   const ifeRecording = new Audio('./IfeMath.m4a');
@@ -6,7 +7,8 @@ export function createNarration() {
   const sounds = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   const voicePicker = document.querySelector('#narration-voice');
   const voiceKey = 'number-explorers:narration-voice';
-  let voiceChoice = readBrowserValue(voiceKey) || '';
+  const savedVoice = readBrowserValue(voiceKey);
+  voicePicker.value = Object.hasOwn(m01VoiceSamples, savedVoice) ? savedVoice : 'cedar';
   let clipAudio = null;
 
   function voiceRank(voice) {
@@ -23,19 +25,10 @@ export function createNarration() {
       .sort((a, b) => voiceRank(b) - voiceRank(a));
   }
 
-  function updateVoicePicker() {
-    const options = englishVoices().map(voice => new Option(
-      `${voice.name} (${voice.lang})`, voice.voiceURI,
-    ));
-    voicePicker.replaceChildren(new Option('Automatic', ''), ...options);
-    if (options.some(option => option.value === voiceChoice)) voicePicker.value = voiceChoice;
-  }
-
   function speak(text) {
     stop();
     if (!sounds) return;
-    const voices = englishVoices();
-    const voice = voices.find(option => option.voiceURI === voiceChoice) ?? voices[0];
+    const voice = englishVoices()[0];
     const speech = new SpeechSynthesisUtterance(text);
     if (voice) speech.voice = voice;
     speech.lang = voice?.lang || 'en-GB';
@@ -65,29 +58,22 @@ export function createNarration() {
     }
   }
 
-  async function playClip(filename, fallbackText) {
+  async function playClip(clips, fallbackText) {
     stop();
-    const audio = new Audio(`./${filename}`);
+    const audio = new Audio(`./${clips[voicePicker.value]}`);
     clipAudio = audio;
     try {
       await audio.play();
     } catch (error) {
-      if (clipAudio === audio && error.name !== 'AbortError') speak(fallbackText);
+      if (clipAudio === audio && error.name !== 'AbortError' && fallbackText) speak(fallbackText);
     }
   }
 
-  if (sounds) {
-    document.querySelector('#voice-settings').hidden = false;
-    updateVoicePicker();
-    speechSynthesis.addEventListener('voiceschanged', updateVoicePicker);
-    voicePicker.addEventListener('change', () => {
-      voiceChoice = voicePicker.value;
-      writeBrowserValue(voiceKey, voiceChoice);
-    });
-    document.querySelector('#preview-voice').addEventListener('click', () => {
-      speak('Hello! I’m here to help you count. Let’s find three toys together.');
-    });
-  }
+  voicePicker.addEventListener('change', () => {
+    stop();
+    writeBrowserValue(voiceKey, voicePicker.value);
+  });
+  document.querySelector('#preview-voice').addEventListener('click', () => playClip(m01VoiceSamples));
 
   function stop() {
     clipAudio?.pause();
@@ -96,5 +82,5 @@ export function createNarration() {
     if (sounds) speechSynthesis.cancel();
   }
 
-  return { available: sounds, speak, stop, updateVoicePicker, playClip, playRecording: playIfe };
+  return { available: sounds, speak, stop, playClip, playRecording: playIfe };
 }

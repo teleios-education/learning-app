@@ -92,13 +92,16 @@
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="guide-head"><h2 id="guide-title">For grown-ups</h2><form method="dialog"><button class="quiet">Close</button></form></div>
     <p>Let your child try each activity first. They can tap <strong>Hear it</strong> or <strong>Hint</strong> whenever they need help.</p>
-    <div class="voice-settings" id="voice-settings" hidden>
+    <div class="voice-settings">
       <label for="narration-voice"><strong>Narration voice</strong></label>
       <div class="voice-controls">
-        <select id="narration-voice"><option value="">Automatic</option></select>
+        <select id="narration-voice">
+          <option value="cedar">Cedar</option>
+          <option value="marin">Marin</option>
+        </select>
         <button class="quiet" id="preview-voice" type="button">Hear sample</button>
       </div>
-      <p>Automatic prefers a more natural English voice when your browser offers one.</p>
+      <p>Cedar and Marin are AI-generated voices for Grade 1 Maths M01. Other activities use your browser’s voice.</p>
     </div>
     <div id="grade-one-guide">
     <h3>Try it away from the screen</h3>

@@ -8,6 +8,9 @@ export async function checkM01Narration(browser, url) {
   const page = await context.newPage();
   const click = selector => page.locator(selector).click();
   const play = () => click('[data-action="guided"]');
+  const picker = page.locator('#narration-voice');
+  const openGuide = () => click('#grown');
+  const closeGuide = () => page.locator('#guide').getByRole('button', { name: 'Close', exact: true }).click();
 
   async function hear(name, button = '#hear') {
     const index = await page.evaluate(() => window.testAudioStarts.length);
@@ -19,6 +22,10 @@ export async function checkM01Narration(browser, url) {
   try {
     page.setDefaultTimeout(7500);
     await page.addInitScript(() => {
+      if (!sessionStorage.getItem('testVoiceInitialised')) {
+        localStorage.setItem('number-explorers:narration-voice', 'old-browser-voice');
+        sessionStorage.setItem('testVoiceInitialised', 'yes');
+      }
       window.testAudioStarts = [];
       const playAudio = HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play = function (...args) {
@@ -28,6 +35,11 @@ export async function checkM01Narration(browser, url) {
       };
     });
     await page.goto(url);
+    await openGuide();
+    assert.deepEqual(await picker.locator('option').allTextContents(), ['Cedar', 'Marin']);
+    assert.equal(await picker.inputValue(), 'cedar');
+    await hear('g1-m01-picnic-intro.m4a', '#preview-voice');
+    await closeGuide();
     await page.getByText('AI-generated voice', { exact: true }).waitFor();
     await hear('g1-m01-toy-sort-intro.m4a');
     await play();
@@ -68,7 +80,13 @@ export async function checkM01Narration(browser, url) {
     await click('#check-writing');
     await hear('g1-m01-compare-writing.m4a');
 
-    const filenames = Object.values(m01Narration);
+    await openGuide();
+    await picker.selectOption('marin');
+    await hear('g1-m01-marin-picnic-intro.m4a', '#preview-voice');
+    await closeGuide();
+    await hear('g1-m01-marin-compare-writing.m4a');
+
+    const filenames = Object.values(m01Narration).flatMap(clips => Object.values(clips));
     await page.waitForFunction(async names => {
       if (!navigator.serviceWorker.controller) return false;
       const cacheName = (await caches.keys()).find(key => key.startsWith('number-explorers-learning-'));
@@ -79,11 +97,15 @@ export async function checkM01Narration(browser, url) {
     }, filenames);
     await context.setOffline(true);
     await openActivity(1);
-    await hear('g1-m01-picnic-intro.m4a');
+    await hear('g1-m01-marin-picnic-intro.m4a');
 
     await context.setOffline(false);
+    await page.reload();
+    await openGuide();
+    assert.equal(await picker.inputValue(), 'marin');
+    await closeGuide();
     await click('#open-units');
-    await click('#unit-list [data-unit="M02"]');
+    await click('#unit-list [data-unit="M03"]');
     assert.equal(await page.getByText('AI-generated voice', { exact: true }).count(), 0);
   } finally {
     await context.close();
