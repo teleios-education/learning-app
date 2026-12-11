@@ -1,7 +1,7 @@
 import { readBrowserValue, writeBrowserValue } from './browser-storage.js';
 import { m01VoiceSamples } from '../curriculum/grade-1-maths/m01-narration.js';
 
-export function createNarration() {
+export function createNarration(clips = {}) {
   const ifeRecording = new Audio('./IfeMath.m4a');
   ifeRecording.preload = 'none';
   const sounds = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -25,7 +25,7 @@ export function createNarration() {
       .sort((a, b) => voiceRank(b) - voiceRank(a));
   }
 
-  function speak(text) {
+  function speakWithBrowser(text) {
     stop();
     if (!sounds) return;
     const voice = englishVoices()[0];
@@ -34,6 +34,15 @@ export function createNarration() {
     speech.lang = voice?.lang || 'en-GB';
     speech.rate = 0.94;
     speechSynthesis.speak(speech);
+  }
+
+  function hasClip(text) {
+    return Object.hasOwn(clips, text);
+  }
+
+  function speak(text) {
+    if (hasClip(text)) return playClip(clips[text], text);
+    speakWithBrowser(text);
   }
 
   function stopIfe() {
@@ -65,7 +74,7 @@ export function createNarration() {
     try {
       await audio.play();
     } catch (error) {
-      if (clipAudio === audio && error.name !== 'AbortError' && fallbackText) speak(fallbackText);
+      if (clipAudio === audio && error.name !== 'AbortError' && fallbackText) speakWithBrowser(fallbackText);
     }
   }
 
@@ -82,5 +91,5 @@ export function createNarration() {
     if (sounds) speechSynthesis.cancel();
   }
 
-  return { available: sounds, speak, stop, playClip, playRecording: playIfe };
+  return { available: sounds || Object.keys(clips).length > 0, hasClip, speak, stop, playRecording: playIfe };
 }

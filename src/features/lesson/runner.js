@@ -92,10 +92,6 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     return currentActivity().spokenPrompt?.() ?? currentActivity().prompt();
   }
 
-  function narrationClip(prompt) {
-    return course.unitNarration?.[unitAt(index)]?.[prompt];
-  }
-
   function enter(next, focus = 'activity-title') {
     narration.stop();
     stage = next;
@@ -161,7 +157,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
             : '<button class="quiet" id="hint" data-action="hint">Hint</button>'}</div>`;
     }
     const instruction = promptForStage();
-    const clip = stage !== 'complete' && course.unitNarration?.[unitAt(index)] && narrationClip(spokenPrompt());
+    const clip = stage !== 'complete' && course.narration && narration.hasClip(spokenPrompt());
     const hearButton = (clip || (narration.available && !hasRecording)) && stage !== 'complete'
       ? '<button class="quiet hear" id="hear" data-action="hear">◖)) Hear it</button>'
       : '';
@@ -241,11 +237,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     const { action, answer, shape } = button.dataset;
     if (action === 'guided') return enter('guided');
     if (action === 'ife') return narration.playRecording(button);
-    if (action === 'hear') {
-      const prompt = spokenPrompt();
-      const clip = narrationClip(prompt);
-      return clip ? narration.playClip(clip, prompt) : narration.speak(prompt);
-    }
+    if (action === 'hear') return narration.speak(spokenPrompt());
     if (action === 'continue') return nextRound();
     if (action === 'choose-unit') return showUnits();
     if (action === 'next') return openLesson(index + 1);

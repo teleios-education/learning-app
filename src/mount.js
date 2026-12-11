@@ -18,7 +18,7 @@ export function mountLearningApp(createAccountApi) {
   const quizIds = course.quizzes?.map(quiz => quiz.id) ?? [];
   const api = /^https?:$/.test(location.protocol) ? createAccountApi?.(() => accountDialog.recoverPassword(), course.id, quizIds) : null;
   const progress = createProgress(lessons.map(lesson => lesson.id), { api, courseId: course.id, quizIds });
-  const narration = createNarration();
+  const narration = createNarration(course.narration);
   const showAccount = api ? mode => accountDialog.show(mode) : undefined;
 
   const runner = mountLessonRunner({

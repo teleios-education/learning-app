@@ -4,6 +4,8 @@
 
 Guests can try the first activity of each course. A grown-up account unlocks all released units, and each unit opens its activities in order.
 
+Grade 1 Maths offers Cedar and Marin for activity prompts and Unit Reviews. The app caches the M01 clips when it installs and caches the other recordings as they are played. The browser voice remains available if a recording cannot load.
+
 ## Set up the first deployment
 
 1. In Supabase, create a project. Apply the files in [supabase/migrations](supabase/migrations) in filename order using the SQL Editor or Supabase CLI. The first file creates the course catalogue and progress rows limited to the account that owns them. Subsequent files add lessons.

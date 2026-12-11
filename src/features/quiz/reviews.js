@@ -44,6 +44,15 @@ export function mountReviews(course, progress, narration, showAccount) {
     return element;
   }
 
+  function hearQuestion(prompt) {
+    if (!narration.available) return;
+    const usesRecording = narration.hasClip(prompt);
+    const controls = usesRecording ? add('div', '') : content;
+    if (usesRecording) controls.className = 'narration-controls';
+    button('Hear it', () => narration.speak(prompt), controls);
+    if (usesRecording) add('small', 'AI-generated voice', controls);
+  }
+
   function showList() {
     title.textContent = 'Unit reviews';
     content.replaceChildren();
@@ -135,7 +144,7 @@ export function mountReviews(course, progress, narration, showAccount) {
       tray.className = 'group-workshop';
       tray.innerHTML = equalArray(Array(rows).fill(size), '🥐', 'Tray of rolls');
     }
-    if (narration.available) button('Hear it', () => narration.speak(question.prompt));
+    hearQuestion(question.prompt);
     const submit = value => {
       const correct = question.moneyBuild ? matchesMoneyBuild(value, question.moneyBuild) : matchesReviewAnswer(value, question.answer);
       if (question === item && item.followUp) {
@@ -182,16 +191,20 @@ export function mountReviews(course, progress, narration, showAccount) {
   }
 
   function showTrace(number) {
-    add('h3', `Say and trace ${number}.`);
+    const tracingPrompt = `Say and trace ${number}.`;
+    add('h3', tracingPrompt);
+    if (course.narration) hearQuestion(tracingPrompt);
     const canvas = pad(`Trace ${number}`);
     const status = add('p', 'Start at the green dot.');
     status.setAttribute('role', 'status');
     const written = () => {
+      narration.stop();
       canvas.remove();
       status.remove();
       content.replaceChildren();
       add('p', `Question ${attempt.index + 1} of 10`);
       add('h3', 'Write the number you just traced.');
+      if (course.narration) hearQuestion('Write the number you just traced.');
       const writing = pad('Write from memory');
       let ink = false;
       let paper = false;

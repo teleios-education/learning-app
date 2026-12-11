@@ -1,20 +1,19 @@
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
 import { courses } from '../src/curriculum/catalogue.js';
 import { validateCatalogue } from '../src/curriculum/validate.js';
 import { activityTypes } from '../src/features/lesson/activities/index.js';
-import { narrationFiles } from './narration-files.mjs';
+import { copyPublicFiles, narrationFiles } from './narration-files.mjs';
 
 validateCatalogue(courses, activityTypes);
 const directory = resolve(process.argv[2]);
 const output = name => resolve(directory, name);
-await mkdir(directory, { recursive: true });
 
 const narratedAudio = courses.flatMap(narrationFiles);
 const publicFiles = ['style.css', 'app.webmanifest', 'icon-192.png', 'icon-512.png', 'IfeMath.m4a', ...narratedAudio];
-await Promise.all(publicFiles.map(name => copyFile(`src/${name}`, output(name))));
+await copyPublicFiles(publicFiles, output);
 await copyFile('scripts/preview-server.py', output('server.py'));
 const html = await readFile('src/index.html', 'utf8');
 await writeFile(output('index.html'), html

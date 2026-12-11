@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { courses } from '../src/curriculum/catalogue.js';
 import { validateCatalogue } from '../src/curriculum/validate.js';
 import { activityTypes } from '../src/features/lesson/activities/index.js';
-import { narrationFiles } from './narration-files.mjs';
+import { copyPublicFiles, narrationFiles } from './narration-files.mjs';
 
 validateCatalogue(courses, activityTypes);
 
@@ -24,8 +24,7 @@ if (projectUrl && (new URL(projectUrl).protocol !== 'https:' || !projectKey.star
 const cloudBuild = process.env.VERCEL === '1';
 if (cloudBuild && !projectUrl) throw new Error('Add the Supabase URL and publishable key in Vercel.');
 
-await mkdir('dist', { recursive: true });
-await Promise.all(publicFiles.map(file => copyFile(`src/${file}`, `dist/${file}`)));
+await copyPublicFiles(publicFiles, file => `dist/${file}`);
 await build({
   entryPoints: ['src/app.js'],
   outfile: 'dist/app.js',
@@ -45,7 +44,6 @@ await writeFile('dist/sw.js', worker.replace('__BUILD_HASH__', hash.digest('hex'
 
 if (process.argv.includes('--serve')) {
   const { createServer } = await import('node:http');
-  const { basename } = await import('node:path');
   const types = {
     html: 'text/html', js: 'text/javascript', css: 'text/css',
     png: 'image/png', m4a: 'audio/mp4', webmanifest: 'application/manifest+json',
@@ -53,8 +51,8 @@ if (process.argv.includes('--serve')) {
   const allowed = new Set([...publicFiles, 'app.js', 'sw.js']);
   createServer(async (request, response) => {
     const path = new URL(request.url, 'http://localhost').pathname;
-    const file = path === '/' ? 'index.html' : basename(path);
-    if (!allowed.has(file) || (path !== '/' && path !== '/' + file)) {
+    const file = path === '/' ? 'index.html' : path.slice(1);
+    if (!allowed.has(file)) {
       response.writeHead(404).end();
       return;
     }

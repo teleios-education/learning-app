@@ -2,7 +2,7 @@ const prefix = 'number-explorers-';
 const cacheName = prefix + 'learning-__BUILD_HASH__';
 const narration = /*__NARRATION_ASSETS__*/ [];
 const assets = ['./', './index.html', './style.css', './app.js',
-  './app.webmanifest', './icon-192.png', './icon-512.png', './IfeMath.m4a', ...narration];
+  './app.webmanifest', './icon-192.png', './icon-512.png', './IfeMath.m4a', ...narration.filter(path => path.startsWith('./g1-m01-'))];
 const appAssets = new Set(assets.map(path => new URL(path, self.registration.scope).href));
 const recordings = new Set(['./IfeMath.m4a', ...narration].map(path => new URL(path, self.registration.scope).href));
 const shell = new URL('./', self.registration.scope).href;
@@ -24,7 +24,9 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const { request } = event;
   if (request.method !== 'GET') return;
-  if (appAssets.has(request.url)) {
+  if (recordings.has(request.url)) {
+    event.respondWith(serveRecording(request));
+  } else if (appAssets.has(request.url)) {
     event.respondWith(serveAsset(request));
   } else if (request.mode === 'navigate') {
     const url = new URL(request.url);
@@ -38,14 +40,23 @@ self.addEventListener('fetch', event => {
 
 async function serveAsset(request) {
   const cache = await caches.open(cacheName);
-  const cached = await cache.match(request.url);
-  if (!cached) return fetch(request);
+  return (await cache.match(request.url)) ?? fetch(request);
+}
+
+async function serveRecording(request) {
+  const cache = await caches.open(cacheName);
+  let audio = await cache.match(request.url);
+  if (!audio) {
+    audio = await fetch(request.url);
+    if (!audio.ok) return audio;
+    await cache.put(request.url, audio.clone()).catch(() => { /* Playback is available without offline storage. */ });
+  }
   const range = request.headers.get('Range');
-  if (!recordings.has(request.url) || !range) return cached;
+  if (!range) return audio;
 
   const match = /^bytes=(\d*)-(\d*)$/.exec(range);
   if (!match || (!match[1] && !match[2])) return fetch(request);
-  const clip = await cached.arrayBuffer();
+  const clip = await audio.arrayBuffer();
   const start = match[1] ? Number(match[1]) : Math.max(0, clip.byteLength - Number(match[2]));
   const end = match[1] && match[2] ? Math.min(Number(match[2]), clip.byteLength - 1) : clip.byteLength - 1;
   if (start > end) {

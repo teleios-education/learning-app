@@ -6,7 +6,7 @@ import { checkGradeTwoUnits } from './grade-2-units.mjs';
 import { seedTestLearner, serveAccountPreview } from './account-preview.mjs';
 import { checkGuestAccess } from './guest-access.mjs';
 import { checkGradeOneReviews } from './grade-1-reviews.mjs';
-import { checkM01Narration } from './m01-narration.mjs';
+import { checkGradeOneNarration } from './grade-1-narration.mjs';
 
 const urlOverride = process.env.LEARNING_APP_BROWSER_URL;
 if (urlOverride && !['127.0.0.1', 'localhost', '[::1]'].includes(new URL(urlOverride).hostname)) {
@@ -26,8 +26,8 @@ try {
   await page.goto(url);
 
   await checkGuestAccess(page, url);
-  await checkM01Narration(browser, url);
-  console.log('Passed Cedar and Marin selection, M01 playback and offline audio.');
+  await checkGradeOneNarration(browser, url);
+  console.log('Passed Cedar and Marin selection, Grade 1 lessons and reviews, and offline audio.');
   await seedTestLearner(page, 'grade-1-maths', [gradeOneMaths.lessons[0].id]);
   assert.equal(await page.locator('#activity-title').textContent(), gradeOneMaths.lessons[1].title);
   assert.match(await page.locator('#unit-progress').textContent(), /^1 \/ 5 done$/);
