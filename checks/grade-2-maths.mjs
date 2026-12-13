@@ -115,6 +115,7 @@ export async function checkGradeTwoMaths(browser, url) {
     }
     assert.match(await page.locator('#instruction').textContent(), /finished Counting and place value.*Number order and counting steps/);
     await page.reload();
+    await click('[data-action="next"]');
     await page.getByRole('heading', { name: 'Number Gates', exact: true }).waitFor();
     assert.equal(await page.locator('#unit-progress').textContent(), '0 / 6 done');
     await chooseGrade(1);

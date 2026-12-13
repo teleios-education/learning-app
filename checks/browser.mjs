@@ -71,6 +71,8 @@ try {
     await next();
   }
   await page.reload();
+  assert.ok(await page.locator('.card.complete').isVisible());
+  await page.locator('[data-action="next"]').click();
   assert.equal(await page.locator('#activity-title').textContent(), 'Number Steps');
   assert.equal(await page.locator('#unit-progress').textContent(), '4 / 5 done');
   const numericOrder = async numbers => {
@@ -87,23 +89,54 @@ try {
   await numericOrder([2, 4]);
   await finishWritingWithPaper();
   await numericOrder([1, 2, 3, 4, 5]);
-  await page.locator('#check-writing').click();
-  assert.match(await page.locator('#writing-status').textContent(), /every box/);
-  for (const pad of await page.locator('[data-write-step]').all()) {
+  const pads = page.locator('[data-write-step]');
+  const ink = i => pads.nth(i).evaluate(canvas => canvas.toDataURL());
+  const checkBox = i => page.locator(`#check-box-${i}`);
+  const drawNumber = async (i, fraction = 0.5) => {
+    const pad = pads.nth(i);
     await pad.scrollIntoViewIfNeeded();
     const bounds = await pad.boundingBox();
-    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + 8);
+    const x = bounds.x + bounds.width * fraction;
+    await page.mouse.move(x, bounds.y + 8);
     await page.mouse.down();
-    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height - 8, { steps: 4 });
+    await page.mouse.move(x, bounds.y + bounds.height - 8, { steps: 4 });
     await page.mouse.up();
+  };
+  const blank = await ink(0);
+  assert.ok(await checkBox(0).isDisabled());
+  await drawNumber(0);
+  await checkBox(0).click();
+  assert.equal(await page.locator('[data-reference]:visible').textContent(), '1');
+  await checkBox(0).click();
+  const confirmedInk = await ink(0);
+  assert.notEqual(confirmedInk, blank);
+  assert.equal(await pads.nth(0).getAttribute('aria-disabled'), 'true');
+  await drawNumber(0, 0.7);
+  assert.equal(await ink(0), confirmedInk);
+  await drawNumber(1);
+  await checkBox(1).click();
+  await page.getByRole('button', { name: 'Try group 2 again', exact: true }).click();
+  assert.equal(await ink(1), blank);
+  assert.equal(await ink(0), confirmedInk);
+  await drawNumber(1);
+  await drawNumber(2);
+  await checkBox(2).click();
+  await page.locator('#clear-steps').click();
+  assert.equal(await ink(0), confirmedInk);
+  assert.equal(await ink(1), blank);
+  assert.equal(await ink(2), blank);
+  assert.ok(await checkBox(2).isDisabled());
+  assert.equal(await page.locator('.writing-confirmed').count(), 1);
+  for (const i of [1, 2, 3, 4]) {
+    await drawNumber(i);
+    await checkBox(i).click();
+    await checkBox(i).click();
   }
-  await page.locator('#check-writing').click();
-  assert.deepEqual(await page.locator('[data-reference]').allTextContents(), ['1', '2', '3', '4', '5']);
-  await page.locator('#confirm-writing').click();
   await next();
   assert.ok(await page.locator('.card.complete').isVisible());
 
   await page.reload();
+  await page.locator('#resume-lesson').click();
   assert.equal(await page.locator('#activity-title').textContent(), 'Parcel Sorting Depot');
   assert.equal(await page.locator('#unit-progress').textContent(), '4 / 6 done');
   await play();
@@ -168,6 +201,7 @@ try {
   assert.equal(await page.locator('.card.complete [data-action="next"]').textContent(), 'Start M03');
   assert.equal(await page.locator('[data-quiz], #quiz').count(), 0);
   await page.reload();
+  await page.locator('[data-action="next"]').click();
   assert.equal(await page.locator('#activity-title').textContent(), gradeOneMaths.lessons.find(lesson => lesson.id === 'M03-L008').title);
 
   const orderLesson = gradeOneMaths.lessons.findIndex(({ id }) => id === 'M03-L011');
@@ -319,6 +353,7 @@ try {
   assert.equal(await page.locator('#unit-progress').textContent(), '9 / 9 done');
   assert.equal(await page.locator('.card.complete [data-action="next"]').textContent(), 'Start M05');
   await page.reload();
+  await page.locator('[data-action="next"]').click();
   assert.match(await page.locator('#unit-code').textContent(), /M05/);
 
   await openUnit('M04');
@@ -430,6 +465,7 @@ try {
   assert.equal(await page.locator('#unit-progress').textContent(), '10 / 10 done');
   assert.equal(await page.locator('.card.complete [data-action="next"]').textContent(), 'Start M07');
   await page.reload();
+  await page.locator('[data-action="next"]').click();
   assert.match(await page.locator('#unit-code').textContent(), /M07/);
 
   const completedLessons = gradeOneMaths.lessons.filter(({ id }) =>

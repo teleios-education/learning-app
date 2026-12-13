@@ -6,6 +6,9 @@ export function createNumberSteps(context) {
   const { activity, state, lesson, task, choices, report, error, finishRound } = context;
   const depotSort = createCountingActivities({ ...context, lesson: () => ({ type: 'sort', depot: true }) });
   const written = new Set();
+  const comparing = new Set();
+  const confirmed = new Set();
+  const pads = new Map();
   const sorting = () => Array.isArray(task());
   const depot = () => lesson().type === 'parcel-depot';
   let ordered;
@@ -20,6 +23,9 @@ export function createNumberSteps(context) {
     steps = task().steps ? [...task().steps] : ordered.map(() => null);
     writing = revealed = paper = false;
     written.clear();
+    comparing.clear();
+    confirmed.clear();
+    pads.clear();
   }
 
   function prompt() {
@@ -42,18 +48,24 @@ export function createNumberSteps(context) {
     }
 
     return `<div class="write-steps" aria-label="${depot() ? 'Parcel groups' : 'Star groups'}">${ordered.map((n, i) =>
-      `<div class="write-step">
+      `<div class="write-step${confirmed.has(i) ? ' write-step-confirmed' : ''}">
         <div class="step-dots" role="img" aria-label="${n} ${depot() ? 'parcels' : 'stars'}">${`<span aria-hidden="true">${depot() ? '📦' : '⭐'}</span>`.repeat(n)}</div>
         <canvas height="80" width="100" data-write-step="${i}" aria-label="Write the number for group ${i + 1}"></canvas>
-        <strong class="writing-reference" data-reference hidden>${n}</strong>
+        <strong class="writing-reference" data-reference ${(paper && revealed) || (!paper && comparing.has(i)) ? '' : 'hidden'}>${n}</strong>
+        ${confirmed.has(i) ? '<span class="writing-confirmed">✓ Checked</span>' : paper ? '' :
+          `<button class="quiet" id="check-box-${i}" data-writing-index="${i}" data-action="check-box"
+            aria-label="${comparing.has(i) ? 'My number matches for' : 'Check'} group ${i + 1}" ${written.has(i) ? '' : 'disabled'}>
+            ${comparing.has(i) ? 'Matches' : 'Check'}</button>
+          ${comparing.has(i) ? `<button class="quiet" data-writing-index="${i}" data-action="erase-box"
+            aria-label="Try group ${i + 1} again">Try again</button>` : ''}`}
       </div>`).join('')}</div>
       <div class="frame-actions">
         <button class="quiet" id="clear-steps" data-action="clear-steps">Start writing over</button>
-        <button class="quiet" id="paper-steps" data-action="paper-steps">Use paper instead</button>
-        <button class="primary" id="check-writing" data-action="check-writing">Compare my writing</button>
+        <button class="quiet" id="paper-steps" data-action="paper-steps" ${paper ? 'hidden' : ''}>Use paper instead</button>
+        <button class="primary" id="check-writing" data-action="check-writing" ${paper && !revealed ? '' : 'hidden'}>I wrote the numbers on paper</button>
       </div>
-      <p id="writing-status" class="sort-help" role="status"></p>
-      <button class="primary" id="confirm-writing" data-action="confirm-writing" hidden>My numbers match</button>`;
+      <p id="writing-status" class="sort-help" role="status" tabindex="-1">${paper ? '' : 'Tap Check after you write each number.'}</p>
+      <button class="primary" id="confirm-writing" data-action="confirm-writing" ${paper && revealed ? '' : 'hidden'}>My numbers match</button>`;
   }
 
   function answer(n) {
@@ -71,7 +83,19 @@ export function createNumberSteps(context) {
   function afterRender() {
     if (sorting() || !writing || state.roundDone) return;
     activity.querySelectorAll('[data-write-step]').forEach(canvas => {
-      useWritingPad(canvas, () => written.add(canvas.dataset.writeStep));
+      const index = Number(canvas.dataset.writeStep);
+      const saved = pads.get(index);
+      const pad = saved ?? canvas;
+      if (saved) canvas.replaceWith(saved);
+      const locked = confirmed.has(index);
+      pad.setAttribute('aria-label', locked ? `Checked number for group ${index + 1}` : `Write the number for group ${index + 1}`);
+      pad.setAttribute('aria-disabled', String(locked || paper || comparing.has(index)));
+      if (saved) return;
+      pads.set(index, pad);
+      useWritingPad(pad, () => {
+        written.add(index);
+        activity.querySelector(`#check-box-${index}`).disabled = false;
+      }, () => !paper && !confirmed.has(index) && !comparing.has(index));
     });
   }
 
@@ -79,33 +103,58 @@ export function createNumberSteps(context) {
     activity.querySelector('#writing-status').textContent = text;
   }
 
-  function revealWriting() {
-    if (!paper && written.size !== ordered.length) return status('Write one number in every box, then compare.');
-    revealed = true;
-    activity.querySelectorAll('[data-reference]').forEach(reference => { reference.hidden = false; });
-    status('Check your writing against the numbers beside the boxes. If a number looks different, try writing it again.');
-    const confirm = activity.querySelector('#confirm-writing');
-    confirm.hidden = false;
-    confirm.focus();
+  function eraseBox(index) {
+    const pad = pads.get(index);
+    pad.getContext('2d').clearRect(0, 0, pad.width, pad.height);
+    written.delete(index);
+    comparing.delete(index);
+  }
+
+  function checkBox(index) {
+    if (paper || confirmed.has(index) || !written.has(index)) return;
+    if (!comparing.has(index)) {
+      comparing.add(index);
+      report('', `check-box-${index}`);
+      return status('Compare your number with the one below your box. Choose Matches or Try again.');
+    }
+    comparing.delete(index);
+    confirmed.add(index);
+    if (confirmed.size === ordered.length) return finishWriting();
+    report('', 'writing-status');
+    status('Number checked. Write or check another number.');
+  }
+
+  function finishWriting() {
+    return finishRound('You put the numbers in order and checked your writing!');
   }
 
   function handle(button) {
     if (sorting()) return depotSort.handle(button);
-    const { action } = button.dataset;
+    const { action, writingIndex } = button.dataset;
+    const index = Number(writingIndex);
+    if (action === 'check-box') return checkBox(index);
+    if (action === 'erase-box' && comparing.has(index) && !confirmed.has(index)) {
+      eraseBox(index);
+      report('', 'writing-status');
+      return status('Write that number again.');
+    }
     if (action === 'clear-steps') {
-      written.clear();
+      for (const index of pads.keys()) if (!confirmed.has(index)) eraseBox(index);
       paper = revealed = false;
-      return report('', 'clear-steps');
+      report('', 'clear-steps');
+      return status(confirmed.size ? 'Checked numbers stayed in their boxes.' : 'Write your numbers again.');
     }
     if (action === 'paper-steps') {
       paper = true;
-      const check = activity.querySelector('#check-writing');
-      check.textContent = 'I wrote the numbers on paper';
-      status('Write the number for each group on paper. Then tap the button to compare.');
-      check.focus();
+      report('', 'check-writing');
+      return status('Write the numbers you still need to check on paper. Then tap the button to compare.');
     }
-    if (action === 'check-writing') return revealWriting();
-    if (action === 'confirm-writing' && revealed) return finishRound('You put the numbers in order and checked your writing!');
+    if (action === 'check-writing' && paper) {
+      revealed = true;
+      report('', 'confirm-writing');
+      return status('Compare the numbers you wrote on paper with the numbers shown.');
+    }
+    if (action === 'confirm-writing' && paper && revealed) return finishWriting();
   }
 
   function hint() {

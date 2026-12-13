@@ -75,16 +75,35 @@ export async function checkGuestAccess(page, url) {
   assert.equal(await account.locator('#account-submit').textContent(), 'Create account');
   assert.ok(await account.locator('#carry-progress').isChecked());
   const credentials = testCredentials();
-  async function submitAccount() {
+  async function submitAccount(lesson = gradeOneMaths.lessons[1]) {
     await account.locator('#account-username').fill(credentials.username);
     await account.locator('#account-password').fill(credentials.password);
     await click('#account-submit');
-    await heading(gradeOneMaths.lessons[1].title);
+    await heading(lesson.title);
     await account.waitFor({ state: 'hidden' });
   }
   await submitAccount();
   assert.match(await page.locator('#unit-progress').textContent(), /^1 \/ 5 done$/);
   assert.equal(await page.locator('#trail button:enabled').count(), 2);
+
+  const secondLesson = gradeOneMaths.lessons[1];
+  await page.getByRole('button', { name: 'Let’s play' }).click();
+  for (const { count, pack } of [...secondLesson.guided, ...secondLesson.check]) {
+    for (let i = 0; i < count; i++) await click(`#count-${i}`);
+    await click(pack ? '#check-picnic' : `#answer-${count}`);
+    await click('#continue');
+  }
+  const trail = page.locator('#trail');
+  if (!(await trail.isVisible())) await click('#unit-activities summary');
+  await trail.getByRole('button', { name: /Sort toys/ }).click();
+  await heading(firstLesson.title);
+  await page.reload();
+  await heading(firstLesson.title);
+  assert.equal(await trail.locator('[aria-current="step"] small').textContent(), 'Done');
+  assert.equal(await page.locator('#unit-progress').textContent(), '2 / 5 done');
+  await click('#resume-lesson');
+  await heading(gradeOneMaths.lessons[2].title);
+  console.log('Passed refresh on the first of two completed activities and resume to the third.');
 
   await click('#open-units');
   assert.equal(await page.locator('#unit-list [data-unit]').count(), gradeOneMaths.units.length);
@@ -109,8 +128,8 @@ export async function checkGuestAccess(page, url) {
 
     await activity.getByRole('button', { name: 'Sign in', exact: true }).click();
     await account.locator('#carry-progress').uncheck();
-    await submitAccount();
-    assert.equal(await page.locator('#unit-progress').textContent(), '1 / 5 done');
+    await submitAccount(gradeOneMaths.lessons[2]);
+    assert.equal(await page.locator('#unit-progress').textContent(), '2 / 5 done');
   } finally {
     await otherTab.close();
   }

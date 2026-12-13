@@ -10,9 +10,17 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   const resumeLesson = document.querySelector('#resume-lesson');
   document.querySelector('#unit-activities').open = !matchMedia('(max-width: 690px)').matches;
 
+  const unitById = new Map(units.map(unit => [unit.id, unit]));
+  const lessonIndexesByUnit = new Map(units.map(unit => [unit.id, []]));
+  lessons.forEach((_, i) => lessonIndexesByUnit.get(unitAt(i)).push(i));
+  const lastReleasedUnit = unitAt(lessons.length - 1);
+  const nextPlannedUnit = units[units.findIndex(unit => unit.id === lastReleasedUnit) + 1];
+
   let completed = progress.count();
-  let index = resumeIndex();
-  let stage = resumeStage();
+  const restoredIndex = selectedIndex();
+  let index = restoredIndex ?? resumeIndex();
+  let stage = restoredIndex === undefined ? resumeStage()
+    : history.state.activitySelection.complete && isDone(index) ? 'complete' : 'intro';
   let round = 0;
   let alternate = false;
   let message = '';
@@ -38,11 +46,6 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
 
   function lesson() { return lessons[index]; }
   function unitAt(i) { return lessons[i] && lessonUnit(lessons[i]); }
-  const unitById = new Map(units.map(unit => [unit.id, unit]));
-  const lessonIndexesByUnit = new Map(units.map(unit => [unit.id, []]));
-  lessons.forEach((_, i) => lessonIndexesByUnit.get(unitAt(i)).push(i));
-  const lastReleasedUnit = unitAt(lessons.length - 1);
-  const nextPlannedUnit = units[units.findIndex(unit => unit.id === lastReleasedUnit) + 1];
 
   function isDone(i) {
     return progress.isComplete(lessons[i]?.id);
@@ -71,6 +74,13 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     return isDone(i) || i === next;
   }
 
+  function selectedIndex() {
+    const selection = history.state?.activitySelection;
+    if (selection?.courseId !== course.id || selection.accountId !== progress.snapshot().account?.id) return;
+    const savedIndex = lessons.findIndex(entry => entry.id === selection.lessonId);
+    if (canOpenLesson(savedIndex)) return savedIndex;
+  }
+
   function openLesson(nextIndex) {
     if (!canOpenLesson(nextIndex) || (nextIndex === index && stage !== 'complete')) return;
     index = nextIndex;
@@ -95,6 +105,15 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   function enter(next, focus = 'activity-title') {
     narration.stop();
     stage = next;
+    history.replaceState({
+      ...history.state,
+      activitySelection: {
+        courseId: course.id,
+        accountId: progress.snapshot().account?.id,
+        lessonId: lesson().id,
+        complete: stage === 'complete',
+      },
+    }, '');
     round = 0;
     alternate = false;
     message = '';
@@ -283,7 +302,8 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     const previous = completed;
     completed = saved;
     const wasAtResume = index === (signedIn() ? previous : 0);
-    if (reset || !canOpenLesson(index) || (saved !== previous && stage === 'intro' && wasAtResume)) {
+    const shouldResume = saved !== previous && stage === 'intro' && wasAtResume && selectedIndex() !== index;
+    if (reset || !canOpenLesson(index) || shouldResume) {
       index = resumeIndex();
       enter(resumeStage(), reset ? null : 'activity-title');
     } else renderTrail();
