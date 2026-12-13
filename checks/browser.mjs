@@ -108,20 +108,15 @@ try {
   await drawNumber(0);
   await checkBox(0).click();
   assert.equal(await page.locator('[data-reference]:visible').textContent(), '1');
-  await checkBox(0).click();
+  assert.equal(await checkBox(0).count(), 0);
+  assert.equal(await page.locator('.writing-confirmed').count(), 1);
   const confirmedInk = await ink(0);
   assert.notEqual(confirmedInk, blank);
   assert.equal(await pads.nth(0).getAttribute('aria-disabled'), 'true');
   await drawNumber(0, 0.7);
   assert.equal(await ink(0), confirmedInk);
   await drawNumber(1);
-  await checkBox(1).click();
-  await page.getByRole('button', { name: 'Try group 2 again', exact: true }).click();
-  assert.equal(await ink(1), blank);
-  assert.equal(await ink(0), confirmedInk);
-  await drawNumber(1);
   await drawNumber(2);
-  await checkBox(2).click();
   await page.locator('#clear-steps').click();
   assert.equal(await ink(0), confirmedInk);
   assert.equal(await ink(1), blank);
@@ -131,7 +126,8 @@ try {
   for (const i of [1, 2, 3, 4]) {
     await drawNumber(i);
     await checkBox(i).click();
-    await checkBox(i).click();
+    assert.equal(await page.locator('.writing-confirmed').count(), i + 1);
+    if (i < 4) assert.equal(await page.locator('#continue').count(), 0);
   }
   assert.equal(await page.locator('.writing-confirmed').count(), 5);
   assert.equal(await ink(0), confirmedInk);

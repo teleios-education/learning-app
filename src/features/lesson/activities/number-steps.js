@@ -6,7 +6,6 @@ export function createNumberSteps(context) {
   const { activity, state, lesson, task, choices, report, error, finishRound } = context;
   const depotSort = createCountingActivities({ ...context, lesson: () => ({ type: 'sort', depot: true }) });
   const written = new Set();
-  const comparing = new Set();
   const confirmed = new Set();
   const pads = new Map();
   const sorting = () => Array.isArray(task());
@@ -23,7 +22,6 @@ export function createNumberSteps(context) {
     steps = task().steps ? [...task().steps] : ordered.map(() => null);
     writing = revealed = paper = false;
     written.clear();
-    comparing.clear();
     confirmed.clear();
     pads.clear();
   }
@@ -50,13 +48,10 @@ export function createNumberSteps(context) {
       return `<div class="write-step${checked ? ' write-step-confirmed' : ''}">
         <div class="step-dots" role="img" aria-label="${n} ${depot() ? 'parcels' : 'stars'}">${`<span aria-hidden="true">${depot() ? '📦' : '⭐'}</span>`.repeat(n)}</div>
         <canvas height="80" width="100" data-write-step="${i}" aria-label="Write the number for group ${i + 1}"></canvas>
-        <strong class="writing-reference" data-reference ${(paper && revealed) || (!paper && comparing.has(i)) ? '' : 'hidden'}>${n}</strong>
+        <strong class="writing-reference" data-reference ${checked || (paper && revealed) ? '' : 'hidden'}>${n}</strong>
         ${checked ? '<span class="writing-confirmed">✓ Checked</span>' : paper ? '' :
           `<button class="quiet" id="check-box-${i}" data-writing-index="${i}" data-action="check-box"
-            aria-label="${comparing.has(i) ? 'My number matches for' : 'Check'} group ${i + 1}" ${written.has(i) ? '' : 'disabled'}>
-            ${comparing.has(i) ? 'Matches' : 'Check'}</button>
-          ${comparing.has(i) ? `<button class="quiet" data-writing-index="${i}" data-action="erase-box"
-            aria-label="Try group ${i + 1} again">Try again</button>` : ''}`}
+            aria-label="Check group ${i + 1}" ${written.has(i) ? '' : 'disabled'}>Check</button>`}
       </div>`;
     }).join('')}</div>`;
     if (state.roundDone) return groups;
@@ -90,13 +85,13 @@ export function createNumberSteps(context) {
       if (saved) canvas.replaceWith(saved);
       const locked = state.roundDone || confirmed.has(index);
       pad.setAttribute('aria-label', locked ? `Checked number for group ${index + 1}` : `Write the number for group ${index + 1}`);
-      pad.setAttribute('aria-disabled', String(locked || paper || comparing.has(index)));
+      pad.setAttribute('aria-disabled', String(locked || paper));
       if (saved) return;
       pads.set(index, pad);
       useWritingPad(pad, () => {
         written.add(index);
         activity.querySelector(`#check-box-${index}`).disabled = false;
-      }, () => !paper && !confirmed.has(index) && !comparing.has(index));
+      }, () => !paper && !confirmed.has(index));
     });
   }
 
@@ -108,21 +103,14 @@ export function createNumberSteps(context) {
     const pad = pads.get(index);
     pad.getContext('2d').clearRect(0, 0, pad.width, pad.height);
     written.delete(index);
-    comparing.delete(index);
   }
 
   function checkBox(index) {
     if (paper || confirmed.has(index) || !written.has(index)) return;
-    if (!comparing.has(index)) {
-      comparing.add(index);
-      report('', `check-box-${index}`);
-      return status('Compare your number with the one below your box. Choose Matches or Try again.');
-    }
-    comparing.delete(index);
     confirmed.add(index);
     if (confirmed.size === ordered.length) return finishWriting();
     report('', 'writing-status');
-    status('Number checked. Write or check another number.');
+    status('Compare your number with the example below your box. Then move on to another box.');
   }
 
   function finishWriting() {
@@ -132,13 +120,7 @@ export function createNumberSteps(context) {
   function handle(button) {
     if (sorting()) return depotSort.handle(button);
     const { action, writingIndex } = button.dataset;
-    const index = Number(writingIndex);
-    if (action === 'check-box') return checkBox(index);
-    if (action === 'erase-box' && comparing.has(index) && !confirmed.has(index)) {
-      eraseBox(index);
-      report('', 'writing-status');
-      return status('Write that number again.');
-    }
+    if (action === 'check-box') return checkBox(Number(writingIndex));
     if (action === 'clear-steps') {
       for (const index of pads.keys()) if (!confirmed.has(index)) eraseBox(index);
       paper = revealed = false;
