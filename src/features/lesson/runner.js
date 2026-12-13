@@ -168,12 +168,14 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     } else {
       const game = currentActivity();
       const board = game.board(reveal);
-      body = `<div class="play-board">${board}</div>
-        <div class="feedback" role="status">${message}</div>
-        <div class="controls">${roundDone
+      const feedback = `<div class="feedback" role="status">${message}</div>`;
+      const controls = `<div class="controls">${roundDone
           ? '<button class="primary" id="continue" data-action="continue">Continue</button>'
           : game.canHint?.() === false ? ''
             : '<button class="quiet" id="hint" data-action="hint">Hint</button>'}</div>`;
+      body = roundDone && game.continueInBoard?.()
+        ? `<div class="play-board">${board}${feedback}${controls}</div>`
+        : `<div class="play-board">${board}</div>${feedback}${controls}`;
     }
     const instruction = promptForStage();
     const clip = stage !== 'complete' && course.narration && narration.hasClip(spokenPrompt());

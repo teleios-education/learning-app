@@ -39,27 +39,28 @@ export function createNumberSteps(context) {
 
   function board() {
     if (sorting()) return depotSort.board();
-    if (state.roundDone) return `<ol class="path-stones" aria-label="Numbers in order">${ordered.map(n =>
-      `<li class="path-stone">${n}</li>`).join('')}</ol>`;
     if (!writing) {
       return `<ol class="path-stones" aria-label="Number steps">${steps.map(n =>
         `<li class="path-stone ${n === null ? 'missing-stone' : ''}">${n ?? '?'}</li>`).join('')}</ol>
         ${choices(task().numbers.filter(n => !steps.includes(n)))}`;
     }
 
-    return `<div class="write-steps" aria-label="${depot() ? 'Parcel groups' : 'Star groups'}">${ordered.map((n, i) =>
-      `<div class="write-step${confirmed.has(i) ? ' write-step-confirmed' : ''}">
+    const groups = `<div class="write-steps" aria-label="${depot() ? 'Parcel groups' : 'Star groups'}">${ordered.map((n, i) => {
+      const checked = state.roundDone || confirmed.has(i);
+      return `<div class="write-step${checked ? ' write-step-confirmed' : ''}">
         <div class="step-dots" role="img" aria-label="${n} ${depot() ? 'parcels' : 'stars'}">${`<span aria-hidden="true">${depot() ? '📦' : '⭐'}</span>`.repeat(n)}</div>
         <canvas height="80" width="100" data-write-step="${i}" aria-label="Write the number for group ${i + 1}"></canvas>
         <strong class="writing-reference" data-reference ${(paper && revealed) || (!paper && comparing.has(i)) ? '' : 'hidden'}>${n}</strong>
-        ${confirmed.has(i) ? '<span class="writing-confirmed">✓ Checked</span>' : paper ? '' :
+        ${checked ? '<span class="writing-confirmed">✓ Checked</span>' : paper ? '' :
           `<button class="quiet" id="check-box-${i}" data-writing-index="${i}" data-action="check-box"
             aria-label="${comparing.has(i) ? 'My number matches for' : 'Check'} group ${i + 1}" ${written.has(i) ? '' : 'disabled'}>
             ${comparing.has(i) ? 'Matches' : 'Check'}</button>
           ${comparing.has(i) ? `<button class="quiet" data-writing-index="${i}" data-action="erase-box"
             aria-label="Try group ${i + 1} again">Try again</button>` : ''}`}
-      </div>`).join('')}</div>
-      <div class="frame-actions">
+      </div>`;
+    }).join('')}</div>`;
+    if (state.roundDone) return groups;
+    return `${groups}<div class="frame-actions">
         <button class="quiet" id="clear-steps" data-action="clear-steps">Start writing over</button>
         <button class="quiet" id="paper-steps" data-action="paper-steps" ${paper ? 'hidden' : ''}>Use paper instead</button>
         <button class="primary" id="check-writing" data-action="check-writing" ${paper && !revealed ? '' : 'hidden'}>I wrote the numbers on paper</button>
@@ -81,13 +82,13 @@ export function createNumberSteps(context) {
   }
 
   function afterRender() {
-    if (sorting() || !writing || state.roundDone) return;
+    if (sorting() || !writing) return;
     activity.querySelectorAll('[data-write-step]').forEach(canvas => {
       const index = Number(canvas.dataset.writeStep);
       const saved = pads.get(index);
       const pad = saved ?? canvas;
       if (saved) canvas.replaceWith(saved);
-      const locked = confirmed.has(index);
+      const locked = state.roundDone || confirmed.has(index);
       pad.setAttribute('aria-label', locked ? `Checked number for group ${index + 1}` : `Write the number for group ${index + 1}`);
       pad.setAttribute('aria-disabled', String(locked || paper || comparing.has(index)));
       if (saved) return;
@@ -165,6 +166,7 @@ export function createNumberSteps(context) {
 
   return {
     reset, prompt, board, answer, handle, hint, afterRender,
+    continueInBoard: () => !sorting() && writing,
     drop: (source, target) => { if (sorting()) depotSort.drop(source, target); },
   };
 }

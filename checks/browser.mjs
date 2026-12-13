@@ -82,6 +82,7 @@ try {
     await page.locator('#paper-steps').click();
     await page.locator('#check-writing').click();
     await page.locator('#confirm-writing').click();
+    assert.ok(await page.locator('.play-board #continue').isVisible());
     await next();
   };
   await play();
@@ -132,6 +133,10 @@ try {
     await checkBox(i).click();
     await checkBox(i).click();
   }
+  assert.equal(await page.locator('.writing-confirmed').count(), 5);
+  assert.equal(await ink(0), confirmedInk);
+  assert.ok(await page.locator('.play-board #continue').isVisible());
+  assert.equal(await page.locator('#clear-steps').count(), 0);
   await next();
   assert.ok(await page.locator('.card.complete').isVisible());
 
