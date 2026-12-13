@@ -7,6 +7,7 @@ const additionalExamples = [
   [2, [[[26, 27], [42, 16], [61, 17], [74, 30], [73, 42], [30, 82], [75, 85]]]],
   [3, [[[27, 21], [45, 14], [64, 18], [73, 30], [47, 49], [65, 53], [75, 67], [68, 80], [49, 87], [28, 79]]]],
   [4, [[[25, 16], [25, 59], [78, 59]], [[62, 16], [62, 86]]]],
+  [4, [[[53, 14], [39, 32], [27, 55], [84, 55]], [[53, 14], [53, 86]]]],
   [5, [[[74, 17], [30, 17], [28, 48], [51, 46], [69, 53], [76, 65], [69, 80], [49, 87], [26, 79]]]],
   [7, [[[23, 16], [78, 16], [46, 86]], [[39, 49], [71, 49]]]],
 ];
@@ -43,7 +44,9 @@ function normalize(segments) {
 
 function distanceToExample(input, example) {
   const ratio = input.length / example.length;
-  if (ratio > 1.65 || ratio < 0.6) return Infinity;
+  // A child may go over a line twice. Let the shape comparison judge the
+  // result when the extra ink follows the same path.
+  if (ratio > 2.4 || ratio < 0.6) return Infinity;
 
   // Measure both ways. A partial digit can be near the example while still
   // missing important strokes, and extra marks should count against a match.
@@ -84,6 +87,6 @@ export function createDigitRecognizer(digitStrokes) {
     }
     const ranked = scores.map((score, digit) => ({ digit, score })).sort((a, b) => a.score - b.score);
     const [best, second] = ranked;
-    return best.score <= 0.115 && second.score - best.score >= 0.02 ? best.digit : null;
+    return best.score <= 0.125 && second.score - best.score >= 0.02 ? best.digit : null;
   };
 }

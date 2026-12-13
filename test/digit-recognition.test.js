@@ -32,3 +32,11 @@ test('rejects blank, tiny, crossed, zigzag, and box-shaped ink', () => {
     assert.equal(read(strokes), null);
   }
 });
+
+test('accepts a curved handwritten 4 with a long crossbar, even when retraced', () => {
+  // Centreline estimated from the reported example.
+  const crossbar = [[52, 7], [50, 15], [41, 26], [34, 37], [28, 49], [29, 51], [48, 50], [65, 51], [83, 51]];
+  const stem = [[52, 6], [53, 20], [53, 43], [54, 59], [54, 72]];
+  assert.equal(read([crossbar, stem]), 4);
+  assert.equal(read([crossbar, stem, [...stem].reverse()]), 4);
+});

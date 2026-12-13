@@ -138,7 +138,12 @@ try {
   assert.ok(await checkBox(2).isDisabled());
   assert.equal(await page.locator('.writing-confirmed').count(), 1);
   for (const i of [1, 2, 3, 4]) {
-    await drawNumber(i);
+    if (i === 3) {
+      await drawStrokes(i, [
+        [[52, 7], [50, 15], [41, 26], [34, 37], [28, 49], [29, 51], [48, 50], [65, 51], [83, 51]],
+        [[52, 6], [53, 20], [53, 43], [54, 59], [54, 72]],
+      ]);
+    } else await drawNumber(i);
     await checkBox(i).click();
     assert.equal(await page.locator('.writing-confirmed').count(), i + 1);
     if (i < 4) assert.equal(await page.locator('#continue').count(), 0);
