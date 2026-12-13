@@ -65,7 +65,7 @@ export function createMeasureRoom({ state, task, nearbyChoices, report, error, f
     if (number !== object()[2]) return error('Start at zero and count the equal spaces to the end of the object.', `answer-${number}`);
     recorded.push(number);
     placed = 0;
-    if (recorded.length < task().objects.length) return report('Recorded. Measure the next object.', 'instruction');
+    if (recorded.length < task().objects.length) return report('You saved that number. Measure the next object.', 'instruction');
     const compare = task().compare;
     if (!compare) return finishRound(`You recorded a length of ${number} ${task().unit}.`);
     phase = compare.startsWith('order') ? 'order' : compare;

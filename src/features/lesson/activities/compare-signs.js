@@ -65,7 +65,7 @@ export function createCompareSigns({ state, task, report, error, finishRound }) 
   }
 
   function hint() {
-    return report(task().gates ? 'Compare the places from left to right. If the amounts match, use the equals sign.'
+    return report(task().gates ? 'Start with the digits on the left. If the two numbers are the same, use =.'
       : task().pair ? 'Pair the stars. If both sides have the same number, use the equals sign.'
       : 'Say the scores in order. Pick the smallest score still waiting.', 'hint');
   }

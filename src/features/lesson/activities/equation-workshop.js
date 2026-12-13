@@ -146,7 +146,7 @@ export function createEquationWorkshop({ state, task, report, error, finishRound
 
   function hint() {
     const { missing, family } = task();
-    if (verifying) return report('Say what each side shows. The amounts have to match.', 'hint');
+    if (verifying) return report('Work out each side of the equals sign. Both sides must make the same number.', 'hint');
     if (missing) return report('Look at the two numbers you know. Count up from the smaller number, or add the two numbers to find how many there were at the start.', 'hint');
     if (family) return report('The two parts join to make the whole. Start with the whole when you take one part away.', 'hint');
     return report('Start with the first picture. Choose plus to join, minus to take away, and equals when you show the result.', 'hint');

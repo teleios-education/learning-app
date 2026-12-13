@@ -190,35 +190,52 @@ try {
   }
   await page.locator('[data-action="next"]').click();
   assert.equal(await page.locator('#activity-title').textContent(), 'Bundle of Ten');
+  assert.match(await page.locator('.model').textContent(), /One bundle holds 10 sticks/);
   await play();
-  for (const [round, count] of [10, 11, 10, 12, 12, 10].entries()) {
-    await page.locator('#bundle-sticks').click();
-    assert.equal(await page.locator('.bundle-digits').count(), 0);
-    for (let i = 10; i < count + Number(round === 1); i++) await page.locator('#add-stick').click();
-    await page.locator('#check-sticks').click();
+  for (const [round, count] of [10, 11, 10, 12, 12].entries()) {
+    assert.equal(await page.locator('#bundle-sticks').count(), round === 0 ? 1 : 0);
+    if (round === 0) await page.locator('#bundle-sticks').click();
+    const start = round >= 4 ? 11 : 10;
+    if (start === count) {
+      assert.equal(await page.locator('.bundle-tally').count(), 0);
+      assert.equal(await page.locator('#check-sticks').count(), 0);
+    } else {
+      assert.equal(await page.locator('.bundle-digits').count(), 0);
+      assert.deepEqual(await page.locator('.bundle-tally span').allTextContents(), [`Make ${count}`, `You have ${start}`]);
+      assert.equal(await page.locator('.bundle-actions .primary').getAttribute('id'), start < count ? 'add-stick' : 'undo-stick');
+      if (start > count) await page.locator('#undo-stick').click();
+      for (let i = start; i < count + Number(round === 1); i++) await page.locator('#add-stick').click();
+      await page.locator('#check-sticks').click();
+    }
     if (round === 1) {
-      assert.match(await page.locator('.feedback').textContent(), /The sticks show 12.*make 11/);
+      assert.match(await page.locator('.feedback').textContent(), /You have 12 sticks. Remove 1 to make 11/);
       assert.equal(await page.locator('.bundle-digits').count(), 0);
       await page.locator('#undo-stick').click();
+      assert.match(await page.locator('#instruction').textContent(), /That’s enough! Tap “Check my sticks”/);
       await page.locator('#check-sticks').click();
       await page.locator('#tens-0').click();
-      await page.locator('#ones-0').click();
-      await page.locator('#check-bundle').click();
-      assert.match(await page.locator('.feedback').textContent(), /You chose 0 tens/);
+      assert.match(await page.locator('.feedback').textContent(), /How many bundles can you see/);
       assert.equal(await page.locator('#continue').count(), 0);
     }
+    assert.match(await page.locator('#instruction').textContent(), /Count the tied bundles/);
+    assert.equal(await page.locator('#ones-0').count(), 0);
     await page.locator('#tens-1').click();
+    assert.equal(await page.locator('#tens-1').count(), 0);
+    assert.equal(await page.locator('[aria-label="Digit in the tens box"]').textContent(), '1');
+    assert.match(await page.locator('#instruction').textContent(), /Tap .* in the Ones box/);
+    if (round === 0) assert.match(await page.locator('#instruction').textContent(), /There are no loose sticks. Tap 0/);
     if (round === 1 || round === 3) {
       await page.locator('#ones-0').click();
-      await page.locator('#check-bundle').click();
-      assert.match(await page.locator('.feedback').textContent(), /You chose 0 ones/);
+      assert.match(await page.locator('.feedback').textContent(), /Count only the loose sticks in Ones/);
       assert.equal(await page.locator('#continue').count(), 0);
     }
     await page.locator(`#ones-${count - 10}`).click();
-    await page.locator('#check-bundle').click();
+    assert.equal(await page.locator('[aria-label="Digit in the ones box"]').textContent(), String(count - 10));
+    assert.match(await page.locator('.feedback').textContent(), new RegExp(`10 sticks in the bundle and ${count - 10} loose sticks? make ${count} sticks`));
     await next();
     if (round === 3) {
-      assert.match(await page.locator('.feedback').textContent(), /Try this set by yourself to finish/);
+      assert.match(await page.locator('.feedback').textContent(), /Try one more like the question you missed/);
+      assert.equal(await page.locator('.pill').innerText(), 'Try another');
       assert.equal(await page.locator('#unit-progress').textContent(), '5 / 6 done');
     }
   }
@@ -401,6 +418,28 @@ try {
   await next();
   assert.equal(await page.locator('#unit-progress').textContent(), '9 / 9 done');
 
+  const beforeParade = gradeOneMaths.lessons.filter(({ id }) => id < 'M05').map(({ id }) => id);
+  await seedTestLearner(page, 'grade-1-maths', beforeParade);
+  await openUnit('M05');
+  await play();
+  for (const total of [3, 4, 4, 5]) {
+    await page.locator('#step-addition').click();
+    if ((await page.locator('.pill').innerText()) === 'Your turn · 1 of 2') {
+      await choose(3);
+      await choose(3);
+    }
+    if (total === 5) await page.locator('#hint').click();
+    await choose(total);
+    await next();
+  }
+  assert.equal(await page.locator('.pill').innerText(), 'Try another');
+  assert.equal(await page.locator('.sum-equation').textContent(), '1 + 1 = ?');
+  await page.locator('#step-addition').click();
+  await choose(1);
+  await choose(2);
+  await next();
+  assert.ok(await page.locator('.card.complete').isVisible());
+
   const originalOperations = gradeOneMaths.lessons.filter(({ id }) =>
     id < 'M05' || (id < 'M07' && Number(id.slice(-3)) <= 29)).map(({ id }) => id);
   await seedTestLearner(page, 'grade-1-maths', originalOperations);
@@ -471,7 +510,7 @@ try {
 
   await startNext('The Box on Either Side');
   for (const { left, operation, right, missing, reversed } of roundsFor('M06-L052')) {
-    if (reversed) assert.match(await page.locator('.sum-equation').textContent(), /^7 = □ − 9$/);
+    if (reversed) assert.equal(await page.locator('.sum-equation').textContent(), `${left - right} = □ − ${right}`);
     await tile(missing === 'left' ? left : right);
     assert.match(await page.locator('#instruction').textContent(), /Work out the result/);
     await page.locator('#verify-equation-0').click();
@@ -705,19 +744,14 @@ try {
     }
     await next();
   }
-  // The guided corrections above do not affect completion. A corrected independent check starts a fresh set.
+  // Only the missed half-past setting question comes back with a new time.
   if (!(await page.locator('.card.complete').count())) {
-    assert.match(await page.locator('.feedback').textContent(), /Try this set by yourself/);
-    const clockLesson = gradeOneMaths.lessons.find(lesson => lesson.id === 'M10-L064');
-    for (const { kind, hour, half } of clockLesson.retry) {
-      if (kind === 'read') await choose(0);
-      else {
-        await page.locator(`#clock-position-${half ? 6 : 12}`).click();
-        if (half) await page.locator('#clock-between').click();
-        await page.locator(`#clock-position-${hour}`).click();
-      }
-      await next();
-    }
+    assert.match(await page.locator('.feedback').textContent(), /Try one more like the question you missed/);
+    assert.match(await page.locator('#instruction').textContent(), /Show half past 6/);
+    await page.locator('#clock-position-6').click();
+    await page.locator('#clock-between').click();
+    await page.locator('#clock-position-6').click();
+    await next();
   }
   assert.equal(await page.locator('#unit-progress').textContent(), '4 / 4 done');
   assert.match(await page.locator('#instruction').textContent(), /Next up: Nigerian money and kobo/);
@@ -875,8 +909,8 @@ try {
   const turnLesson = gradeOneMaths.lessons.find(lesson => lesson.id === 'M14-L075');
   for (const round of turnLesson.guided) await turnRound(round);
   for (const round of turnLesson.check) await turnRound(round, round.quarters === 4);
-  assert.match(await page.locator('.feedback').textContent(), /Try this set by yourself/);
-  for (const round of turnLesson.retry) await turnRound(round);
+  assert.match(await page.locator('.feedback').textContent(), /Try one more like the question you missed/);
+  await turnRound(turnLesson.retry[3]);
 
   assert.equal(await page.locator('#unit-progress').textContent(), '2 / 2 done');
   assert.match(await page.locator('#instruction').textContent(), /Next up: Collecting and grouping data/);
@@ -890,7 +924,8 @@ try {
   await startNext('Birthday Card Survey');
   for (const [round, { values, groups, target }] of roundsFor('M15-L076').entries()) {
     for (const [i, age] of values.entries()) {
-      await page.locator('#open-survey-card').click();
+      if (round === 0 && i === 0) await page.locator('#open-survey-card').click();
+      else assert.equal(await page.locator('#open-survey-card').count(), 0);
       assert.match(await page.locator('.survey-current').textContent(), new RegExp(String(age)));
       const group = surveyGroup(groups, age);
       if (round === 0 && i === 0) {

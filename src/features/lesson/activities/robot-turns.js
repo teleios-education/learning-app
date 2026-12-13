@@ -50,7 +50,7 @@ export function createRobotTurns({ state, task, report, error, finishRound }) {
   function answer(i) {
     const start = headings.indexOf(task().start);
     if (headings[i] !== headingAt(start + expectedSteps())) {
-      return error('Start at the arrow. Count a quarter turn each time you pass a compass label.', `answer-${i}`);
+      return error('Start where the arrow points. Each move to the next label is one quarter turn.', `answer-${i}`);
     }
     prediction = headings[i];
     return report(`You picked ${prediction}. Try the turn to see.`, 'instruction');

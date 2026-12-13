@@ -11,7 +11,7 @@ export const m12 = [
       { kind: 'unit', code: 'gb', value: '20p' }, { kind: 'value', code: 'gb', value: '£1', angle: -12 },
       { kind: 'unit', code: 'gb', value: '£2' }, { kind: 'value', code: 'gb', value: '50p', angle: 12 },
     ],
-    check: britishValues.map((value, i) => ({ kind: 'value', code: 'gb', value, angle: i % 2 ? 12 : -12 })),
+    check: britishValues.map((value, i) => ({ kind: 'value', code: 'gb', value, angle: i % 2 ? -14 : 14 })),
     retry: [...britishValues].reverse().map((value, i) => ({ kind: 'value', code: 'gb', value, angle: i % 2 ? -8 : 8 })),
   },
   {
@@ -25,7 +25,7 @@ export const m12 = [
       { kind: 'note-price', value: '£10' },
     ],
     retry: [
-      ...noteValues.map((value, i) => ({ kind: 'note', value, portrait: i % 2 ? 'king' : 'queen', angle: i % 2 ? -8 : 8 })),
+      ...noteValues.map((value, i) => ({ kind: 'note', value, portrait: i % 2 ? 'queen' : 'king', angle: i % 2 ? 12 : -12 })),
       { kind: 'note-price', value: '£20' },
     ],
   },

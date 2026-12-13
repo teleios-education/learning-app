@@ -90,7 +90,7 @@ export function createKoboShares({ state, task, nearbyChoices, report, error, fi
   }
 
   function answer(value) {
-    if (value !== valuePerShare) return error('Count the value of the tokens in just one pot.', `answer-${value}`);
+    if (value !== valuePerShare) return error('Look in just one pot. Add up the kobo in that pot.', `answer-${value}`);
     verifying = true;
     return report('', 'instruction');
   }

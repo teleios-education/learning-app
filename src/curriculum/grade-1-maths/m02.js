@@ -15,7 +15,7 @@ export const m02 = [
     type: 'zero',
     guided: [{ start: 2, count: 0 }],
     check: [{ start: 0, count: 0 }, { start: 1, count: 1 }, { start: 3, count: 0 }],
-    retry: [{ start: 2, count: 2 }, { start: 2, count: 0 }, { start: 0, count: 0 }],
+    retry: [{ start: 2, count: 2 }, { start: 2, count: 0 }, { start: 1, count: 0 }],
   },
   {
     id: 'M02-L005', title: 'Six, Seven, Eight, Nine!', short: 'Build 6–9', art: ['📦', '🏡', '📬'],
@@ -23,8 +23,8 @@ export const m02 = [
     model: 'The top row already has five parcels. Count on from five as you add more: six, seven, eight, nine.',
     type: 'frame',
     guided: [{ start: 5, count: 6 }, { start: 5, count: 7 }],
-    check: [{ start: 5, count: 8 }, { start: 5, count: 6 }, { start: 5, count: 9 }, { start: 5, count: 7 }],
-    retry: [{ start: 5, count: 9 }, { start: 5, count: 7 }, { start: 5, count: 6 }, { start: 5, count: 8 }],
+    check: [{ start: 5, count: 8 }, { start: 5, count: 9 }],
+    retry: [{ start: 6, count: 9 }, { start: 7, count: 8 }],
     piece: '📦', pieceName: 'parcel', piecePlural: 'parcels',
   },
   {
@@ -63,11 +63,12 @@ export const m02 = [
   },
   {
     id: 'M02-L042', title: 'Bundle of Ten', short: 'Trade and build 10–12', art: ['🪵', '🔟', '🏪'],
-    intro: 'Pack sticks for the shop. Trade ten loose sticks for one bundle of ten.',
-    model: 'The left space is for bundles of ten. The right space is for loose ones. One bundle and no loose sticks makes 10.',
+    intro: 'Let’s pack sticks for the shop. First, tie 10 sticks together.',
+    model: 'One bundle holds 10 sticks. Add one loose stick to make 11 sticks.',
+    narration: 'Pack sticks for the shop. Trade ten loose sticks for one bundle of ten. The left space is for bundles of ten. The right space is for loose ones. One bundle and no loose sticks makes 10.',
     type: 'bundle-ten',
-    guided: [{ count: 10 }, { count: 11 }],
+    guided: [{ count: 10, tie: true }, { count: 11 }],
     check: [{ count: 10 }, { count: 12 }],
-    retry: [{ count: 12 }, { count: 10 }],
+    retry: [{ count: 12, startLoose: 1 }, { count: 10, startLoose: 1 }],
   },
 ];

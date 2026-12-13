@@ -22,6 +22,7 @@ import { countingReviews } from './counting-reviews.js';
 import { operationsReviews } from './operations-reviews.js';
 import { everydayReviews } from './everyday-reviews.js';
 import { shapesDataReviews } from './shapes-data-reviews.js';
+import { gradeOneRetryOrder } from './retry-order.js';
 
 export const lessons = [...m01, ...m02, ...m03, ...m04, ...m05, ...m06, ...m07, ...m08, ...m09, ...m10, ...m11, ...m12, ...m13, ...m14, ...m15, ...m16];
 
@@ -32,6 +33,7 @@ export const gradeOneMaths = {
   completionTitle: 'You’re a Number Explorer!',
   units,
   lessons,
+  retryOrder: gradeOneRetryOrder,
   narration: {
     ...m01Narration,
     ...Object.fromEntries(Object.entries(gradeOneNarrationIndex).map(([prompt, id]) => [prompt, {

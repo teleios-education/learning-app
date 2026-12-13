@@ -31,7 +31,7 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
       const range = (lesson().largestChoice ?? 10) + 1;
       const numbers = [n, (n + 2) % range, (n + 5) % range];
       const rotation = (state.round + (state.stage === 'check' ? 1 : 0) + (state.alternate ? 1 : 0)) % numbers.length;
-      return tenFrame(n, '⭐', 'star') + choices([...numbers.slice(rotation), ...numbers.slice(0, rotation)]);
+      return tenFrame(n, state.alternate ? '🌟' : '⭐', 'star') + choices([...numbers.slice(rotation), ...numbers.slice(0, rotation)]);
     }
     return `<p class="trace-target">Write <strong>${n}</strong></p>
       <canvas id="trace-pad" width="360" height="180" aria-label="Draw the number ${n}"></canvas>

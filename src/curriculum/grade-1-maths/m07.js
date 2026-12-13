@@ -5,8 +5,8 @@ export const m07 = [
     model: 'Two biscuits for the puppy and two for the kitten make four biscuits altogether. Double two is four.',
     type: 'share-double',
     guided: [3, 4].map(count => ({ count, guests: 2 })),
-    check: [1, 4, 5].map(count => ({ count, guests: 2 })),
-    retry: [2, 5, 4].map(count => ({ count, guests: 2 })),
+    check: [1, 2, 5].map(count => ({ count, guests: 2 })),
+    retry: [3, 4, 2].map(count => ({ count, guests: 2 })),
   },
   {
     id: 'M07-L031', title: 'Fair Share Picnic', short: 'Share equally', art: ['🧺', '🍓', '🍽️'],
@@ -32,7 +32,7 @@ export const m07 = [
     model: 'Fold a square in half, then fold it in half again. Open it up. There are four equal parts. Each part is one quarter.',
     type: 'fraction-quarter',
     guided: [{ shape: 'map', fold: true, correct: 1 }, { shape: 'cake', correct: 0 }],
-    check: [{ shape: 'map', correct: 2 }, { shape: 'cake', correct: 0 }, { shape: 'paper', correct: 1 }],
+    check: [{ shape: 'map', correct: 2 }, { shape: 'cake', correct: 2 }, { shape: 'paper', correct: 1 }],
     retry: [{ shape: 'paper', correct: 2 }, { shape: 'map', correct: 0 }, { shape: 'cake', correct: 1 }],
   },
   {
@@ -79,7 +79,7 @@ export const m07 = [
       { kind: 'collection', count: 12, guests: 4 }, { kind: 'strip', length: 8 },
       { kind: 'rebuild', shape: 'cake' }, { kind: 'notation', parts: 2 }, { kind: 'notation', parts: 4 },
     ],
-    check: [{ kind: 'collection', count: 8, guests: 4 }, { shape: 'apple', correct: 1 }, { kind: 'notation', parts: 4 }],
-    retry: [{ kind: 'collection', count: 12, guests: 4 }, { shape: 'cake', correct: 2 }, { kind: 'notation', parts: 4 }],
+    check: [{ kind: 'collection', count: 8, guests: 4 }, { shape: 'apple', correct: 1 }, { kind: 'notation', parts: 4, shape: 'cake' }],
+    retry: [{ kind: 'collection', count: 12, guests: 4 }, { shape: 'cake', correct: 2 }, { kind: 'notation', parts: 4, shape: 'map' }],
   },
 ];

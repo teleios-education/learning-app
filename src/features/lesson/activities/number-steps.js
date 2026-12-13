@@ -78,7 +78,7 @@ export function createNumberSteps(context) {
     }
     steps[next] = n;
     writing = !steps.includes(null);
-    report(writing ? 'The numbers are in order! Write them beside the groups.' : `${n} is in place.`, 'instruction');
+    report(writing ? 'The numbers are in order! Write each number below its group.' : `${n} is in place.`, 'instruction');
   }
 
   function afterRender() {

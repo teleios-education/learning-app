@@ -43,7 +43,7 @@ export const m11 = [
     model: 'Four equal shares of 5k make 20k. One share of 5k is a quarter of 20k.',
     type: 'kobo-shares',
     guided: [{ total: 10, parts: 2 }, { total: 20, parts: 4 }, { total: 50, parts: 2 }],
-    check: [{ total: 50, parts: 2 }, { total: 20, parts: 4 }],
-    retry: [{ total: 30, parts: 2 }, { total: 12, parts: 4 }],
+    check: [{ total: 30, parts: 2 }, { total: 12, parts: 4 }],
+    retry: [{ total: 50, parts: 2 }, { total: 20, parts: 4 }],
   },
 ];

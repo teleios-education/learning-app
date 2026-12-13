@@ -11,12 +11,13 @@ export function createSurveyCards({ lesson, state, task, choices, nearbyChoices,
   function reset() {
     index = 0;
     collected = task().groups.map(() => []);
-    value = null;
+    value = !measuring() && state.stage === 'check' ? task().values[0] : null;
   }
 
   function prompt() {
     if (index === count()) return `How many cards are in the ${labels()[task().target]} group?`;
-    if (value !== null) return `You wrote down ${value} ${unit()}. Which group does this card go in?`;
+    if (value !== null) return measuring() ? `You wrote down ${value} ${unit()}. Which group does this card go in?`
+      : `This card says ${value} years old. Tap the group it belongs in.`;
     if (!measuring()) return `Open birthday card ${index + 1} of ${count()} to find the age.`;
     return `Find the ruler mark at the top of the coloured strip. Tap the matching number below.`;
   }
@@ -84,7 +85,7 @@ export function createSurveyCards({ lesson, state, task, choices, nearbyChoices,
     if (value < low || value > high) return error(`Look at the number on the card. Find a group that includes ${value}.`, button.id);
     collected[Number(surveyGroup)].push(value);
     index += 1;
-    value = null;
+    value = measuring() ? null : task().values[index] ?? null;
     return report('Card sorted.', 'instruction');
   }
 

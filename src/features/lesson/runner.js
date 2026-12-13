@@ -4,7 +4,7 @@ import { createAnswerChoices } from './answer-choices.js';
 import { bindDrag } from './drag.js';
 
 export function mountLessonRunner({ course, progress, narration, openReleasedUnits, showUnits, showAccount }) {
-  const { lessons, units, grade, visuals } = course;
+  const { lessons, units, grade, visuals, retryOrder } = course;
   const activity = document.querySelector('#activity');
   const trail = document.querySelector('#trail');
   const resumeLesson = document.querySelector('#resume-lesson');
@@ -25,7 +25,9 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   let alternate = false;
   let message = '';
   let needsFreshCheck = false;
+  let missedRounds = [];
   let roundDone = false;
+  let givingHint = false;
 
   const phases = { intro: 'Meet it', guided: 'Practise together', check: 'Your turn', complete: 'Well done!' };
   const state = {
@@ -86,7 +88,14 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     index = nextIndex;
     enter('intro');
   }
-  function rounds() { return stage === 'guided' ? lesson().guided : alternate ? lesson().retry : lesson().check; }
+  function rounds() {
+    if (stage === 'guided') return lesson().guided;
+    if (!alternate) return lesson().check;
+    if (!retryOrder) return lesson().retry;
+    const order = retryOrder[lesson().id];
+    const questions = new Set(missedRounds.map(i => order?.[i] ?? i));
+    return [...questions].map(i => lesson().retry[i]);
+  }
   function task() { return rounds()[round]; }
 
 
@@ -118,6 +127,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     alternate = false;
     message = '';
     needsFreshCheck = false;
+    missedRounds = [];
     roundDone = false;
     if (next === 'guided' || next === 'check') initRound();
     render(focus);
@@ -148,6 +158,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     const entry = lesson();
     const finishedCourse = courseFinished();
     const heading = stage === 'complete' ? (finishedCourse ? course.completionTitle ?? 'You finished the course!' : 'You did it!') : entry.title;
+    const phase = stage === 'check' && retryOrder && alternate ? 'Try another' : phases[stage];
     const step = stage === 'check' && rounds().length > 1 ? ` · ${round + 1} of ${rounds().length}` : '';
     const art = entry.art.map(icon => `<span>${icon}</span>`).join('');
     const hasRecording = stage === 'intro' && entry.recording;
@@ -185,7 +196,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     const voiceControls = `${hearButton}${clip ? '<small>AI-generated voice</small>' : ''}
       ${hasRecording ? '<button class="quiet hear" id="hear-ife" data-action="ife">Hear it with Ife</button>' : ''}`;
     activity.innerHTML = `<div class="card ${stage}">
-      <div class="card-meta"><span class="pill">${phases[stage]}${step}</span>${clip ? `<div class="narration-controls">${voiceControls}</div>` : voiceControls}</div>
+      <div class="card-meta"><span class="pill">${phase}${step}</span>${clip ? `<div class="narration-controls">${voiceControls}</div>` : voiceControls}</div>
       <h1 id="activity-title" tabindex="-1">${heading}</h1>
       <p id="instruction" class="instruction" tabindex="-1">${instruction}</p>${body}</div>`;
     currentActivity().afterRender?.();
@@ -214,7 +225,10 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   }
 
   function error(text, focus) {
-    if (stage === 'check') needsFreshCheck = true;
+    if (stage === 'check') {
+      if (!retryOrder) needsFreshCheck = true;
+      else if (!alternate && !givingHint && missedRounds.at(-1) !== round) missedRounds.push(round);
+    }
     report(text, focus);
   }
 
@@ -237,6 +251,14 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
       return render('instruction');
     }
     if (stage === 'guided') return enter('check');
+    if (retryOrder && !alternate && missedRounds.length) {
+      narration.stop();
+      alternate = true;
+      round = 0;
+      initRound();
+      return report(rounds().length === 1 ? 'Try one more like the question you missed.'
+        : 'Try a few more like the questions you missed.', 'instruction');
+    }
     if (needsFreshCheck) {
       alternate = !alternate;
       round = 0;
@@ -266,7 +288,14 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     if (action === 'signin' || action === 'signup') return showAccount?.(action);
 
     const game = currentActivity();
-    if (action === 'hint') return game.hint();
+    if (action === 'hint') {
+      givingHint = true;
+      try {
+        return game.hint();
+      } finally {
+        givingHint = false;
+      }
+    }
     if (answer !== undefined && !roundDone) return game.answer(Number(answer));
     if (shape !== undefined) {
       if (shape !== task().shape) return error('Look for the shapes that repeat, then try again.', `tile-${shape}`);

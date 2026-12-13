@@ -59,7 +59,7 @@ export const m08 = [
     model: 'In the naira shop, a two-naira coin and a one-naira coin make three naira. In the pounds shop, count only pound coins.',
     type: 'home-money',
     guided: [{ kind: 'coin', value: 1 }, { kind: 'coin', value: 2 }, { kind: 'pay', product: ['🍌', 'Banana'], value: 3 }],
-    check: [{ kind: 'coin', value: 2 }, { kind: 'pay', product: ['✏️', 'Pencil'], value: 4 }, { kind: 'pay', product: ['🚗', 'Toy car'], value: 5 }],
+    check: [{ kind: 'coin', value: 2, product: ['🍎', 'Apple'] }, { kind: 'pay', product: ['✏️', 'Pencil'], value: 4 }, { kind: 'pay', product: ['🚗', 'Toy car'], value: 5 }],
     retry: [{ kind: 'coin', value: 1 }, { kind: 'pay', product: ['🍎', 'Apple'], value: 3 }, { kind: 'pay', product: ['📕', 'Storybook'], value: 6 }],
   },
   {

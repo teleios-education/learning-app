@@ -503,16 +503,23 @@ button.unit-option:hover { border-color: #398463; background: #e1efda; }
 .write-step-confirmed { background: #e0eed6; border-color: #7b9b7e; }
 .writing-confirmed { font-size: .85rem; font-weight: 800; }
 .writing-reference { color: #176345; font-size: 1.4rem; }
+.bundle-tally { display: flex; justify-content: center; gap: 8px; }
+.bundle-tally span { background: #fff9e7; border: 1px solid #d5dac2; border-radius: 12px; padding: 5px 12px; font-weight: 750; }
+.bundle-tally strong { font-size: 1.3em; }
+.bundle-actions button { min-height: 48px; padding-inline: 12px; }
+.bundle-actions button:disabled { opacity: .55; }
 .bundle-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(100%, 425px); margin-inline: auto; }
 .bundle-column { display: grid; justify-items: center; align-content: start; gap: 7px; border: 1px solid #b8ccb3; border-radius: 12px; background: #f8fbf2; padding: 8px 3px; }
-.bundle-column output { font-size: 1.6rem; font-weight: 850; }
+.bundle-column-active { border-color: #347353; background: #e0eed6; box-shadow: inset 0 0 0 1px #347353; }
+.bundle-column output { min-width: 1.8em; background: #fffdf6; border: 1px solid #b8ccb3; border-radius: 8px; font-size: 1.6rem; font-weight: 850; }
+.bundle-label { font-size: .9rem; }
 .stick-bundle, .loose-sticks { position: relative; display: flex; align-items: center; justify-content: center; gap: 2px; height: 45px; }
 .stick-bundle i, .loose-sticks i { display: block; width: 5px; height: 41px; border-radius: 3px; background: #a76a37; }
+.loose-stick { width: 5px; height: min(70%, 41px); border-radius: 3px; background: #a76a37; }
 .stick-bundle::after { content: ''; position: absolute; inset: 18px -3px 19px; border-radius: 4px; background: #26734e; }
 .loose-sticks { gap: 9px; }
 .bundle-digits { display: flex; justify-content: center; flex-wrap: wrap; gap: 3px; }
 .bundle-digits button { min-width: 44px; min-height: 44px; padding: 2px; }
-.bundle-digits button[aria-pressed="true"] { border-color: #4163a0; background: #e4ecfc; }
 
 .geometry-stage { display: grid; justify-items: center; gap: 5px; }
 .geometry-stage > strong { padding-top: 3px; }

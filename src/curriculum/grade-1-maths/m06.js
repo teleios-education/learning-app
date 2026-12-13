@@ -88,7 +88,7 @@ export const m06 = [
     type: 'within-20',
     guided: [[16, 0, '+'], [16, 0, '−'], [16, 16, '−'], [11, 6, '+'], [20, 10, '−'], [18, 12, '−']],
     check: [[12, 0, '+'], [10, 10, '+'], [17, 17, '−'], [19, 13, '−']],
-    retry: [[15, 0, '−'], [14, 6, '+'], [12, 12, '−'], [18, 11, '−']],
+    retry: [[15, 0, '+'], [14, 6, '+'], [12, 12, '−'], [18, 11, '−']],
   },
   {
     id: 'M06-L052', title: 'The Box on Either Side', short: 'Find and check missing numbers', art: ['📦', '🔍', '🟰'],
@@ -104,7 +104,7 @@ export const m06 = [
     check: [
       { left: 6, operation: '+', right: 3, missing: 'right' },
       { left: 9, operation: '−', right: 4, missing: 'right' },
-      { left: 16, operation: '−', right: 9, reversed: true, missing: 'left' },
+      { left: 15, operation: '−', right: 8, reversed: true, missing: 'left' },
     ],
     retry: [
       { left: 4, operation: '+', right: 3, reversed: true, missing: 'right' },

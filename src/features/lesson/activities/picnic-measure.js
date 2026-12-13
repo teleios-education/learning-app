@@ -78,8 +78,10 @@ export function createPicnicMeasure({ state, task, nearbyChoices, report, error,
   }
 
   function board() {
-    if (phase === 'unit') return `<div class="choices">${Object.values(supplies).map(({ unit: label }) =>
-      `<button class="quiet" id="picnic-unit-${label}" data-picnic-unit="${label}">${label}</button>`).join('')}</div>`;
+    if (phase === 'unit') return `<div class="sum-pair" role="group" aria-label="What you will measure">${details().names.map(([icon, name]) =>
+      `<div class="sum-group"><span aria-hidden="true">${icon}</span> <strong>${name}</strong></div>`).join('')}</div>
+      <div class="choices" aria-label="Choose what to count">${Object.values(supplies).map(({ unit: label }) =>
+        `<button class="quiet" id="picnic-unit-${label}" data-picnic-unit="${label}">${label}</button>`).join('')}</div>`;
     const records = recorded.length ? `<dl class="measurement-records">${recorded.map((n, i) =>
       `<div><dt>${details().names[i][1]}</dt><dd>${n} ${unit()}</dd></div>`).join('')}</dl>` : '';
     if (state.roundDone) return records;
@@ -96,7 +98,7 @@ export function createPicnicMeasure({ state, task, nearbyChoices, report, error,
 
   function answer(n) {
     if (phase !== 'measure' || steps !== amount()) return;
-    if (n !== steps) return error('Count each one you used. Use the number you can see on the timer for seconds.', `answer-${n}`);
+    if (n !== steps) return error(task().kind === 'time' ? 'Read the number on the timer.' : `Count the ${unit()} you used.`, `answer-${n}`);
     recorded.push(n);
     steps = 0;
     if (recorded.length === 2) phase = 'compare';

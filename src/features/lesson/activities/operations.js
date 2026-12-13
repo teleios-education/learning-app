@@ -273,7 +273,7 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
       const [first, extra] = addends();
       if (type === 'add-story' ? !storySignChosen : placedCount !== extra) return;
       const expected = type === 'add-bond' ? extra : first + extra;
-      if (n !== expected) return error(type === 'add-bond' ? 'Count only the berries you added.' : 'Count the starting group and all the extras.', `answer-${n}`);
+      if (n !== expected) return error(type === 'add-bond' ? 'Count only the berries you added.' : 'Count what you started with. Then count what you added.', `answer-${n}`);
       const [left, right] = type === 'add-rocket' ? task() : [first, extra];
       return finishRound(`Yes! ${left} plus ${right} equals ${first + extra}.`);
     }
@@ -291,7 +291,7 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
     if (action === 'story-minus') return error('More toys joined. Which sign tells us to add?', 'story-plus');
     if (action === 'story-plus') {
       storySignChosen = true;
-      return report('Plus tells us to put the groups together. Choose the total.', 'instruction');
+      return report('Plus means put the groups together. How many are there in all?', 'instruction');
     }
     if (action === 'step-subtraction' || action === 'subtract-ten') return stepSubtraction(action === 'subtract-ten' ? 10 : 1);
     if (action === 'detective-plus' || action === 'detective-minus') {

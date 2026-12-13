@@ -59,6 +59,21 @@ test('M01 teaches tracing from 0 to 5 and M02 repeats tracing through 10', () =>
   assert.deepEqual([...m02.guided, ...m02.check].map(({ count }) => count), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 });
 
+test('Grade 1 checks lead to different retry problems or practice the same numeral', () => {
+  for (const lesson of lessons) {
+    for (const [index, round] of lesson.check.entries()) {
+      const retryIndex = gradeOneMaths.retryOrder[lesson.id]?.[index] ?? index;
+      const retry = lesson.retry[retryIndex];
+      if (lesson.type === 'trace') assert.equal(retry.count, round.count);
+      else {
+        assert.notDeepEqual(retry, round, `${lesson.id} check ${index + 1}`);
+        assert.ok(!lesson.guided.some(example => JSON.stringify(example) === JSON.stringify(round)),
+          `${lesson.id} repeats a practice question in the check`);
+      }
+    }
+  }
+});
+
 test('Grade 1 has one catalogue-backed ten-question review per workbook unit pair', () => {
   const pairs = units.filter((_, i) => i % 2 === 0).map((unit, i) => [unit.id, units[i * 2 + 1].id]);
   assert.deepEqual(gradeOneMaths.quizzes.map(quiz => quiz.units), pairs);

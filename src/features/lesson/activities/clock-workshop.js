@@ -70,7 +70,7 @@ export function createClockWorkshop({ state, task, report, error, finishRound })
   }
 
   function answer(value) {
-    if (value !== 0) return error('Read the long hand first. Then look for the hour at or just behind the short hand.', `answer-${value}`);
+    if (value !== 0) return error('Look at the long hand first. If it points to 6, the short hand is halfway to the next number.', `answer-${value}`);
     return finishRound(`Yes, the clock shows ${timeLabel(task())}.`);
   }
 

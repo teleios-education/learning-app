@@ -150,12 +150,12 @@ export function createSharingActivities({ state, lesson, task, choices, nearbyCh
   }
 
   function notationBoard() {
-    const { parts } = task();
+    const { parts, shape = 'paper' } = task();
     const name = parts === 2 ? 'half' : 'quarter';
     const options = ['The number of parts we chose', 'All the equal parts in the whole'];
     const selected = state.roundDone ? -1 : placedCount ? 1 : 0;
     return `<div class="fraction-example">
-      ${fractionPicture('paper', parts === 2 ? 'halves' : 'quarters', 1)}
+      ${fractionPicture(shape, parts === 2 ? 'halves' : 'quarters', 1)}
       <span class="stacked-fraction" aria-label="One ${name}. Top number one, bottom number ${parts}.">
         <strong class="${selected === 0 ? 'active-fraction-number' : ''}">1</strong>
         <strong class="${selected === 1 ? 'active-fraction-number' : ''}">${parts}</strong>
@@ -215,9 +215,9 @@ export function createSharingActivities({ state, lesson, task, choices, nearbyCh
     }
     if (task().kind === 'notation') {
       if (n !== placedCount) return error(groupsAndFractionsHint(), `answer-${n}`);
-      if (placedCount) return finishRound(`The bottom number tells you how many equal parts there are in all. It is called the denominator. Here there are ${task().parts} equal parts.`);
+      if (placedCount) return finishRound(`The bottom number counts all the equal parts. There are ${task().parts} parts here. We call it the denominator.`);
       placedCount = 1;
-      return report('The top number shows how many parts we chose. It is called the numerator. Here we chose one part.', 'instruction');
+      return report('The top number counts the parts we chose. We chose one part. We call this number the numerator.', 'instruction');
     }
     if (placedCount < fractionFoldCount()) return;
     if (n !== task().correct) return error(groupsAndFractionsHint(), `answer-${n}`);

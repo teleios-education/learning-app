@@ -104,7 +104,8 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
         data-code="${code}" aria-pressed="${code === marketCurrency}" ${state.roundDone ? 'disabled' : ''}>${currency.label}</button>`).join('')}
     </div>`;
     if (kind === 'coin') {
-      return currencyPicker + `<div class="choices">${[1, 2].map(coin => `<button class="coin-button" data-answer="${coin}" id="answer-${coin}" aria-label="${moneyName(coin)} coin" ${state.roundDone ? 'disabled' : ''}>${playCoin(coin)}</button>`).join('')}</div>`;
+      const priceTag = product ? `<div class="market-product"><span aria-hidden="true">${product[0]}</span><strong>${product[1]} · ${moneyValue(value)}</strong></div>` : '';
+      return currencyPicker + priceTag + `<div class="choices">${[1, 2].map(coin => `<button class="coin-button" data-answer="${coin}" id="answer-${coin}" aria-label="${moneyName(coin)} coin" ${state.roundDone ? 'disabled' : ''}>${playCoin(coin)}</button>`).join('')}</div>`;
     }
     const tally = moneyTotal();
     const cart = `<div class="market-tray"><strong>On the counter: ${moneyValue(tally)}</strong>
@@ -172,8 +173,11 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
           : 'Arrange the events in order from first to last. Tap an event below to add it to the list.';
         return model.kind === 'clock' ? 'What time does the clock show?' : `${model.event[1]} What part of the day is it?`;
       case 'home-money':
-        return model.kind === 'coin' ? `Tap the ${moneyName(model.value)} coin.`
-          : `Put ${moneyName(model.value)} on the counter. Tap a coin on the counter to take it back.`;
+        if (model.kind === 'coin' && model.product) {
+          return `The ${model.product[1].toLowerCase()} costs ${moneyName(model.value)}. Tap one coin that pays the price.`;
+        }
+        if (model.kind === 'coin') return `Tap the ${moneyName(model.value)} coin.`;
+        return `Put ${moneyName(model.value)} on the counter. Tap a coin on the counter to take it back.`;
       case 'home-shapes':
         if (model.kind === 'find-example') return `Which object could you find at home that is shaped like a ${model.shape}?`;
         return `What shape is the ${model.object.toLowerCase()}?`;
@@ -183,6 +187,11 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
           : 'Where is the toy compared with the robot?';
         return `Step ${placedCount + 1} of ${model.moves.length}. Move one tile ${model.moves[placedCount]}.`;
     }
+  }
+
+  function spokenPrompt() {
+    if (lesson().type === 'home-money' && task().kind === 'coin') return `Tap the ${moneyName(task().value)} coin.`;
+    return homePrompt();
   }
 
   function homeBoard() {
@@ -206,7 +215,7 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
         if (kind === 'clock') return half ? 'The long hand at 6 means half past. The short hand has just passed the hour.'
           : 'The long hand at 12 means o’clock. Read the number at the short hand.';
         return 'Think about your own day, starting with when you wake up.';
-      case 'home-money': return kind === 'pay' ? 'Count the value of the coins on the counter and compare it with the price.'
+      case 'home-money': return kind === 'pay' ? 'Add up the coins on the counter. Does the total match the price?'
         : 'Look at the number on each coin.';
       case 'home-shapes': return ['cube', 'cuboid', 'sphere', 'cylinder'].includes(shape)
         ? 'Look for flat faces and curved surfaces.' : 'Look at the outline and count any sides or corners.';
@@ -314,5 +323,5 @@ export function createEverydayMaths({ state, lesson, task, nearbyChoices, report
     }
   }
 
-  return { reset, prompt: homePrompt, board: homeBoard, hint: () => error(homeHint(), 'hint'), answer: answerHome, handle };
+  return { reset, prompt: homePrompt, spokenPrompt, board: homeBoard, hint: () => error(homeHint(), 'hint'), answer: answerHome, handle };
 }

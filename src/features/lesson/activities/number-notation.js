@@ -167,8 +167,8 @@ export function createNumberNotation({ activity, state, task, choices, narration
     if (kind === 'make-hundred') return report('Tap the empty space on the frame. Ten full bundles of ten make 100.', 'add-piece');
     if (kind === 'word') return report(`Say the word before you write it. It begins with “${numberWord(number)[0]}”.`, 'number-response');
     if (kind === 'match') return report('Say the word out loud. Which number matches the word?', 'hint');
-    if (kind === 'read') return report('Look at the places in order. A zero shows an empty place.', 'hint');
-    return report('Think about the tens digit first, then the ones digit.', 'number-response');
+    if (kind === 'read') return report('Read the boxes from left to right. A zero means there are none in that box.', 'hint');
+    return report('Look at Tens first. Then look at Ones.', 'number-response');
   }
 
   return { reset: () => { step = 1; }, prompt, spokenPrompt, board, answer, afterRender, handle, hint };

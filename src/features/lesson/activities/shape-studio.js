@@ -91,7 +91,7 @@ export function createShapeStudio({ state, task, report, error, finishRound }) {
 
   function clue() {
     const { shape, kind } = task();
-    if (kind === 'bus-part') return 'Look at the dashed opening. Try a piece with the same outline.';
+    if (kind === 'bus-part') return 'Look at the dotted space. Tap a piece with the same shape.';
     if (kind === 'cube-reason') return 'Compare the faces you can see. Each of the six faces is the same square.';
     if (kind === 'square-reason') return 'Count the sides and compare their lengths, even with the card turned.';
     return solids.includes(shape)

@@ -28,7 +28,7 @@ export const m01 = [
     type: 'match',
     guided: [{ toy: 'star', count: 2 }],
     check: [{ toy: 'shell', count: 4 }, { toy: 'star', count: 1 }, { toy: 'kite', count: 5 }, { toy: 'shell', count: 2 }, { toy: 'star', count: 3 }],
-    retry: [{ toy: 'star', count: 3 }, { toy: 'kite', count: 1 }, { toy: 'shell', count: 4 }, { toy: 'star', count: 5 }, { toy: 'kite', count: 2 }],
+    retry: [{ toy: 'shell', count: 3 }, { toy: 'kite', count: 1 }, { toy: 'kite', count: 4 }, { toy: 'star', count: 5 }, { toy: 'kite', count: 2 }],
   },
   {
     id: 'M01-L080', title: 'Write Numbers 0–5', short: 'Write 0–5', art: ['✏️', '⭐', '🎨'],
@@ -38,7 +38,7 @@ export const m01 = [
     largestChoice: 5,
     guided: [0, 1, 2, 3, 4, 5].map(count => ({ count })),
     check: [0, 3, 5].map(count => ({ count })),
-    retry: [0, 2, 5].map(count => ({ count })),
+    retry: [0, 3, 5].map(count => ({ count })),
   },
   {
     id: 'M01-L040', title: 'Number Steps', short: 'Order and write 1–5', art: ['🪜', '⭐', '✏️'],

@@ -26,6 +26,14 @@ export function validateCourse(course, activityTypes) {
         }
       }
     }
+    if (course.retryOrder) {
+      const order = course.retryOrder[lesson.id] ?? lesson.check.map((_, i) => i);
+      if (order.length !== lesson.check.length || order.some((i, checkIndex) =>
+        !Number.isInteger(i) || !lesson.retry[i]
+        || (lesson.retry[i].activityType ?? lesson.type) !== (lesson.check[checkIndex].activityType ?? lesson.type))) {
+        throw new Error(`${lesson.id}: each check needs a matching retry question`);
+      }
+    }
     lessonIds.add(lesson.id);
     previousUnit = position;
   }

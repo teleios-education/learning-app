@@ -5,8 +5,8 @@ export const m05 = [
     model: 'Join one chick and two frogs. Count every animal once. One plus two equals three. Two chicks and two frogs make four.',
     type: 'add-parade',
     guided: [[1, 2], [2, 2]],
-    check: [[3, 1], [2, 2]],
-    retry: [[1, 3], [2, 2]],
+    check: [[3, 1], [1, 4]],
+    retry: [[1, 1], [2, 4]],
   },
   {
     id: 'M05-L019', title: 'Snack Shop Plus', short: 'Add more', art: ['🍎', '🍽️', '🛍️'],

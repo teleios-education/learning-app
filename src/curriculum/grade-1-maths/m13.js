@@ -39,7 +39,7 @@ export const m13 = [
     ],
     check: [
       solid('pyramid', 1), solid('cuboid', 1), solid('sphere', 0), solid('cube', 1), solid('cylinder', 1),
-      { kind: 'cube-reason', ...solid('cube', 1) },
+      { kind: 'cube-reason', ...solid('cube', 1), angle: 18 },
     ],
     retry: [
       solid('cylinder', 0), solid('cube', 0), solid('cuboid', 0), solid('pyramid', 0), solid('sphere', 1),

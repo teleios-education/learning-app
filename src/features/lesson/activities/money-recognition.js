@@ -146,8 +146,8 @@ export function createMoneyRecognition({ activity, state, task, report, error, f
   }
 
   function hint() {
-    if (task().kind === 'trace') return report(traced ? 'Compare the outlines at the same scale.' : 'Follow the circle all the way around, or trace it on paper.', 'hint');
-    return report('Look for the value and the currency unit together.', 'hint');
+    if (task().kind === 'trace') return report(traced ? 'Look for the circle that is the same size as your outline.' : 'Follow the circle all the way around, or trace it on paper.', 'hint');
+    return report('Look at the number and the sign or letter beside it.', 'hint');
   }
 
   return { reset: () => { traced = false; }, prompt, board, afterRender, answer, handle, hint };
