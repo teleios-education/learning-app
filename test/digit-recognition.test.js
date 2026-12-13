@@ -40,3 +40,14 @@ test('accepts a curved handwritten 4 with a long crossbar, even when retraced', 
   assert.equal(read([crossbar, stem]), 4);
   assert.equal(read([crossbar, stem, [...stem].reverse()]), 4);
 });
+
+test('allows slanted, angular and separated strokes in readable numbers', () => {
+  const examples = [
+    [1, [[[19, 43], [34, 30], [48, 19], [70, 10], [68, 24], [63, 41], [60, 60], [60, 80]]]],
+    [2, [[[10, 35], [35, 24], [55, 13], [71, 27], [75, 43], [71, 50], [49, 61], [25, 71], [16, 80], [44, 85], [61, 82], [91, 74]]]],
+    [3, [[[25, 18], [45, 19], [59, 18], [67, 20], [66, 32], [56, 44], [44, 54], [55, 61], [57, 70], [45, 80], [28, 83]]]],
+    [5, [[[45, 14], [46, 22], [46, 40], [53, 42], [57, 45], [59, 51], [59, 61], [54, 67], [46, 70], [32, 71]], [[54, 16], [70, 16], [78, 16]]]],
+    [5, [[[38, 12], [39, 29], [39, 53], [51, 55], [59, 61], [61, 74], [50, 88], [35, 90], [21, 90]], [[56, 14], [81, 13]]]],
+  ];
+  for (const [digit, strokes] of examples) assert.equal(read(strokes), digit, `handwritten ${digit}`);
+});
