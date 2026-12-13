@@ -93,18 +93,27 @@ try {
   const pads = page.locator('[data-write-step]');
   const ink = i => pads.nth(i).evaluate(canvas => canvas.toDataURL());
   const checkBox = i => page.locator(`#check-box-${i}`);
-  const drawNumber = async (i, fraction = 0.5) => {
+  const drawStrokes = async (i, strokes) => {
     const pad = pads.nth(i);
     await pad.scrollIntoViewIfNeeded();
     const bounds = await pad.boundingBox();
-    const x = bounds.x + bounds.width * fraction;
-    await page.mouse.move(x, bounds.y + 8);
-    await page.mouse.down();
-    await page.mouse.move(x, bounds.y + bounds.height - 8, { steps: 4 });
-    await page.mouse.up();
+    const point = ([x, y]) => [bounds.x + (10 + x * 0.8) * bounds.width / 100, bounds.y + y * bounds.height / 100];
+    for (const stroke of strokes) {
+      await page.mouse.move(...point(stroke[0]));
+      await page.mouse.down();
+      for (const position of stroke.slice(1)) await page.mouse.move(...point(position), { steps: 4 });
+      await page.mouse.up();
+    }
   };
+  const drawNumber = (i, digit = i + 1) => drawStrokes(i, gradeOneMaths.visuals.digitStrokes[digit]);
   const blank = await ink(0);
   assert.ok(await checkBox(0).isDisabled());
+  await drawStrokes(0, [[[20, 20], [80, 80]], [[80, 20], [20, 80]]]);
+  await checkBox(0).click();
+  assert.match(await page.locator('.feedback').textContent(), /one clear number/);
+  assert.equal(await page.locator('.writing-confirmed').count(), 0);
+  await page.getByRole('button', { name: 'Try group 1 again', exact: true }).click();
+  assert.equal(await ink(0), blank);
   await drawNumber(0);
   await checkBox(0).click();
   assert.equal(await page.locator('[data-reference]:visible').textContent(), '1');
@@ -113,8 +122,13 @@ try {
   const confirmedInk = await ink(0);
   assert.notEqual(confirmedInk, blank);
   assert.equal(await pads.nth(0).getAttribute('aria-disabled'), 'true');
-  await drawNumber(0, 0.7);
+  await drawNumber(0, 3);
   assert.equal(await ink(0), confirmedInk);
+  await drawNumber(1, 3);
+  await checkBox(1).click();
+  assert.match(await page.locator('.feedback').textContent(), /Count the group again/);
+  assert.equal(await page.locator('.writing-confirmed').count(), 1);
+  await page.getByRole('button', { name: 'Try group 2 again', exact: true }).click();
   await drawNumber(1);
   await drawNumber(2);
   await page.locator('#clear-steps').click();

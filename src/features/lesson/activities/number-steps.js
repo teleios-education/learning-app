@@ -1,13 +1,15 @@
 import { createCountingActivities } from './counting.js';
-
+import { createDigitRecognizer } from './digit-recognition.js';
 import { useWritingPad } from './writing-pad.js';
 
 export function createNumberSteps(context) {
-  const { activity, state, lesson, task, choices, report, error, finishRound } = context;
+  const { activity, state, lesson, task, choices, report, error, finishRound, visuals } = context;
   const depotSort = createCountingActivities({ ...context, lesson: () => ({ type: 'sort', depot: true }) });
-  const written = new Set();
+  const inkByBox = new Map();
+  const retry = new Set();
   const confirmed = new Set();
   const pads = new Map();
+  const recognizeDigit = createDigitRecognizer(visuals.digitStrokes);
   const sorting = () => Array.isArray(task());
   const depot = () => lesson().type === 'parcel-depot';
   let ordered;
@@ -21,7 +23,8 @@ export function createNumberSteps(context) {
     ordered = [...task().numbers].sort((a, b) => a - b);
     steps = task().steps ? [...task().steps] : ordered.map(() => null);
     writing = revealed = paper = false;
-    written.clear();
+    inkByBox.clear();
+    retry.clear();
     confirmed.clear();
     pads.clear();
   }
@@ -48,10 +51,12 @@ export function createNumberSteps(context) {
       return `<div class="write-step${checked ? ' write-step-confirmed' : ''}">
         <div class="step-dots" role="img" aria-label="${n} ${depot() ? 'parcels' : 'stars'}">${`<span aria-hidden="true">${depot() ? '📦' : '⭐'}</span>`.repeat(n)}</div>
         <canvas height="80" width="100" data-write-step="${i}" aria-label="Write the number for group ${i + 1}"></canvas>
-        <strong class="writing-reference" data-reference ${checked || (paper && revealed) ? '' : 'hidden'}>${n}</strong>
+        <strong class="writing-reference" data-reference ${checked || (!paper && retry.has(i)) || (paper && revealed) ? '' : 'hidden'}>${n}</strong>
         ${checked ? '<span class="writing-confirmed">✓ Checked</span>' : paper ? '' :
+          retry.has(i) ? `<button class="quiet" id="retry-box-${i}" data-writing-index="${i}" data-action="retry-box"
+            aria-label="Try group ${i + 1} again">Try again</button>` :
           `<button class="quiet" id="check-box-${i}" data-writing-index="${i}" data-action="check-box"
-            aria-label="Check group ${i + 1}" ${written.has(i) ? '' : 'disabled'}>Check</button>`}
+            aria-label="Check group ${i + 1}" ${inkByBox.has(i) ? '' : 'disabled'}>Check</button>`}
       </div>`;
     }).join('')}</div>`;
     if (state.roundDone) return groups;
@@ -85,13 +90,16 @@ export function createNumberSteps(context) {
       if (saved) canvas.replaceWith(saved);
       const locked = state.roundDone || confirmed.has(index);
       pad.setAttribute('aria-label', locked ? `Checked number for group ${index + 1}` : `Write the number for group ${index + 1}`);
-      pad.setAttribute('aria-disabled', String(locked || paper));
+      pad.setAttribute('aria-disabled', String(locked || paper || retry.has(index)));
       if (saved) return;
       pads.set(index, pad);
-      useWritingPad(pad, () => {
-        written.add(index);
-        activity.querySelector(`#check-box-${index}`).disabled = false;
-      }, () => !paper && !confirmed.has(index));
+      useWritingPad(pad, segment => {
+        if (!inkByBox.has(index)) {
+          inkByBox.set(index, []);
+          activity.querySelector(`#check-box-${index}`).disabled = false;
+        }
+        inkByBox.get(index).push(segment);
+      }, () => !paper && !confirmed.has(index) && !retry.has(index));
     });
   }
 
@@ -102,11 +110,18 @@ export function createNumberSteps(context) {
   function eraseBox(index) {
     const pad = pads.get(index);
     pad.getContext('2d').clearRect(0, 0, pad.width, pad.height);
-    written.delete(index);
+    inkByBox.delete(index);
+    retry.delete(index);
   }
 
   function checkBox(index) {
-    if (paper || confirmed.has(index) || !written.has(index)) return;
+    if (paper || confirmed.has(index) || retry.has(index) || !inkByBox.has(index)) return;
+    const digit = recognizeDigit(inkByBox.get(index));
+    if (digit !== ordered[index]) {
+      retry.add(index);
+      report(digit === null ? 'Try writing one clear number like the example.' : 'Count the group again, then try writing the example number.', `retry-box-${index}`);
+      return;
+    }
     confirmed.add(index);
     if (confirmed.size === ordered.length) return finishWriting();
     report('', 'writing-status');
@@ -121,6 +136,11 @@ export function createNumberSteps(context) {
     if (sorting()) return depotSort.handle(button);
     const { action, writingIndex } = button.dataset;
     if (action === 'check-box') return checkBox(Number(writingIndex));
+    if (action === 'retry-box') {
+      eraseBox(Number(writingIndex));
+      report('', 'writing-status');
+      return status('Write your number again, then tap Check.');
+    }
     if (action === 'clear-steps') {
       for (const index of pads.keys()) if (!confirmed.has(index)) eraseBox(index);
       paper = revealed = false;

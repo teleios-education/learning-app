@@ -1,0 +1,89 @@
+// Extra examples of common handwritten forms. The course supplies the main
+// examples, and the classifier accepts either stroke direction and order.
+const additionalExamples = [
+  [1, [[[50, 15], [50, 85]]]],
+  [1, [[[32, 30], [51, 15], [51, 85]], [[30, 85], [71, 85]]]],
+  [1, [[[31, 31], [51, 15], [45, 85]], [[26, 85], [69, 85]]]],
+  [2, [[[26, 27], [42, 16], [61, 17], [74, 30], [73, 42], [30, 82], [75, 85]]]],
+  [3, [[[27, 21], [45, 14], [64, 18], [73, 30], [47, 49], [65, 53], [75, 67], [68, 80], [49, 87], [28, 79]]]],
+  [4, [[[25, 16], [25, 59], [78, 59]], [[62, 16], [62, 86]]]],
+  [5, [[[74, 17], [30, 17], [28, 48], [51, 46], [69, 53], [76, 65], [69, 80], [49, 87], [26, 79]]]],
+  [7, [[[23, 16], [78, 16], [46, 86]], [[39, 49], [71, 49]]]],
+];
+
+function segmentsFromStrokes(strokes) {
+  return strokes.flatMap(stroke => stroke.slice(1).map((end, i) => [stroke[i], end]));
+}
+
+function normalize(segments) {
+  const points = segments.flat();
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  const left = Math.min(...xs);
+  const top = Math.min(...ys);
+  const width = Math.max(...xs) - left;
+  const height = Math.max(...ys) - top;
+  const scale = Math.max(width, height);
+  const samples = [];
+  let length = 0;
+  for (const [[x, y], [endX, endY]] of segments) {
+    const distance = Math.hypot(endX - x, endY - y) / scale;
+    const steps = Math.ceil(distance / 0.045);
+    length += distance;
+    for (let i = 0; i < steps; i++) {
+      const progress = (i + 0.5) / steps;
+      samples.push([
+        (x + (endX - x) * progress - left - width / 2) / scale,
+        (y + (endY - y) * progress - top - height / 2) / scale,
+      ]);
+    }
+  }
+  return { samples, length, scale };
+}
+
+function distanceToExample(input, example) {
+  const ratio = input.length / example.length;
+  if (ratio > 1.65 || ratio < 0.6) return Infinity;
+
+  // Measure both ways. A partial digit can be near the example while still
+  // missing important strokes, and extra marks should count against a match.
+  return Math.max(coverageDistance(input.samples, example.samples),
+    coverageDistance(example.samples, input.samples));
+}
+
+function coverageDistance(points, reference) {
+  let total = 0;
+  let farthest = 0;
+  for (const [x, y] of points) {
+    let nearest = Infinity;
+    for (const [u, v] of reference) {
+      nearest = Math.min(nearest, (x - u) ** 2 + (y - v) ** 2);
+    }
+    total += nearest;
+    farthest = Math.max(farthest, nearest);
+  }
+  return Math.sqrt(total / points.length) + 0.35 * Math.sqrt(farthest);
+}
+
+export function createDigitRecognizer(digitStrokes) {
+  const examples = [...Object.entries(digitStrokes), ...additionalExamples].flatMap(([digit, strokes]) => {
+    const segments = segmentsFromStrokes(strokes);
+    return [-0.16, 0, 0.16].flatMap(slant => [0.8, 1, 1.2].map(width => {
+      const transformed = segments.map(segment => segment.map(([x, y]) => [x * width + y * slant, y]));
+      return { digit: Number(digit), shape: normalize(transformed) };
+    }));
+  });
+
+  return segments => {
+    if (!segments.length || segments.length > 500) return null;
+    const input = normalize(segments);
+    if (input.scale < 13 || input.length > 8) return null;
+    const scores = Array(10).fill(Infinity);
+    for (const { digit, shape } of examples) {
+      scores[digit] = Math.min(scores[digit], distanceToExample(input, shape));
+    }
+    const ranked = scores.map((score, digit) => ({ digit, score })).sort((a, b) => a.score - b.score);
+    const [best, second] = ranked;
+    return best.score <= 0.115 && second.score - best.score >= 0.02 ? best.digit : null;
+  };
+}

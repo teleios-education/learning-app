@@ -25,8 +25,8 @@ export function useWritingPad(canvas, onInk, canWrite = () => true) {
     context.moveTo(...start);
     context.lineTo(...end);
     context.stroke();
+    onInk([start, end]);
     start = end;
-    onInk();
   });
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     canvas.addEventListener(event, e => {
