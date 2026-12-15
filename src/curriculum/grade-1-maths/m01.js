@@ -32,7 +32,6 @@ export const m01 = [
   {
     id: 'M01-L003', title: 'Number Detective 1–5', short: 'Match numbers', art: ['🐚', '⭐', '🔎'],
     narration: 'Ready to hunt for treasure? Count the treasures inside. If you see two stars, choose the number two. Now it’s your turn!',
-    recording: true,
     intro: 'Open a treasure chest. Pick the number that tells how many treasures are inside.',
     model: 'One star matches the number 1. Two stars match the number 2. Try counting the treasures, then pick the matching number.',
     type: 'match',

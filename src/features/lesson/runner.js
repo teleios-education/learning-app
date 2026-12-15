@@ -193,7 +193,6 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     const phase = example ? `Let’s learn · ${round + 1} of ${entry.teaching.length}` : stage === 'check' && retryOrder && alternate ? 'Try another' : phases[stage];
     const step = stage === 'check' && rounds().length > 1 ? ` · ${round + 1} of ${rounds().length}` : '';
     const art = entry.art.map(icon => `<span>${icon}</span>`).join('');
-    const hasRecording = stage === 'intro' && entry.recording;
     let body;
     if (example) {
       const last = round === entry.teaching.length - 1;
@@ -230,11 +229,10 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     }
     const instruction = promptForStage();
     const clip = stage !== 'complete' && course.narration && narration.hasClip(spokenPrompt());
-    const hearButton = (clip || (narration.available && !hasRecording)) && stage !== 'complete'
+    const hearButton = (clip || narration.available) && stage !== 'complete'
       ? '<button class="quiet hear" id="hear" data-action="hear"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 4q7 8 0 16"/></svg> Hear it</button>'
       : '';
-    const voiceControls = `${hearButton}${clip ? '<small>AI-generated voice</small>' : ''}
-      ${hasRecording ? '<button class="quiet hear" id="hear-ife" data-action="ife">Hear it with Ife</button>' : ''}`;
+    const voiceControls = `${hearButton}${clip ? '<small>AI-generated voice</small>' : ''}`;
     activity.innerHTML = `<div class="card ${stage}">
       <div class="card-meta"><span class="pill">${phase}${step}</span>${clip ? `<div class="narration-controls">${voiceControls}</div>` : voiceControls}</div>
       <h1 id="activity-title" tabindex="-1">${heading}</h1>
@@ -326,7 +324,6 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
       return render('instruction');
     }
     if (action === 'guided') return enter('guided');
-    if (action === 'ife') return narration.playRecording(button);
     if (action === 'hear') return narration.speak(spokenPrompt());
     if (action === 'continue') return nextRound();
     if (action === 'choose-unit') return showUnits();

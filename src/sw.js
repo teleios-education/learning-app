@@ -4,9 +4,9 @@ const narration = /*__NARRATION_ASSETS__*/ [];
 const assets = [
   './nunito-600.ttf', './nunito-800.ttf', './nunito-900.ttf', './Nunito-OFL.txt',
   './', './index.html', './style.css', './app.js',
-  './app.webmanifest', './icon-192.png', './icon-512.png', './IfeMath.m4a', ...narration.filter(path => path.startsWith('./g1-m01-'))];
+  './app.webmanifest', './icon-192.png', './icon-512.png', ...narration.filter(path => path.startsWith('./g1-m01-'))];
 const appAssets = new Set(assets.map(path => new URL(path, self.registration.scope).href));
-const recordings = new Set(['./IfeMath.m4a', ...narration].map(path => new URL(path, self.registration.scope).href));
+const recordings = new Set(narration.map(path => new URL(path, self.registration.scope).href));
 const shell = new URL('./', self.registration.scope).href;
 const shellFile = new URL('./index.html', self.registration.scope).href;
 

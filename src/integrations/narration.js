@@ -2,8 +2,6 @@ import { readBrowserValue, writeBrowserValue } from './browser-storage.js';
 import { m01VoiceSamples } from '../curriculum/grade-1-maths/m01-narration.js';
 
 export function createNarration(clips = {}) {
-  const ifeRecording = new Audio('./IfeMath.m4a');
-  ifeRecording.preload = 'none';
   const sounds = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   const voicePicker = document.querySelector('#narration-voice');
   const voiceKey = 'number-explorers:narration-voice';
@@ -45,28 +43,6 @@ export function createNarration(clips = {}) {
     speakWithBrowser(text);
   }
 
-  function stopIfe() {
-    ifeRecording.pause();
-    if (ifeRecording.currentTime > 0) ifeRecording.currentTime = 0;
-    const button = document.querySelector('#hear-ife');
-    if (button) button.textContent = 'Hear it with Ife';
-  }
-
-  ifeRecording.addEventListener('ended', stopIfe);
-
-  async function playIfe(button) {
-    if (!ifeRecording.paused) return stopIfe();
-    stop();
-    button.textContent = 'Stop recording';
-    try {
-      await ifeRecording.play();
-    } catch (error) {
-      if (error.name !== 'AbortError' && button.isConnected) {
-        button.textContent = 'Try recording again';
-      }
-    }
-  }
-
   async function playClip(clips, fallbackText) {
     stop();
     const audio = new Audio(`./${clips[voicePicker.value]}`);
@@ -87,9 +63,8 @@ export function createNarration(clips = {}) {
   function stop() {
     clipAudio?.pause();
     clipAudio = null;
-    stopIfe();
     if (sounds) speechSynthesis.cancel();
   }
 
-  return { available: sounds || Object.keys(clips).length > 0, hasClip, speak, stop, playRecording: playIfe };
+  return { available: sounds || Object.keys(clips).length > 0, hasClip, speak, stop };
 }

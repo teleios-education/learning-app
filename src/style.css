@@ -367,10 +367,6 @@ dialog a { color: #175c45; }
 .import-label { display: inline-flex; align-items: center; position: relative; cursor: pointer; overflow: hidden; }
 .import-label:focus-within { outline: 3px solid #1666a9; outline-offset: 3px; }
 .import-label input { position: absolute; inset: 0; width: 100%; cursor: pointer; opacity: 0; }
-.voice-settings { padding: 14px; margin-block: 16px; background: #eaf3e9; border-radius: 12px; }
-.voice-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
-.voice-controls select { font: inherit; color: var(--ink); background: #fffdf6; border: 1px solid #aebfae; border-radius: 12px; min-height: 44px; padding: 6px 10px; max-width: 100%; }
-.voice-settings p { margin: 6px 0 0; font-size: .92rem; }
 @media (max-width: 690px) {
   .eyebrow { margin-bottom: 4px; }
   .desktop { display: none; }
@@ -1257,4 +1253,41 @@ button.place-token.one::before { width: 10px; height: 10px; border-radius: 50%; 
   .lesson-steps button { font-size:15px; padding:7px 10px; }
   .worked-example { gap:5px; }
   .example-item b { margin:2px; }
+}
+
+/* Grown-up guide */
+#guide { width:min(94vw,580px); }
+.guide-body { overflow:auto; overscroll-behavior:contain; padding:20px 24px; }
+.guide-body h3 { font-size:19px; font-weight:900; }
+.guide-body p { margin:8px 0 0; font-size:16px; }
+.guide-body select {
+  display:block; min-height:46px; width:100%; min-width:0; text-overflow:ellipsis;
+  font:800 16px Nunito,sans-serif; color:var(--navy); background:white;
+  border:2px solid #dcd5fa; border-radius:12px; padding:6px 9px;
+}
+#guide-unit { margin-top:10px; }
+#course-guide { counter-reset:tip; }
+#course-guide p { display:flex; gap:10px; margin-top:12px; }
+#course-guide p::before {
+  counter-increment:tip; content:counter(tip); flex:none; width:26px; height:26px;
+  text-align:center; font-weight:900; background:#daf7ed; color:#116957; border-radius:50%;
+}
+.voice-settings { background:#f6f4ff; padding:16px; margin-block:18px 10px; border-radius:18px; }
+.voice-controls { display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:8px; }
+#guide #preview-voice { background:var(--purple); color:white; font-size:16px; padding:6px 12px; }
+#guide #preview-voice:hover { background:#4d2dab; }
+#guide #voice-note { color:var(--slate); font-size:14px; }
+.guide-body details { border-bottom:1px solid #e8e4fa; }
+.guide-body summary { padding:13px 0; font-weight:900; cursor:pointer; }
+.guide-body summary::marker, .guide-body a { color:var(--purple); }
+.guide-body details p { margin:0 0 14px; }
+#guide-resources ul { margin:0 0 12px; padding-left:20px; }
+#guide-resources li { padding:6px 0; }
+#guide #install { margin-top:14px; }
+@media(max-width:540px) {
+  .guide-body { padding:14px; }
+  .voice-settings { padding:12px; }
+  #guide #preview-voice { padding:6px 9px; font-size:14px; }
+  #guide .library-head { padding-right:108px; }
+  #guide .library-head svg { width:80px; right:32px; }
 }

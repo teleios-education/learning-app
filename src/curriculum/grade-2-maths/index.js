@@ -46,29 +46,61 @@ export const gradeTwoMaths = {
     { label: 'Nigerian coins and notes from the Central Bank of Nigeria', url: 'https://www.cbn.gov.ng/currency/legaltender.html' },
     { label: 'British coin denominations from The Royal Mint', url: 'https://www.royalmint.com/collect/collector-resources/uk-coin-mintage-figures/' },
   ],
-  homeGuide: [
-    'Make paper seeds and put ten in each envelope. Count across 99 to 100 and across 199 to 200. Swap ten envelopes for a hundred card.',
-    'Write number words on pretend envelopes and match them to numeral cards. Swap roles and write a new address.',
-    'Give your child 34 with bundles and loose counters. Ask them to trade one ten, show that they still have 34, then take away six.',
-    'Stretch a string across a table. Mark 0, 50 and 100. Ask your child to place 72 near the right spot, then check it with a closer scale.',
-    'Write shelf labels on cards and arrange them both ways. Pick four to six numbers to trace and write a couple from memory. Put a peg on the number chart to mark where to start next time.',
-    'Use a pretend delivery van to count in twos, threes, fives or tens. Start the tens route at a number like 7 and see which digit stays the same.',
-    'Make a toy warehouse with paper parcels. Pack them in groups of ten and trade a bundle for loose parcels when you need more ones.',
-    'Tell a pantry story with two changes. Write one number sentence for what came in, then another for what went out.',
-    'Arrange paper rolls or blocks in equal rows. Say the repeated addition and multiplication. Turn the tray and ask what stays the same.',
-    'Share paper snacks between toy plates, then pack the same total into bags of a fixed size. Ask what the division answer counts each time.',
-    'Fill two cups equally from 50 ml of water. Estimate first, then check how many millilitres are in each cup.',
-    'Fold two equal paper strips into halves and quarters. Colour one half and two quarters, then line up the ends to compare.',
-    'Draw a train line on paper with four equal steps between whole numbers. Move a toy train in half or quarter steps and name each stop.',
-    'Put pretend prices on a few items. Give your child a ₦50 play note and ask them to pick two items, work out the cost and give change.',
-    'Make a toy café menu using either pounds or pence. Ask your child to build one price using two different sets of coins.',
-    'Measure the same table with your hand span and your child’s. Use a centimetre ruler to check why the span counts can differ.',
-    'Use the same cup to fill a tall jar and a wide tub. Guess which will hold more, count the cupfuls and write the results.',
-    'Read the room temperature together. Ask your child to show what each tick represents and point to the mark closest to the reading.',
-    'Make a paper clock with independently moving hands. Choose a family activity and show when it starts.',
-    'Plan the next week on a Sunday-first calendar. Find the day before a Sunday and the day after a Saturday.',
-    'Trace flat faces of a tin, a die and a box onto paper. Talk about which flat shapes the faces make.',
-    'Mark a few squares on paper and take turns giving a toy directions. Try turning the toy without moving it into a new square.',
-    'Take a family vote and use tally marks to record it. Show the votes as pictures or towers of blocks and use the counts to choose an activity.',
-  ],
+  homeGuide: {
+    M01: [
+      'Make paper seeds and put ten in each envelope. Count across 99 to 100 and across 199 to 200. Swap ten envelopes for a hundred card.',
+      'Write number words on pretend envelopes and match them to numeral cards. Swap roles and write a new address.',
+      'Give your child 34 with bundles and loose counters. Ask them to trade one ten, show that they still have 34, then take away six.',
+      'Stretch a string across a table. Mark 0, 50 and 100. Ask your child to place 72 near the right spot, then check it with a closer scale.',
+    ],
+    M02: [
+      'Write shelf labels on cards and arrange them both ways. Pick four to six numbers to trace and write a couple from memory. Put a peg on the number chart to mark where to start next time.',
+      'Use a pretend delivery van to count in twos, threes, fives or tens. Start the tens route at a number like 7 and see which digit stays the same.',
+    ],
+    M03: [
+      'Make a toy warehouse with paper parcels. Pack them in groups of ten and trade a bundle for loose parcels when you need more ones.',
+    ],
+    M04: [
+      'Tell a pantry story with two changes. Write one number sentence for what came in, then another for what went out.',
+    ],
+    M05: [
+      'Arrange paper rolls or blocks in equal rows. Say the repeated addition and multiplication. Turn the tray and ask what stays the same.',
+    ],
+    M06: [
+      'Share paper snacks between toy plates, then pack the same total into bags of a fixed size. Ask what the division answer counts each time.',
+      'Fill two cups equally from 50 ml of water. Estimate first, then check how many millilitres are in each cup.',
+    ],
+    M07: [
+      'Fold two equal paper strips into halves and quarters. Colour one half and two quarters, then line up the ends to compare.',
+    ],
+    M08: [
+      'Draw a train line on paper with four equal steps between whole numbers. Move a toy train in half or quarter steps and name each stop.',
+    ],
+    M09: [
+      'Put pretend prices on a few items. Give your child a ₦50 play note and ask them to pick two items, work out the cost and give change.',
+    ],
+    M10: [
+      'Make a toy café menu using either pounds or pence. Ask your child to build one price using two different sets of coins.',
+    ],
+    M11: [
+      'Measure the same table with your hand span and your child’s. Use a centimetre ruler to check why the span counts can differ.',
+    ],
+    M12: [
+      'Use the same cup to fill a tall jar and a wide tub. Guess which will hold more, count the cupfuls and write the results.',
+      'Read the room temperature together. Ask your child to show what each tick represents and point to the mark closest to the reading.',
+    ],
+    M13: [
+      'Make a paper clock with independently moving hands. Choose a family activity and show when it starts.',
+      'Plan the next week on a Sunday-first calendar. Find the day before a Sunday and the day after a Saturday.',
+    ],
+    M14: [
+      'Trace flat faces of a tin, a die and a box onto paper. Talk about which flat shapes the faces make.',
+    ],
+    M15: [
+      'Mark a few squares on paper and take turns giving a toy directions. Try turning the toy without moving it into a new square.',
+    ],
+    M16: [
+      'Take a family vote and use tally marks to record it. Show the votes as pictures or towers of blocks and use the counts to choose an activity.',
+    ],
+  },
 };

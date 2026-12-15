@@ -199,47 +199,58 @@
     <ol class="unit-list" id="unit-list"></ol>
     <div id="unit-guest" hidden><span>Ask a grown-up to unlock more units.</span><button class="primary" type="button">Sign in</button></div>
   </dialog>
-  <dialog id="guide" aria-labelledby="guide-title">
-    <div class="guide-head"><h2 id="guide-title">For grown-ups</h2><form method="dialog"><button class="quiet">Close</button></form></div>
-    <p>Let your child try each activity first. They can tap <strong>Hear it</strong> or <strong>Hint</strong> whenever they need help.</p>
-    <div class="voice-settings">
-      <label for="narration-voice"><strong>Narration voice</strong></label>
-      <div class="voice-controls">
-        <select id="narration-voice">
-          <option value="cedar">Cedar</option>
-          <option value="marin">Marin</option>
-        </select>
-        <button class="quiet" id="preview-voice" type="button">Hear sample</button>
-      </div>
-      <p>Cedar and Marin are AI-generated voices for Grade 1 Maths, including Unit Reviews. Other courses use your browser’s voice.</p>
+  <dialog id="guide" class="library-dialog" aria-labelledby="guide-title">
+    <header class="library-head">
+      <div><small id="guide-course"></small><h2 id="guide-title">For grown-ups</h2></div>
+      <svg viewBox="0 0 128 110" aria-hidden="true">
+        <path fill="#ffe17a" d="M92 3l4 9 10 1-8 7 2 10-8-5-9 5 2-10-8-7 11-1zM10 40l3 7 7 2-7 3-3 7-2-7-7-3 7-2z"/>
+        <circle cx="45" cy="21" r="15" fill="#302044"/>
+        <rect x="17" y="21" width="56" height="65" rx="27" fill="#302044"/>
+        <path fill="#ffb74c" d="M8 110q0-42 38-42t37 42"/>
+        <circle cx="46" cy="49" r="22" fill="#be7044"/>
+        <path fill="#302044" d="M22 48q24-2 30-17 8 12 18 12-4-20-26-20Z"/>
+        <path fill="#55dfbf" d="M61 110q0-30 30-30t30 30"/>
+        <circle cx="89" cy="62" r="23" fill="#372349"/>
+        <circle cx="89" cy="66" r="18" fill="#e69a5a"/>
+        <g fill="#372349"><circle cx="76" cy="51" r="9"/><circle cx="90" cy="47" r="10"/><circle cx="104" cy="52" r="9"/></g>
+        <path d="M41 49v2m15-2v2m26 14v2m12-2v2" stroke="#291935" stroke-width="4" stroke-linecap="round"/>
+        <path d="M45 58q5 6 10-1m28 16q4 5 9 0" fill="none" stroke="#612a25" stroke-width="2.6" stroke-linecap="round"/>
+        <path fill="#b9a2ff" stroke="#fff" stroke-width="4" d="M27 81q23-2 38 9 17-11 38-9l-5 28H32Z"/>
+        <path stroke="#fff" stroke-width="3" d="M65 90v20"/>
+      </svg>
+      <form method="dialog"><button class="account-close" aria-label="Close">×</button></form>
+    </header>
+    <div class="guide-body">
+      <section class="guide-practice">
+        <h3><label for="guide-unit">Try it at home</label></h3>
+        <select id="guide-unit"></select>
+        <div id="course-guide" aria-live="polite"></div>
+      </section>
+      <section class="voice-settings">
+        <h3><label for="narration-voice">Narration voice</label></h3>
+        <div class="voice-controls">
+          <select id="narration-voice">
+            <option value="cedar">Cedar</option>
+            <option value="marin">Marin</option>
+          </select>
+          <button class="quiet" id="preview-voice" type="button">▶ Hear sample</button>
+        </div>
+        <p id="voice-note"></p>
+      </section>
+      <details>
+        <summary>Helping your child</summary>
+        <p>Show your child an example, then let them try. They can choose <strong>Hear it</strong> to listen or <strong>Hint</strong> for a clue. Ask, “How did you work that out?”</p>
+      </details>
+      <details id="guide-resources">
+        <summary>Curriculum and resources</summary>
+        <ul></ul>
+      </details>
+      <details>
+        <summary>Progress and offline use</summary>
+        <p>This browser saves progress when local storage is available. Sign in to keep completed activities across devices. Supported browsers can open lessons offline after they load.</p>
+      </details>
+      <button class="quiet" id="install" hidden>Install app</button>
     </div>
-    <div id="grade-one-guide">
-    <h3>Try it away from the screen</h3>
-    <p>Mix two kinds of toys. Ask your child to put matching toys together, touch each toy once to count it, then draw or write the number for each group.</p>
-    <p>For Number Steps, make five paper doors. Write 1 to 5 on them and put the same number of toys behind each door.</p>
-    <p>For M02, empty a bowl to show zero. Sort pretend parcels into groups of six to nine, then put the groups in order and label each one. Tie ten sticks together. With the bundle on the left and two loose sticks on the right, write 12.</p>
-    <p>For M03, fill a ten-frame with bottle tops and add three more. Write 13 on a paper envelope then ask your child to write thirteen beside it. Try a new envelope with the word first.</p>
-    <p>For M04, pair shoes and count in twos. Say a number for your child to write on a pretend shelf. Compare two toy teams with a paper sign, then build a repeating parade of toys and name the fourth one.</p>
-    <p>For M05, put snacks or counters on three trays and count the stock. For a pretend market, write 14 and 23 on stock cards. Combine their bundles of ten and loose ones, then write the equation together.</p>
-    <p>For M06, make 20 with two groups of 8 and 12 counters. Say two addition facts and two subtraction facts. In a pretend shop, check a takeaway by adding what moved back to the amount left.</p>
-    <p>For M07, arrange bottle tops in two rows of five. Pack ten counters into pairs and count the groups. Fold a strip twice, then point to one of the four equal pieces.</p>
-    <p>For M08, measure two objects from the same edge with equal blocks. Guess which of two safe objects feels heavier and check. Hunt for shapes at home or set up a pretend shop with one currency at a time.</p>
-    <p>For M09, measure two ribbons using the same blocks. Record the results, then try a ruler. Use one scoop to compare two cups and record how many scoops fill each.</p>
-    <p>For M10, find tomorrow on a real calendar. Use a timer for a ten-second tidy-up and a one-minute toy sort. Draw clock hands on paper to show breakfast time.</p>
-    <p>For M11, trace a coin or a card model on brown and white paper. Label the value and the unit. Make paper kobo tokens for the historical shop and count up from the price to work out change.</p>
-    <p>For M12, label pretend wallets with ₦ and £, and write price tags that match. Compare the play money with the official examples below.</p>
-    <p><a href="https://www.cbn.gov.ng/currency/legaltender.html" target="_blank" rel="noopener">Nigerian coins</a> · <a href="https://www.royalmint.com/collect/collector-resources/uk-coin-mintage-figures/" target="_blank" rel="noopener">British coins</a> · <a href="https://www.bankofengland.co.uk/banknotes/current-banknotes" target="_blank" rel="noopener">Bank of England notes</a></p>
-    <p>For M13, turn paper shapes sideways and trace the outlines of household objects. Find a cube and a longer box, then compare their faces.</p>
-    <p>For M14, use a toy and a box to act out position clues. Draw a grid and let your child give you directions. Spin a paper arrow on one spot to show each turn.</p>
-    <p>For M15, give toys pretend birthdays and sort their age cards. Line up three toys on the same flat surface, measure their heights in centimetres and make a chart.</p>
-    <p>For M16, ask your child to draw how they solved a toy-shop problem. Plan a pretend picnic together. Measure with blocks, scales, scoops or a timer, then ask what the numbers tell you.</p>
-    <h3>Look for understanding</h3>
-    <p>Rearrange a group and ask, “How many now?” Listen for a count that includes every object once, and check that the last number tells them how many there are.</p>
-    <p class="references"><a href="https://www.nerdc.gov.ng/content_manager/primary/pri1-3_maths.pdf#page=1">Nigeria Primary 1 · Whole numbers 1–5</a><br><a href="https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study/national-curriculum-in-england-mathematics-programmes-of-study#year-1-programme-of-study">England Year 1 · Number and place value</a></p>
-    </div>
-    <div id="course-guide" hidden></div>
-    <p>Progress is saved in this browser when local storage is available. The lesson can work offline after it has loaded on a supported browser.</p>
-    <button class="quiet" id="install" hidden>Install app</button>
   </dialog>
 </body>
 </html>

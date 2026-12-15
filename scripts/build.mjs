@@ -11,7 +11,7 @@ validateCatalogue(courses, activityTypes);
 const narratedAudio = courses.flatMap(narrationFiles);
 const publicFiles = [
   'nunito-600.ttf', 'nunito-800.ttf', 'nunito-900.ttf', 'Nunito-OFL.txt',
-  'index.html', 'style.css', 'app.webmanifest', 'icon-192.png', 'icon-512.png', 'IfeMath.m4a',
+  'index.html', 'style.css', 'app.webmanifest', 'icon-192.png', 'icon-512.png',
   ...narratedAudio,
 ];
 const projectUrl = process.env.SUPABASE_URL || '';

@@ -32,7 +32,7 @@ export function mountLearningApp(createAccountApi) {
   document.querySelector('#review-course').textContent = courseLabel;
   mountCoursePicker(courses, course, narration);
   accountDialog = mountAccountDialog({ progress, courseLabel, enabled: Boolean(api) });
-  mountGuide(narration, course);
+  mountGuide(narration, course, runner.unitStatus);
   mountReviews(course, progress, narration, showAccount);
 
   progress.subscribe((completed, reset) => {

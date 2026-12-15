@@ -65,7 +65,7 @@ export async function checkGradeOneNarration(browser, url) {
     await hear('g1-m01-pack-apples.m4a');
     await openActivity(2);
     await hear('g1-m01-number-detective-intro.m4a');
-    await hear('IfeMath.m4a', '#hear-ife');
+    assert.equal(await page.locator('#activity .hear').count(), 1);
     await play();
     await hear('g1-m01-open-chest.m4a');
     await click('#open-chest');
@@ -122,6 +122,16 @@ export async function checkGradeOneNarration(browser, url) {
     await click('#unit-list [data-unit="M15"]');
     await click('#open-units');
     await click('#unit-list [data-unit="M16"]');
+    await openGuide();
+    const guideUnit = page.locator('#guide-unit');
+    assert.equal(await guideUnit.inputValue(), 'M16');
+    assert.equal(await guideUnit.locator('option').count(), gradeOneMaths.units.length);
+    await guideUnit.selectOption('M01');
+    assert.match(await page.locator('#course-guide').textContent(), /matching toys/);
+    await closeGuide();
+    await openGuide();
+    assert.equal(await guideUnit.inputValue(), 'M16');
+    await closeGuide();
     const lastUnit = gradeOneMaths.lessons.find(lesson => lesson.id === 'M16-L078');
     await hear(gradeOneMaths.narration[lastUnit.narration ?? `${lastUnit.intro} ${lastUnit.model}`].marin);
     await play();

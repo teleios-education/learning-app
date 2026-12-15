@@ -30,6 +30,65 @@ export const gradeOneMaths = {
   id: 'grade-1-maths',
   grade: 1,
   subject: 'Maths',
+  homeReferences: [
+    { label: 'Nigerian coins', url: 'https://www.cbn.gov.ng/currency/legaltender.html' },
+    { label: 'British coins', url: 'https://www.royalmint.com/collect/collector-resources/uk-coin-mintage-figures/' },
+    { label: 'Bank of England notes', url: 'https://www.bankofengland.co.uk/banknotes/current-banknotes' },
+    { label: 'Nigeria Primary 1 · Whole numbers 1–5', url: 'https://www.nerdc.gov.ng/content_manager/primary/pri1-3_maths.pdf#page=1' },
+    { label: 'England Year 1 · Number and place value', url: 'https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study/national-curriculum-in-england-mathematics-programmes-of-study#year-1-programme-of-study' },
+  ],
+  homeGuide: {
+    M01: [
+      'Mix two kinds of toys. Ask your child to put matching toys together, touch each toy once to count it, then draw or write the number for each group.',
+      'For Number Steps, make five paper doors. Write 1 to 5 on them and put the same number of toys behind each door.',
+      'Rearrange the toys. Ask, “How many now?” Listen for one number per toy. The last number tells you how many there are.',
+    ],
+    M02: [
+      'Empty a bowl to show zero. Sort pretend parcels into groups of six to nine, then put the groups in order and label each one. Tie ten sticks together. With the bundle on the left and two loose sticks on the right, write 12.',
+    ],
+    M03: [
+      'Fill a ten-frame with bottle tops and add three more. Write 13 on a paper envelope then ask your child to write thirteen beside it. Try a new envelope with the word first.',
+    ],
+    M04: [
+      'Pair shoes and count in twos. Say a number for your child to write on a pretend shelf. Compare two toy teams with a paper sign, then build a repeating parade of toys and name the fourth one.',
+    ],
+    M05: [
+      'Put snacks or counters on three trays and count the stock. For a pretend market, write 14 and 23 on stock cards. Combine their bundles of ten and loose ones, then write the equation together.',
+    ],
+    M06: [
+      'Make 20 with two groups of 8 and 12 counters. Say two addition facts and two subtraction facts. In a pretend shop, check a takeaway by adding what moved back to the amount left.',
+    ],
+    M07: [
+      'Arrange bottle tops in two rows of five. Pack ten counters into pairs and count the groups. Fold a strip twice, then point to one of the four equal pieces.',
+    ],
+    M08: [
+      'Measure two objects from the same edge with equal blocks. Guess which of two safe objects feels heavier and check. Hunt for shapes at home or set up a pretend shop with one currency at a time.',
+    ],
+    M09: [
+      'Measure two ribbons using the same blocks. Record the results, then try a ruler. Use one scoop to compare two cups and record how many scoops fill each.',
+    ],
+    M10: [
+      'Find tomorrow on a real calendar. Use a timer for a ten-second tidy-up and a one-minute toy sort. Draw clock hands on paper to show breakfast time.',
+    ],
+    M11: [
+      'Trace a coin or a card model on brown and white paper. Label the value and the unit. Make paper kobo tokens for the historical shop and count up from the price to work out change.',
+    ],
+    M12: [
+      'Label pretend wallets with ₦ and £, and write price tags that match. Compare the play money with the official examples in “Curriculum and resources”.',
+    ],
+    M13: [
+      'Turn paper shapes sideways and trace the outlines of household objects. Find a cube and a longer box, then compare their faces.',
+    ],
+    M14: [
+      'Use a toy and a box to act out position clues. Draw a grid and let your child give you directions. Spin a paper arrow on one spot to show each turn.',
+    ],
+    M15: [
+      'Give toys pretend birthdays and sort their age cards. Line up three toys on the same flat surface, measure their heights in centimetres and make a chart.',
+    ],
+    M16: [
+      'Ask your child to draw how they solved a toy-shop problem. Plan a pretend picnic together. Measure with blocks, scales, scoops or a timer, then ask what the numbers tell you.',
+    ],
+  },
   completionTitle: 'You’re a Number Explorer!',
   units,
   lessons,

@@ -14,7 +14,7 @@ const output = name => resolve(directory, name);
 const narratedAudio = courses.flatMap(narrationFiles);
 const publicFiles = [
   'nunito-600.ttf', 'nunito-800.ttf', 'nunito-900.ttf', 'Nunito-OFL.txt',
-  'style.css', 'app.webmanifest', 'icon-192.png', 'icon-512.png', 'IfeMath.m4a', ...narratedAudio];
+  'style.css', 'app.webmanifest', 'icon-192.png', 'icon-512.png', ...narratedAudio];
 await copyPublicFiles(publicFiles, output);
 await copyFile('scripts/preview-server.py', output('server.py'));
 const html = await readFile('src/index.html', 'utf8');
