@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#183c32">
+  <meta name="theme-color" content="#6845db">
   <meta name="description" content="Find your lessons and keep track of your learning.">
   <title>Teleios Learning</title>
   <link rel="manifest" href="./app.webmanifest">
@@ -15,79 +15,189 @@
 <body>
   <header class="top">
     <div class="top-inner">
-      <a class="brand" href="./"><img src="./icon-192.png" width="40" height="40" alt=""><span>Teleios Learning<small id="active-course"></small></span></a>
+      <a class="brand" href="./" aria-label="Teleios Learning"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><path fill="#7753eb" d="M3 14Q13 12 23 22V44Q13 37 3 38Z"/><path fill="#5031bd" d="M45 14Q35 12 25 22V44Q35 37 45 38Z"/><path fill="#ffb629" d="M24 0L27 6 34 7 29 12 30 19 24 16 18 19 19 12 14 7 21 6Z"/></svg><span>Teleios <b>Learning</b></span></a>
       <div class="top-actions">
-        <button class="quiet grown" type="button" id="open-courses" aria-haspopup="dialog">Grades &amp; subjects</button>
-        <button class="quiet grown" type="button" id="open-account" aria-haspopup="dialog">Progress</button>
-        <button class="quiet grown" type="button" id="grown">For grown-ups</button>
+        <button class="quiet" id="my-lessons" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg> My lessons</button>
+        <button class="quiet" id="grown" aria-label="For grown-ups" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21q0-7 8-7t8 7"/></svg><span>Grown-ups</span></button>
+        <button class="quiet" type="button" id="open-account" aria-haspopup="dialog">Progress</button>
       </div>
     </div>
   </header>
+  <dialog class="trail" id="lesson-picker" aria-labelledby="lesson-title">
+    <div class="guide-head"><h2 id="lesson-title">My lessons</h2><form method="dialog"><button class="quiet">Close</button></form></div>
+    <div class="unit-banner">
+      <p class="eyebrow" id="unit-code"></p>
+      <h3 id="trail-heading"></h3>
+      <div id="unit-progress"></div>
+    </div>
+    <ol id="trail" aria-labelledby="trail-heading"></ol>
+    <div class="lesson-links">
+      <button class="quiet" data-link="open-units">All units</button>
+      <button class="quiet" data-link="open-courses">Grades &amp; subjects</button>
+    </div>
+  </dialog>
   <main class="layout">
-    <aside class="trail" aria-labelledby="trail-heading">
-      <div class="trail-head">
-        <div>
-          <p class="eyebrow" id="unit-code"></p>
-          <h2 id="trail-heading">Your learning trail</h2>
-        </div>
-        <button class="quiet" type="button" id="open-units" aria-haspopup="dialog">All units</button>
-      </div>
-      <details class="activities" id="unit-activities" open>
-        <summary><span>Activities</span><span id="unit-progress"></span></summary>
-        <ol id="trail"></ol>
-      </details>
-      <button class="quiet resume" type="button" id="resume-lesson" hidden>Resume my next activity</button>
-      <button class="quiet resume" type="button" id="open-reviews" aria-haspopup="dialog" hidden>Unit reviews</button>
-    </aside>
+    <div class="course-line">
+      <button id="open-courses" aria-haspopup="dialog" title="Grades and subjects"><span id="active-course"></span>⌄</button>
+      <span id="current-unit"></span>
+      <nav class="activity-nav" aria-label="Activities in this unit">
+        <button id="previous-activity" type="button" aria-label="Previous activity" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button id="activity-position" type="button" aria-haspopup="dialog" aria-controls="lesson-picker">
+          <span><span class="activity-prefix">Activity </span><span id="activity-count"></span></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+        </button>
+        <button id="next-activity" type="button" aria-label="Next activity" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </nav>
+    </div>
     <section class="lesson" aria-labelledby="activity-title">
       <div id="activity"></div>
     </section>
+    <nav class="lesson-links" aria-label="More lessons">
+      <button class="quiet" id="open-units" aria-haspopup="dialog">All units</button>
+      <button class="quiet" id="resume-lesson" hidden>Resume my next activity</button>
+      <button class="quiet" id="open-reviews" aria-haspopup="dialog" hidden>Unit reviews</button>
+    </nav>
   </main>
-  <dialog id="account-dialog" aria-labelledby="account-title">
-    <div class="guide-head"><h2 id="account-title">Your progress</h2><form method="dialog"><button class="quiet">Close</button></form></div>
-    <p id="account-status"></p>
-    <p id="account-file-help" hidden>Export your progress here to import it into an account later.</p>
-    <form class="account-form" id="account-form" hidden>
-      <label for="account-email">Grown-up’s email</label>
-      <input id="account-email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required>
-      <label for="account-password">Password</label>
-      <input id="account-password" type="password" autocomplete="current-password" maxlength="128" required>
-      <p class="account-note" id="account-password-note" hidden>Use at least 12 characters.</p>
-      <label class="carry-choice" id="carry-choice" hidden><input id="carry-progress" type="checkbox"> Add this course’s guest activities to my account</label>
-      <div class="account-actions">
-        <button class="primary" type="submit" id="account-submit">Sign in</button>
-        <button class="quiet" type="button" id="account-switch">Create a grown-up account</button>
-        <button class="quiet" type="button" id="forgot-password">Forgot password?</button>
-        <button class="quiet" type="button" id="resend-confirmation" hidden>Resend confirmation email</button>
-        <button class="quiet" type="button" id="back-to-sign-in" hidden>Back to sign in</button>
+  <dialog id="account-dialog" aria-labelledby="account-title" aria-describedby="account-status">
+    <div class="account-banner">
+      <div>
+        <span id="account-course"></span>
+        <h2 id="account-title" tabindex="-1">Your progress</h2>
       </div>
-    </form>
-    <div class="account-actions">
-      <button class="quiet" id="sign-out" type="button" hidden>Sign out</button>
-      <button class="quiet" id="sync-progress" type="button" hidden>Sync now</button>
+      <svg class="account-art review-art" viewBox="0 0 160 120" aria-hidden="true"><use href="#review-cup"/></svg>
+      <svg class="account-art book-art" viewBox="0 0 170 128" aria-hidden="true">
+        <path fill="#fff5a2" d="M22 30l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM129 7l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM148 50l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+        <g transform="rotate(8 82 56)">
+          <path fill="#ffb632" stroke="#ffda64" stroke-width="5" stroke-linejoin="round" d="M73 16Q81 2 89 16L100 35 123 38Q138 40 127 52L111 69 114 92Q115 105 102 99L81 88 60 99Q47 105 48 92L51 69 35 52Q24 40 39 38L62 35Z"/>
+          <path fill="#ffe478" d="M78 20Q81 14 84 20L94 38 68 38Z"/>
+          <g fill="#382357"><ellipse cx="65" cy="51" rx="3.8" ry="5.6"/><ellipse cx="97" cy="51" rx="3.8" ry="5.6"/></g>
+          <path fill="none" stroke="#382357" stroke-width="3.6" stroke-linecap="round" d="M74 58q7 9 14 0"/>
+          <path stroke="#ff8465" stroke-linecap="round" stroke-width="6" d="M54 59h6m42 0h6"/>
+        </g>
+        <path fill="#3c2599" d="M5 83Q42 74 83 92Q121 74 160 83L155 122Q119 116 83 128Q47 116 10 122Z"/>
+        <path fill="#faf7ff" d="M12 75Q50 68 83 88Q116 68 154 75L150 113Q115 108 83 121Q50 108 16 113Z"/>
+        <path fill="#e1d8ff" d="M83 88Q116 68 154 75L150 113Q115 108 83 121Z"/>
+        <path stroke="#b09af8" stroke-width="3" stroke-linecap="round" fill="none" d="M26 87q21-2 43 7M27 96q19-2 32 3M97 94q23-9 43-7M98 103q12-5 25-6"/>
+        <path fill="#ff7869" d="M124 87l11-2-1 35-6-5-6 7Z"/>
+      </svg>
+      <form method="dialog"><button class="account-close" aria-label="Close">×</button></form>
     </div>
-    <p id="account-feedback" role="status"></p>
-    <details class="progress-files">
-      <summary>Transfer progress from another copy</summary>
-      <div class="account-actions">
-        <button class="quiet" id="export-progress" type="button">Export progress</button>
-        <label class="quiet import-label">Import progress
-          <input id="import-progress" type="file" accept=".json,application/json">
-        </label>
+    <div class="account-body">
+      <p id="account-status"></p>
+      <p id="account-file-help" hidden>Export your progress here to import it into an account later.</p>
+      <p id="account-feedback" role="status"></p>
+      <form class="account-form" id="account-form" hidden>
+        <div id="identifier-field">
+          <label for="account-email">Grown-up’s email</label>
+          <input id="account-email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required>
+        </div>
+        <div id="password-field">
+          <div class="password-label">
+            <label for="account-password">Password</label>
+            <button type="button" class="account-link" id="forgot-password">Forgot password?</button>
+          </div>
+          <div class="password-input">
+            <input id="account-password" type="password" autocomplete="current-password" maxlength="128" required>
+            <button type="button" id="show-password" aria-controls="account-password">Show</button>
+          </div>
+          <p class="account-note" id="account-password-note" hidden>Use at least 12 characters.</p>
+        </div>
+        <label id="carry-choice" hidden><input id="carry-progress" type="checkbox"> Save this device’s guest progress for this course to my account</label>
+        <button class="account-primary" type="submit" id="account-submit">Sign in</button>
+        <button class="account-primary" type="button" id="resend-confirmation" hidden>Resend confirmation email</button>
+        <button class="account-link" type="button" id="back-to-sign-in" hidden>Back to sign in</button>
+        <button class="account-link" type="button" id="account-switch">Create a grown-up account</button>
+      </form>
+      <div class="account-actions" id="session-actions" hidden>
+        <button class="account-primary" id="sync-progress" type="button" hidden>Sync now</button>
+        <button class="account-link" id="sign-out" type="button" hidden>Sign out</button>
       </div>
-    </details>
+      <details class="progress-files">
+        <summary>Transfer progress</summary>
+        <p>Export a copy of your progress, or import a file saved from another device.</p>
+        <div class="account-actions">
+          <button class="quiet" id="export-progress" type="button">Export progress</button>
+          <label class="quiet import-label">Import progress
+            <input id="import-progress" type="file" accept=".json,application/json">
+          </label>
+        </div>
+      </details>
+    </div>
   </dialog>
-  <dialog class="unit-dialog" id="course-picker" aria-labelledby="course-picker-title">
-    <div class="guide-head"><h2 id="course-picker-title">Grades &amp; subjects</h2><form method="dialog"><button class="quiet">Close</button></form></div>
-    <div class="course-list" id="course-list"></div>
+  <dialog class="library-dialog" id="course-picker" aria-labelledby="course-picker-title">
+    <div class="library-head">
+      <h2 id="course-picker-title">Grades &amp; subjects</h2>
+      <svg viewBox="0 0 160 120" aria-hidden="true">
+        <path fill="#fff3aa" d="M22 18l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM137 65l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM124 6l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+        <g transform="rotate(8 80 66)">
+          <path d="M66 27V17a13 10 0 0 1 26 0v10" stroke="#ffc83e" fill="none" stroke-width="8"/>
+          <path d="M108 69l14-34 7-5 2 9-13 34" fill="#ffdb6c"/>
+          <path d="M122 35l7-5 2 9z" fill="#ffeac4"/>
+          <path d="M125 33l4-3 1 5z" fill="#36246f"/>
+          <rect x="28" y="61" width="102" height="42" rx="11" fill="#18baa4"/>
+          <path d="M37 99V55Q37 17 79 17T121 55V99Q121 111 109 111H49Q37 111 37 99" fill="#ff806c"/>
+          <path d="M46 59Q46 27 79 27T112 59" stroke="#b74058" stroke-width="4" fill="none"/>
+          <rect x="43" y="49" width="7" height="13" rx="3" fill="#ffe375"/>
+          <path fill="#fff0a5" d="M79 34l5 8 10 2-7 7 1 10-9-5-9 5 1-10-7-7 10-2z"/>
+          <rect x="47" y="67" width="64" height="37" rx="11" fill="#c44a52"/>
+          <rect x="47" y="64" width="64" height="36" rx="11" fill="#ffcc47"/>
+          <path d="M65 78v3m28-3v3m-20 2q6 8 12 0" fill="none" stroke="#392961" stroke-width="4" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <form method="dialog"><button class="account-close" aria-label="Close">×</button></form>
+    </div>
+    <div class="course-body">
+      <p>What would you like to learn?</p>
+      <ul class="course-list" id="course-list"></ul>
+    </div>
   </dialog>
-  <dialog class="unit-dialog" id="review-dialog" aria-labelledby="review-title">
-    <div class="guide-head"><h2 id="review-title">Unit reviews</h2><button class="quiet" id="review-close" type="button">Close</button></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="review-cup" viewBox="0 0 160 120">
+      <g fill="#fff3a2"><path d="M22 4l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM135 58l4 11 11 4-11 4-4 11-4-11-11-4 11-4zM28 75l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g>
+      <g transform="rotate(8 80 60)">
+        <path d="M50 30H26Q25 65 60 65M110 30H134Q135 65 100 65" stroke="#ffce49" stroke-width="8" fill="none" stroke-linejoin="round"/>
+        <path d="M72 70h16v16l11 9H61l11-9z" fill="#ffb02c"/>
+        <path d="M43 18h74Q117 81 80 81T43 18" fill="#ffce49"/>
+        <path d="M80 81Q116 81 117 18h-14Q104 68 80 81" fill="#ffa326"/>
+        <rect x="38" y="12" width="84" height="11" rx="5.5" fill="#ffe88a"/>
+        <path d="M80 28l7 14 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#fff6bb"/>
+        <path d="M73 49v2m14-2v2m-11 4q4 5 8 0" fill="none" stroke="#442873" stroke-width="3" stroke-linecap="round"/>
+        <rect x="53" y="92" width="54" height="16" rx="5" fill="#372079"/><rect x="66" y="96" width="28" height="7" rx="2" fill="#ffd65d"/>
+      </g>
+    </symbol>
+    <symbol id="unit-books" viewBox="0 0 160 120">
+      <path fill="#fff2a1" d="M23 18l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM136 17l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+      <g transform="rotate(-6 80 70)">
+        <rect x="26" y="80" width="116" height="27" rx="7" fill="#39d3bc"/>
+        <path fill="#fff9dc" d="M42 86h99v15H42q-10-8 0-15"/>
+        <rect x="16" y="54" width="117" height="27" rx="7" fill="#ff827a"/>
+        <path fill="#fff3e1" d="M17 60h100q9 7 0 15H17Z"/>
+        <path fill="#ffba38" d="M47 64h12v24l-6-5-6 5z"/>
+        <g transform="rotate(13 127 54)"><rect x="34" y="30" width="102" height="25" rx="6" fill="#ffcb50"/><path fill="#fff7df" d="M46 35h89v14H46q-8-7 0-14"/></g>
+      </g>
+    </symbol>
+  </svg>
+  <dialog class="library-dialog" id="review-dialog" aria-labelledby="review-title">
+    <div class="library-head">
+      <div><small id="review-course"></small><h2 id="review-title">Unit reviews</h2></div>
+      <svg aria-hidden="true"><use href="#review-cup"/></svg>
+      <button class="account-close" id="review-close" type="button" aria-label="Close">×</button>
+    </div>
     <div id="review-content"></div>
   </dialog>
-  <dialog class="unit-dialog" id="unit-picker" aria-labelledby="unit-picker-title">
-    <div class="guide-head"><h2 id="unit-picker-title">Units</h2><form method="dialog"><button class="quiet">Close</button></form></div>
+  <dialog class="library-dialog" id="unit-picker" aria-labelledby="unit-picker-title">
+    <div class="library-head">
+      <div><small id="unit-course"></small><h2 id="unit-picker-title">All units</h2></div>
+      <svg aria-hidden="true"><use href="#unit-books"/></svg>
+      <form method="dialog"><button class="account-close" aria-label="Close">×</button></form>
+    </div>
+    <nav id="unit-jump" aria-label="Jump to units"></nav>
     <ol class="unit-list" id="unit-list"></ol>
+    <div id="unit-guest" hidden><span>Ask a grown-up to unlock more units.</span><button class="primary" type="button">Sign in</button></div>
   </dialog>
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="guide-head"><h2 id="guide-title">For grown-ups</h2><form method="dialog"><button class="quiet">Close</button></form></div>

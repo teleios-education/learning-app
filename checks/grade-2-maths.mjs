@@ -20,12 +20,18 @@ export async function checkGradeTwoMaths(browser, url) {
     const heading = () => page.locator('#activity-title').textContent();
     const chooseGrade = async grade => {
       await click('#open-courses');
-      await page.locator('#course-list section').filter({ has: page.getByRole('heading', { name: `Grade ${grade}`, exact: true }) })
-        .getByRole('link', { name: 'Maths', exact: true }).click();
+      await page.locator('#course-list').getByRole('link', { name: `Grade ${grade} Maths`, exact: true }).click();
       await page.locator('#active-course').filter({ hasText: `Grade ${grade} Maths` }).waitFor();
     };
     const viewportFits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
+    await click('#my-lessons');
+    await click('[data-link="open-courses"]');
+    const current = page.locator('#course-list [aria-current="page"]');
+    assert.equal(await current.getAttribute('aria-label'), 'Grade 1 Maths');
+    await current.click();
+    assert.equal(await page.locator('#course-picker').isVisible(), false);
+    assert.equal(await heading(), gradeOneMaths.lessons[1].title);
     await chooseGrade(2);
     assert.equal(await page.locator('#active-course').textContent(), 'Grade 2 Maths');
     assert.ok(await viewportFits(), 'Grade 2 should fit the mobile viewport');

@@ -26,8 +26,9 @@ export function mountReviews(course, progress, narration, showAccount) {
     event.returnValue = true;
   };
   const owner = () => progress.snapshot().account?.id;
-  const allowed = quiz => Boolean(owner()) && course.lessons.filter(lesson => quiz.units.includes(lessonUnit(lesson)))
-    .every(lesson => progress.isComplete(lesson.id));
+  const unitNumber = id => course.units.findIndex(unit => unit.id === id) + 1;
+  const unfinished = quiz => quiz.units.filter(id => course.lessons.some(lesson =>
+    lessonUnit(lesson) === id && !progress.isComplete(lesson.id)));
 
   function add(tag, text, parent = content) {
     const element = document.createElement(tag);
@@ -53,30 +54,56 @@ export function mountReviews(course, progress, narration, showAccount) {
     if (usesRecording) add('small', 'AI-generated voice', controls);
   }
 
+  function screen(name) {
+    dialog.dataset.screen = name;
+    content.replaceChildren();
+    content.scrollTop = 0;
+  }
+
+  function show() {
+    narration.stop();
+    showList();
+    dialog.showModal();
+  }
+
   function showList() {
     title.textContent = 'Unit reviews';
-    content.replaceChildren();
+    screen(owner() ? 'list' : 'guest');
     if (!owner()) {
-      add('p', 'Sign in to unlock unit reviews.');
-      if (showAccount) button('Sign in', () => {
-        dialog.close();
-        showAccount('signin');
-      }, content, 'primary');
+      add('h3', 'Ready to try a review?');
+      add('p', 'Finish Units 1 and 2 to open your first review. Each review has 10 questions.');
+      if (showAccount) {
+        add('strong', 'Ask a grown-up to sign in.');
+        const open = mode => {
+          dialog.close();
+          showAccount(mode, { name: 'reviews', reopen: show });
+        };
+        button('Sign in', () => open('signin'), content, 'primary');
+        button('Create a grown-up account', () => open('signup'), content, 'review-link');
+      } else add('strong', 'Sign in to unlock unit reviews.');
       return;
     }
     for (const quiz of course.quizzes) {
       const card = add('section', '');
-      card.className = 'review-option';
-      add('h3', quiz.title, card);
+      const needed = unfinished(quiz).map(unitNumber);
+      const ready = needed.length === 0;
+      card.className = 'review-option' + (ready ? ' ready' : '');
+      const pair = quiz.units.map(unitNumber);
+      add('small', `Units ${pair.join(' & ')}`, card);
+      const topic = quiz.title.replace(/^Review /, '');
+      add('h3', topic[0].toUpperCase() + topic.slice(1), card);
       const best = progress.bestQuizScore(quiz.id);
-      if (best !== undefined) add('p', `Best score: ${best} / 10`, card);
-      if (allowed(quiz)) button('Start ten-question review', () => start(quiz), card, 'primary');
-      else add('p', `Finish ${quiz.units.join(' and ')} to open this review.`, card);
+      if (best !== undefined) add('p', `Best score: ${best} / 10`, card).className = 'review-best';
+      if (ready) button('Start ten-question review', () => start(quiz), card, 'primary');
+      else {
+        add('span', '', card).className = 'library-lock';
+        add('p', `Finish ${needed.length === 1 ? 'Unit' : 'Units'} ${needed.join(' and ')} to open this review.`, card);
+      }
     }
   }
 
   function start(quiz) {
-    if (!allowed(quiz)) return;
+    if (!owner() || unfinished(quiz).length) return;
     attempt = { quiz, questions: drawAttempt(course.id, quiz), index: 0, score: 0, firstCorrect: null, owner: owner() };
     result = null;
     window.addEventListener('beforeunload', guard);
@@ -85,7 +112,7 @@ export function mountReviews(course, progress, narration, showAccount) {
 
   function score(correct, explanation) {
     if (correct) attempt.score += 1;
-    content.replaceChildren();
+    screen('feedback');
     const heading = add('h3', correct ? 'That fits!' : 'Keep practising');
     add('p', explanation);
     heading.tabIndex = -1;
@@ -105,7 +132,7 @@ export function mountReviews(course, progress, narration, showAccount) {
   function showResult() {
     const { quiz, score: final } = result;
     title.textContent = 'Review complete';
-    content.replaceChildren();
+    screen('result');
     add('h3', `You scored ${final} out of 10`);
     add('p', `Best score: ${progress.bestQuizScore(quiz.id)} / 10`);
     const actions = add('div', '');
@@ -114,12 +141,20 @@ export function mountReviews(course, progress, narration, showAccount) {
     button('All reviews', () => { result = null; showList(); }, actions);
   }
 
+  function questionProgress() {
+    screen('question');
+    const meter = add('progress', '');
+    meter.max = 10;
+    meter.value = attempt.index + 1;
+    meter.setAttribute('aria-label', 'Review question');
+    add('p', `Question ${attempt.index + 1} of 10`);
+  }
+
   function showQuestion() {
     narration.stop();
     const item = attempt.questions[attempt.index];
     title.textContent = attempt.quiz.title;
-    content.replaceChildren();
-    add('p', `Question ${attempt.index + 1} of 10`);
+    questionProgress();
     if (item.numeral !== undefined) return showTrace(item.numeral);
 
     const question = attempt.firstCorrect === null ? item : item.followUp;
@@ -201,8 +236,7 @@ export function mountReviews(course, progress, narration, showAccount) {
       narration.stop();
       canvas.remove();
       status.remove();
-      content.replaceChildren();
-      add('p', `Question ${attempt.index + 1} of 10`);
+      questionProgress();
       add('h3', 'Write the number you just traced.');
       if (course.narration) hearQuestion('Write the number you just traced.');
       const writing = pad('Write from memory');
@@ -244,7 +278,7 @@ export function mountReviews(course, progress, narration, showAccount) {
   }
 
   launcher.hidden = false;
-  launcher.addEventListener('click', () => { showList(); dialog.showModal(); });
+  launcher.addEventListener('click', show);
   leave.addEventListener('click', requestClose);
   dialog.addEventListener('cancel', event => { event.preventDefault(); requestClose(); });
   progress.subscribe(() => {

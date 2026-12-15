@@ -2,34 +2,38 @@ import { courseUrl } from '../../curriculum/catalogue.js';
 
 export function mountCoursePicker(courses, activeCourse, narration) {
   const dialog = document.querySelector('#course-picker');
-  const grades = new Map();
-  for (const course of courses) {
-    if (!grades.has(course.grade)) grades.set(course.grade, []);
-    grades.get(course.grade).push(course);
-  }
   const list = document.querySelector('#course-list');
-  for (const [grade, options] of grades) {
-    const section = document.createElement('section');
-    const heading = document.createElement('h3');
-    heading.textContent = `Grade ${grade}`;
-    const subjects = document.createElement('ul');
-    for (const course of options) {
-      const item = document.createElement('li');
-      const link = document.createElement('a');
-      link.href = location.protocol === 'file:' && course === courses[0] ? location.pathname : courseUrl(course);
-      link.className = 'course-option';
-      link.textContent = course.subject;
-      if (course === activeCourse) {
-        link.setAttribute('aria-current', 'page');
-        const note = document.createElement('small');
-        note.textContent = 'Current course';
-        link.append(note);
-      }
-      item.append(link);
-      subjects.append(item);
+  const ordered = [...courses].sort((a, b) => a.grade - b.grade);
+  for (const course of ordered) {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = location.protocol === 'file:' && course === courses[0] ? location.pathname : courseUrl(course);
+    link.className = 'course-option';
+    link.setAttribute('aria-label', `Grade ${course.grade} ${course.subject}`);
+
+    const book = document.createElement('span');
+    book.className = 'grade-book';
+    book.setAttribute('aria-hidden', 'true');
+    book.textContent = course.grade;
+    const label = document.createElement('span');
+    const grade = document.createElement('small');
+    grade.textContent = `Grade ${course.grade}`;
+    label.append(grade, course.subject);
+    if (course === activeCourse) {
+      link.setAttribute('aria-current', 'page');
+      const note = document.createElement('span');
+      note.className = 'course-current';
+      note.textContent = 'You’re here';
+      label.append(note);
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        dialog.close();
+      });
     }
-    section.append(heading, subjects);
-    list.append(section);
+    link.append(book, label);
+    item.append(link);
+    list.append(item);
   }
 
   document.querySelector('#open-courses').addEventListener('click', () => {

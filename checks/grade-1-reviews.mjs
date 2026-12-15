@@ -56,7 +56,7 @@ export async function checkGradeOneReviews(browser, url) {
     await seedTestLearner(page, courseId, lessons.filter(lesson => lessonUnit(lesson) === 'M01').map(lesson => lesson.id));
     await open();
     assert.equal(await startButtons.count(), 0, 'One finished unit does not unlock the pair review');
-    await dialog.getByText('Finish M01 and M02 to open this review.', { exact: true }).waitFor();
+    await dialog.getByText('Finish Unit 2 to open this review.', { exact: true }).waitFor();
     await close();
     const credentials = await seedTestLearner(page, courseId, lessons.map(lesson => lesson.id));
     await open();
@@ -91,12 +91,13 @@ export async function checkGradeOneReviews(browser, url) {
     try {
       const other = await fresh.newPage();
       await other.goto(url);
-      await other.locator('#open-account').click();
+      await other.locator('#open-reviews').click();
+      await other.locator('#review-content .primary').click();
       await other.locator('#account-username').fill(credentials.username);
       await other.locator('#account-password').fill(credentials.password);
       await other.locator('#account-submit').click();
       await other.locator('#account-dialog').waitFor({ state: 'hidden' });
-      await other.locator('#open-reviews').click();
+      await other.locator('#review-dialog').waitFor();
       assert.equal(await other.getByText('Best score: 10 / 10', { exact: true }).count(), 8);
       await other.goto(new URL('?course=grade-2-maths', url).href);
       await other.getByRole('button', { name: 'Account', exact: true }).waitFor();

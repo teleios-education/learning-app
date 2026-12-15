@@ -41,6 +41,8 @@ export async function checkGradeOneNarration(browser, url) {
     assert.equal(await picker.inputValue(), 'cedar');
     await hear('g1-m01-picnic-intro.m4a', '#preview-voice');
     await closeGuide();
+    await click('[data-action="teach-next"]');
+    await click('[data-action="teach-next"]');
     await page.getByText('AI-generated voice', { exact: true }).waitFor();
     await hear('g1-m01-toy-sort-intro.m4a');
     await play();
@@ -51,9 +53,13 @@ export async function checkGradeOneNarration(browser, url) {
     await seedTestLearner(page, 'grade-1-maths', m01.map(lesson => lesson.id));
     await click('#open-units');
     await click('#unit-list [data-unit="M01"]');
-    await click('#unit-activities summary');
-    const openActivity = index => click(`#trail [data-lesson="${index}"]`);
+    const openActivity = async index => {
+      await click('#my-lessons');
+      await click(`#trail [data-lesson="${index}"]`);
+    };
     await openActivity(1);
+    await click('[data-action="teach-next"]');
+    await click('[data-action="teach-next"]');
     await hear('g1-m01-picnic-intro.m4a');
     await play();
     await hear('g1-m01-pack-apples.m4a');
@@ -98,6 +104,8 @@ export async function checkGradeOneNarration(browser, url) {
     }, filenames);
     await context.setOffline(true);
     await openActivity(1);
+    await click('[data-action="teach-next"]');
+    await click('[data-action="teach-next"]');
     await hear('g1-m01-marin-picnic-intro.m4a');
 
     await context.setOffline(false);

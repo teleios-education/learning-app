@@ -21,14 +21,20 @@ export async function checkGuestAccess(page, url) {
     assert.equal(await page.locator('#trail button:enabled').count(), 1);
     assert.match(await page.locator('#trail button:disabled').first().textContent(), /Sign in to unlock/);
     assert.equal(await page.locator('#resume-lesson').isVisible(), false);
+    assert.ok(await page.locator('#previous-activity').isDisabled());
+    assert.ok(await page.locator('#next-activity').isDisabled());
   }
 
   await heading(gradeOneMaths.lessons[0].title);
   await checkGuestUnits(gradeOneMaths);
   await click('#open-reviews');
   await heading('Unit reviews');
-  assert.match(await page.locator('#review-content').textContent(), /Sign in to unlock unit reviews/);
+  assert.match(await page.locator('#review-content').textContent(), /Ask a grown-up to sign in/);
   assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 0);
+  await click('#review-content .primary');
+  assert.equal(await account.locator('#account-title').textContent(), 'Sign in for reviews');
+  await closeAccount();
+  await page.locator('#review-dialog').waitFor();
   await click('#review-close');
   await page.goto(gradeTwoUrl);
   await heading(gradeTwoMaths.lessons[0].title);
@@ -40,17 +46,33 @@ export async function checkGuestAccess(page, url) {
   await page.reload();
   await checkGuestUnits(gradeTwoMaths);
   await click('#open-reviews');
-  assert.match(await page.locator('#review-content').textContent(), /Sign in to unlock unit reviews/);
+  assert.match(await page.locator('#review-content').textContent(), /Ask a grown-up to sign in/);
   assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 0);
   await click('#review-close');
 
   await page.goto(url);
   const firstLesson = gradeOneMaths.lessons[0];
   await heading(firstLesson.title);
+  assert.equal(await page.locator('[data-action="guided"]').count(), 0);
+  await click('[data-action="teach-next"]');
+  assert.equal(await page.locator('.worked-example.groups .example-item').count(), 3);
+  await click('[data-action="teach-back"]');
+  await page.locator('.worked-example.mixed').waitFor();
+  await click('[data-action="teach-next"]');
+  await click('[data-action="teach-next"]');
+  await click('[data-action="teach-replay"]');
+  await page.locator('.worked-example.mixed').waitFor();
+  await click('[data-action="teach-next"]');
+  await click('[data-action="teach-next"]');
   await page.getByRole('button', { name: 'Let’s play' }).click();
   for (const stage of ['guided', 'check']) {
     for (const toys of firstLesson[stage]) {
       for (const [i, toy] of toys.entries()) {
+        if (i === 0) {
+          await page.dragAndDrop(`#toy-${i}`, `#basket-${toy}`);
+          assert.equal(await page.locator(`#basket-${toy} .packed .play-toy`).count(), 1);
+          continue;
+        }
         await click(`#toy-${i}`);
         await click(`#basket-${toy}`);
       }
@@ -87,20 +109,38 @@ export async function checkGuestAccess(page, url) {
   assert.equal(await page.locator('#trail button:enabled').count(), 2);
 
   const secondLesson = gradeOneMaths.lessons[1];
+  await click('[data-action="teach-next"]');
+  await click('[data-action="teach-next"]');
   await page.getByRole('button', { name: 'Let’s play' }).click();
   for (const { count, pack } of [...secondLesson.guided, ...secondLesson.check]) {
-    for (let i = 0; i < count; i++) await click(`#count-${i}`);
+    await page.dragAndDrop('#count-0', '[data-basket="picnic"]');
+    assert.equal(await page.locator('.packed-fruit .snack').count(), 1);
+    if (pack) {
+      await page.dragAndDrop('#unpack-0', '[data-basket="blanket"]');
+      await click('#count-0');
+      await click('[data-action="undo-snack"]');
+      assert.equal(await page.locator('.packed-fruit .snack').count(), 0);
+    }
+    for (let i = pack ? 0 : 1; i < count; i++) await click(`#count-${i}`);
     await click(pack ? '#check-picnic' : `#answer-${count}`);
     await click('#continue');
   }
   const trail = page.locator('#trail');
-  if (!(await trail.isVisible())) await click('#unit-activities summary');
+  await click('#activity-position');
   await trail.getByRole('button', { name: /Sort toys/ }).click();
   await heading(firstLesson.title);
   await page.reload();
   await heading(firstLesson.title);
   assert.equal(await trail.locator('[aria-current="step"] small').textContent(), 'Done');
   assert.equal(await page.locator('#unit-progress').textContent(), '2 / 5 done');
+  assert.ok(await page.locator('#previous-activity').isDisabled());
+  await click('#next-activity');
+  await heading(secondLesson.title);
+  await click('#next-activity');
+  await heading(gradeOneMaths.lessons[2].title);
+  assert.ok(await page.locator('#next-activity').isDisabled());
+  await click('#previous-activity');
+  await heading(secondLesson.title);
   await click('#resume-lesson');
   await heading(gradeOneMaths.lessons[2].title);
   console.log('Passed refresh on the first of two completed activities and resume to the third.');
@@ -123,6 +163,7 @@ export async function checkGuestAccess(page, url) {
     await closeAccount();
     await activity.getByRole('button', { name: 'Sign in', exact: true }).waitFor();
     await checkGuestUnits(gradeOneMaths);
+    await otherTab.locator('#my-lessons').click();
     await otherTab.locator('#unit-progress').filter({ hasText: /^Sign in to unlock more$/ }).waitFor();
     assert.equal(await otherTab.locator('#trail button:enabled').count(), 1);
 

@@ -24,7 +24,11 @@ export function bindDrag(activity, onDrop) {
       drag.ghost = document.createElement('span');
       drag.ghost.className = 'drag-toy';
       drag.ghost.setAttribute('aria-hidden', 'true');
-      drag.ghost.textContent = drag.source.dataset.dragIcon;
+      const picture = drag.source.querySelector('.play-toy');
+      if (picture) {
+        drag.ghost.append(picture.cloneNode(true));
+        drag.ghost.style.width = drag.ghost.style.height = drag.source.offsetWidth + 'px';
+      } else drag.ghost.textContent = drag.source.dataset.dragIcon;
       document.body.append(drag.ghost);
       drag.source.classList.add('lifting');
     }

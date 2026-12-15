@@ -19,16 +19,17 @@ export function mountLearningApp(createAccountApi) {
   const api = /^https?:$/.test(location.protocol) ? createAccountApi?.(() => accountDialog.recoverPassword(), course.id, quizIds) : null;
   const progress = createProgress(lessons.map(lesson => lesson.id), { api, courseId: course.id, quizIds });
   const narration = createNarration(course.narration);
-  const showAccount = api ? mode => accountDialog.show(mode) : undefined;
+  const showAccount = api ? (mode, source) => accountDialog.show(mode, source) : undefined;
 
   const runner = mountLessonRunner({
     course, progress, narration, openReleasedUnits,
     showUnits: () => picker.show(), showAccount,
   });
-  const picker = mountUnitPicker({ units, unitStatus: runner.unitStatus, openUnit: runner.openUnit });
+  const picker = mountUnitPicker({ units, unitStatus: runner.unitStatus, openUnit: runner.openUnit, showAccount, narration });
   const courseLabel = `Grade ${course.grade} ${course.subject}`;
   document.querySelector('#active-course').textContent = courseLabel;
-  document.querySelector('#unit-picker-title').textContent = `${courseLabel} units`;
+  document.querySelector('#unit-course').textContent = courseLabel;
+  document.querySelector('#review-course').textContent = courseLabel;
   mountCoursePicker(courses, course, narration);
   accountDialog = mountAccountDialog({ progress, courseLabel, enabled: Boolean(api) });
   mountGuide(narration, course);

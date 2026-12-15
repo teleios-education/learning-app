@@ -452,31 +452,31 @@ export async function checkGradeTwoUnits(browser, url) {
       if (lesson.id === 'G2-M07-L05') {
         await click('#open-reviews');
         assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 3);
-        assert.match(await page.getByText('Finish M07 and M08 to open this review.').textContent(), /M07 and M08/);
+        assert.match(await page.getByText('Finish Unit 8 to open this review.').textContent(), /Unit 8/);
         await click('#review-close');
       }
       if (lesson.id === 'G2-M09-L04') {
         await click('#open-reviews');
         assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 4);
-        assert.equal(await page.getByText('Finish M09 and M10 to open this review.').count(), 1);
+        assert.equal(await page.getByText('Finish Unit 10 to open this review.').count(), 1);
         await click('#review-close');
       }
       if (lesson.id === 'G2-M11-L05') {
         await click('#open-reviews');
         assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 5);
-        assert.equal(await page.getByText('Finish M11 and M12 to open this review.').count(), 1);
+        assert.equal(await page.getByText('Finish Unit 12 to open this review.').count(), 1);
         await click('#review-close');
       }
       if (lesson.id === 'G2-M13-L06') {
         await click('#open-reviews');
         assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 6);
-        assert.equal(await page.getByText('Finish M13 and M14 to open this review.').count(), 1);
+        assert.equal(await page.getByText('Finish Unit 14 to open this review.').count(), 1);
         await click('#review-close');
       }
       if (lesson.id === 'G2-M15-L04') {
         await click('#open-reviews');
         assert.equal(await page.getByRole('button', { name: 'Start ten-question review' }).count(), 7);
-        assert.equal(await page.getByText('Finish M15 and M16 to open this review.').count(), 1);
+        assert.equal(await page.getByText('Finish Unit 16 to open this review.').count(), 1);
         await click('#review-close');
       }
       if (i < newLessons.length - 1) await click('[data-action="next"]');

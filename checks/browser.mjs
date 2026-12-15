@@ -4,6 +4,7 @@ import { gradeOneMaths } from '../src/curriculum/grade-1-maths/index.js';
 import { checkGradeTwoMaths } from './grade-2-maths.mjs';
 import { checkGradeTwoUnits } from './grade-2-units.mjs';
 import { seedTestLearner, serveAccountPreview } from './account-preview.mjs';
+import { checkAccountDialog } from './account-dialog.mjs';
 import { checkGuestAccess } from './guest-access.mjs';
 import { checkGradeOneReviews } from './grade-1-reviews.mjs';
 import { checkGradeOneNarration } from './grade-1-narration.mjs';
@@ -25,6 +26,7 @@ try {
   page.setDefaultTimeout(7500);
   await page.goto(url);
 
+  await checkAccountDialog(browser, url);
   await checkGuestAccess(page, url);
   await checkGradeOneNarration(browser, url);
   console.log('Passed Cedar and Marin selection, Grade 1 lessons and reviews, and offline audio.');
@@ -35,7 +37,7 @@ try {
   await page.getByRole('button', { name: 'All units' }).click();
   assert.equal(await page.locator('#unit-list > li').count(), 16);
   assert.equal(await page.locator('#unit-list button[data-unit]').count(), 16);
-  assert.match(await page.locator('#unit-list > li').last().textContent(), /M16.*0 \/ 2 activities done/);
+  assert.match(await page.locator('#unit-list > li').last().textContent(), /16.*0 \/ 2 activities done/);
   assert.equal(await page.locator('[data-quiz], #quiz').count(), 0);
   await page.locator('#unit-picker').getByRole('button', { name: 'Close' }).click();
 
@@ -399,7 +401,7 @@ try {
   assert.match(await page.locator('#unit-code').textContent(), /M05/);
 
   await openUnit('M04');
-  await page.locator('#unit-activities summary').click();
+  await page.locator('#my-lessons').click();
   await page.getByRole('button', { name: /Count in twos/ }).click();
   await play();
   for (const index of [0, 1, 2]) await page.locator(`#group-${index}`).click();

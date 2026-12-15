@@ -8,7 +8,25 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   const activity = document.querySelector('#activity');
   const trail = document.querySelector('#trail');
   const resumeLesson = document.querySelector('#resume-lesson');
-  document.querySelector('#unit-activities').open = !matchMedia('(max-width: 690px)').matches;
+  const picker = document.querySelector('#lesson-picker');
+  const previous = document.querySelector('#previous-activity');
+  const next = document.querySelector('#next-activity');
+  const positionButton = document.querySelector('#activity-position');
+
+  function showActivities() {
+    narration.stop();
+    picker.showModal();
+    trail.querySelector('[aria-current]')?.focus();
+  }
+
+  document.querySelector('#my-lessons').addEventListener('click', showActivities);
+  positionButton.addEventListener('click', showActivities);
+  picker.addEventListener('click', event => {
+    const link = event.target.closest('[data-link]');
+    if (!link) return;
+    picker.close();
+    document.getElementById(link.dataset.link).click();
+  });
 
   const unitById = new Map(units.map(unit => [unit.id, unit]));
   const lessonIndexesByUnit = new Map(units.map(unit => [unit.id, []]));
@@ -105,7 +123,13 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     currentActivity().reset();
   }
 
+  function teachingStep() {
+    return stage === 'intro' ? lesson().teaching?.[round] : undefined;
+  }
+
   function spokenPrompt() {
+    const example = teachingStep();
+    if (example && !example.useIntroVoice) return `${example.title.replace(/\?$/, '')}. ${example.text}`;
     if (stage === 'intro') return lesson().narration ?? `${lesson().intro} ${lesson().model}`;
     if (roundDone) return 'You got it! Tap continue when you’re ready.';
     return currentActivity().spokenPrompt?.() ?? currentActivity().prompt();
@@ -139,6 +163,13 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     const done = indexes.filter(isDone).length;
     document.querySelector('#unit-code').textContent = `GRADE ${grade} · ${activeUnit.id}`;
     document.querySelector('#trail-heading').textContent = activeUnit.title;
+    document.querySelector('#current-unit').textContent = activeUnit.title;
+    const position = indexes.indexOf(index);
+    const count = `${position + 1} of ${indexes.length}`;
+    document.querySelector('#activity-count').textContent = count;
+    positionButton.setAttribute('aria-label', `Activity ${count}. Choose an activity in ${activeUnit.title}`);
+    previous.disabled = !canOpenLesson(indexes[position - 1]);
+    next.disabled = !canOpenLesson(indexes[position + 1]);
     const guest = !signedIn();
     document.querySelector('#unit-progress').textContent = guest ? 'Sign in to unlock more' : `${done} / ${indexes.length} done`;
     resumeLesson.hidden = guest || completed >= lessons.length || index === completed
@@ -149,7 +180,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
       const locked = !canOpenLesson(i);
       const status = finished ? 'Done' : locked ? (guest ? 'Sign in to unlock' : 'Locked') : 'Ready to play';
       return `<li><button type="button" class="trail-item" data-lesson="${i}" ${locked ? 'disabled' : ''} ${i === index ? 'aria-current="step"' : ''}>
-        <span class="step-n" aria-hidden="true">${finished ? '✓' : position + 1}</span><span>${entry.short}<small>${status}</small></span></button></li>`;
+        <span class="step-n" aria-hidden="true">${finished ? '✓' : position + 1}</span><span class="lesson-picture" aria-hidden="true">${entry.art[0]}</span><span>${entry.short}<small>${status}</small></span></button></li>`;
     }).join('');
   }
 
@@ -158,12 +189,21 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     const entry = lesson();
     const finishedCourse = courseFinished();
     const heading = stage === 'complete' ? (finishedCourse ? course.completionTitle ?? 'You finished the course!' : 'You did it!') : entry.title;
-    const phase = stage === 'check' && retryOrder && alternate ? 'Try another' : phases[stage];
+    const example = teachingStep();
+    const phase = example ? `Let’s learn · ${round + 1} of ${entry.teaching.length}` : stage === 'check' && retryOrder && alternate ? 'Try another' : phases[stage];
     const step = stage === 'check' && rounds().length > 1 ? ` · ${round + 1} of ${rounds().length}` : '';
     const art = entry.art.map(icon => `<span>${icon}</span>`).join('');
     const hasRecording = stage === 'intro' && entry.recording;
     let body;
-    if (stage === 'intro') {
+    if (example) {
+      const last = round === entry.teaching.length - 1;
+      body = `${currentActivity().teachingArt(example.scene)}
+        <div class="lesson-steps">
+          ${round ? '<button class="quiet" data-action="teach-back">Back</button>' : ''}
+          ${last ? '<button class="quiet" data-action="teach-replay">See again</button><button class="primary" data-action="guided">Let’s play</button>'
+            : '<button class="primary" data-action="teach-next">Next →</button>'}
+        </div>`;
+    } else if (stage === 'intro') {
       const illustration = currentActivity().introArt?.() ?? art;
       body = `<div class="hero-art" aria-hidden="true">${illustration}</div><p class="model">${entry.model}</p>
           <button class="primary" data-action="guided">Let’s play</button>`;
@@ -191,7 +231,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     const instruction = promptForStage();
     const clip = stage !== 'complete' && course.narration && narration.hasClip(spokenPrompt());
     const hearButton = (clip || (narration.available && !hasRecording)) && stage !== 'complete'
-      ? '<button class="quiet hear" id="hear" data-action="hear">◖)) Hear it</button>'
+      ? '<button class="quiet hear" id="hear" data-action="hear"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 4q7 8 0 16"/></svg> Hear it</button>'
       : '';
     const voiceControls = `${hearButton}${clip ? '<small>AI-generated voice</small>' : ''}
       ${hasRecording ? '<button class="quiet hear" id="hear-ife" data-action="ife">Hear it with Ife</button>' : ''}`;
@@ -220,6 +260,8 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
       if (currentUnit !== nextUnit && canOpenLesson(index + 1)) return `You finished ${currentUnit.title}! Next up: ${nextUnit.title}.`;
       return `You finished ${lesson().title}. Ready to try the next activity?`;
     }
+    const example = teachingStep();
+    if (example) return `<strong class="lesson-question">${example.title}</strong>${example.text}`;
     if (stage === 'intro') return lesson().intro;
     return roundDone ? 'You got it! Tap continue.' : currentActivity().prompt();
   }
@@ -278,6 +320,11 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     const button = event.target.closest('button');
     if (!button) return;
     const { action, answer, shape } = button.dataset;
+    if (teachingStep() && action?.startsWith('teach-')) {
+      narration.stop();
+      round = action === 'teach-replay' ? 0 : round + (action === 'teach-next' ? 1 : -1);
+      return render('instruction');
+    }
     if (action === 'guided') return enter('guided');
     if (action === 'ife') return narration.playRecording(button);
     if (action === 'hear') return narration.speak(spokenPrompt());
@@ -304,9 +351,18 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     game.handle(button);
   });
 
+  function moveWithinUnit(direction) {
+    const indexes = lessonIndexesByUnit.get(unitAt(index));
+    openLesson(indexes[indexes.indexOf(index) + direction]);
+  }
+
+  previous.addEventListener('click', () => moveWithinUnit(-1));
+  next.addEventListener('click', () => moveWithinUnit(1));
+
   trail.addEventListener('click', event => {
     const button = event.target.closest('[data-lesson]');
     if (!button || button.disabled) return;
+    picker.close();
     openLesson(Number(button.dataset.lesson));
   });
   resumeLesson.addEventListener('click', () => openLesson(completed));

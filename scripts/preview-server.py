@@ -25,6 +25,7 @@ CATALOGUE = json.loads((ROOT / "catalogue.json").read_text())
 LESSONS = {course: set(entry["lessons"]) for course, entry in CATALOGUE.items()}
 QUIZZES = {course: set(entry["quizzes"]) for course, entry in CATALOGUE.items()}
 PUBLIC = {
+    '/nunito-600.ttf', '/nunito-800.ttf', '/nunito-900.ttf', '/Nunito-OFL.txt',
     "/", "/index.html", "/style.css", "/app.js",
     "/app.webmanifest", "/sw.js", "/IfeMath.m4a", "/icon-192.png", "/icon-512.png",
 }

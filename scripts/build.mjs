@@ -10,6 +10,7 @@ validateCatalogue(courses, activityTypes);
 
 const narratedAudio = courses.flatMap(narrationFiles);
 const publicFiles = [
+  'nunito-600.ttf', 'nunito-800.ttf', 'nunito-900.ttf', 'Nunito-OFL.txt',
   'index.html', 'style.css', 'app.webmanifest', 'icon-192.png', 'icon-512.png', 'IfeMath.m4a',
   ...narratedAudio,
 ];
@@ -45,7 +46,7 @@ await writeFile('dist/sw.js', worker.replace('__BUILD_HASH__', hash.digest('hex'
 if (process.argv.includes('--serve')) {
   const { createServer } = await import('node:http');
   const types = {
-    html: 'text/html', js: 'text/javascript', css: 'text/css',
+    ttf: 'font/ttf', txt: 'text/plain', html: 'text/html', js: 'text/javascript', css: 'text/css',
     png: 'image/png', m4a: 'audio/mp4', webmanifest: 'application/manifest+json',
   };
   const allowed = new Set([...publicFiles, 'app.js', 'sw.js']);

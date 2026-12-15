@@ -2,9 +2,14 @@ export const m01 = [
   {
     id: 'M01-L001', title: 'The Great Toy Sort', short: 'Sort toys', art: ['🧸', '🚗', '🧺'],
     narration: 'Let’s tidy up together. Find a bear, and drag it into the basket with a bear on it. If you like, you can tap the bear, then tap its basket.',
-    intro: 'Let’s tidy up the toy shelf. Can you put matching toys together?',
-    model: 'Drag a bear into the basket with a bear on it. You can also tap the bear, then tap its basket.',
+    intro: 'Can you sort the bears and cars?',
+    model: 'Bears go in the bear basket. Cars go in the car basket.',
     type: 'sort',
+    teaching: [
+      { scene: 'mixed', title: 'What is sorting?', text: 'Sorting means putting things that are alike together. Look at these toys. The bears have ears. The cars have wheels.' },
+      { scene: 'groups', title: 'Bears together, cars together', text: 'I put the bears in one group and the cars in another. Let’s count the bears. One, two. There are 2 bears. There is 1 car.' },
+      { scene: 'baskets', title: 'Look at the pictures', text: 'The bears go in the basket with a bear on it. The car goes in the basket with a car on it.', useIntroVoice: true },
+    ],
     guided: [['bear', 'car', 'bear']],
     check: [['car', 'bear', 'car', 'bear', 'car']],
     retry: [['bear', 'car', 'bear', 'car', 'bear']],
@@ -15,6 +20,11 @@ export const m01 = [
     intro: 'Pack a picnic for Teddy. Touch each snack once to find out how many there are.',
     model: 'Tap each snack once. Say a number every time you tap. The last number tells you how many snacks there are.',
     type: 'count',
+    teaching: [
+      { scene: 'three', title: 'How many apples?', text: 'I point to each apple once. I say one number for each apple. One, two, three. I said three last, so there are 3 apples.' },
+      { scene: 'pack', title: 'Teddy wants 3 apples', text: 'I put one apple at a time in the basket. One, two, three. I stop at 3. The other apples stay on the blanket.' },
+      { scene: 'five', title: 'Let’s count all the apples', text: 'Point to each apple as you count. One, two, three, four, five. The last number tells us how many. There are 5 apples!', useIntroVoice: true },
+    ],
     guided: [{ toy: 'apple', count: 2 }, { toy: 'banana', count: 1 }],
     check: [{ toy: 'banana', count: 4, pack: 5 }, { toy: 'apple', count: 5, pack: 6 }],
     retry: [{ toy: 'apple', count: 3, pack: 5 }, { toy: 'banana', count: 5, pack: 6 }],
