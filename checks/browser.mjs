@@ -41,6 +41,28 @@ try {
   assert.equal(await page.locator('[data-quiz], #quiz').count(), 0);
   await page.locator('#unit-picker').getByRole('button', { name: 'Close' }).click();
 
+  await seedTestLearner(page, 'grade-1-maths', ['M01-L001', 'M01-L002']);
+  const exampleNext = () => page.click('[data-action="teach-next"]');
+  for (const n of [3, 3, 2]) {
+    assert.equal(await page.locator('.example-treasure span').count(), n);
+    assert.equal(await page.locator('.match-cards .matched').textContent(), String(n));
+    if (n === 3) await exampleNext();
+  }
+  await page.click('[data-action="guided"]');
+  await page.click('#open-chest');
+  for (const [i, n] of [2, 4, 1, 5, 2, 3, 4].entries()) {
+    assert.equal(await page.locator('.treasure-bay .token').count(), n);
+    if (i === 1) {
+      await page.click('#answer-1');
+      assert.equal(await page.locator('#continue').count(), 0);
+    }
+    if (i === 6) assert.match(await page.locator('#count-0').getAttribute('aria-label'), /kite/);
+    await page.click('#count-0');
+    await page.click(`#answer-${n}`);
+    await page.click('#continue');
+  }
+  assert.ok(await page.locator('.card.complete').isVisible());
+
   // Simulate completions from a learner who finished the previous version of M01 and M02.
   const originalIds = gradeOneMaths.lessons.map(lesson => lesson.id).filter(id => Number(id.slice(-3)) <= 7);
   await seedTestLearner(page, 'grade-1-maths', originalIds);
@@ -48,11 +70,20 @@ try {
   const play = () => page.getByRole('button', { name: 'Let’s play' }).click();
   const next = () => page.locator('#continue').click();
   const choose = n => page.locator(`#answer-${n}`).click();
+  assert.equal(await page.locator('.star-page .filled').count(), 0);
+  await exampleNext();
+  assert.equal(await page.locator('.star-page .filled').count(), 3);
+  await exampleNext();
+  assert.equal(await page.locator('.digit-gallery svg').count(), 6);
   await play();
   const firstTracing = gradeOneMaths.lessons.find(lesson => lesson.id === 'M01-L080');
   for (const { count } of [...firstTracing.guided, ...firstTracing.check]) {
     assert.ok((await page.locator('[data-answer]').allTextContents()).every(value => Number(value) <= 5));
     await choose(count);
+    await page.click('[data-action="show-digit"]');
+    assert.ok(await page.locator('.digit-preview').isVisible());
+    assert.equal(await page.locator('.pencil-line').count(), gradeOneMaths.visuals.digitStrokes[count].length);
+    await page.click('[data-action="show-digit"]');
     if (count === 5) {
       const pad = page.locator('#trace-pad');
       await pad.scrollIntoViewIfNeeded();

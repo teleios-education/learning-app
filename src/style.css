@@ -1291,3 +1291,67 @@ button.place-token.one::before { width: 10px; height: 10px; border-radius: 50%; 
   #guide .library-head { padding-right:108px; }
   #guide .library-head svg { width:80px; right:32px; }
 }
+
+/* Number Detective and the first writing lesson */
+.play-board:has(.treasure-bay, .star-page, .writing-page) {
+  padding:0; border:0; background:none; min-width:0;
+}
+.treasure-bay {
+  display:grid; justify-items:center; align-content:center; gap:12px;
+  min-height:210px; padding:16px 6px; border-radius:20px;
+  background:
+    radial-gradient(ellipse at 50% 108%,#ffe4a3 0 30%,transparent 30.5%),
+    radial-gradient(ellipse at 10% 27%,#fff9 0 6%,transparent 6.4%),
+    radial-gradient(ellipse at 90% 39%,#fffb 0 8%,transparent 8.4%),
+    linear-gradient(#99dcff,#dcf8ff 58%,#42c6d9 58% 64%,#6adddd 64% 73%,#fff 73% 75%,#ffcf80 75%);
+}
+.treasure-bay .chest-button { background:transparent; border:none; color:var(--navy); }
+.treasure-bay .chest-label { background:white; padding:10px 18px; border-radius:14px; box-shadow:0 3px #dca453; }
+.treasure-bay .chest-button:hover .chest-label { background:#fff0aa; }
+.treasure-bay .chest-art { width:clamp(128px,28vw,172px); filter:drop-shadow(0 5px 2px #73370b33); }
+.treasure-bay .tokens, .example-treasure { display:flex; flex-wrap:nowrap; justify-content:center; gap:5px; }
+.treasure-bay .token, .example-treasure span {
+  width:clamp(44px,13vw,78px); font-size:clamp(26px,8vw,46px); padding:0;
+  background:white; border:2px solid #fff; box-shadow:0 4px #75bcd8;
+}
+.treasure-bay .token.counted { background:#d6ffed; border-color:#19835b; }
+.example-treasure span { display:grid; justify-items:center; border-radius:14px; width:clamp(60px,17vw,92px); padding:4px; }
+.example-treasure b { font-size:18px; background:var(--purple); border-radius:50%; color:white; width:28px; line-height:28px; }
+@media(prefers-reduced-motion:no-preference) {
+  .example-treasure b { animation:count-in .45s ease both; animation-delay:calc(.65s * var(--item)); }
+}
+.match-cards { display:flex; justify-content:center; gap:6px; margin-top:14px; }
+.match-cards span, :is(.star-page,.treasure-bay) + .choices .number {
+  display:grid; place-items:center; min-width:clamp(44px,12vw,64px); min-height:52px;
+  border:2px solid #ded5fc; border-radius:14px; background:#f6f3ff; font-size:26px;
+  font-weight:900; color:var(--purple);
+}
+.match-cards .matched, :is(.star-page,.treasure-bay) + .choices .number:hover {
+  background:var(--purple); color:white; border-color:var(--purple);
+}
+.treasure-total { font-size:24px; color:var(--purple); }
+.trace-sheet { display:contents; }
+.writing-page, .digit-example, .digit-gallery, .star-page {
+  display:grid; gap:12px; justify-items:center; align-items:center;
+  background:#f3f0ff; padding:14px; border-radius:20px;
+}
+.star-page .ten-frame { background:#e4defa; border-color:#c3b6ea; }
+.star-page .frame-cell { background:white; border-color:#dbd4fa; font-size:clamp(24px,7vw,40px); }
+.star-page .frame-cell.filled { background:#fff4ce; border-color:#fac560; }
+.digit-example .star-page { width:100%; padding:0; }
+.digit-example .ten-frame { max-width:260px; }
+.digit-model { width:116px; background:white; border-radius:16px; }
+.digit-gallery { grid-template-columns:repeat(3,1fr); gap:8px; }
+.digit-gallery div { display:grid; justify-items:center; gap:4px; color:var(--purple); }
+.digit-gallery svg { width:min(100%,108px); }
+@media(prefers-reduced-motion:no-preference) {
+  .pencil-line { stroke-dasharray:1; animation:draw-number 1.65s linear calc(.3s + var(--stroke) * 2s) both; }
+  .digit-gallery .pencil-line { animation:none; }
+  @keyframes draw-number { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+}
+.writing-page #trace-pad { background:white; outline:2px solid #dcd5fa; }
+.writing-page [hidden] { display:none !important; }
+.writing-page .quiet { font-size:15px; padding:7px 10px; background:white; border:1px solid #dcd5fa; color:var(--purple); }
+.writing-page .trace-target strong { color:var(--purple); }
+.digit-preview p { margin:4px auto; max-width:34ch; }
+.writing-page #trace-status:empty { display:none; }

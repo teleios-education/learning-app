@@ -64,6 +64,8 @@ export async function checkGradeOneNarration(browser, url) {
     await play();
     await hear('g1-m01-pack-apples.m4a');
     await openActivity(2);
+    await click('[data-action="teach-next"]');
+    await click('[data-action="teach-next"]');
     await hear('g1-m01-number-detective-intro.m4a');
     assert.equal(await page.locator('#activity .hear').count(), 1);
     await play();
@@ -71,6 +73,8 @@ export async function checkGradeOneNarration(browser, url) {
     await click('#open-chest');
     await hear('g1-m01-count-treasures.m4a');
     await openActivity(3);
+    await click('[data-action="teach-next"]');
+    await click('[data-action="teach-next"]');
     await hear('g1-m01-write-numbers-intro.m4a');
     await play();
     await hear('g1-m01-count-stars.m4a');

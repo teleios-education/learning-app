@@ -20,7 +20,7 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     group = 0;
     placedCount = task().start ?? 0;
     towerCount = 0;
-    chestOpened = false;
+    chestOpened = lesson().type === 'match' && state.stage === 'check';
   }
 
   function prompt() {
@@ -232,14 +232,27 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     return '<span class="chest-art" aria-hidden="true"><span class="chest-lid"></span><span class="chest-inside"></span><span class="chest-body"></span><span class="chest-lock"></span></span>';
   }
 
+  function matchExample(type) {
+    const n = type === 'star' ? 2 : 3;
+    const pictures = Array.from({ length: n }, (_, i) =>
+      `<span style="--item:${i}">${toys[type].icon}<b>${i + 1}</b></span>`).join('');
+    return `<div class="treasure-bay" aria-hidden="true">
+      <div class="example-treasure">${pictures}</div>
+      <div class="open-chest">${treasureChest()}</div>
+    </div><div class="match-cards" aria-hidden="true">${[1, 2, 3, 4, 5].map(value =>
+      `<span class="${value === n ? 'matched' : ''}">${value}</span>`).join('')}</div>`;
+  }
+
   function treasureBoard(reveal) {
     if (!chestOpened) {
-      return `<button class="chest-button" id="open-chest" data-action="open-chest">${treasureChest()}<span class="chest-label">Open the chest</span></button>`;
+      return `<div class="treasure-bay"><button class="chest-button" id="open-chest" data-action="open-chest">${treasureChest()}<span class="chest-label">Open the chest</span></button></div>`;
     }
-    return `<div class="treasure-reveal ${reveal ? 'just-opened' : ''}">
+    return `<div class="treasure-bay treasure-reveal ${reveal ? 'just-opened' : ''}">
       ${counters(task().toy, task().count)}
       <div class="open-chest">${treasureChest()}</div>
-    </div>${choices()}`;
+    </div>${state.roundDone
+      ? `<strong class="treasure-total">${task().count} ${task().count === 1 ? toys[task().toy].label : toys[task().toy].plural}</strong>`
+      : choices()}`;
   }
 
   function sortBoard() {
@@ -317,7 +330,14 @@ export function createCountingActivities({ state, lesson, task, choices, report,
 
   function answer(n) {
     const type = lesson().type;
-    if (type === 'match' && !chestOpened) return;
+    if (type === 'match') {
+      if (!chestOpened) return;
+      if (n !== task().count) {
+        counted = [];
+        return error('Let’s count again. Tap each treasure once. Choose the last number you say.', `answer-${n}`);
+      }
+      return finishRound(`Yes! You found ${n} ${n === 1 ? toys[task().toy].label : toys[task().toy].plural}.`);
+    }
     if (task().path) {
       const reminder = type === 'patterns' ? 'Look at the gap between each pair of numbers. How big is each jump?'
         : 'Try counting along the stones, one step at a time.';
@@ -349,7 +369,7 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     }
     const sorting = type === 'sort';
     const expected = sorting ? items.filter(item => item.type === groups()[group]).length : task().count;
-    if (type !== 'match' && counted.length !== expected) {
+    if (counted.length !== expected) {
       return report('Touch every object once before choosing a number.', 'count-0');
     }
     if (n !== expected) return error('Try counting again. The last number you say tells how many.', `answer-${n}`);
@@ -487,6 +507,10 @@ export function createCountingActivities({ state, lesson, task, choices, report,
   }
 
   function hint() {
+    if (lesson().type === 'match') {
+      counted = [];
+      return report('Tap each treasure once. Say a number for each tap. The last number tells you how many.', 'count-0');
+    }
     if (lesson().type === 'count') return report(task().pack
       ? `Count the snacks in the basket. Stop at ${task().count}. Tap a snack in the basket to put it back.`
       : 'Count each snack once. The last number you say tells you how many.', 'hint');
@@ -518,7 +542,8 @@ export function createCountingActivities({ state, lesson, task, choices, report,
   }
 
   return {
-    teachingArt, reset, prompt, spokenPrompt, board, answer, handle, hint, drop,
+    teachingArt: scene => lesson().type === 'match' ? matchExample(scene) : teachingArt(scene),
+    reset, prompt, spokenPrompt, board, answer, handle, hint, drop,
     introArt: () => {
       if (lesson().type === 'match') return treasureChest();
       if (lesson().type === 'sort' && !lesson().depot) return toyIntro();
