@@ -25,7 +25,8 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
   function teachingArt(scene) {
     if (scene === 'all') return `<div class="digit-gallery">${lesson().strokesHelp.map((_, n) =>
       `<div>${model(n)}<strong>${['zero', 'one', 'two', 'three', 'four', 'five'][n]}</strong></div>`).join('')}</div>`;
-    return `<div class="digit-example">${starFrame(scene)}${model(scene)}</div>`;
+    return `<div class="digit-example">${starFrame(scene)}${model(scene)}
+      <button class="quiet" data-action="repeat-digit">Watch again</button></div>`;
   }
 
   function prompt() {
@@ -41,17 +42,21 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
     return report(lesson().strokesHelp ? '' : 'You found it! Now write the number.', 'instruction');
   }
 
+  function replayDigit(container) {
+    for (const line of container.querySelectorAll('.pencil-line')) {
+      for (const animation of line.getAnimations()) {
+        animation.cancel();
+        animation.play();
+      }
+    }
+  }
+
   function hint() {
     if (traceReady) {
       const demo = activity.querySelector('.digit-preview');
       if (demo && !demo.hidden) {
         demo.querySelector('p').textContent = 'Watch the purple line. Choose “My turn” to try it yourself.';
-        demo.querySelectorAll('.pencil-line').forEach(line => {
-          for (const animation of line.getAnimations()) {
-            animation.cancel();
-            animation.play();
-          }
-        });
+        replayDigit(demo);
         return;
       }
       activity.querySelector('#trace-status').textContent = 'Start at the green dot. Follow the wide line slowly.';
@@ -97,6 +102,7 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
 
   function handle(button) {
     const { action } = button.dataset;
+    if (action === 'repeat-digit') return replayDigit(button.parentElement);
     if (action === 'show-digit') {
       const demo = activity.querySelector('.digit-preview');
       demo.hidden = !demo.hidden;

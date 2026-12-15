@@ -1,3 +1,12 @@
+const writingSteps = [
+  'Go round to the left. Keep going until you get back to the top.',
+  'Go up to the right, then straight down.',
+  'Curve round the top. Slide down to the left. Draw a line across to the right.',
+  'Curve round to the middle. Make another curve below it.',
+  'Slide down to the left, then go across to the right. Lift your finger. Start at the top again and go straight down.',
+  'Go down and round. Lift your finger. Draw the top line from left to right.',
+];
+
 export const m01 = [
   {
     id: 'M01-L001', title: 'The Great Toy Sort', short: 'Sort toys', art: ['🧸', '🚗', '🧺'],
@@ -51,18 +60,14 @@ export const m01 = [
     type: 'trace',
     largestChoice: 5,
     teaching: [
-      { scene: 0, title: 'What is zero?', text: 'Look at the empty boxes. There are no stars. We write 0 to show there are none. Start at the green dot and go all the way round.' },
-      { scene: 3, title: 'From stars to a number', text: 'One, two, three stars. I write 3. Start at the green dot. Make a small curve, then another curve below it.' },
+      ...['zero', 'one', 'two', 'three', 'four', 'five'].map((word, scene) => ({
+        scene,
+        title: `Write ${scene} · ${word}`,
+        text: `${scene === 0 ? 'There are no stars. We write 0 to show there are none.' : scene === 1 ? 'I see one star.' : `I see ${word} stars.`} Start at the green dot. ${writingSteps[scene]}`,
+      })),
       { scene: 'all', title: 'Now it’s your turn', text: 'Count the stars. Choose the number that tells you how many. Follow the green dot to write it, or copy it on paper.', useIntroVoice: true },
     ],
-    strokesHelp: [
-      'Go round until you get back to the top.',
-      'Go up to the top, then straight down.',
-      'Curve round, slide down to the left, then go across.',
-      'Curve round to the middle. Curve round again.',
-      'Slant down to the left, then go across. Lift your finger and draw a line down from the top.',
-      'Go down and round. Lift your finger. Draw the top line from left to right.',
-    ],
+    strokesHelp: writingSteps,
     guided: [0, 1, 2, 3, 4, 5].map(count => ({ count })),
     check: [0, 3, 5].map(count => ({ count })),
     retry: [0, 3, 5].map(count => ({ count })),

@@ -1338,6 +1338,9 @@ button.place-token.one::before { width: 10px; height: 10px; border-radius: 50%; 
 .star-page .ten-frame { background:#e4defa; border-color:#c3b6ea; }
 .star-page .frame-cell { background:white; border-color:#dbd4fa; font-size:clamp(24px,7vw,40px); }
 .star-page .frame-cell.filled { background:#fff4ce; border-color:#fac560; }
+@media(prefers-reduced-motion:reduce) {
+  .digit-example [data-action="repeat-digit"] { display:none; }
+}
 .digit-example .star-page { width:100%; padding:0; }
 .digit-example .ten-frame { max-width:260px; }
 .digit-model { width:116px; background:white; border-radius:16px; }

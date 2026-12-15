@@ -70,10 +70,15 @@ try {
   const play = () => page.getByRole('button', { name: 'Let’s play' }).click();
   const next = () => page.locator('#continue').click();
   const choose = n => page.locator(`#answer-${n}`).click();
-  assert.equal(await page.locator('.star-page .filled').count(), 0);
-  await exampleNext();
-  assert.equal(await page.locator('.star-page .filled').count(), 3);
-  await exampleNext();
+  for (const digit of [0, 1, 2, 3, 4, 5]) {
+    assert.equal(await page.locator('.star-page .filled').count(), digit);
+    assert.equal(await page.locator('.digit-model').getAttribute('aria-label'), `How to write ${digit}`);
+    assert.deepEqual(await page.locator('.pencil-line').evaluateAll(lines => lines.map(line => line.getAttribute('points'))),
+      gradeOneMaths.visuals.digitStrokes[digit].map(points => points.join(' ')));
+    await page.click('[data-action="repeat-digit"]');
+    assert.equal(await page.locator('[data-action="guided"]').count(), 0);
+    await exampleNext();
+  }
   assert.equal(await page.locator('.digit-gallery svg').count(), 6);
   await play();
   const firstTracing = gradeOneMaths.lessons.find(lesson => lesson.id === 'M01-L080');
