@@ -1,3 +1,4 @@
+import { digitModel } from './digit-tracing.js';
 import { createCountingActivities } from './counting.js';
 import { createDigitRecognizer } from './digit-recognition.js';
 import { useWritingPad } from './writing-pad.js';
@@ -38,15 +39,42 @@ export function createNumberSteps(context) {
       : 'Arrange the numbers in order from smallest to biggest. Tap a number below to fill the next empty step.';
   }
 
+  function staircase(values, focus = -1) {
+    return `<ol class="star-stairs" aria-label="Number steps">${values.map((n, i) => {
+      const current = i === focus;
+      const count = i + 1;
+      const showStars = n !== null || state.stage === 'guided';
+      return `<li style="--level:${count}" class="${current ? 'next-step' : ''}"
+        ${current && n === null ? 'data-basket="next-step"' : ''}
+        aria-label="${showStars ? count + (count === 1 ? ' star' : ' stars') : 'Empty step'}${current ? ', next step' : ''}">
+        <b>${n ?? (current ? '?' : '')}</b>
+        <span aria-hidden="true">${showStars ? '⭐'.repeat(count) : ''}</span></li>`;
+    }).join('')}</ol>`;
+  }
+
+  function teachingArt(scene) {
+    if (scene === 'grow') return staircase([1, 2, 3]);
+    if (scene === 'gap') return staircase([1, 2, 3, 4, 5], 3);
+    return `<div class="star-copy">${[1, 2, 3, 4, 5].map(n =>
+      `<div><span>${'⭐'.repeat(n)}</span><b>${n === 3 ? digitModel(n, visuals.digitStrokes) : n}</b></div>`).join('')}</div>`;
+  }
+
   function board() {
     if (sorting()) return depotSort.board();
+    if (!writing && !depot()) {
+      if (state.roundDone) return staircase(steps);
+      const cards = task().numbers.filter(n => !steps.includes(n));
+      return staircase(steps, steps.indexOf(null)) + `<div class="choices step-cards">${cards.map(n =>
+        `<button class="number" id="answer-${n}" data-answer="${n}" data-drag-icon="${n}">${n}</button>`).join('')}</div>
+        <p class="step-help">You can also drag a number to the yellow step.</p>`;
+    }
     if (!writing) {
       return `<ol class="path-stones" aria-label="Number steps">${steps.map(n =>
         `<li class="path-stone ${n === null ? 'missing-stone' : ''}">${n ?? '?'}</li>`).join('')}</ol>
         ${choices(task().numbers.filter(n => !steps.includes(n)))}`;
     }
 
-    const groups = `<div class="write-steps" aria-label="${depot() ? 'Parcel groups' : 'Star groups'}">${ordered.map((n, i) => {
+    const groups = `<div class="write-steps${depot() ? '' : ' star-writing'}" aria-label="${depot() ? 'Parcel groups' : 'Star groups'}">${ordered.map((n, i) => {
       const checked = state.roundDone || confirmed.has(i);
       return `<div class="write-step${checked ? ' write-step-confirmed' : ''}">
         <div class="step-dots" role="img" aria-label="${n} ${depot() ? 'parcels' : 'stars'}">${`<span aria-hidden="true">${depot() ? '📦' : '⭐'}</span>`.repeat(n)}</div>
@@ -78,11 +106,16 @@ export function createNumberSteps(context) {
     }
     steps[next] = n;
     writing = !steps.includes(null);
-    report(writing ? 'The numbers are in order! Write each number below its group.' : `${n} is in place.`, 'instruction');
+    // Only ordering errors trigger this retry. Handwriting has already been checked.
+    if (writing && state.alternate && !depot()) {
+      writing = false;
+      return finishRound('You put the numbers in order!');
+    }
+    report(writing ? '' : `${n} is in place.`, 'instruction');
   }
 
   function afterRender() {
-    if (sorting() || !writing) return;
+    if (state.stage === 'intro' || state.stage === 'complete' || sorting() || !writing) return;
     activity.querySelectorAll('[data-write-step]').forEach(canvas => {
       const index = Number(canvas.dataset.writeStep);
       const saved = pads.get(index);
@@ -125,7 +158,7 @@ export function createNumberSteps(context) {
     confirmed.add(index);
     if (confirmed.size === ordered.length) return finishWriting();
     report('', 'writing-status');
-    status('Compare your number with the example below your box. Then move on to another box.');
+    status('Checked! Choose another box.');
   }
 
   function finishWriting() {
@@ -167,8 +200,11 @@ export function createNumberSteps(context) {
   }
 
   return {
-    reset, prompt, board, answer, handle, hint, afterRender,
+    teachingArt, reset, prompt, board, answer, handle, hint, afterRender,
     continueInBoard: () => !sorting() && writing,
-    drop: (source, target) => { if (sorting()) depotSort.drop(source, target); },
+    drop(source, target) {
+      if (sorting()) return depotSort.drop(source, target);
+      if (!depot() && !writing && target === 'next-step' && source.answer !== undefined) answer(Number(source.answer));
+    },
   };
 }

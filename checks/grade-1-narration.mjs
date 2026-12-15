@@ -80,6 +80,8 @@ export async function checkGradeOneNarration(browser, url) {
     await click('#answer-0');
     await hear('g1-m01-trace-0.m4a');
     await openActivity(4);
+    await click('[data-action="teach-next"]');
+    await click('[data-action="teach-next"]');
     await hear('g1-m01-number-steps-intro.m4a');
     await play();
     await hear('g1-m01-order-steps.m4a');

@@ -1,22 +1,10 @@
 import { tenFrame } from './boards.js';
-import { mountDigitTracing } from './digit-tracing.js';
+import { digitModel, mountDigitTracing } from './digit-tracing.js';
 export function createTracing({ activity, state, lesson, task, choices, render, report, error, finishRound, visuals }) {
   let traceReady = false;
   const { digitStrokes } = visuals;
 
-  // The model and the interactive pad follow the same stroke order.
-  function model(n) {
-    const lines = digitStrokes[n].map((points, i) => {
-      const [x, y] = points[0];
-      return `<g style="--stroke:${i}">
-        <polyline points="${points.join(' ')}" stroke="#ded9f7"/>
-        <polyline class="pencil-line" pathLength="1" points="${points.join(' ')}" stroke="#6845ce"/>
-        <circle cx="${x}" cy="${y}" r="5" fill="#14855f" stroke="white" stroke-width="1"/>
-      </g>`;
-    }).join('');
-    return `<svg viewBox="0 0 100 100" class="digit-model" role="img" aria-label="How to write ${n}"
-      fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${lines}</svg>`;
-  }
+  const model = n => digitModel(n, digitStrokes);
 
   function starFrame(n) {
     return `<div class="star-page">${tenFrame(n, state.alternate ? '🌟' : '⭐', 'star')}</div>`;

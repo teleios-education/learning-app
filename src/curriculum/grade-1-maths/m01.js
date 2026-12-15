@@ -77,6 +77,11 @@ export const m01 = [
     intro: 'Build a staircase for the stars. Start with the smallest number.',
     model: 'One star goes on the first step, two on the next, then three, four and five. Put the cards in order, then write the numbers yourself.',
     type: 'number-steps',
+    teaching: [
+      { scene: 'grow', title: 'One more star', text: 'Start with 1 star. Add one more and you have 2. Add one more and you have 3. Each step has one more star.' },
+      { scene: 'gap', title: 'What comes after 3?', text: 'Count up the steps. One, two, three… The next step has one more star. That makes 4. So 4 goes between 3 and 5.' },
+      { scene: 'write', title: 'Count, then write', text: 'Count the stars on each step. One, two, three. I write 3 under the three stars. Now the numbers go from smallest to biggest.', useIntroVoice: true },
+    ],
     guided: [{ numbers: [3, 5, 1, 4, 2], steps: [1, null, 3, null, 5] }],
     check: [{ numbers: [5, 2, 1, 4, 3] }],
     retry: [{ numbers: [4, 1, 5, 3, 2] }],

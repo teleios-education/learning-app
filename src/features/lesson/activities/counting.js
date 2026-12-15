@@ -1,3 +1,4 @@
+import { nestScene } from './empty-nest.js';
 import { picnicBoard, teachingArt } from './picnic.js';
 import { toyIntro, toyPark, toyPicture } from './toy-park.js';
 import { patternBridge, tenFrame } from './boards.js';
@@ -82,21 +83,9 @@ export function createCountingActivities({ state, lesson, task, choices, report,
 
   function emptyNest() {
     const moving = placedCount > task().count;
-    const eggs = Array.from({ length: placedCount }, (_, i) => moving
-      ? `<button class="egg" id="egg-${i}" data-action="remove-egg" data-drag-icon="🥚" aria-label="Move egg ${i + 1} to the basket">🥚</button>`
-      : '<span aria-hidden="true">🥚</span>').join('');
-    const moved = task().start - placedCount;
-    const transfer = task().start > task().count;
-    const nest = `<div class="nest" role="group" aria-label="Nest with ${placedCount} eggs">${eggs || '<span class="nest-empty">Empty nest</span>'}</div>`;
-    if (!transfer) return nest + choices([0, 1, 2, 3]);
-    return `<div class="egg-transfer">
-      <div class="egg-place">${nest}<strong>Nest</strong></div>
-      <div class="egg-place egg-basket" data-basket="egg-storage" role="group" aria-label="Egg basket with ${moved} eggs">
-        <span class="basket-art" aria-hidden="true"><span class="basket-handle"></span><span class="basket-opening"></span>
-          <span class="packed">${'<span>🥚</span>'.repeat(moved)}</span><span class="basket-weave"></span><span class="basket-rim"></span>
-        </span><strong>Egg basket</strong>
-      </div>
-    </div>${moving ? '<p class="sort-help">Or tap an egg to move it into the basket.</p>' : choices([0, 1, 2, 3])}`;
+    const scene = nestScene(placedCount, task().start - placedCount, { moving });
+    if (moving) return scene + '<p class="step-help">You can also tap an egg to move it.</p>';
+    return scene + (state.roundDone ? '' : choices([0, 1, 2, 3]));
   }
 
   function parcelBoard() {
@@ -315,7 +304,8 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     placedCount -= 1;
     const moved = task().start - placedCount;
     const basketTotal = moved === 1 ? '1 egg in the basket.' : `${moved} eggs in the basket.`;
-    report(placedCount === 0 ? `${basketTotal} The nest is empty!` : basketTotal,
+    const left = placedCount === 1 ? '1 egg is still in the nest.' : `${placedCount} eggs are still in the nest.`;
+    report(placedCount === 0 ? 'Count only the eggs in the nest.' : `${basketTotal} ${left}`,
       placedCount === 0 ? 'instruction' : 'egg-0');
   }
 
@@ -532,7 +522,9 @@ export function createCountingActivities({ state, lesson, task, choices, report,
         : 'Look at the numbers below the stones. Which one would you say first when counting?', 'hint');
     }
     if (lesson().type === 'compare') return error(`The top has ${task().top} stars and the bottom has ${task().bottom}. Which has ${task().question}, or do they match?`, 'hint');
-    if (lesson().type === 'zero') return error('An empty nest has no eggs. We show that with zero.', 'hint');
+    if (lesson().type === 'zero') return report(placedCount > task().count
+      ? 'Tap each egg until the nest is empty.'
+      : 'Look only inside the nest. If there are no eggs, choose 0.', 'hint');
     if (lesson().type === 'frame') return error('The top row has five spaces. Count on as you fill the second row.', 'hint');
     const sorting = lesson().type === 'sort' && items.some(item => !item.placed);
     if (lesson().depot) return error(sorting ? 'Match the parcel picture to the house picture.'
@@ -542,7 +534,11 @@ export function createCountingActivities({ state, lesson, task, choices, report,
   }
 
   return {
-    teachingArt: scene => lesson().type === 'match' ? matchExample(scene) : teachingArt(scene),
+    teachingArt(scene) {
+      if (lesson().type === 'zero') return nestScene(scene, 2 - scene, { teaching: true });
+      if (lesson().type === 'match') return matchExample(scene);
+      return teachingArt(scene);
+    },
     reset, prompt, spokenPrompt, board, answer, handle, hint, drop,
     introArt: () => {
       if (lesson().type === 'match') return treasureChest();

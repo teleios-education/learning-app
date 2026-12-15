@@ -123,10 +123,18 @@ try {
     assert.ok(await page.locator('.play-board #continue').isVisible());
     await next();
   };
+  assert.equal(await page.locator('.star-stairs li').count(), 3);
+  await exampleNext();
+  assert.equal(await page.locator('.star-stairs .next-step b').textContent(), '4');
+  await exampleNext();
+  assert.equal(await page.locator('.star-copy b').count(), 5);
   await play();
   assert.match(await page.locator('#instruction').textContent(), /^Arrange the numbers in order from smallest to biggest/);
-  await numericOrder([2, 4]);
+  await page.dragAndDrop('#answer-2', '[data-basket="next-step"]');
+  await choose(4);
   await finishWritingWithPaper();
+  await choose(5);
+  assert.equal(await page.locator('.star-stairs .next-step b').textContent(), '?');
   await numericOrder([1, 2, 3, 4, 5]);
   const pads = page.locator('[data-write-step]');
   const ink = i => pads.nth(i).evaluate(canvas => canvas.toDataURL());
@@ -196,6 +204,39 @@ try {
   assert.ok(await page.locator('.play-board #continue').isVisible());
   assert.equal(await page.locator('#clear-steps').count(), 0);
   await next();
+  await numericOrder([1, 2, 3, 4, 5]);
+  assert.equal(await pads.count(), 0, 'Retry ordering without rewriting checked numbers');
+  await next();
+  assert.ok(await page.locator('.card.complete').isVisible());
+
+  await page.click('[data-action="next"]');
+  assert.equal(await page.locator('#activity-title').textContent(), 'The Empty Nest');
+  for (const n of [2, 1, 0]) {
+    assert.equal(await page.locator('.nest .still-egg').count(), n);
+    assert.equal(await page.locator('.egg-basket .still-egg').count(), 2 - n);
+    if (n) await exampleNext();
+  }
+  await play();
+  await page.dragAndDrop('#egg-0', '[data-basket="egg-storage"]');
+  assert.equal(await page.locator('.egg-basket .still-egg').count(), 1);
+  await page.click('#egg-0');
+  assert.equal(await page.locator('.egg-basket .still-egg').count(), 2);
+  assert.equal(await page.locator('.nest .egg').count(), 0);
+  await choose(0);
+  await next();
+  await choose(1);
+  assert.equal(await page.locator('#continue').count(), 0);
+  await choose(0);
+  await next();
+  await choose(1);
+  await next();
+  for (const amount of [3, 1]) {
+    assert.equal(await page.locator('.nest .egg').count(), amount);
+    for (let i = 0; i < amount; i++) await page.click('#egg-0');
+    assert.equal(await page.locator('.egg-basket .still-egg').count(), amount);
+    await choose(0);
+    await next();
+  }
   assert.ok(await page.locator('.card.complete').isVisible());
 
   await page.reload();

@@ -1,3 +1,17 @@
+// The model and the interactive pad follow the same stroke order.
+export function digitModel(n, digitStrokes) {
+  const lines = digitStrokes[n].map((points, i) => {
+    const [x, y] = points[0];
+    return `<g style="--stroke:${i}">
+      <polyline points="${points.join(' ')}" stroke="#ded9f7"/>
+      <polyline class="pencil-line" pathLength="1" points="${points.join(' ')}" stroke="#6845ce"/>
+      <circle cx="${x}" cy="${y}" r="5" fill="#14855f" stroke="white" stroke-width="1"/>
+    </g>`;
+  }).join('');
+  return `<svg viewBox="0 0 100 100" class="digit-model" role="img" aria-label="How to write ${n}"
+    fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${lines}</svg>`;
+}
+
 function drawLine(ctx, points) {
   if (points.length < 2) return;
   ctx.beginPath();

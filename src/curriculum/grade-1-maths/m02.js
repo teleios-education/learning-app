@@ -13,6 +13,11 @@ export const m02 = [
     intro: 'The bird is looking for a nest with no eggs. Can you find one?',
     model: 'When there are no eggs left, we say there are zero eggs. This is how we write zero: 0.',
     type: 'zero',
+    teaching: [
+      { scene: 2, title: 'Two eggs in the nest', text: 'Look inside the nest. Count the eggs with me. One, two. There are 2 eggs in the nest.' },
+      { scene: 1, title: 'One egg left', text: 'I move one egg to the basket. Look back at the nest. Only 1 egg is still there.' },
+      { scene: 0, title: 'Zero means none', text: 'I move the last egg to the basket. Both eggs are in the basket now. The nest is empty. We write 0 for no eggs.', useIntroVoice: true },
+    ],
     guided: [{ start: 2, count: 0 }],
     check: [{ start: 0, count: 0 }, { start: 1, count: 1 }, { start: 3, count: 0 }],
     retry: [{ start: 2, count: 2 }, { start: 2, count: 0 }, { start: 1, count: 0 }],
