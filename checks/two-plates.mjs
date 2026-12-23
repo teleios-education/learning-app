@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+
+export async function checkTwoPlates(page, snap = async () => {}) {
+  const click = selector => page.click(selector);
+  const piece = side => '[data-piece="' + side + '"]';
+  const next = () => click('#continue');
+  const save = () => click('#save-parts');
+  const answer = n => click('#answer-' + n);
+  const teach = () => click('[data-action="teach-next"]');
+  assert.equal(await page.locator('#activity-title').textContent(), 'Two plates make a whole');
+  for (const n of [2, 1, 5]) {
+    assert.equal(await page.locator('.blue .bond-plate span').count(), n);
+    await teach();
+  }
+  await click('[data-action="teach-replay"]');
+  for (let i = 0; i < 3; i++) await teach();
+  await click('[data-action="guided"]');
+  await snap('mangoes');
+  await page.dragAndDrop(piece(0), '[data-basket="1"]');
+  assert.equal(await page.locator('.blue button').count(), 1);
+  await page.press(piece(0), 'Enter');
+  for (let i = 0; i < 5; i++) await click(piece(1));
+  assert.equal(await page.locator('.bond-sum').count(), 6);
+  await snap('ways');
+  await next();
+  await save();
+  assert.equal(await page.locator('#continue').count(), 0);
+  await click(piece(0));
+  await save();
+  await next();
+  await answer(2);
+  await next();
+  await snap('blocks');
+  await page.dragAndDrop(piece(0), '[data-basket="1"]');
+  await save();
+  await answer(2);
+  assert.equal(await page.locator('#continue').count(), 0);
+  await answer(1);
+  await save();
+  assert.match(await page.locator('.feedback').textContent(), /already/);
+  await click(piece(0));
+  await save();
+  await answer(2);
+  await next();
+  await snap('bus');
+  assert.equal(await page.locator('.bond-bar').count(), 0);
+  assert.equal(await page.locator('.orange .bond-plate strong').textContent(), '?');
+  await answer(3);
+  await answer(2);
+  await next();
+  await save();
+  await answer(3);
+  await click(piece(0));
+  await save();
+  await answer(4);
+  await next();
+  await answer(1);
+  await next();
+  assert.equal(await page.locator('#unit-progress').textContent(), '8 / 8 done');
+  assert.ok(await page.locator('.card.complete').isVisible());
+}

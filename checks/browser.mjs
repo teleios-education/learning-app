@@ -1,3 +1,5 @@
+import { checkTwoPlates } from './two-plates.mjs';
+import { checkPairsAndWords } from './pairs-and-words.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { gradeOneMaths } from '../src/curriculum/grade-1-maths/index.js';
@@ -32,7 +34,7 @@ try {
   console.log('Passed Cedar and Marin selection, Grade 1 lessons and reviews, and offline audio.');
   await seedTestLearner(page, 'grade-1-maths', [gradeOneMaths.lessons[0].id]);
   assert.equal(await page.locator('#activity-title').textContent(), gradeOneMaths.lessons[1].title);
-  assert.match(await page.locator('#unit-progress').textContent(), /^1 \/ 5 done$/);
+  assert.match(await page.locator('#unit-progress').textContent(), /^1 \/ 8 done$/);
 
   await page.getByRole('button', { name: 'All units' }).click();
   assert.equal(await page.locator('#unit-list > li').count(), 16);
@@ -166,7 +168,7 @@ try {
   assert.ok(await page.locator('.card.complete').isVisible());
   await page.locator('[data-action="next"]').click();
   assert.equal(await page.locator('#activity-title').textContent(), 'Number Steps');
-  assert.equal(await page.locator('#unit-progress').textContent(), '4 / 5 done');
+  assert.equal(await page.locator('#unit-progress').textContent(), '4 / 8 done');
   const numericOrder = async numbers => {
     for (const n of numbers) await choose(n);
   };
@@ -292,6 +294,10 @@ try {
   await next();
   assert.ok(await page.locator('.card.complete').isVisible());
 
+  await page.click('[data-action="next"]');
+  await checkPairsAndWords(page);
+  await page.click('[data-action="next"]');
+  await checkTwoPlates(page);
   await page.click('[data-action="next"]');
   assert.equal(await page.locator('#activity-title').textContent(), 'The Empty Nest');
   for (const n of [2, 1, 0]) {

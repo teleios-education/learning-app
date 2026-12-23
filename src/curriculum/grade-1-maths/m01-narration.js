@@ -1,15 +1,17 @@
+import { bondSpeech } from './two-plates.js';
+import { speech } from './pairs-and-words.js';
 import { numberPrompts } from './number-practice.js';
 import { newPrompts } from './first-steps.js';
 import { m01 } from './m01.js';
 
 const introNames = ['toy-sort', 'picnic', 'number-detective', 'write-numbers', 'number-steps'];
-const intros = m01.map((lesson, i) => [
+const intros = m01.slice(0, introNames.length).map((lesson, i) => [
   lesson.narration ?? `${lesson.intro} ${lesson.model}`, `${introNames[i]}-intro`,
 ]);
 
 export const m01Narration = Object.fromEntries([
   ...intros,
-  ...Object.entries({ ...newPrompts, ...numberPrompts }).map(([name, text]) => [text, name]),
+  ...Object.entries({ ...newPrompts, ...numberPrompts, ...speech, ...bondSpeech }).map(([name, text]) => [text, name]),
   ['Pick a toy. Can you find the basket with the same picture? Drag it over and let go.', 'sort-toys'],
   ...['bear', 'car'].flatMap(toy => [
     [`Now tap the basket for the ${toy}.`, `basket-for-${toy}`],

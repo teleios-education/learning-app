@@ -31,7 +31,7 @@ test('Maths lessons have unique IDs, follow unit order and include all activity 
 test('the 16-unit trail keeps the M01–M16 sequence with tracing before Number Steps', () => {
   assert.deepEqual(units.map(unit => unit.id), Array.from({ length: 16 }, (_, index) => `M${String(index + 1).padStart(2, '0')}`));
   assert.deepEqual(lessons.map(lesson => lesson.id), [
-    'M01-L001', 'M01-L002', 'M01-L003', 'M01-L080', 'M01-L040',
+    'M01-L001', 'M01-L002', 'M01-L003', 'M01-L080', 'M01-L040', 'M01-L081', 'M01-L082', 'M01-L083',
     'M02-L004', 'M02-L005', 'M02-L006', 'M02-L007', 'M02-L041', 'M02-L042',
     'M03-L008', 'M03-L009', 'M03-L010', 'M03-L011', 'M03-L043',
     'M04-L012', 'M04-L013', 'M04-L014', 'M04-L015', 'M04-L016', 'M04-L017',

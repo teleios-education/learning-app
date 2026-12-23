@@ -121,7 +121,7 @@ export async function checkGuestAccess(page, url) {
     await account.waitFor({ state: 'hidden' });
   }
   await submitAccount();
-  assert.match(await page.locator('#unit-progress').textContent(), /^1 \/ 5 done$/);
+  assert.match(await page.locator('#unit-progress').textContent(), /^1 \/ 8 done$/);
   assert.equal(await page.locator('#trail button:enabled').count(), 2);
 
   const secondLesson = gradeOneMaths.lessons[1];
@@ -156,7 +156,7 @@ export async function checkGuestAccess(page, url) {
   await page.reload();
   await heading(firstLesson.title);
   assert.equal(await trail.locator('[aria-current="step"] small').textContent(), 'Done');
-  assert.equal(await page.locator('#unit-progress').textContent(), '2 / 5 done');
+  assert.equal(await page.locator('#unit-progress').textContent(), '2 / 8 done');
   assert.ok(await page.locator('#previous-activity').isDisabled());
   await click('#next-activity');
   await heading(secondLesson.title);
@@ -194,7 +194,7 @@ export async function checkGuestAccess(page, url) {
     await activity.getByRole('button', { name: 'Sign in', exact: true }).click();
     await account.locator('#carry-progress').uncheck();
     await submitAccount(gradeOneMaths.lessons[2]);
-    assert.equal(await page.locator('#unit-progress').textContent(), '2 / 5 done');
+    assert.equal(await page.locator('#unit-progress').textContent(), '2 / 8 done');
   } finally {
     await otherTab.close();
   }

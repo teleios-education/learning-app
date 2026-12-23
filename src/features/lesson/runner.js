@@ -154,6 +154,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     needsFreshCheck = false;
     missedRounds = [];
     roundDone = false;
+    if (next === 'guided') round = currentActivity().resumeGuided?.() ?? 0;
     if (next === 'guided' || next === 'check') initRound();
     render(focus);
   }

@@ -127,7 +127,7 @@ export async function checkGradeTwoMaths(browser, url) {
     await chooseGrade(1);
     assert.equal(await page.locator('#active-course').textContent(), 'Grade 1 Maths');
     assert.equal(await heading(), gradeOneMaths.lessons[1].title);
-    assert.equal(await page.locator('#unit-progress').textContent(), '1 / 5 done');
+    assert.equal(await page.locator('#unit-progress').textContent(), '1 / 8 done');
 
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await context.setOffline(true);

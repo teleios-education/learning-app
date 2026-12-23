@@ -1,3 +1,6 @@
+import { createTwoPlates } from './two-plates.js';
+import { createComparePairs } from './compare-pairs.js';
+import { createFirstWords } from './first-words.js';
 import { createShellCard } from './shell-card.js';
 import { createRuleSort, createSpread } from './first-steps.js';
 import { createCountingActivities } from './counting.js';
@@ -43,6 +46,9 @@ import { createRotatedPattern } from './rotated-pattern.js';
 import { createDataWorkshop } from './data-workshop.js';
 
 const activityFamilies = [
+  { types: ['two-plates'], create: createTwoPlates },
+  { types: ['compare-pairs'], create: createComparePairs },
+  { types: ['first-words'], create: createFirstWords },
   { types: ['shell-card'], create: createShellCard },
   {
     types: ['sort-by'], create: createRuleSort,

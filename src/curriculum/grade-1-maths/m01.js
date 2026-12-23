@@ -1,3 +1,5 @@
+import { twoPlates } from './two-plates.js';
+import { comparePairs, firstWords } from './pairs-and-words.js';
 import { numberExample, numberPrompts } from './number-practice.js';
 import { demonstration, guidedSort, sortChecks, sortRetries, spread } from './first-steps.js';
 
@@ -86,4 +88,5 @@ export const m01 = [
     check: [{ numbers: [3, 5, 0, 2, 1, 4] }, { descending: [5, 4, null, 2, 1, 0] }],
     retry: [{ numbers: [4, 2, 5, 1, 3, 0] }, { descending: [3, null, 1] }],
   },
+  comparePairs, firstWords, twoPlates,
 ];

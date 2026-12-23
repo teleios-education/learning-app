@@ -80,6 +80,35 @@ export async function checkGradeOneNarration(browser, url) {
     await hear('g1-m01-count-stars.m4a');
     await click('#answer-0');
     await hear('g1-m01-trace-0.m4a');
+    const hearPlates = async voice => {
+      await openActivity(7);
+      for (const step of ['whole', 'move', 'empty', 'hide']) {
+        if (step !== 'whole') await click('[data-action="teach-next"]');
+        await hear('g1-m01-' + voice + 'bond-' + step + '.m4a');
+      }
+      await play();
+      await hear('g1-m01-' + voice + 'bond-explore.m4a');
+    };
+    const hearPairs = async voice => {
+      await openActivity(5);
+      await hear('g1-m01-' + voice + 'pair-more.m4a');
+      await click('[data-action="teach-next"]');
+      await hear('g1-m01-' + voice + 'pair-same.m4a');
+      await click('[data-action="teach-next"]');
+      await hear('g1-m01-' + voice + 'pair-extra.m4a');
+      await play();
+      await hear('g1-m01-' + voice + 'pair-cups.m4a');
+      await openActivity(6);
+      await hear('g1-m01-' + voice + 'word-intro.m4a');
+      await click('[data-action="teach-next"]');
+      await hear('g1-m01-' + voice + 'word-how.m4a');
+      await play();
+      await hear('g1-m01-' + voice + 'word-one.m4a');
+      await click('#answer-1');
+      await hear('g1-m01-' + voice + 'word-build.m4a');
+    };
+    await hearPlates('');
+    await hearPairs('');
     const hearSteps = async voice => {
       await openActivity(4);
       for (const scene of ['up', 'write', 'down', 'gap']) {
@@ -121,6 +150,8 @@ export async function checkGradeOneNarration(browser, url) {
     await hear('g1-m01-marin-four-shells.m4a');
     await openActivity(3);
     await hear('g1-m01-marin-watch-0.m4a');
+    await hearPlates('marin-');
+    await hearPairs('marin-');
     await hearSteps('marin-');
     await play();
     await click('#answer-2');

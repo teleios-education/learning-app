@@ -1,6 +1,6 @@
 // The sequence and IDs follow the curriculum workbook.
 export const units = [
-  { id: 'M01', title: 'Counting and sorting', celebration: 'You counted treasures, wrote 0 to 5, and put 1 to 5 in order!' },
+  { id: 'M01', title: 'Counting and sorting', celebration: 'You counted, compared groups, wrote number words and found ways to make five!' },
   { id: 'M02', title: 'Zero and numbers 1–10', celebration: 'You found zero, ordered parcel groups and traded ten ones for one ten!' },
   { id: 'M03', title: 'Numbers to 20', celebration: 'You built teen numbers, compared groups and wrote number words up to twenty!' },
   { id: 'M04', title: 'Counting, place value and patterns to 100', celebration: 'You counted across 100, compared team scores and made your own repeating patterns!' },
