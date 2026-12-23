@@ -64,9 +64,10 @@ export async function checkGradeOneNarration(browser, url) {
     await play();
     await hear('g1-m01-pack-apples.m4a');
     await openActivity(2);
+    await hear('g1-m01-four-shells.m4a');
     await click('[data-action="teach-next"]');
     await click('[data-action="teach-next"]');
-    await hear('g1-m01-number-detective-intro.m4a');
+    await hear('g1-m01-fill-example.m4a');
     assert.equal(await page.locator('#activity .hear').count(), 1);
     await play();
     await hear('g1-m01-open-chest.m4a');
@@ -74,20 +75,24 @@ export async function checkGradeOneNarration(browser, url) {
     await hear('g1-m01-count-treasures.m4a');
     await openActivity(3);
     for (let digit = 0; digit <= 5; digit++) await click('[data-action="teach-next"]');
-    await hear('g1-m01-write-numbers-intro.m4a');
+    await hear('g1-m01-write-turn.m4a');
     await play();
     await hear('g1-m01-count-stars.m4a');
     await click('#answer-0');
     await hear('g1-m01-trace-0.m4a');
-    await openActivity(4);
-    await click('[data-action="teach-next"]');
-    await click('[data-action="teach-next"]');
-    await hear('g1-m01-number-steps-intro.m4a');
+    const hearSteps = async voice => {
+      await openActivity(4);
+      for (const scene of ['up', 'write', 'down', 'gap']) {
+        if (scene !== 'up') await click('[data-action="teach-next"]');
+        await hear('g1-m01-' + voice + 'steps-' + scene + '.m4a');
+      }
+    };
+    await hearSteps('');
     await play();
     await hear('g1-m01-order-steps.m4a');
     await click('#answer-2');
     await click('#answer-4');
-    await hear('g1-m01-write-steps.m4a');
+    await hear('g1-m01-steps-zero.m4a');
     await click('#paper-steps');
     await click('#check-writing');
     await hear('g1-m01-compare-writing.m4a');
@@ -112,6 +117,23 @@ export async function checkGradeOneNarration(browser, url) {
     await click('[data-action="teach-next"]');
     await click('[data-action="teach-next"]');
     await hear('g1-m01-marin-learn-pack.m4a');
+    await openActivity(2);
+    await hear('g1-m01-marin-four-shells.m4a');
+    await openActivity(3);
+    await hear('g1-m01-marin-watch-0.m4a');
+    await hearSteps('marin-');
+    await play();
+    await click('#answer-2');
+    await click('#answer-4');
+    await hear('g1-m01-marin-steps-zero.m4a');
+    await click('#paper-steps');
+    await click('#check-writing');
+    await click('#confirm-writing');
+    await click('#continue');
+    await hear('g1-m01-marin-steps-build.m4a');
+    await click('#add-star');
+    await click('#check-stars');
+    await hear('g1-m01-marin-steps-label.m4a');
 
     await context.setOffline(false);
     await page.reload();

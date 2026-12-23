@@ -1,3 +1,4 @@
+import { treasureChest, matchExample } from './shell-card.js';
 import { sortingExample } from './first-steps.js';
 import { nestScene } from './empty-nest.js';
 import { picnicBoard, teachingArt } from './picnic.js';
@@ -62,6 +63,7 @@ export function createCountingActivities({ state, lesson, task, choices, report,
         : `Build ${task().count}. Add towers of ten and houses worth one.`;
     }
     if (lesson().type === 'patterns') return 'Which shape belongs in the pattern?';
+    if (task().instruction) return task().instruction;
     return chestOpened
       ? 'Count the treasures. Choose the number that matches.'
       : 'Open the treasure chest to see what’s inside.';
@@ -218,21 +220,6 @@ export function createCountingActivities({ state, lesson, task, choices, report,
       </div>`);
   }
 
-  function treasureChest() {
-    return '<span class="chest-art" aria-hidden="true"><span class="chest-lid"></span><span class="chest-inside"></span><span class="chest-body"></span><span class="chest-lock"></span></span>';
-  }
-
-  function matchExample(type) {
-    const n = type === 'star' ? 2 : 3;
-    const pictures = Array.from({ length: n }, (_, i) =>
-      `<span style="--item:${i}">${toys[type].icon}<b>${i + 1}</b></span>`).join('');
-    return `<div class="treasure-bay" aria-hidden="true">
-      <div class="example-treasure">${pictures}</div>
-      <div class="open-chest">${treasureChest()}</div>
-    </div><div class="match-cards" aria-hidden="true">${[1, 2, 3, 4, 5].map(value =>
-      `<span class="${value === n ? 'matched' : ''}">${value}</span>`).join('')}</div>`;
-  }
-
   function treasureBoard(reveal) {
     if (!chestOpened) {
       return `<div class="treasure-bay"><button class="chest-button" id="open-chest" data-action="open-chest">${treasureChest()}<span class="chest-label">Open the chest</span></button></div>`;
@@ -242,7 +229,7 @@ export function createCountingActivities({ state, lesson, task, choices, report,
       <div class="open-chest">${treasureChest()}</div>
     </div>${state.roundDone
       ? `<strong class="treasure-total">${task().count} ${task().count === 1 ? toys[task().toy].label : toys[task().toy].plural}</strong>`
-      : choices()}`;
+      : choices(task().options)}`;
   }
 
   function sortBoard() {
@@ -325,7 +312,7 @@ export function createCountingActivities({ state, lesson, task, choices, report,
       if (!chestOpened) return;
       if (n !== task().count) {
         counted = [];
-        return error('Let’s count again. Tap each treasure once. Choose the last number you say.', `answer-${n}`);
+        return error(n < task().count ? 'There are more. Count each one again.' : 'That number is too big. Tap each one just once.', `answer-${n}`);
       }
       return finishRound(`Yes! You found ${n} ${n === 1 ? toys[task().toy].label : toys[task().toy].plural}.`);
     }
@@ -500,7 +487,7 @@ export function createCountingActivities({ state, lesson, task, choices, report,
   function hint() {
     if (lesson().type === 'match') {
       counted = [];
-      return report('Tap each treasure once. Say a number for each tap. The last number tells you how many.', 'count-0');
+      return report('Tap each one. The last number you say tells you how many.', 'count-0');
     }
     if (lesson().type === 'count') return report(task().pack
       ? `Count the snacks in the basket. Stop at ${task().count}. Tap a snack in the basket to put it back.`
@@ -537,7 +524,7 @@ export function createCountingActivities({ state, lesson, task, choices, report,
   return {
     teachingArt(scene) {
       if (lesson().type === 'zero') return nestScene(scene, 2 - scene, { teaching: true });
-      if (lesson().type === 'match') return matchExample(scene);
+      if (lesson().type === 'match') return matchExample(scene, toys);
       const examples = lesson().teaching?.[state.round]?.examples;
       return examples ? sortingExample(scene, examples) : teachingArt(scene);
     },

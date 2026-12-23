@@ -13,7 +13,11 @@ export function createNumberSteps(context) {
   const recognizeDigit = createDigitRecognizer(visuals.digitStrokes);
   const sorting = () => Array.isArray(task());
   const depot = () => lesson().type === 'parcel-depot';
+  let stars;
   let ordered;
+  let labels;
+  const descending = () => task().descending;
+  const gap = () => descending().indexOf(null);
   let steps;
   let writing;
   let revealed;
@@ -21,7 +25,9 @@ export function createNumberSteps(context) {
 
   function reset() {
     if (sorting()) return depotSort.reset();
-    ordered = [...task().numbers].sort((a, b) => a - b);
+    stars = 0;
+    ordered = descending() ? [descending()[gap() - 1] - 1] : [...task().numbers].sort((a, b) => a - b);
+    labels = task().steps && !depot() ? ordered.filter((_, i) => task().steps[i] === null) : ordered;
     steps = task().steps ? [...task().steps] : ordered.map(() => null);
     writing = revealed = paper = false;
     inkByBox.clear();
@@ -33,34 +39,64 @@ export function createNumberSteps(context) {
   function prompt() {
     if (sorting()) return depotSort.prompt();
     if (revealed) return 'Look at the number shown beside each writing box. Does your number match?';
+    if (descending()) return writing ? lesson().labelPrompt : lesson().buildPrompt;
     if (writing) return depot() ? 'Count each group of parcels. Write the number in the box below that group.'
-      : 'Count each group of stars. Write the number in the box below that group.';
+      : lesson().writingPrompt;
     return depot() ? 'Arrange the house numbers in order from smallest to biggest. Tap a number below to fill the next empty step.'
       : 'Arrange the numbers in order from smallest to biggest. Tap a number below to fill the next empty step.';
   }
 
-  function staircase(values, focus = -1) {
+  function staircase(values, focus = -1, built = null) {
     return `<ol class="star-stairs" aria-label="Number steps">${values.map((n, i) => {
       const current = i === focus;
-      const count = i + 1;
-      const showStars = n !== null || state.stage === 'guided';
-      return `<li style="--level:${count}" class="${current ? 'next-step' : ''}"
-        ${current && n === null ? 'data-basket="next-step"' : ''}
-        aria-label="${showStars ? count + (count === 1 ? ' star' : ' stars') : 'Empty step'}${current ? ', next step' : ''}">
+      const count = n ?? (current && built !== null ? built : state.stage === 'guided' ? i : null);
+      return `<li style="--level:${count ?? 0}" class="${current ? 'next-step' : ''}"
+        ${current && n === null && built === null ? 'data-basket="next-step"' : ''}
+        aria-label="${count === null ? 'Empty step' : count + (count === 1 ? ' star' : ' stars')}${current ? ', next step' : ''}">
         <b>${n ?? (current ? '?' : '')}</b>
-        <span aria-hidden="true">${showStars ? '⭐'.repeat(count) : ''}</span></li>`;
+        <span aria-hidden="true">${'⭐'.repeat(count ?? 0)}</span></li>`;
     }).join('')}</ol>`;
   }
 
   function teachingArt(scene) {
-    if (scene === 'grow') return staircase([1, 2, 3]);
-    if (scene === 'gap') return staircase([1, 2, 3, 4, 5], 3);
-    return `<div class="star-copy">${[1, 2, 3, 4, 5].map(n =>
-      `<div><span>${'⭐'.repeat(n)}</span><b>${n === 3 ? digitModel(n, visuals.digitStrokes) : n}</b></div>`).join('')}</div>`;
+    if (scene === 'up') return `<div class="count-stairs">${staircase([0, 1, 2, 3, 4, 5])}</div>`;
+    if (scene === 'down') return `<div class="count-stairs">${staircase([5, 4, 3, 2, 1, 0])}</div>`;
+    if (scene === 'gap') return `<div class="fix-stair">${staircase([5, 4, 3], 1)}</div>`;
+    return `<div class="star-copy">${[0, 1, 2, 3, 4, 5].map(n =>
+      `<div><span>${'⭐'.repeat(n)}</span><b>${n === 3 || n === 0 ? digitModel(n, visuals.digitStrokes) : n}</b></div>`).join('')}</div>`;
+  }
+
+  function backSteps() {
+    const row = [...descending()];
+    if (state.roundDone) row[gap()] = stars;
+    const picture = staircase(row, gap(), stars);
+    if (writing || state.roundDone) return picture;
+    return picture + `<div class="frame-actions">
+      <button class="quiet" id="remove-star" data-action="remove-star" ${stars ? '' : 'disabled'}>Take one away</button>
+      <button class="quiet" id="add-star" data-action="add-star" ${stars >= 5 ? 'disabled' : ''}>Add a star</button>
+      <button class="primary" id="check-stars" data-action="check-stars">Check</button>
+    </div>`;
+  }
+
+  function changeStars(action) {
+    if (writing || state.roundDone) return;
+    if (action === 'check-stars') {
+      if (stars !== labels[0]) {
+        const help = stars < labels[0] ? 'Add a star.' : 'Take one away.';
+        return error('The yellow step needs one less star than the step before it. ' + help, 'check-stars');
+      }
+      if (state.alternate) return finishRound('You found the missing step!');
+      writing = true;
+      return report('', 'instruction');
+    }
+    if (action === 'add-star' && stars < 5) stars++;
+    if (action === 'remove-star' && stars > 0) stars--;
+    report(state.stage === 'guided' ? stars + (stars === 1 ? ' star.' : ' stars.') : '', stars === 5 || stars === 0 ? 'check-stars' : action);
   }
 
   function board() {
     if (sorting()) return depotSort.board();
+    if (descending() && !writing) return backSteps();
     if (!writing && !depot()) {
       if (state.roundDone) return staircase(steps);
       const cards = task().numbers.filter(n => !steps.includes(n));
@@ -74,10 +110,10 @@ export function createNumberSteps(context) {
         ${choices(task().numbers.filter(n => !steps.includes(n)))}`;
     }
 
-    const groups = `<div class="write-steps${depot() ? '' : ' star-writing'}" aria-label="${depot() ? 'Parcel groups' : 'Star groups'}">${ordered.map((n, i) => {
+    const groups = (descending() ? backSteps() : '') + `<div class="write-steps${depot() ? '' : ' star-writing'}" aria-label="${depot() ? 'Parcel groups' : 'Star groups'}">${labels.map((n, i) => {
       const checked = state.roundDone || confirmed.has(i);
       return `<div class="write-step${checked ? ' write-step-confirmed' : ''}">
-        <div class="step-dots" role="img" aria-label="${n} ${depot() ? 'parcels' : 'stars'}">${`<span aria-hidden="true">${depot() ? '📦' : '⭐'}</span>`.repeat(n)}</div>
+        ${descending() ? '' : `<div class="step-dots" role="img" aria-label="${n} ${depot() ? 'parcels' : 'stars'}">${`<span aria-hidden="true">${depot() ? '📦' : '⭐'}</span>`.repeat(n)}</div>`}
         <canvas height="80" width="100" data-write-step="${i}" aria-label="Write the number for group ${i + 1}"></canvas>
         <strong class="writing-reference" data-reference ${checked || (!paper && retry.has(i)) || (paper && revealed) ? '' : 'hidden'}>${n}</strong>
         ${checked ? '<span class="writing-confirmed">✓ Checked</span>' : paper ? '' :
@@ -99,9 +135,11 @@ export function createNumberSteps(context) {
 
   function answer(n) {
     if (sorting()) return depotSort.answer(n);
-    if (writing) return;
+    if (writing || descending()) return;
     const next = steps.indexOf(null);
     if (n !== ordered[next]) {
+      if (!depot()) return error(next === 0 ? 'Start with no stars. Which number means none?'
+        : 'Count up one from ' + steps[next - 1] + '. Which number comes next?', 'answer-' + n);
       return error('Look below the steps. Tap the smallest number you can see there.', `answer-${n}`);
     }
     steps[next] = n;
@@ -150,24 +188,26 @@ export function createNumberSteps(context) {
   function checkBox(index) {
     if (paper || confirmed.has(index) || retry.has(index) || !inkByBox.has(index)) return;
     const digit = recognizeDigit(inkByBox.get(index));
-    if (digit !== ordered[index]) {
+    if (digit !== labels[index]) {
       retry.add(index);
       report(digit === null ? 'Try writing one clear number like the example.' : 'Count the group again, then try writing the example number.', `retry-box-${index}`);
       return;
     }
     confirmed.add(index);
-    if (confirmed.size === ordered.length) return finishWriting();
+    if (confirmed.size === labels.length) return finishWriting();
     report('', 'writing-status');
     status('Checked! Choose another box.');
   }
 
   function finishWriting() {
+    if (descending()) return finishRound('You found the missing step and wrote ' + stars + '!');
     return finishRound('You put the numbers in order and checked your writing!');
   }
 
   function handle(button) {
     if (sorting()) return depotSort.handle(button);
     const { action, writingIndex } = button.dataset;
+    if (descending() && ['add-star', 'remove-star', 'check-stars'].includes(action)) return changeStars(action);
     if (action === 'check-box') return checkBox(Number(writingIndex));
     if (action === 'retry-box') {
       eraseBox(Number(writingIndex));
@@ -195,7 +235,10 @@ export function createNumberSteps(context) {
 
   function hint() {
     if (sorting()) return depotSort.hint();
+    if (descending() && !writing) return report('Look at the step before the yellow one. Count its stars. Take one away.', 'hint');
+    if (writing && !depot()) return status(descending() ? 'Count only the stars on the yellow step.' : 'Count each star once. No stars means zero.');
     if (writing) return status('Touch the objects one at a time. Write the last number you say.');
+    if (!depot() && steps[0] === null) return report('Which number means no stars? Put it on the first step.', 'hint');
     return report('Look below the steps. Which of those numbers would you say first when counting?', 'hint');
   }
 

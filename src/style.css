@@ -1378,8 +1378,8 @@ button.place-token.one::before { width: 10px; height: 10px; border-radius: 50%; 
 .star-copy { background:#f3f0ff; align-items:stretch; }
 .star-copy div { width:19%; display:grid; grid-template-rows:1fr auto; justify-items:center; gap:8px; }
 .star-copy span { display:grid; align-content:end; width:1.2em; overflow-wrap:anywhere; font-size:22px; }
-.star-copy .digit-model { width:41px; height:41px; }
-.star-copy div:nth-child(3) b { box-shadow:0 0 0 3px #ffbd3c; }
+.star-copy .digit-model { width:min(100%,41px); height:41px; }
+.star-copy div:is(:first-child,:nth-child(4)) b { box-shadow:0 0 0 3px #ffbd3c; }
 .star-writing { grid-template-columns:repeat(auto-fit,minmax(min(99px,100%),1fr)); }
 .star-writing .write-step { align-content:start; padding:6px; border:2px solid #ded5fc; background:#f6f3ff; border-radius:15px; }
 .star-writing .step-dots { display:flex; justify-content:center; align-content:center; font-size:15px; min-height:28px; }
@@ -1471,4 +1471,98 @@ button.place-token.one::before { width: 10px; height: 10px; border-radius: 50%; 
   @keyframes spread-out { from { translate:0 calc(var(--offset,0) * -46px); } }
   .worked-example.move .example-item { animation-name:spread-apples; }
   @keyframes spread-apples { from { transform:translateY(0); } }
+}
+
+/* Number Detective: the same number in pictures, words and a set the learner makes. */
+.treasure-bay .example-treasure span { width:clamp(48px,15vw,86px); }
+.four-ways {
+  grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center;
+  gap:4px; padding-inline:3%; font-size:clamp(18px,5vw,36px);
+}
+.four-ways > div {
+  display:grid; place-items:center; background:#fff; border-radius:18px;
+  width:min(100%,150px); aspect-ratio:1; box-shadow:0 4px #29799c38;
+}
+.four-ways .dot-square { grid-template-columns:1fr 1fr; padding:10%; box-sizing:border-box; }
+.dot-square i { width:72%; aspect-ratio:1; border-radius:50%; background:var(--purple); }
+.scattered-toys { line-height:1.55; transform:rotate(8deg); }
+.four-ways .word-card { background:#623acb; color:white; font-weight:900; align-content:center; }
+.shell-number {
+  display:grid; place-items:center; color:var(--purple); font-weight:900; line-height:1;
+  background:white; padding:6px 20px; font-size:clamp(38px,7vw,56px); border-radius:14px;
+  box-shadow:0 4px #dbd3fa;
+}
+.word-card .shell-number { color:inherit; background:none; padding:0; box-shadow:none; }
+.shell-game { gap:10px; padding:10px 4px; }
+.shell-box, .shell-beach {
+  width:min(100%,460px); display:grid; justify-items:center; align-items:center;
+  border-radius:16px; border:2px dashed transparent;
+}
+.shell-box.open-chest { margin:0; position:relative; padding:33px 0 42px; }
+.shell-box .chest-art { position:absolute; inset:0; width:100%; height:100%; }
+.shell-box .chest-body { top:auto; bottom:0; }
+.shell-box .chest-lock { top:auto; bottom:12px; }
+.shell-box .chest-lid { transform:skewX(-6deg); }
+.shell-catch, .shell-beach {
+  display:flex; flex-wrap:wrap; justify-content:center; gap:4px;
+  background:#fff6e2; min-height:62px; padding:6px 0;
+}
+.shell-catch {
+  position:relative; width:100%; align-items:center;
+  border-radius:12px; background:#75422b; box-shadow:0 4px #efa139;
+}
+.shell-box.drop-hover, .shell-beach.drop-hover { border-color:var(--purple); background:#ffe997; }
+.collect-shell {
+  display:grid; place-items:center; font-size:clamp(24px,6vw,35px); width:clamp(44px,12vw,62px);
+  height:clamp(44px,12vw,62px); padding:0; background:#fff; border-radius:14px; border:0;
+  box-shadow:0 3px #dca453; touch-action:none; user-select:none;
+}
+button.collect-shell { cursor:grab; }
+.collect-shell.lifting { opacity:.38; }
+.collect-shell:disabled { opacity:1; }
+.shell-tip { margin:4px auto; font-size:16px; font-weight:800; }
+.shell-beach { column-gap:0; justify-content:space-evenly; }
+.shell-beach .collect-shell { width:clamp(44px,16%,62px); }
+@media (prefers-reduced-motion:no-preference) {
+  .shell-demo .shell-catch span { animation:count-in .45s ease both; }
+  .shell-demo .shell-catch span:nth-child(2) { animation-delay:.65s; }
+  .shell-demo .shell-catch span:nth-child(3) { animation-delay:1.3s; }
+}
+/* A model beside guided writing, then a different plate to label unaided. */
+.free-writing { grid-template-columns:minmax(0,1fr); gap:10px; }
+.copy-model { display:flex; align-items:center; gap:12px; color:var(--purple); }
+.copy-model svg { width:80px; }
+.treat-plate {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+  background:white; border:5px solid #68c4cb; border-radius:50%; width:min(100%,310px);
+  min-height:108px; padding:12px 9%; box-shadow:inset 0 0 0 5px white,inset 0 0 0 7px #c5eef0,0 4px #32919d;
+}
+.treat-plate.new-plate { border-color:#efa139; border-radius:30px; background:#fff8df; }
+.treat-plate span { font-size:clamp(25px,7vw,37px); line-height:1.25; }
+.free-writing #trace-pad { margin:6px 0; }
+.free-writing .frame-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.free-writing #check-digit { min-width:106px; }
+.free-writing #paper-trace { width:100%; }
+
+/* Number Steps keeps the zero column visible, even with no stars. */
+.star-stairs li, .star-copy div { min-width:0; flex-shrink:1; }
+.star-copy span { min-height:24px; background:white; border-radius:8px; }
+.star-copy div:nth-child(4) .pencil-line { animation-delay:2.2s; }
+.star-writing .step-dots { width:100%; align-items:center; background:#fff; border-radius:8px; }
+.star-writing:has(.write-step:only-child) { grid-template-columns:minmax(0,155px); justify-content:center; }
+.star-stairs:has(.next-step:not([data-basket])) { min-height:218px; }
+.star-stairs + .frame-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+@media (prefers-reduced-motion:no-preference) {
+  .count-stairs li { animation:step-appear .4s ease both; }
+  .count-stairs li:nth-child(2) { animation-delay:.8s; }
+  .count-stairs li:nth-child(3) { animation-delay:1.6s; }
+  .count-stairs li:nth-child(4) { animation-delay:2.4s; }
+  .count-stairs li:nth-child(5) { animation-delay:3.2s; }
+  .count-stairs li:nth-child(6) { animation-delay:4s; }
+  .fix-stair .next-step span { animation:step-appear .55s 2s both; }
+  .fix-stair .next-step b { animation:step-appear .4s 3s both; }
+}
+@keyframes step-appear {
+  from { opacity:0; transform:translateY(8px); }
+  to { opacity:1; transform:translateY(0); }
 }

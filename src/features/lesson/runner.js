@@ -129,6 +129,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
 
   function spokenPrompt() {
     const example = teachingStep();
+    if (example?.spoken) return example.spoken;
     if (example && !example.useIntroVoice) return `${example.title.replace(/\?$/, '')}. ${example.text}`;
     if (stage === 'intro') return lesson().narration ?? `${lesson().intro} ${lesson().model}`;
     if (roundDone) return 'You got it! Tap continue when you’re ready.';

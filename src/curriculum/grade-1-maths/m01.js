@@ -1,3 +1,4 @@
+import { numberExample, numberPrompts } from './number-practice.js';
 import { demonstration, guidedSort, sortChecks, sortRetries, spread } from './first-steps.js';
 
 const writingSteps = [
@@ -8,6 +9,11 @@ const writingSteps = [
   'Slide down to the left, then go across to the right. Lift your finger. Start at the top again and go straight down.',
   'Go down and round. Lift your finger. Draw the top line from left to right.',
 ];
+
+const shellCard = count => ({ activityType: 'shell-card', count, instruction: numberPrompts['fill-card'] });
+const dots = count => ({ toy: 'dot', count, instruction: numberPrompts['find-dots'] });
+const recall = [2, 0, 5, 1, 4, 3];
+const plate = (count, i) => ({ count, treat: ['🍓', '🍪', '🍊'][i % 3] });
 
 export const m01 = [
   {
@@ -39,13 +45,13 @@ export const m01 = [
     model: 'One star matches the number 1. Two stars match the number 2. Try counting the treasures, then pick the matching number.',
     type: 'match',
     teaching: [
-      { scene: 'shell', title: 'What does 3 mean?', text: 'Count the shells with me. One, two, three. We say “three” and write 3. The number 3 tells us how many shells we have.' },
-      { scene: 'kite', title: 'Different toys, same number', text: 'Now count the kites. One, two, three. We have 3 kites, just as we had 3 shells. Both groups match 3.' },
-      { scene: 'star', title: 'Find the matching number', text: 'One, two. I see 2 stars. I choose 2 because that’s how many stars I counted.', useIntroVoice: true },
+      numberExample('shells', 'four-shells'),
+      numberExample('four', 'four-ways'),
+      numberExample('fill', 'fill-example'),
     ],
-    guided: [{ toy: 'star', count: 2 }],
-    check: [{ toy: 'shell', count: 4 }, { toy: 'star', count: 1 }, { toy: 'kite', count: 5 }, { toy: 'shell', count: 2 }, { toy: 'star', count: 3 }],
-    retry: [{ toy: 'shell', count: 3 }, { toy: 'kite', count: 1 }, { toy: 'kite', count: 4 }, { toy: 'star', count: 5 }, { toy: 'kite', count: 2 }],
+    guided: [{ toy: 'star', count: 2, options: [2, 4] }, shellCard(2)],
+    check: [{ toy: 'shell', count: 4 }, { toy: 'star', count: 1 }, dots(2), { toy: 'kite', count: 3 }, shellCard(5)],
+    retry: [{ toy: 'kite', count: 4 }, { toy: 'shell', count: 1 }, dots(3), { toy: 'star', count: 3 }, shellCard(3)],
   },
   {
     id: 'M01-L080', title: 'Write Numbers 0–5', short: 'Write 0–5', art: ['✏️', '⭐', '🎨'],
@@ -54,30 +60,30 @@ export const m01 = [
     type: 'trace',
     largestChoice: 5,
     teaching: [
-      ...['zero', 'one', 'two', 'three', 'four', 'five'].map((word, scene) => ({
-        scene,
-        title: `Write ${scene} · ${word}`,
-        text: `${scene === 0 ? 'There are no stars. We write 0 to show there are none.' : scene === 1 ? 'I see one star.' : `I see ${word} stars.`} Start at the green dot. ${writingSteps[scene]}`,
-      })),
-      { scene: 'all', title: 'Now it’s your turn', text: 'Count the stars. Choose the number that tells you how many. Follow the green dot to write it, or copy it on paper.', useIntroVoice: true },
+      ...writingSteps.map((_, n) => numberExample(n, 'watch-' + n)),
+      numberExample('all', 'write-turn'),
     ],
     strokesHelp: writingSteps,
-    guided: [0, 1, 2, 3, 4, 5].map(count => ({ count })),
-    check: [0, 3, 5].map(count => ({ count })),
-    retry: [0, 3, 5].map(count => ({ count })),
+    copyPrompt: numberPrompts['copy-digit'],
+    recallPrompt: numberPrompts['plate-count'],
+    guided: writingSteps.map((_, count) => ({ count })),
+    check: recall.map(plate),
+    retry: recall.map((count, i) => plate(count, i + 1)),
   },
   {
-    id: 'M01-L040', title: 'Number Steps', short: 'Order and write 1–5', art: ['🪜', '⭐', '✏️'],
-    intro: 'Build a staircase for the stars. Start with the smallest number.',
-    model: 'One star goes on the first step, two on the next, then three, four and five. Put the cards in order, then write the numbers yourself.',
+    id: 'M01-L040', title: 'Number Steps', short: 'Order and write 0–5', art: ['🪜', '⭐', '✏️'],
+    intro: 'Count up from 0 to 5. Then count back down.',
+    model: 'Each step up has one more star. Each step down has one less star.',
     type: 'number-steps',
-    teaching: [
-      { scene: 'grow', title: 'One more star', text: 'Start with 1 star. Add one more and you have 2. Add one more and you have 3. Each step has one more star.' },
-      { scene: 'gap', title: 'What comes after 3?', text: 'Count up the steps. One, two, three… The next step has one more star. That makes 4. So 4 goes between 3 and 5.' },
-      { scene: 'write', title: 'Count, then write', text: 'Count the stars on each step. One, two, three. I write 3 under the three stars. Now the numbers go from smallest to biggest.', useIntroVoice: true },
+    teaching: ['up', 'write', 'down', 'gap'].map(scene => numberExample(scene, 'steps-' + scene)),
+    buildPrompt: numberPrompts['steps-build'],
+    labelPrompt: numberPrompts['steps-label'],
+    writingPrompt: numberPrompts['steps-zero'],
+    guided: [
+      { numbers: [0, 4, 1, 5, 2, 3], steps: [0, 1, null, 3, null, 5] },
+      { descending: [2, null, 0] },
     ],
-    guided: [{ numbers: [3, 5, 1, 4, 2], steps: [1, null, 3, null, 5] }],
-    check: [{ numbers: [5, 2, 1, 4, 3] }],
-    retry: [{ numbers: [4, 1, 5, 3, 2] }],
+    check: [{ numbers: [3, 5, 0, 2, 1, 4] }, { descending: [5, 4, null, 2, 1, 0] }],
+    retry: [{ numbers: [4, 2, 5, 1, 3, 0] }, { descending: [3, null, 1] }],
   },
 ];

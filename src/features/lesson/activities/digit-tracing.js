@@ -33,7 +33,7 @@ function strokeCheckpoints(points) {
   return checkpoints;
 }
 
-export function mountDigitTracing(canvas, { numeral, digitStrokes, done = false, status, onDone }) {
+export function mountDigitTracing(canvas, { numeral, digitStrokes, fade = false, done = false, status, onDone }) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -53,7 +53,11 @@ export function mountDigitTracing(canvas, { numeral, digitStrokes, done = false,
     ctx.lineJoin = ctx.lineCap = 'round';
     ctx.strokeStyle = '#d1dfd0';
     ctx.lineWidth = 17;
-    for (const stroke of strokes) drawLine(ctx, stroke);
+    for (const [i, stroke] of strokes.entries()) {
+      if (fade && !done) ctx.globalAlpha = i === strokeIndex ? Math.max(.25, 1 - pointIndex / checkpoints[i].length) : .25;
+      drawLine(ctx, stroke);
+    }
+    ctx.globalAlpha = 1;
     ctx.strokeStyle = '#287452';
     ctx.lineWidth = 7;
     for (const line of ink) drawLine(ctx, line);

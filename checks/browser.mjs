@@ -43,24 +43,58 @@ try {
 
   await seedTestLearner(page, 'grade-1-maths', ['M01-L001', 'M01-L002']);
   const exampleNext = () => page.click('[data-action="teach-next"]');
-  for (const n of [3, 3, 2]) {
-    assert.equal(await page.locator('.example-treasure span').count(), n);
-    assert.equal(await page.locator('.match-cards .matched').textContent(), String(n));
-    if (n === 3) await exampleNext();
-  }
+  assert.equal(await page.locator('.example-treasure span').count(), 4);
+  assert.equal(await page.locator('.match-cards .matched').textContent(), '4');
+  await exampleNext();
+  assert.equal(await page.locator('.dot-square i').count(), 4);
+  assert.match(await page.locator('.word-card').textContent(), /4four/);
+  await exampleNext();
+  assert.equal(await page.locator('.shell-demo .shell-catch .collect-shell').count(), 3);
   await page.click('[data-action="guided"]');
   await page.click('#open-chest');
-  for (const [i, n] of [2, 4, 1, 5, 2, 3, 4].entries()) {
+  assert.equal(await page.locator('[data-answer]').count(), 2);
+  await page.click('#answer-2');
+  await page.click('#continue');
+  async function buildSet(count) {
+    assert.equal(await page.locator('.shell-number').textContent(), String(count));
+    if (count === 2) {
+      await page.dragAndDrop('#shell-0', '[data-basket=inside]');
+      assert.equal(await page.locator('.shell-catch button').count(), 1);
+      await page.dragAndDrop('#shell-0', '[data-basket=outside]');
+      assert.equal(await page.locator('.shell-catch button').count(), 0);
+    }
+    await page.press('#shell-0', 'Enter');
+    if (count === 5) {
+      await page.click('#check-shells');
+      assert.equal(await page.locator('#continue').count(), 0);
+    }
+    for (let i = 1; i < count; i++) await page.click('#shell-' + i);
+    if (count === 2) {
+      await page.click('#shell-2');
+      await page.click('#check-shells');
+      assert.equal(await page.locator('#continue').count(), 0);
+      await page.click('#shell-2');
+    }
+    assert.equal(await page.locator('.shell-catch button').count(), count);
+    await page.click('#check-shells');
+    await page.click('#continue');
+  }
+  await buildSet(2);
+  for (const n of [4, 1, 2, 3]) {
     assert.equal(await page.locator('.treasure-bay .token').count(), n);
-    if (i === 1) {
+    if (n === 4) {
       await page.click('#answer-1');
       assert.equal(await page.locator('#continue').count(), 0);
     }
-    if (i === 6) assert.match(await page.locator('#count-0').getAttribute('aria-label'), /kite/);
     await page.click('#count-0');
-    await page.click(`#answer-${n}`);
+    await page.click('#answer-' + n);
     await page.click('#continue');
   }
+  await buildSet(5);
+  assert.match(await page.locator('#count-0').getAttribute('aria-label'), /kite/);
+  await page.click('#answer-4');
+  await page.click('#continue');
+  await buildSet(3);
   assert.ok(await page.locator('.card.complete').isVisible());
 
   // Simulate completions from a learner who finished the previous version of M01 and M02.
@@ -82,30 +116,50 @@ try {
   assert.equal(await page.locator('.digit-gallery svg').count(), 6);
   await play();
   const firstTracing = gradeOneMaths.lessons.find(lesson => lesson.id === 'M01-L080');
-  for (const { count } of [...firstTracing.guided, ...firstTracing.check]) {
-    assert.ok((await page.locator('[data-answer]').allTextContents()).every(value => Number(value) <= 5));
+  async function drawDigit(n, tracing = false) {
+    const pad = page.locator('#trace-pad');
+    await pad.scrollIntoViewIfNeeded();
+    const box = await pad.boundingBox();
+    const point = ([x, y]) => [box.x + (90 + x * 1.8) * box.width / 360, box.y + y * box.height / 100];
+    for (const [i, stroke] of gradeOneMaths.visuals.digitStrokes[n].entries()) {
+      await page.mouse.move(...point(stroke[0]));
+      await page.mouse.down();
+      for (const position of stroke.slice(1)) await page.mouse.move(...point(position), { steps: 4 });
+      await page.mouse.up();
+      if (tracing && n === 5 && i === 0) assert.match(await page.locator('#trace-status').textContent(), /draw the dash/);
+    }
+  }
+  for (const { count } of firstTracing.guided) {
     await choose(count);
     await page.click('[data-action="show-digit"]');
     assert.ok(await page.locator('.digit-preview').isVisible());
     assert.equal(await page.locator('.pencil-line').count(), gradeOneMaths.visuals.digitStrokes[count].length);
     await page.click('[data-action="show-digit"]');
-    if (count === 5) {
-      const pad = page.locator('#trace-pad');
-      await pad.scrollIntoViewIfNeeded();
-      const box = await pad.boundingBox();
-      const point = ([x, y]) => [box.x + (90 + x * 1.8) * box.width / 360, box.y + y * box.height / 100];
-      const [down, dash] = gradeOneMaths.visuals.digitStrokes[5];
-      for (const stroke of [down, dash]) {
-        await page.mouse.move(...point(stroke[0]));
-        await page.mouse.down();
-        for (const position of stroke.slice(1)) await page.mouse.move(...point(position), { steps: 8 });
-        await page.mouse.up();
-        if (stroke === down) assert.match(await page.locator('#trace-status').textContent(), /draw the dash/);
-      }
-    } else {
+    await drawDigit(count, true);
+    await page.waitForSelector('.copy-model');
+    assert.ok(await page.isDisabled('#check-digit'));
+    if (count === 1) {
       await page.getByRole('button', { name: 'Use paper instead' }).click();
       await page.getByRole('button', { name: 'I wrote it on paper' }).click();
+    } else {
+      await drawDigit(count);
+      await page.click('#check-digit');
     }
+    await next();
+  }
+  for (const [i, { count, treat }] of [...firstTracing.check, firstTracing.retry.find(t => t.count === 4)].entries()) {
+    assert.equal(await page.locator('.treat-plate span').count(), count);
+    assert.equal((await page.locator('.treat-plate').textContent()).trim(), treat.repeat(count));
+    assert.equal(await page.locator('.copy-model').count(), 0);
+    if (count === 4 && i < firstTracing.check.length) {
+      await drawDigit(1);
+      await page.click('#check-digit');
+      assert.equal(await page.locator('#continue').count(), 0);
+      await page.click('#clear-trace');
+    }
+    await drawDigit(count);
+    await page.click('#check-digit');
+    assert.equal(await page.locator('#trace-pad').getAttribute('aria-disabled'), 'true');
     await next();
   }
   await page.reload();
@@ -123,19 +177,34 @@ try {
     assert.ok(await page.locator('.play-board #continue').isVisible());
     await next();
   };
-  assert.equal(await page.locator('.star-stairs li').count(), 3);
+  await page.reload();
+  await page.getByText('Count up', { exact: true }).waitFor();
+  const stepNumbers = () => page.locator('.star-stairs b').allTextContents();
+  assert.deepEqual(await stepNumbers(), ['0', '1', '2', '3', '4', '5']);
+  await exampleNext();
+  assert.equal(await page.locator('.star-copy b').count(), 6);
+  await exampleNext();
+  assert.deepEqual(await stepNumbers(), ['5', '4', '3', '2', '1', '0']);
   await exampleNext();
   assert.equal(await page.locator('.star-stairs .next-step b').textContent(), '4');
-  await exampleNext();
-  assert.equal(await page.locator('.star-copy b').count(), 5);
+  await page.click('[data-action="teach-replay"]');
+  for (let i = 0; i < 3; i++) await exampleNext();
+  const buildStars = async count => {
+    for (let i = 0; i < count; i++) await page.click('#add-star');
+    await page.click('#check-stars');
+  };
   await play();
   assert.match(await page.locator('#instruction').textContent(), /^Arrange the numbers in order from smallest to biggest/);
   await page.dragAndDrop('#answer-2', '[data-basket="next-step"]');
   await choose(4);
+  assert.equal(await page.locator('[data-write-step]').count(), 2);
+  await finishWritingWithPaper();
+  await page.press('#add-star', 'Enter');
+  await page.click('#check-stars');
   await finishWritingWithPaper();
   await choose(5);
   assert.equal(await page.locator('.star-stairs .next-step b').textContent(), '?');
-  await numericOrder([1, 2, 3, 4, 5]);
+  await numericOrder([0, 1, 2, 3, 4, 5]);
   const pads = page.locator('[data-write-step]');
   const ink = i => pads.nth(i).evaluate(canvas => canvas.toDataURL());
   const checkBox = i => page.locator(`#check-box-${i}`);
@@ -151,7 +220,7 @@ try {
       await page.mouse.up();
     }
   };
-  const drawNumber = (i, digit = i + 1) => drawStrokes(i, gradeOneMaths.visuals.digitStrokes[digit]);
+  const drawNumber = (i, digit = i) => drawStrokes(i, gradeOneMaths.visuals.digitStrokes[digit]);
   const blank = await ink(0);
   assert.ok(await checkBox(0).isDisabled());
   await drawStrokes(0, [[[20, 20], [80, 80]], [[80, 20], [20, 80]]]);
@@ -162,7 +231,7 @@ try {
   assert.equal(await ink(0), blank);
   await drawNumber(0);
   await checkBox(0).click();
-  assert.equal(await page.locator('[data-reference]:visible').textContent(), '1');
+  assert.equal(await page.locator('[data-reference]:visible').textContent(), '0');
   assert.equal(await checkBox(0).count(), 0);
   assert.equal(await page.locator('.writing-confirmed').count(), 1);
   const confirmedInk = await ink(0);
@@ -183,13 +252,13 @@ try {
   assert.equal(await ink(2), blank);
   assert.ok(await checkBox(2).isDisabled());
   assert.equal(await page.locator('.writing-confirmed').count(), 1);
-  for (const i of [1, 2, 3, 4]) {
-    if (i === 3) {
+  for (const i of [1, 2, 3, 4, 5]) {
+    if (i === 4) {
       await drawStrokes(i, [
         [[52, 7], [50, 15], [41, 26], [34, 37], [28, 49], [29, 51], [48, 50], [65, 51], [83, 51]],
         [[52, 6], [53, 20], [53, 43], [54, 59], [54, 72]],
       ]);
-    } else if (i === 4) {
+    } else if (i === 5) {
       await drawStrokes(i, [
         [[45, 14], [46, 22], [46, 40], [53, 42], [57, 45], [59, 51], [59, 61], [54, 67], [46, 70], [32, 71]],
         [[54, 16], [70, 16], [78, 16]],
@@ -197,15 +266,29 @@ try {
     } else await drawNumber(i);
     await checkBox(i).click();
     assert.equal(await page.locator('.writing-confirmed').count(), i + 1);
-    if (i < 4) assert.equal(await page.locator('#continue').count(), 0);
+    if (i < 5) assert.equal(await page.locator('#continue').count(), 0);
   }
-  assert.equal(await page.locator('.writing-confirmed').count(), 5);
+  assert.equal(await page.locator('.writing-confirmed').count(), 6);
   assert.equal(await ink(0), confirmedInk);
   assert.ok(await page.locator('.play-board #continue').isVisible());
   assert.equal(await page.locator('#clear-steps').count(), 0);
   await next();
-  await numericOrder([1, 2, 3, 4, 5]);
+  assert.deepEqual(await stepNumbers(), ['5', '4', '?', '2', '1', '0']);
+  await buildStars(4);
+  assert.equal(await pads.count(), 0);
+  await page.click('#remove-star');
+  await page.click('#check-stars');
+  assert.equal(await pads.count(), 1);
+  await drawNumber(0, 3);
+  await checkBox(0).click();
+  assert.equal(await page.locator('.next-step b').textContent(), '3');
+  await next();
+  await numericOrder([0, 1, 2, 3, 4, 5]);
   assert.equal(await pads.count(), 0, 'Retry ordering without rewriting checked numbers');
+  await next();
+  assert.deepEqual(await stepNumbers(), ['3', '?', '1']);
+  await buildStars(2);
+  assert.equal(await pads.count(), 0);
   await next();
   assert.ok(await page.locator('.card.complete').isVisible());
 

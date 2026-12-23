@@ -20,6 +20,7 @@ export const toys = {
   car: { icon: '🚗', label: 'car', plural: 'cars' },
   apple: { icon: '🍎', label: 'apple', plural: 'apples' },
   banana: { icon: '🍌', label: 'banana', plural: 'bananas' },
+  dot: { icon: '🟣', label: 'dot', plural: 'dots' },
   star: { icon: '⭐', label: 'star', plural: 'stars' },
   shell: { icon: '🐚', label: 'shell', plural: 'shells' },
   kite: { icon: '🪁', label: 'kite', plural: 'kites' },

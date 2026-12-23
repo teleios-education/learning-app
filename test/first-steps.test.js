@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { m01 } from '../src/curriculum/grade-1-maths/m01.js';
 import { m01Narration } from '../src/curriculum/grade-1-maths/m01-narration.js';
+import { createShellCard } from '../src/features/lesson/activities/shell-card.js';
 import { createRuleSort, createSpread } from '../src/features/lesson/activities/first-steps.js';
 
 function setup(factory, task) {
@@ -60,5 +61,38 @@ test('moving a set preserves its total, repeated touches cannot inflate it', () 
     mark(0);
     a.answer(round.count);
     assert.deepEqual(events, ['wrong', 'done']);
+  }
+});
+
+test('make the number on a card using distinct shells and undo extras', () => {
+  const match = m01[2];
+  for (const stage of [match.guided, match.check, match.retry]) {
+    const task = stage.at(-1);
+    const { activity, events } = setup(createShellCard, task);
+    assert.ok(m01Narration[activity.prompt()]);
+    const check = () => activity.handle({ dataset: { action: 'check-shells' } });
+    for (let i = 0; i < task.count; i++) activity.drop({ shell: 0 }, 'inside');
+    check();
+    for (let i = 1; i <= task.count; i++) activity.drop({ shell: i }, 'inside');
+    check();
+    activity.drop({ shell: task.count }, 'outside');
+    check();
+    assert.deepEqual(events, ['wrong', 'wrong', 'done']);
+  }
+});
+
+test('each digit has a demonstration, tracing, independent writing and a matching retry', () => {
+  const write = m01[3];
+  const digits = [0, 1, 2, 3, 4, 5];
+  assert.deepEqual(write.teaching.slice(0, 6).map(t => t.scene), digits);
+  assert.deepEqual(write.guided.map(t => t.count), digits);
+  assert.deepEqual(write.check.map(t => t.count).sort(), digits);
+  for (const [i, task] of write.check.entries()) {
+    assert.equal(task.count, write.retry[i].count);
+    assert.notEqual(task.treat, write.retry[i].treat);
+  }
+  for (const prompt of [write.copyPrompt, write.recallPrompt,
+    ...m01.slice(2, 4).flatMap(l => l.teaching.map(t => t.spoken))]) {
+    assert.ok(m01Narration[prompt].cedar && m01Narration[prompt].marin);
   }
 });

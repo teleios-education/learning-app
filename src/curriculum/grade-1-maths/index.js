@@ -40,7 +40,7 @@ export const gradeOneMaths = {
   homeGuide: {
     M01: [
       'Mix two kinds of toys. Ask your child to put matching toys together, touch each toy once to count it, then draw or write the number for each group.',
-      'For Number Steps, make five paper doors. Write 1 to 5 on them and put the same number of toys behind each door.',
+      'For Number Steps, make six paper doors. Write 0 to 5 on them. Put that many toys behind each door. Leave door 0 empty. Count back from 5 and hide one door. Which number is missing?',
       'Rearrange the toys. Ask, “How many now?” Listen for one number per toy. The last number tells you how many there are.',
     ],
     M02: [

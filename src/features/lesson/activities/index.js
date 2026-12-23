@@ -1,3 +1,4 @@
+import { createShellCard } from './shell-card.js';
 import { createRuleSort, createSpread } from './first-steps.js';
 import { createCountingActivities } from './counting.js';
 import { createBundleTen } from './bundle-ten.js';
@@ -42,6 +43,7 @@ import { createRotatedPattern } from './rotated-pattern.js';
 import { createDataWorkshop } from './data-workshop.js';
 
 const activityFamilies = [
+  { types: ['shell-card'], create: createShellCard },
   {
     types: ['sort-by'], create: createRuleSort,
   },
