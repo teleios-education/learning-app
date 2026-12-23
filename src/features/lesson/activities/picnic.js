@@ -34,12 +34,7 @@ function row(type, amount, number = false) {
 
 export function teachingArt(scene) {
   if (scene === 'pack') return picnic(row('apple', 3), row('apple', 2), false);
-  let example;
-  if (scene === 'mixed') example = row('bear', 1) + row('car', 1) + row('bear', 1);
-  if (scene === 'groups') example = `<div>${row('bear', 2, true)}</div><div>${row('car', 1, true)}</div>`;
-  if (scene === 'baskets') example = ['bear', 'car'].map(type =>
-    basket(row(type, type === 'bear' ? 2 : 1), '', `<span class="example-tag">${toyPicture(type)}</span>`)).join('');
-  if (scene === 'three' || scene === 'five') example = row('apple', scene === 'three' ? 3 : 5, true);
+  const example = row('apple', 3, scene === 'apples');
   return `<div class="worked-example ${scene}" aria-hidden="true">${toyPark()}${fruit}${example}</div>`;
 }
 

@@ -34,8 +34,8 @@ const artwork = `<svg width="0" height="0" style="position:absolute" aria-hidden
   <g fill="#fff1db" stroke="#ae9ab0" stroke-width="6"><circle cx="69" cy="177" r="18"/><circle cx="203" cy="177" r="18"/></g>
 </symbol></defs></svg>`;
 
-export function toyPicture(type) {
-  return `<svg class="play-toy" aria-hidden="true"><use href="#play-${type}"/></svg>`;
+export function toyPicture(type, variant = '') {
+  return `<svg class="play-toy${variant ? ' ' + variant : ''}" aria-hidden="true"><use href="#play-${type}"/></svg>`;
 }
 
 export function toyPark() {

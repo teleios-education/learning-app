@@ -55,18 +55,34 @@ export async function checkGuestAccess(page, url) {
   await heading(firstLesson.title);
   assert.equal(await page.locator('[data-action="guided"]').count(), 0);
   await click('[data-action="teach-next"]');
-  assert.equal(await page.locator('.worked-example.groups .example-item').count(), 3);
+  assert.equal(await page.locator('.worked-example.colour .example-item').count(), 3);
   await click('[data-action="teach-back"]');
-  await page.locator('.worked-example.mixed').waitFor();
+  await page.locator('.worked-example.kind').waitFor();
   await click('[data-action="teach-next"]');
   await click('[data-action="teach-next"]');
   await click('[data-action="teach-replay"]');
-  await page.locator('.worked-example.mixed').waitFor();
+  await page.locator('.worked-example.kind').waitFor();
   await click('[data-action="teach-next"]');
   await click('[data-action="teach-next"]');
   await page.getByRole('button', { name: 'Let’s play' }).click();
   for (const stage of ['guided', 'check']) {
     for (const toys of firstLesson[stage]) {
+      if (toys.rule) {
+        const { rule, toys: set } = toys;
+        for (const [i, item] of set.entries()) {
+          if (i === 0) await page.dragAndDrop('#toy-0', '#basket-' + item[rule]);
+          else {
+            await page.locator('#toy-' + i).press('Enter');
+            await click('#basket-' + item[rule]);
+          }
+        }
+        for (let i = 0; i < 2; i++) {
+          const key = await page.locator('.count-this').getAttribute('data-basket');
+          await click('#answer-' + set.filter(item => item[rule] === key).length);
+        }
+        await click('#continue');
+        continue;
+      }
       for (const [i, toy] of toys.entries()) {
         if (i === 0) {
           await page.dragAndDrop(`#toy-${i}`, `#basket-${toy}`);
@@ -112,7 +128,15 @@ export async function checkGuestAccess(page, url) {
   await click('[data-action="teach-next"]');
   await click('[data-action="teach-next"]');
   await page.getByRole('button', { name: 'Let’s play' }).click();
-  for (const { count, pack } of [...secondLesson.guided, ...secondLesson.check]) {
+  for (const { count, pack, object } of [...secondLesson.guided, ...secondLesson.check]) {
+    if (object) {
+      for (let i = 0; i < count; i++) await click('#mark-' + i);
+      await click('#answer-' + count);
+      assert.equal(await page.locator('.apart .spread-item').count(), count);
+      await click('#answer-' + count);
+      await click('#continue');
+      continue;
+    }
     await page.dragAndDrop('#count-0', '[data-basket="picnic"]');
     assert.equal(await page.locator('.packed-fruit .snack').count(), 1);
     if (pack) {

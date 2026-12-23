@@ -1,3 +1,4 @@
+import { createRuleSort, createSpread } from './first-steps.js';
 import { createCountingActivities } from './counting.js';
 import { createBundleTen } from './bundle-ten.js';
 import { createCompareSigns } from './compare-signs.js';
@@ -41,6 +42,10 @@ import { createRotatedPattern } from './rotated-pattern.js';
 import { createDataWorkshop } from './data-workshop.js';
 
 const activityFamilies = [
+  {
+    types: ['sort-by'], create: createRuleSort,
+  },
+  { types: ['spread'], create: createSpread },
   {
     types: ['count', 'sort', 'match', 'zero', 'frame', 'teen-bus', 'number-path',
       'number-order', 'count-by', 'place-value', 'patterns', 'compare', 'number-neighbour', 'number-hops'],

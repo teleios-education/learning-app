@@ -1,3 +1,4 @@
+import { sortingExample } from './first-steps.js';
 import { nestScene } from './empty-nest.js';
 import { picnicBoard, teachingArt } from './picnic.js';
 import { toyIntro, toyPark, toyPicture } from './toy-park.js';
@@ -537,7 +538,8 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     teachingArt(scene) {
       if (lesson().type === 'zero') return nestScene(scene, 2 - scene, { teaching: true });
       if (lesson().type === 'match') return matchExample(scene);
-      return teachingArt(scene);
+      const examples = lesson().teaching?.[state.round]?.examples;
+      return examples ? sortingExample(scene, examples) : teachingArt(scene);
     },
     reset, prompt, spokenPrompt, board, answer, handle, hint, drop,
     introArt: () => {

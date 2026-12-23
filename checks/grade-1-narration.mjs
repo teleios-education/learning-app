@@ -44,7 +44,7 @@ export async function checkGradeOneNarration(browser, url) {
     await click('[data-action="teach-next"]');
     await click('[data-action="teach-next"]');
     await page.getByText('AI-generated voice', { exact: true }).waitFor();
-    await hear('g1-m01-toy-sort-intro.m4a');
+    await hear('g1-m01-learn-size.m4a');
     await play();
     await hear('g1-m01-sort-toys.m4a');
     await click('#toy-0');
@@ -60,7 +60,7 @@ export async function checkGradeOneNarration(browser, url) {
     await openActivity(1);
     await click('[data-action="teach-next"]');
     await click('[data-action="teach-next"]');
-    await hear('g1-m01-picnic-intro.m4a');
+    await hear('g1-m01-learn-pack.m4a');
     await play();
     await hear('g1-m01-pack-apples.m4a');
     await openActivity(2);
@@ -111,7 +111,7 @@ export async function checkGradeOneNarration(browser, url) {
     await openActivity(1);
     await click('[data-action="teach-next"]');
     await click('[data-action="teach-next"]');
-    await hear('g1-m01-marin-picnic-intro.m4a');
+    await hear('g1-m01-marin-learn-pack.m4a');
 
     await context.setOffline(false);
     await page.reload();

@@ -1,3 +1,4 @@
+import { newPrompts } from './first-steps.js';
 import { m01 } from './m01.js';
 
 const introNames = ['toy-sort', 'picnic', 'number-detective', 'write-numbers', 'number-steps'];
@@ -7,6 +8,7 @@ const intros = m01.map((lesson, i) => [
 
 export const m01Narration = Object.fromEntries([
   ...intros,
+  ...Object.entries(newPrompts).map(([name, text]) => [text, name]),
   ['Pick a toy. Can you find the basket with the same picture? Drag it over and let go.', 'sort-toys'],
   ...['bear', 'car'].flatMap(toy => [
     [`Now tap the basket for the ${toy}.`, `basket-for-${toy}`],
