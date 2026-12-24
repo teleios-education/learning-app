@@ -32,7 +32,7 @@ test('the 16-unit trail keeps the M01–M16 sequence with tracing before Number 
   assert.deepEqual(units.map(unit => unit.id), Array.from({ length: 16 }, (_, index) => `M${String(index + 1).padStart(2, '0')}`));
   assert.deepEqual(lessons.map(lesson => lesson.id), [
     'M01-L001', 'M01-L002', 'M01-L003', 'M01-L080', 'M01-L040', 'M01-L081', 'M01-L082', 'M01-L083',
-    'M02-L004', 'M02-L005', 'M02-L006', 'M02-L007', 'M02-L041', 'M02-L042',
+    'M02-L004', 'M02-L005', 'M02-L006', 'M02-L084', 'M02-L085', 'M02-L007', 'M02-L041', 'M02-L042',
     'M03-L008', 'M03-L009', 'M03-L010', 'M03-L011', 'M03-L043',
     'M04-L012', 'M04-L013', 'M04-L014', 'M04-L015', 'M04-L016', 'M04-L017',
     'M04-L044', 'M04-L045', 'M04-L046',
@@ -54,9 +54,10 @@ test('M01 teaches tracing from 0 to 5 and M02 repeats tracing through 10', () =>
   const m02 = lessons.find(lesson => lesson.id === 'M02-L007');
   assert.equal(m01.type, 'trace');
   assert.equal(m02.type, 'trace');
+  assert.deepEqual(m02.check.map(t => t.count).sort((a,b) => a-b), m02.guided.map(t => t.count));
   assert.equal(m01.largestChoice, 5);
   assert.deepEqual(m01.guided.map(({ count }) => count), [0, 1, 2, 3, 4, 5]);
-  assert.deepEqual([...m02.guided, ...m02.check].map(({ count }) => count), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  assert.deepEqual(m02.guided.map(({ count }) => count), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 });
 
 test('Grade 1 checks lead to different retry problems or practice the same numeral', () => {

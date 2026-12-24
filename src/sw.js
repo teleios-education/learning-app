@@ -2,9 +2,10 @@ const prefix = 'number-explorers-';
 const cacheName = prefix + 'learning-__BUILD_HASH__';
 const narration = /*__NARRATION_ASSETS__*/ [];
 const assets = [
+  .../*__TRACING_AUDIO__*/ [],
   './nunito-600.ttf', './nunito-800.ttf', './nunito-900.ttf', './Nunito-OFL.txt',
   './', './index.html', './style.css', './app.js',
-  './app.webmanifest', './icon-192.png', './icon-512.png', ...narration.filter(path => path.startsWith('./g1-m01-'))];
+  './app.webmanifest', './icon-192.png', './icon-512.png', ...narration.filter(path => path.startsWith('./g1-m01-') || path.startsWith('./g1-m02-early-'))];
 const appAssets = new Set(assets.map(path => new URL(path, self.registration.scope).href));
 const recordings = new Set(narration.map(path => new URL(path, self.registration.scope).href));
 const shell = new URL('./', self.registration.scope).href;

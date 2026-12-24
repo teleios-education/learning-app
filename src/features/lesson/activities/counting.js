@@ -1,6 +1,5 @@
 import { treasureChest, matchExample } from './shell-card.js';
 import { sortingExample } from './first-steps.js';
-import { nestScene } from './empty-nest.js';
 import { picnicBoard, teachingArt } from './picnic.js';
 import { toyIntro, toyPark, toyPicture } from './toy-park.js';
 import { patternBridge, tenFrame } from './boards.js';
@@ -17,7 +16,7 @@ export function createCountingActivities({ state, lesson, task, choices, report,
   function groups() { return [...new Set(task())]; }
 
   function reset() {
-    items = lesson().type === 'sort' ? task().map(type => ({ type, placed: false })) : [];
+    items = lesson().type === 'sort' ? task().map((type, i) => ({ type, placed: lesson().depot && i < 10 })) : [];
     selected = -1;
     counted = [];
     group = 0;
@@ -28,9 +27,10 @@ export function createCountingActivities({ state, lesson, task, choices, report,
 
   function prompt() {
     if (lesson().type === 'sort') {
-      const destination = lesson().depot ? 'house' : 'basket';
+      if (lesson().depot) return lesson().speech[items.every(item => item.placed) ? 'houseCount' : selected < 0 ? 'sort' : 'selected'];
+      const destination = 'basket';
       if (items.some(item => !item.placed)) return selected < 0
-        ? lesson().depot ? 'Drag each parcel to the house with the same picture.' : 'Drag each toy into the basket with the same picture.'
+        ? 'Drag each toy into the basket with the same picture.'
         : `Now tap the ${destination} for the ${toys[items[selected].type].label}.`;
       return `Touch each ${toys[groups()[group]].label} once. How many are in this ${destination}?`;
     }
@@ -39,9 +39,6 @@ export function createCountingActivities({ state, lesson, task, choices, report,
       if (counted.length === task().count) return 'How many snacks did you pack? Choose the number.';
       return `Count the snacks. Tap or drag each ${toys[task().toy].label} into the basket. Say one number each time.`;
     }
-    if (lesson().type === 'zero') return placedCount > task().count
-      ? 'Drag each egg from the nest into the basket.' : 'How many eggs are in the nest now?';
-    if (lesson().type === 'frame') return `Put ${task().count} ${lesson().piecePlural} in the frame. Tap an empty space to add one.`;
     if (lesson().type === 'teen-bus') return `Put ${task().count} passengers on the bus. Ten are already on board. Tap an empty seat to add one.`;
     if (lesson().type === 'number-path' || lesson().type === 'number-order') {
       if (task().delivery) return 'Arrange the house numbers in order from smallest to biggest. Tap a number below to send the robot to that house.';
@@ -82,28 +79,6 @@ export function createCountingActivities({ state, lesson, task, choices, report,
       const position = counted.indexOf(i);
       return `<button class="token ${position >= 0 ? 'counted' : ''}" data-count="${i}" id="count-${i}" aria-label="${toys[type].label} ${i + 1}${position >= 0 ? ', counted' : ''}" aria-pressed="${position >= 0}" ${state.roundDone ? 'disabled' : ''}><span aria-hidden="true">${picture}</span>${position >= 0 && state.stage === 'guided' ? `<b aria-hidden="true">${position + 1}</b>` : ''}</button>`;
     }).join('')}</div>`;
-  }
-
-  function emptyNest() {
-    const moving = placedCount > task().count;
-    const scene = nestScene(placedCount, task().start - placedCount, { moving });
-    if (moving) return scene + '<p class="step-help">You can also tap an egg to move it.</p>';
-    return scene + (state.roundDone ? '' : choices([0, 1, 2, 3]));
-  }
-
-  function parcelBoard() {
-    const { piece, pieceName, piecePlural } = lesson();
-    const isTreasure = task().count === 10;
-    const destination = isTreasure
-      ? (state.roundDone ? '🔓 Treasure gate unlocked!' : '🔒 Treasure gate')
-      : (state.roundDone ? '📬 Parcels delivered!' : '🏡 Parcel delivery');
-    return `<p class="frame-destination">${destination}</p><p class="frame-target">Make <strong>${task().count}</strong></p>
-      ${tenFrame(placedCount, piece, pieceName, !state.roundDone)}
-      ${state.stage === 'guided' ? `<p class="frame-tally">${placedCount} ${placedCount === 1 ? pieceName : piecePlural} in the frame</p>` : ''}
-      ${state.roundDone ? '' : `<div class="frame-actions">
-        <button class="quiet" id="undo-piece" data-action="undo-piece" ${placedCount <= task().start ? 'disabled' : ''}>Undo</button>
-        <button class="quiet" id="check-frame" data-action="check-frame">Check my frame</button>
-      </div>`}`;
   }
 
   function teenBus() {
@@ -236,7 +211,7 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     if (!items.some(item => !item.placed)) {
       const type = groups()[group];
       const count = items.filter(item => item.type === type).length;
-      return lesson().depot ? `<div class="depot-count">${counters(type, count)}</div>${choices([6, 7, 8, 9])}`
+      return lesson().depot ? `<div class="depot-count"><strong>🏠 ${toys[type].label} house</strong>${counters(type, count)}</div>${choices([6, 7, 8, 9])}`
         : `<div class="count-toys">${toyPark()}
           <div class="count-basket">
             <span class="basket-handle" aria-hidden="true"></span>
@@ -260,7 +235,7 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     return `<div class="sort-board depot"><div class="tokens toy-tray" aria-label="Parcels to sort">${items.map((item, i) => {
       if (item.placed) return '';
       const { icon, label } = toys[item.type];
-      return `<button class="token sort-toy ${selected === i ? 'selected' : ''}" id="toy-${i}" data-toy="${i}"
+      return `<button class="token sort-toy ${i % 3 ? '' : 'small-parcel'} ${selected === i ? 'selected' : ''}" id="toy-${i}" data-toy="${i}"
         data-drag-icon="${icon}" aria-label="Pick ${label} parcel ${i + 1}" aria-pressed="${selected === i}">${icon}</button>`;
     }).join('')}</div><div class="baskets">${groups().map(type => {
       const { icon, label } = toys[type];
@@ -268,7 +243,7 @@ export function createCountingActivities({ state, lesson, task, choices, report,
       return `<button class="basket depot-house" id="basket-${type}" data-basket="${type}" aria-label="${label} house">
         <strong aria-hidden="true">🏠 ${icon}</strong><span>${label} house</span>
         <span class="depot-parcels" aria-hidden="true">${`<span>${icon}</span>`.repeat(packed)}</span></button>`;
-    }).join('')}</div><p class="sort-help">Or tap a parcel, then tap its house.</p></div>`;
+    }).join('')}</div><p class="sort-help">Each house starts with 5 parcels.</p></div>`;
   }
 
   function moveToy(type) {
@@ -285,16 +260,6 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     const next = items.findIndex(item => !item.placed);
     const destination = lesson().depot ? 'house' : 'basket';
     report(next < 0 ? 'All sorted! Now count each group.' : `The ${label} is in its ${destination}!`, next < 0 ? 'instruction' : `toy-${next}`);
-  }
-
-  function moveEgg() {
-    if (lesson().type !== 'zero' || placedCount <= task().count) return;
-    placedCount -= 1;
-    const moved = task().start - placedCount;
-    const basketTotal = moved === 1 ? '1 egg in the basket.' : `${moved} eggs in the basket.`;
-    const left = placedCount === 1 ? '1 egg is still in the nest.' : `${placedCount} eggs are still in the nest.`;
-    report(placedCount === 0 ? 'Count only the eggs in the nest.' : `${basketTotal} ${left}`,
-      placedCount === 0 ? 'instruction' : 'egg-0');
   }
 
   function countItem(i) {
@@ -341,13 +306,9 @@ export function createCountingActivities({ state, lesson, task, choices, report,
         : `${n} is on the path. Tap the smallest number still showing below.`;
       return report(message, `answer-${task().options.find(option => !numbers.slice(0, placedCount).includes(option))}`);
     }
-    if (type === 'zero') {
-      if (n !== placedCount) return error('Look inside the nest. Count only the eggs that are still there.', `answer-${n}`);
-      return finishRound(n === 0 ? 'Zero eggs. The nest is empty!' : `Yes! The nest has ${n} ${n === 1 ? 'egg' : 'eggs'}.`);
-    }
     const sorting = type === 'sort';
     const expected = sorting ? items.filter(item => item.type === groups()[group]).length : task().count;
-    if (counted.length !== expected) {
+    if (!lesson().depot && counted.length !== expected) {
       return report('Touch every object once before choosing a number.', 'count-0');
     }
     if (n !== expected) return error('Try counting again. The last number you say tells how many.', `answer-${n}`);
@@ -374,8 +335,6 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     if (type === 'sort') return sortBoard();
     if (type === 'count') return picnicBoard(task(), counted, state.roundDone, choices, toys[task().toy].label);
     if (type === 'match') return treasureBoard(reveal);
-    if (type === 'zero') return emptyNest();
-    if (type === 'frame') return parcelBoard();
     if (type === 'teen-bus') return teenBus();
     if (task().path || type === 'number-order' || type === 'number-path') return numberPath();
     if (type === 'count-by') return countByGroups();
@@ -395,10 +354,6 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     if (lesson().type === 'count') {
       if (source.count !== undefined && basket === 'picnic') return countItem(Number(source.count));
       if (source.unpack !== undefined && basket === 'blanket') return unpackSnack(Number(source.unpack));
-      return;
-    }
-    if (source.action === 'remove-egg') {
-      if (basket === 'egg-storage') moveEgg();
       return;
     }
     selected = Number(source.toy);
@@ -432,7 +387,6 @@ export function createCountingActivities({ state, lesson, task, choices, report,
       chestOpened = true;
       return render('instruction', true);
     }
-    if (action === 'remove-egg') return moveEgg();
     if (action === 'count-group') {
       placedCount += 1;
       return report(state.stage === 'guided' ? `${(task().from ?? 0) + placedCount * task().step} so far.` : '',
@@ -469,19 +423,6 @@ export function createCountingActivities({ state, lesson, task, choices, report,
       if (total > task().count) return error('Too many passengers. Tap Undo and count again.', 'undo-passenger');
       return finishRound(`Ten and ${placedCount} more make ${total}!`);
     }
-    if (action === 'add-piece' && placedCount < 10) {
-      placedCount += 1;
-      return report('', placedCount < 10 ? 'add-piece' : 'check-frame');
-    }
-    if (action === 'undo-piece' && placedCount > task().start) {
-      placedCount -= 1;
-      return report('', 'add-piece');
-    }
-    if (action === 'check-frame') {
-      if (placedCount < task().count) return error('The frame needs more. Count what’s there and add one at a time.', 'add-piece');
-      if (placedCount > task().count) return error('There are too many. Tap Undo and count again.', 'undo-piece');
-      return finishRound(placedCount === 10 ? 'Ten! Every space is filled.' : `Yes! You made ${placedCount}.`);
-    }
   }
 
   function hint() {
@@ -510,12 +451,8 @@ export function createCountingActivities({ state, lesson, task, choices, report,
         : 'Look at the numbers below the stones. Which one would you say first when counting?', 'hint');
     }
     if (lesson().type === 'compare') return error(`The top has ${task().top} stars and the bottom has ${task().bottom}. Which has ${task().question}, or do they match?`, 'hint');
-    if (lesson().type === 'zero') return report(placedCount > task().count
-      ? 'Tap each egg until the nest is empty.'
-      : 'Look only inside the nest. If there are no eggs, choose 0.', 'hint');
-    if (lesson().type === 'frame') return error('The top row has five spaces. Count on as you fill the second row.', 'hint');
     const sorting = lesson().type === 'sort' && items.some(item => !item.placed);
-    if (lesson().depot) return error(sorting ? 'Match the parcel picture to the house picture.'
+    if (lesson().depot) return report(sorting ? 'Match the parcel picture to the house picture.'
       : 'Count the first row of five, then count on with the next row.', 'hint');
     return error(sorting ? 'Bears go in the bear basket. Cars go in the car basket.'
       : 'Start at one side. Touch each object once and say one number for each touch.', 'hint');
@@ -523,7 +460,6 @@ export function createCountingActivities({ state, lesson, task, choices, report,
 
   return {
     teachingArt(scene) {
-      if (lesson().type === 'zero') return nestScene(scene, 2 - scene, { teaching: true });
       if (lesson().type === 'match') return matchExample(scene, toys);
       const examples = lesson().teaching?.[state.round]?.examples;
       return examples ? sortingExample(scene, examples) : teachingArt(scene);

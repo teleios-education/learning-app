@@ -6,12 +6,15 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
   let traceReady = false;
   let copying = false;
   let ink = [];
+  let acceptedOne;
   let failed = false;
   let recognize;
   const freehand = () => copying || Boolean(task().treat);
   const { digitStrokes } = visuals;
 
-  const model = n => digitModel(n, digitStrokes);
+  const model = n => n === 10
+    ? `<span class="ten-model">${digitModel(1, digitStrokes)}${digitModel(0, digitStrokes)}</span>`
+    : digitModel(n, digitStrokes);
 
   function starFrame(n) {
     return `<div class="star-page">${tenFrame(n, state.alternate ? '🌟' : '⭐', 'star')}</div>`;
@@ -25,6 +28,10 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
   }
 
   function prompt() {
+    if (task().count === 10 && lesson().speech) {
+      if (task().treat) return acceptedOne ? lesson().speech.right : lesson().speech.pair;
+      if (traceReady) return lesson().speech.trace10;
+    }
     if (task().treat) return lesson().recallPrompt;
     if (copying) return lesson().copyPrompt;
     if (!traceReady) return 'How many stars are in the frame? Choose the matching number.';
@@ -52,6 +59,7 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
     if (freehand()) {
       activity.querySelector('#trace-status').textContent = copying
         ? 'Watch the line in the example. Write the same shape in the box.'
+        : lesson().speech ? 'Count each picture once. An empty box means zero.'
         : 'Count each treat once. If the plate is empty, write zero.';
       return;
     }
@@ -71,12 +79,18 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
   function writingBoard() {
     const { count, treat } = task();
     const done = state.roundDone;
-    const plate = treat ? `<div class="treat-plate${state.alternate ? ' new-plate' : ''}" role="img" aria-label="Plate with ${count} treats">
+    const ten = count === 10;
+    const pad = (id, label, locked) => `<canvas id="${id}" width="${ten ? 160 : 360}" height="180" aria-label="${label}" aria-disabled="${locked}"></canvas>`;
+    const single = pad('trace-pad', 'Write your number', done || failed);
+    const pair = ten ? `<div class="ten-pads">${acceptedOne
+      ? pad('locked-one', 'First digit checked', true) + pad('trace-pad', 'Write the second digit', done || failed)
+      : pad('trace-pad', 'Write the first digit', failed) + '<span></span>'}</div>` : '';
+    const plate = lesson().speech ? tenFrame(count, treat, 'picture') : treat ? `<div class="treat-plate${state.alternate ? ' new-plate' : ''}" role="img" aria-label="Plate with ${count} treats">
       ${Array.from({ length: count }, () => `<span>${treat}</span>`).join('')}</div>` : '';
     return `<div class="writing-page free-writing">
       ${plate}
       ${copying || failed || done ? `<div class="copy-model">${model(count)}<b>${done ? '✓ ' + count : 'Copy this'}</b></div>` : ''}
-      <canvas id="trace-pad" width="360" height="180" aria-label="Write your number" aria-disabled="${done || failed}"></canvas>
+      ${ten ? pair : single}
       <p class="trace-status" id="trace-status" role="status">${failed ? 'Look at the example. Tap Try again.' : ''}</p>
       ${done ? '' : `<div class="frame-actions">
         ${failed ? '' : '<button class="primary" data-action="check-digit" id="check-digit" disabled>Check</button>'}
@@ -120,6 +134,7 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
     const canvas = activity.querySelector('#trace-pad');
     if (!canvas) return;
     if (freehand()) {
+      if (acceptedOne) activity.querySelector('#locked-one').getContext('2d').putImageData(acceptedOne, 0, 0);
       const ctx = canvas.getContext('2d');
       useWritingPad(canvas, segment => {
         ink.push(segment);
@@ -134,7 +149,7 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
       return;
     }
     mountDigitTracing(canvas, {
-      fade: Boolean(lesson().copyPrompt),
+      fade: Boolean(lesson().copyPrompt || lesson().speech),
       numeral: task().count, digitStrokes, done: state.roundDone,
       status: activity.querySelector('#trace-status'),
       onDone: () => {
@@ -166,9 +181,17 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
     }
     if (action === 'check-digit' && ink.length && !failed && !state.roundDone) {
       recognize ??= createDigitRecognizer(digitStrokes);
-      if (recognize(ink) !== task().count) {
+      const ten = task().count === 10;
+      const expected = ten ? (acceptedOne ? 0 : 1) : task().count;
+      if (recognize(ink) !== expected) {
         failed = true;
         return error('Let’s practise that shape again.', 'clear-trace');
+      }
+      if (ten && !acceptedOne) {
+        const canvas = activity.querySelector('#trace-pad');
+        acceptedOne = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+        ink = [];
+        return report('✓ First digit checked!', 'instruction');
       }
       return finishRound('You wrote ' + task().count + '!');
     }
@@ -184,6 +207,7 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
   return {
     teachingArt, prompt, hint, answer, board: numeralBoard, afterRender: setupTrace, handle,
     reset() {
+      acceptedOne = null;
       traceReady = copying = failed = false;
       ink = [];
     },

@@ -1,3 +1,6 @@
+import { lines as partsWords } from './parts-words.js';
+import { speech as depotSpeech } from './depot-shop.js';
+import { speech } from './ten-studio.js';
 import { ask, countCards, missing, orderNumbers, then, withPicture } from './review-questions.js';
 
 const toys = [['Toy car', '🚗'], ['Teddy', '🧸']];
@@ -49,17 +52,19 @@ export const countingReviews = [
       [ask('Which word matches 4?', 'four', 'Say the number. Look for its first letter.', ['five', 'four', 'two']), match(0, 2), match(1, 4), match(2, 3), match(0, 5)],
       [ask('Five seats have 2 children sitting down. How many seats are free?', 3, 'Count on from two to five.', [2, 3, 5]),
         orderNumbers([4, 1, 5, 2, 3]), orderNumbers([5, 3, 2, 4]), orderNumbers([3, 5, 1, 4])],
-      [ask('All the birds fly away. The nest is empty. How many birds are in the nest?', 0, 'Zero means none.', [0, 1, 2]),
+      [ask(partsWords.partReview, 5, 'Count on from four to nine.', [4,5,6]), ask('Three eggs hatch. All the chicks leave. How many chicks stay?', 0, 'If they all leave, none stay.', [1, 0, 3]),
+        ask('All the birds fly away. The nest is empty. How many birds are in the nest?', 0, 'Zero means none.', [0, 1, 2]),
         ask('All the pears are eaten. Which number shows how many are left?', 0, 'Zero means none.', [1, 2, 0]),
         ask('The garage has one toy car. It drives out. How many cars are inside now?', 0, 'An empty garage has no cars.', [2, 0, 1])],
-      [count(toys, Array(6).fill(0), 'How many toy cars are parked?', 6),
+      [ask(partsWords.nameReview, 8, 'Say the word. Look at the first letter.', [6,8,9]), ask('A full row has 5 seats. Three more seats are beside it. How many seats are there?', 8, 'Start at five and count on three more.', [7, 8, 9]),
+        count(toys, Array(6).fill(0), 'How many toy cars are parked?', 6),
         count(toys, Array(8).fill(1), 'How many teddies are on the shelf?', 8),
         count(toys, Array(9).fill(0), 'How many toy cars are on the mat?', 9),
         count(toys, Array(7).fill(1), 'How many teddies are packed for the trip?', 7)],
-      [frame(6, 10), frame(8, 10), frame(9, 10)],
+      [withPicture(ask(speech.review, 4, 'Count the empty spaces.', [6, 4, 3]), 'counterFrame', { filled: 6, size: 10 }), frame(6, 10), frame(8, 10), frame(9, 10)],
       [{ numeral: 0 }, { numeral: 5 }, { numeral: 8 }, { numeral: 10 }],
-      [orderParcels(6, 8), orderParcels(9, 6), orderParcels(7, 9)],
-      [bundle(0), bundle(1), bundle(2)],
+      [ask(depotSpeech.reviewOrder, 6, 'Which number do you say first when you count?', [8, 6, 9]), orderParcels(6, 8), orderParcels(9, 6), orderParcels(7, 9)],
+      [ask(depotSpeech.reviewShop, 12, 'Start at ten. Count on two more.', [2, 11, 12]), bundle(0), bundle(1), bundle(2)],
     ],
   },
   {

@@ -20,9 +20,17 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
   const speech = key => lesson().speech['word-' + key];
   const guided = () => state.stage === 'guided';
   const save = () => progress?.savePractice(lesson().id, saved);
-  const pictures = c => `<div class="word-pictures">${c.icon.repeat(c.n)}</div>`;
+  const pictures = c => lesson().seedTray
+    ? `<div class="seed-tray" role="img" aria-label="${c.n} ${c.icon === '🌱' ? 'plants' : 'seeds'}">${`<span>${c.icon === 'seed' ? '<i class="single-seed"></i>' : c.icon}</span>`.repeat(c.n)}</div>`
+    : `<div class="word-pictures">${c.icon.repeat(c.n)}</div>`;
 
   function teachingArt(scene) {
+    if (lesson().seedTray) {
+      const eight = lesson().cards.find(c => c.n === 8);
+      return `<div class="label-shop">${pictures(eight)}<b class="label-digit">8</b>
+        ${model(eight.word)}${scene.key === 'copyEight' ? '<div class="copy-strip seed-copy">✏️ ' +
+          [...eight.word].map((l,i) => `<span style="animation-delay:${2+i*.55}s">${l}</span>`).join('') + '</div>' : ''}</div>`;
+    }
     return `<div class="label-shop">${pictures(lesson().cards[1])}<b class="label-digit">2</b>
       ${model('two')}${scene === 'word-how' ? '<div class="copy-strip">✏️ <span>t</span><span>w</span><span>o</span></div>' : ''}</div>`;
   }
@@ -44,12 +52,16 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
       start('learn');
     } else {
       if (!state.alternate && state.round === 0) {
-        order = mix(lesson().cards);
+        order = { read: mix(lesson().cards), number: mix(lesson().cards) };
         saved.read = [];
         saved.spell = [];
         save();
       }
-      card = task().skill === 'read' ? order?.[task().n - 1] ?? task() : task();
+      const { skill, n } = task();
+      const position = lesson().cards.findIndex(c => c.n === n);
+      card = order?.[skill]?.[position] ?? task();
+      if (state.alternate) card = { ...card, icon: task().icon };
+      if (skill === 'number') return start('number');
       start(task().skill === 'read' ? 'match' : state.alternate ? 'rebuild' : 'listen');
     }
   }
@@ -72,6 +84,7 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
   function content() {
     if (state.roundDone) return `<b class="label-digit">${card.n}</b>${model(card.word)}`;
     if (phase === 'learn') return pictures(card) + model(card.word) + choices(options.map(c => c.n));
+    if (phase === 'number') return (state.alternate ? pictures(card) : '') + model(card.word) + choices(options.map(c => c.n));
     if (phase === 'match') {
       return (state.alternate ? pictures(card) : '') + `<b class="label-digit">${card.n}</b>
         <div class="mini-actions">${options.map(c => `<button class="quiet word-choice" data-word="${c.word}">${c.word}</button>`).join('')}</div>`;
@@ -86,8 +99,10 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
   }
 
   function board() {
-    const summary = guided() ? 'Word ' + card.n + ' of 5' :
-      'Reading ' + saved.read.length + ' of 5 · Spelling ' + saved.spell.length + ' of 2';
+    const totals = lesson().check.filter(t => t.skill !== 'spell').length;
+    const spells = lesson().check.length - totals;
+    const summary = guided() ? 'Word ' + (state.round+1) + ' of ' + lesson().cards.length :
+      'Reading ' + saved.read.length + ' of ' + totals + ' · Spelling ' + saved.spell.length + ' of ' + spells;
     return `<section class="label-shop"><strong>${summary}</strong>${content()}</section>`;
   }
 
@@ -108,6 +123,11 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
   }
 
   function answer(n) {
+    if (state.roundDone) return;
+    if (phase === 'number') {
+      if (n !== card.n) return error('Read the word again. Say it aloud and choose its number.', 'answer-' + n);
+      return record('read');
+    }
     if (phase !== 'learn') return;
     if (n !== card.n) return report('Count the pictures. Choose the number you say last.', 'answer-' + n);
     start('build');
@@ -124,6 +144,10 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
     typed = '';
     picked.push(i);
     if (building && picked.length === card.word.length) {
+      if (guided() && phase === 'rebuild') {
+        start('cover');
+        return report('Now try it without looking.', 'instruction');
+      }
       start(guided() ? 'copy' : 'listen');
       return report(guided() ? 'You built ' + card.word + '!' : 'Now try it without looking.', 'instruction');
     }
@@ -131,8 +155,9 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
   }
 
   function record(skill) {
-    if (!saved[skill].includes(card.word)) saved[skill].push(card.word);
-    if (saved.read.length === 5 && saved.spell.length === 2) saved.next = 0;
+    const key = phase === 'number' ? 'number-' + card.word : card.word;
+    if (!saved[skill].includes(key)) saved[skill].push(key);
+    if (saved.read.length + saved.spell.length === lesson().check.length) saved.next = 0;
     save();
     finishRound('Yes! ' + card.n + ' is ' + card.word + '.');
   }
@@ -150,14 +175,18 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
       return report('', 'instruction');
     }
     if (!guided()) return record('spell');
-    saved.next = card.n;
+    saved.next = state.round + 1;
     save();
-    finishRound(card.n === 2 || card.n === 4 ? 'Two words done! Your place is saved. Take a break or continue.' : 'You wrote ' + card.word + '!');
+    finishRound(saved.next % 2 === 0 ? 'Two more words done! Your place is saved. Take a break or continue.' : 'You wrote ' + card.word + '!');
   }
 
   function handle({ dataset: d }) {
     if (state.roundDone) return;
     if (d.word && phase === 'match') {
+      if (d.word !== card.word && lesson().seedTray) {
+        const clue = card.n === 6 ? 'Six ends with x.' : card.n === 7 ? 'Seven ends with n.' : 'Look for the word that starts with ' + card.word[0] + '.';
+        return error('Say the number. ' + clue, 'instruction');
+      }
       if (d.word !== card.word) return error('Say the number. Look for the word that starts with ' + card.word[0] + '.', 'instruction');
       return record('read');
     }

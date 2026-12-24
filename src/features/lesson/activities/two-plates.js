@@ -1,4 +1,4 @@
-const icons = { mango: '🥭', bear: '🧸', block: '🟦' };
+const icons = { apple: '🍎', mango: '🥭', bear: '🧸', block: '🟦' };
 
 function pieces(kind, count, side, movable) {
   const icon = kind === 'block' ? '<i class="bond-cube"></i>' : icons[kind];
@@ -8,7 +8,7 @@ function pieces(kind, count, side, movable) {
     : `<span aria-hidden="true">${icon}</span>`).join('');
 }
 
-function bondPicture(t, left, { movable = false, covered = false, reveal = false } = {}) {
+export function bondPicture(t, left, { movable = false, covered = false, reveal = false } = {}) {
   const { total, kind } = t;
   const right = total - left;
   const bus = kind === 'seat';
@@ -33,7 +33,7 @@ function bondPicture(t, left, { movable = false, covered = false, reveal = false
     <div class="bond-parts">${areas}</div></div>`;
 }
 
-function summary(left, total) {
+export function summary(left, total) {
   return `<span class="bond-sum"><b>${left}</b> and <b>${total - left}</b> make ${total}</span>`;
 }
 

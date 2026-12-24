@@ -12,8 +12,6 @@ test('Grade 1 introductions, recorded round openings and review variants have bo
     prompts.add(lesson.narration ?? `${lesson.intro} ${lesson.model}`);
     for (const phase of ['guided', 'check', 'retry']) {
       for (const [round, task] of lesson[phase].entries()) {
-        // After the tying demonstration, Bundle of Ten reads the live instruction.
-        if (lesson.type === 'bundle-ten' && !task.tie) continue;
         // The age on an already-open birthday card is read with the live prompt.
         if (lesson.type === 'survey-cards' && phase !== 'guided') continue;
         const state = { stage: phase === 'guided' ? 'guided' : 'check', round, alternate: phase === 'retry', roundDone: false };

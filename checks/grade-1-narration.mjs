@@ -177,6 +177,57 @@ export async function checkGradeOneNarration(browser, url) {
     await page.goto(url);
     await seedTestLearner(page, gradeOneMaths.id, gradeOneMaths.lessons.map(lesson => lesson.id));
     await click('#open-units');
+    await click('#unit-list [data-unit="M02"]');
+    await context.setOffline(true);
+    await openActivity(8);
+    await hear('g1-m02-early-marin-egg.m4a');
+    await click('[data-action="teach-next"]');
+    await hear('g1-m02-early-marin-none.m4a');
+    await openActivity(9);
+    await hear('g1-m02-early-marin-six.m4a');
+    await openActivity(10);
+    await hear('g1-m02-early-marin-spaces.m4a');
+    await openActivity(11);
+    await hear('g1-m02-early-pw-marin-split8.m4a');
+    await openActivity(12);
+    await hear('g1-m02-early-pw-marin-labelSeeds.m4a');
+    await openActivity(14);
+    await hear('g1-m02-early-marin-deliver.m4a');
+    await openActivity(15);
+    await hear('g1-m02-early-marin-tied.m4a');
+    await openActivity(13);
+    for (let n = 1; n <= 10; n++) {
+      await click('[data-action="teach-next"]');
+      if (n >= 6) await hear(`g1-m02-early-marin-watch${n}.m4a`);
+    }
+    await openActivity(9);
+    await openGuide();
+    await picker.selectOption('cedar');
+    await closeGuide();
+    await hear('g1-m02-early-six.m4a');
+    await openActivity(10);
+    await hear('g1-m02-early-spaces.m4a');
+    await openActivity(11);
+    await hear('g1-m02-early-pw-split8.m4a');
+    await openActivity(12);
+    await hear('g1-m02-early-pw-labelSeeds.m4a');
+    await openActivity(14);
+    await hear('g1-m02-early-deliver.m4a');
+    await openActivity(15);
+    await hear('g1-m02-early-tied.m4a');
+    await openActivity(13);
+    for (let n = 1; n <= 10; n++) {
+      await click('[data-action="teach-next"]');
+      if (n >= 6) await hear(`g1-m02-early-watch${n}.m4a`);
+    }
+    await openActivity(9);
+    await openActivity(8);
+    await hear('g1-m02-early-egg.m4a');
+    await openGuide();
+    await picker.selectOption('marin');
+    await closeGuide();
+    await context.setOffline(false);
+    await click('#open-units');
     await click('#unit-list [data-unit="M15"]');
     await click('#open-units');
     await click('#unit-list [data-unit="M16"]');

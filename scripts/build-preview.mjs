@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 import { courses } from '../src/curriculum/catalogue.js';
 import { validateCatalogue } from '../src/curriculum/validate.js';
 import { activityTypes } from '../src/features/lesson/activities/index.js';
-import { copyPublicFiles, narrationFiles } from './narration-files.mjs';
+import { copyPublicFiles, includeTracingAudio, narrationFiles } from './narration-files.mjs';
 
 validateCatalogue(courses, activityTypes);
 const directory = resolve(process.argv[2]);
@@ -40,7 +40,7 @@ const catalogue = Object.fromEntries(courses.map(course => [course.id, {
 await writeFile(output('catalogue.json'), JSON.stringify(catalogue) + '\n');
 
 const assets = ['index.html', 'app.js', ...publicFiles];
-const worker = await readFile('src/sw.js', 'utf8');
+const worker = includeTracingAudio(await readFile('src/sw.js', 'utf8'), courses);
 const hash = createHash('sha256').update(worker);
 for (const name of assets) hash.update(await readFile(output(name)));
 await writeFile(output('sw.js'), worker.replace('__BUILD_HASH__', hash.digest('hex').slice(0, 16))

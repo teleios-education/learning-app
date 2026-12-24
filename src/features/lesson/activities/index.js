@@ -1,3 +1,8 @@
+import { createNumberParts } from './number-parts.js';
+import { createCompareDeliveries } from './depot.js';
+import { createTreasure } from './treasure.js';
+import { createParcelRows } from './parcel-rows.js';
+import { createZero } from './empty-nest.js';
 import { createTwoPlates } from './two-plates.js';
 import { createComparePairs } from './compare-pairs.js';
 import { createFirstWords } from './first-words.js';
@@ -46,6 +51,9 @@ import { createRotatedPattern } from './rotated-pattern.js';
 import { createDataWorkshop } from './data-workshop.js';
 
 const activityFamilies = [
+  { types: ['parcel-rows'], create: createParcelRows },
+  { types: ['zero'], create: createZero },
+  { types: ['number-parts'], create: createNumberParts },
   { types: ['two-plates'], create: createTwoPlates },
   { types: ['compare-pairs'], create: createComparePairs },
   { types: ['first-words'], create: createFirstWords },
@@ -55,7 +63,7 @@ const activityFamilies = [
   },
   { types: ['spread'], create: createSpread },
   {
-    types: ['count', 'sort', 'match', 'zero', 'frame', 'teen-bus', 'number-path',
+    types: ['count', 'sort', 'match', 'teen-bus', 'number-path',
       'number-order', 'count-by', 'place-value', 'patterns', 'compare', 'number-neighbour', 'number-hops'],
     create: createCountingActivities,
   },
@@ -73,6 +81,7 @@ const activityFamilies = [
     types: ['home-length', 'home-capacity', 'home-time', 'home-money', 'home-shapes', 'home-robot'],
     create: createEverydayMaths,
   },
+  { types: ['treasure'], create: createTreasure },
   { types: ['trace'], create: createTracing },
   { types: ['place-value-lab'], create: createPlaceValueLab },
   { types: ['number-line-lab'], create: createNumberLineLab },
@@ -90,6 +99,7 @@ const activityFamilies = [
   { types: ['rotated-pattern'], create: createRotatedPattern },
   { types: ['data-workshop'], create: createDataWorkshop },
   { types: ['number-steps', 'parcel-depot'], create: createNumberSteps },
+  { types: ['compare-deliveries'], create: createCompareDeliveries },
   { types: ['bundle-ten'], create: createBundleTen },
   { types: ['number-mail', 'hundred-bridge'], create: createNumberNotation },
   { types: ['compare-signs'], create: createCompareSigns },

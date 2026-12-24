@@ -22,9 +22,9 @@ const twigs = `<svg class="twigs" viewBox="0 0 180 56" aria-hidden="true">
   <path d="M14 21L76 35M63 46L139 21M104 42L163 17M36 17L102 26" fill="none" stroke="#ffca68" stroke-width="5" stroke-linecap="round"/>
 </svg>`;
 
-function eggs(count, moving = false) {
+function eggs(count, moving = false, back = false) {
   return Array.from({ length: count }, (_, i) => moving
-    ? `<button class="egg" id="egg-${i}" data-action="remove-egg" data-drag-icon="🥚" aria-label="Move egg ${i + 1} to the basket">${egg}</button>`
+    ? `<button class="egg" id="egg-${i}" data-action="transfer" data-drag-icon="🥚" aria-label="Move egg ${i + 1} to the ${back ? 'nest' : 'basket'}">${egg}</button>`
     : `<span class="still-egg">${egg}</span>`).join('');
 }
 
@@ -32,19 +32,99 @@ function total(count) {
   return `${count} ${count === 1 ? 'egg' : 'eggs'}`;
 }
 
-export function nestScene(left, moved, { teaching = false, moving = false } = {}) {
-  const showBasket = teaching || moving || moved > 0;
+function nestScene(left, moved, { teaching = false, moving = false, back = false } = {}) {
   return `<div class="nest-park">${toyPark()}${bird}
     <div class="egg-transfer">
       <div class="egg-place">
-        <div class="nest" role="group" aria-label="Nest with ${total(left)}">${eggs(left, moving)}${twigs}</div>
+        <div class="nest" ${moving && back ? 'data-basket="home"' : ''} role="group" aria-label="Nest with ${total(left)}">${eggs(left, moving && !back)}${twigs}</div>
         <strong>${teaching ? `${total(left)} in the nest` : 'Nest'}</strong>
       </div>
-      ${showBasket ? `<div class="egg-place egg-basket" ${moving ? 'data-basket="egg-storage"' : ''} role="group" aria-label="Egg basket with ${total(moved)}">
-        <span class="basket-art" aria-hidden="true"><span class="basket-handle"></span><span class="basket-opening"></span>
-          <span class="packed">${eggs(moved)}</span><span class="basket-weave"></span><span class="basket-rim"></span>
-        </span><strong>Basket</strong>
-      </div>` : ''}
+      <div class="egg-place egg-basket" ${moving && !back ? 'data-basket="egg-storage"' : ''} role="group" aria-label="Egg basket with ${total(moved)}">
+        <span class="basket-art"><span class="basket-handle"></span><span class="basket-opening"></span>
+          <span class="packed">${eggs(moved, moving && back, true)}</span><span class="basket-weave"></span><span class="basket-rim"></span>
+        </span><strong>${teaching ? total(moved) + ' in the basket' : 'Basket'}</strong>
+      </div>
     </div>
   </div>`;
+}
+
+function compareGroups({ place, groups }, done) {
+  const nests = place === 'find';
+  return `<div class="zero-compare">${groups.map((count, i) => {
+    const art = nests ? `<div class="nest">${eggs(count)}${twigs}</div>`
+      : `<span class="apple-bowl">${'🍎'.repeat(count)}</span>`;
+    return `<button id="group-${i}" data-group="${i}" aria-label="${nests ? 'Nest' : 'Bowl'} with ${count} ${nests ? 'eggs' : 'apples'}"
+      ${done ? 'disabled' : ''}>${art}${done ? count : ''}</button>`;
+  }).join('')}</div>`;
+}
+
+function playArea(t, left, moving, back) {
+  const pond = t.place === 'pond';
+  const icon = pond ? '🦆' : '⚽';
+  const labels = pond ? ['Pond', 'Grass'] : ['Box', 'Mat'];
+  return `<div class="zero-pair ${t.place}-pair">${[left, t.total - left].map((n, i) => {
+    const source = moving && i === Number(back);
+    const target = i ? 'away' : 'home';
+    const objects = Array.from({ length: n }, (_, j) => source
+      ? `<button id="move-${j}" data-action="transfer" data-drag-icon="${icon}" aria-label="Move ${pond ? 'duck' : 'ball'} ${j + 1} to the ${labels[1-i].toLowerCase()}">${icon}</button>`
+      : `<span>${icon}</span>`).join('');
+    return `<div ${moving && !source ? 'data-basket="' + target + '"' : ''}><div class="zero-zone">${objects}</div><strong>${labels[i]}</strong></div>`;
+  }).join('')}</div>`;
+}
+
+export function createZero({ task, state, lesson, choices, report, error, finishRound }) {
+  let left, back, moving, turn;
+  function reset() {
+    back = Boolean(task().returning);
+    left = back ? 0 : task().total;
+    moving = !task().groups;
+    turn = 0;
+  }
+  function teachingArt(n) {
+    return nestScene(n, 1 - n, { teaching: true }) +
+      `<div class="zero-label">${n ? 'One egg = 1' : 'None = zero = 0'}</div>`;
+  }
+  function prompt() {
+    const { place } = task();
+    const actions = { nest: ['out','in'], pond: ['ducks','return'], box: ['balls','replace'] };
+    return lesson().lines[moving ? actions[place][Number(back)] : place];
+  }
+  function board() {
+    const t = task();
+    if (t.groups) return compareGroups(t, state.roundDone);
+    const art = t.place === 'nest' ? nestScene(left, t.total - left, { moving, back }) : playArea(t, left, moving, back);
+    return art + (moving || state.roundDone ? '' : choices(Array.from({ length: t.total + 1 }, (_, i) => i)));
+  }
+  function transfer() {
+    if (!moving || state.roundDone) return;
+    left += back ? 1 : -1;
+    moving = left !== Number(back);
+    report('', moving ? 'move-0' : 'instruction');
+  }
+  function drop(source, target) {
+    if (source.action === 'transfer' && target === (back ? 'home' : task().place === 'nest' ? 'egg-storage' : 'away')) transfer();
+  }
+  function handle({ dataset }) {
+    if (state.roundDone) return;
+    if (dataset.action === 'transfer') return transfer();
+    if (dataset.group === undefined) return;
+    if (task().groups[dataset.group] !== 0) return error('There is something inside. Find the empty one.', 'group-' + dataset.group);
+    finishRound('Yes! Empty means there are zero.');
+  }
+  function answer(n) {
+    if (moving || state.roundDone || task().groups) return;
+    if (n !== left) return error('Look only inside the ' + task().place + '. ' +
+      (left ? 'Count what came back.' : 'It is empty. Which number means none?'), 'answer-' + n);
+    if (task().place === 'nest' && turn < 2) {
+      back = ++turn === 1;
+      moving = true;
+      return report(back ? 'No eggs. That is zero!' : 'One egg is back!', 'instruction');
+    }
+    finishRound(left ? 'One came back. Now there is one!' : 'Zero! The ' + task().place + ' is empty.');
+  }
+  function hint() {
+    report(task().groups ? 'Find the one with nothing in it.' : moving ? prompt()
+      : 'Look in the ' + task().place + '. Nothing means zero. One thing means one.', 'hint');
+  }
+  return { reset, teachingArt, prompt, board, drop, handle, answer, hint };
 }

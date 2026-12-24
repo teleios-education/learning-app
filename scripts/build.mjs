@@ -4,7 +4,7 @@ import { build } from 'esbuild';
 import { courses } from '../src/curriculum/catalogue.js';
 import { validateCatalogue } from '../src/curriculum/validate.js';
 import { activityTypes } from '../src/features/lesson/activities/index.js';
-import { copyPublicFiles, narrationFiles } from './narration-files.mjs';
+import { copyPublicFiles, includeTracingAudio, narrationFiles } from './narration-files.mjs';
 
 validateCatalogue(courses, activityTypes);
 
@@ -37,7 +37,7 @@ await build({
     'process.env.SUPABASE_PUBLISHABLE_KEY': JSON.stringify(projectKey),
   },
 });
-const worker = await readFile('src/sw.js', 'utf8');
+const worker = includeTracingAudio(await readFile('src/sw.js', 'utf8'), courses);
 const hash = createHash('sha256').update(worker);
 for (const file of [...publicFiles, 'app.js']) hash.update(await readFile(`dist/${file}`));
 await writeFile('dist/sw.js', worker.replace('__BUILD_HASH__', hash.digest('hex').slice(0, 16))

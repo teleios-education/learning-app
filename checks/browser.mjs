@@ -1,3 +1,6 @@
+import { checkDepotShop } from './depot-shop.mjs';
+import { checkTenStudio } from './ten-studio.mjs';
+import { checkEarlyM02 } from './early-m02.mjs';
 import { checkTwoPlates } from './two-plates.mjs';
 import { checkPairsAndWords } from './pairs-and-words.mjs';
 import assert from 'node:assert/strict';
@@ -299,115 +302,15 @@ try {
   await page.click('[data-action="next"]');
   await checkTwoPlates(page);
   await page.click('[data-action="next"]');
-  assert.equal(await page.locator('#activity-title').textContent(), 'The Empty Nest');
-  for (const n of [2, 1, 0]) {
-    assert.equal(await page.locator('.nest .still-egg').count(), n);
-    assert.equal(await page.locator('.egg-basket .still-egg').count(), 2 - n);
-    if (n) await exampleNext();
-  }
-  await play();
-  await page.dragAndDrop('#egg-0', '[data-basket="egg-storage"]');
-  assert.equal(await page.locator('.egg-basket .still-egg').count(), 1);
-  await page.click('#egg-0');
-  assert.equal(await page.locator('.egg-basket .still-egg').count(), 2);
-  assert.equal(await page.locator('.nest .egg').count(), 0);
-  await choose(0);
-  await next();
-  await choose(1);
-  assert.equal(await page.locator('#continue').count(), 0);
-  await choose(0);
-  await next();
-  await choose(1);
-  await next();
-  for (const amount of [3, 1]) {
-    assert.equal(await page.locator('.nest .egg').count(), amount);
-    for (let i = 0; i < amount; i++) await page.click('#egg-0');
-    assert.equal(await page.locator('.egg-basket .still-egg').count(), amount);
-    await choose(0);
-    await next();
-  }
-  assert.ok(await page.locator('.card.complete').isVisible());
-
+  await checkEarlyM02(page);
+  await page.click('[data-action="next"]');
+  await checkTenStudio(page);
   await page.reload();
   await page.locator('#resume-lesson').click();
   assert.equal(await page.locator('#activity-title').textContent(), 'Parcel Sorting Depot');
-  assert.equal(await page.locator('#unit-progress').textContent(), '4 / 6 done');
-  await play();
-  const sortParcels = async parcels => {
-    for (const [i, parcel] of parcels.entries()) {
-      await page.locator(`#toy-${i}`).click();
-      await page.locator(`#basket-${parcel}`).click();
-    }
-    for (const parcel of new Set(parcels)) {
-      const amount = parcels.filter(item => item === parcel).length;
-      for (let i = 0; i < amount; i++) await page.locator(`#count-${i}`).click();
-      await choose(amount);
-    }
-    await next();
-  };
-  const depot = gradeOneMaths.lessons.find(lesson => lesson.id === 'M02-L041');
-  for (const stage of ['guided', 'check']) {
-    for (const task of depot[stage]) {
-      if (Array.isArray(task)) await sortParcels(task);
-      else {
-        assert.match(await page.locator('#instruction').textContent(), /^Arrange the house numbers in order from smallest to biggest/);
-        await numericOrder([...task.numbers].sort((a, b) => a - b));
-        await finishWritingWithPaper();
-      }
-    }
-  }
-  await page.locator('[data-action="next"]').click();
-  assert.equal(await page.locator('#activity-title').textContent(), 'Bundle of Ten');
-  assert.match(await page.locator('.model').textContent(), /One bundle holds 10 sticks/);
-  await play();
-  for (const [round, count] of [10, 11, 10, 12, 12].entries()) {
-    assert.equal(await page.locator('#bundle-sticks').count(), round === 0 ? 1 : 0);
-    if (round === 0) await page.locator('#bundle-sticks').click();
-    const start = round >= 4 ? 11 : 10;
-    if (start === count) {
-      assert.equal(await page.locator('.bundle-tally').count(), 0);
-      assert.equal(await page.locator('#check-sticks').count(), 0);
-    } else {
-      assert.equal(await page.locator('.bundle-digits').count(), 0);
-      assert.deepEqual(await page.locator('.bundle-tally span').allTextContents(), [`Make ${count}`, `You have ${start}`]);
-      assert.equal(await page.locator('.bundle-actions .primary').getAttribute('id'), start < count ? 'add-stick' : 'undo-stick');
-      if (start > count) await page.locator('#undo-stick').click();
-      for (let i = start; i < count + Number(round === 1); i++) await page.locator('#add-stick').click();
-      await page.locator('#check-sticks').click();
-    }
-    if (round === 1) {
-      assert.match(await page.locator('.feedback').textContent(), /You have 12 sticks. Remove 1 to make 11/);
-      assert.equal(await page.locator('.bundle-digits').count(), 0);
-      await page.locator('#undo-stick').click();
-      assert.match(await page.locator('#instruction').textContent(), /That’s enough! Tap “Check my sticks”/);
-      await page.locator('#check-sticks').click();
-      await page.locator('#tens-0').click();
-      assert.match(await page.locator('.feedback').textContent(), /How many bundles can you see/);
-      assert.equal(await page.locator('#continue').count(), 0);
-    }
-    assert.match(await page.locator('#instruction').textContent(), /Count the tied bundles/);
-    assert.equal(await page.locator('#ones-0').count(), 0);
-    await page.locator('#tens-1').click();
-    assert.equal(await page.locator('#tens-1').count(), 0);
-    assert.equal(await page.locator('[aria-label="Digit in the tens box"]').textContent(), '1');
-    assert.match(await page.locator('#instruction').textContent(), /Tap .* in the Ones box/);
-    if (round === 0) assert.match(await page.locator('#instruction').textContent(), /There are no loose sticks. Tap 0/);
-    if (round === 1 || round === 3) {
-      await page.locator('#ones-0').click();
-      assert.match(await page.locator('.feedback').textContent(), /Count only the loose sticks in Ones/);
-      assert.equal(await page.locator('#continue').count(), 0);
-    }
-    await page.locator(`#ones-${count - 10}`).click();
-    assert.equal(await page.locator('[aria-label="Digit in the ones box"]').textContent(), String(count - 10));
-    assert.match(await page.locator('.feedback').textContent(), new RegExp(`10 sticks in the bundle and ${count - 10} loose sticks? make ${count} sticks`));
-    await next();
-    if (round === 3) {
-      assert.match(await page.locator('.feedback').textContent(), /Try one more like the question you missed/);
-      assert.equal(await page.locator('.pill').innerText(), 'Try another');
-      assert.equal(await page.locator('#unit-progress').textContent(), '5 / 6 done');
-    }
-  }
-  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 6 done');
+  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 8 done');
+  await checkDepotShop(page);
+  assert.equal(await page.locator('#unit-progress').textContent(), '8 / 8 done');
   assert.equal(await page.locator('.card.complete [data-action="next"]').textContent(), 'Start M03');
   assert.equal(await page.locator('[data-quiz], #quiz').count(), 0);
   await page.reload();

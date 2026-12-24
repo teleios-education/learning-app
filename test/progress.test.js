@@ -132,3 +132,22 @@ test('a guest preview can be carried after email confirmation into the matching 
   assert.equal(reopened.count(), 1);
   assert.deepEqual(synced, [lessons[0]]);
 });
+
+test('inserting the two M02 activities retains all prior completions and the review best', t => {
+  guestBrowser(t);
+  const old = ['M02-L004','M02-L005','M02-L006','M02-L007','M02-L041','M02-L042'];
+  const options = { quizIds: ['G1-Q01'] };
+  const before = createProgress(old, options);
+  for (const id of old) before.complete(id);
+  before.completeQuiz('G1-Q01',9);
+  const current = [...old.slice(0,3),'M02-L084','M02-L085',...old.slice(3)];
+  const after = createProgress(current, options);
+  assert.equal(after.count(),3);
+  assert.ok(old.every(id => after.isComplete(id)));
+  after.complete('M02-L084');
+  assert.equal(after.count(),4);
+  after.complete('M02-L085');
+  const reload = createProgress(current, options);
+  assert.equal(reload.count(),8);
+  assert.equal(reload.bestQuizScore('G1-Q01'),9);
+});

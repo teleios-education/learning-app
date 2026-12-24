@@ -1,8 +1,12 @@
+import { partsWordsNarration } from './parts-words.js';
+import { shopNarration } from './depot-shop.js';
+import { studioNarration } from './ten-studio.js';
 import { units } from './units.js';
 import { digitStrokes, shapeTiles, toys } from './visuals.js';
 import { m01 } from './m01.js';
 import { m01Narration } from './m01-narration.js';
 import { gradeOneNarrationIndex } from './narration-index.js';
+import { earlyNarration } from './early-m02.js';
 import { m02 } from './m02.js';
 import { m03 } from './m03.js';
 import { m04 } from './m04.js';
@@ -47,7 +51,7 @@ export const gradeOneMaths = {
       'Rearrange the toys. Ask, “How many now?” Listen for one number per toy. The last number tells you how many there are.',
     ],
     M02: [
-      'Empty a bowl to show zero. Sort pretend parcels into groups of six to nine, then put the groups in order and label each one. Tie ten sticks together. With the bundle on the left and two loose sticks on the right, write 12.',
+      'Empty a bowl. Put one object back, then take it out again. Make seven with five buttons and two more. Move one to make four and three. Ask how many there are now. Put seven buttons in ten spaces. Ask how many more will fit before filling them. Split six to ten buttons between two plates. Try one total each day. Cover four of nine and ask how many are hidden. Label seed trays with number words. Say “eight” and ask your child to write it. Show groups of zero to ten objects in a mixed order and ask your child to write each number. Pair up eight hats and six dolls. Which group has more? Arrange groups of six to nine both ways. Tie ten sticks once. Write 10. Add one stick and write 11. Add another and write 12. Take one away. Which digit changes?',
     ],
     M03: [
       'Fill a ten-frame with bottle tops and add three more. Write 13 on a paper envelope then ask your child to write thirteen beside it. Try a new envelope with the word first.',
@@ -102,6 +106,7 @@ export const gradeOneMaths = {
       cedar: `audio/grade-1-maths/${id}-cedar.m4a`,
       marin: `audio/grade-1-maths/${id}-marin.m4a`,
     }])),
+    ...earlyNarration, ...studioNarration, ...shopNarration, ...partsWordsNarration,
   },
   quizzes: [...countingReviews, ...operationsReviews, ...everydayReviews, ...shapesDataReviews],
   visuals: { digitStrokes, shapeTiles, toys },

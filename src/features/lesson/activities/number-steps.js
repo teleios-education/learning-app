@@ -1,3 +1,4 @@
+import { depotExample, houseRoute } from './depot.js';
 import { digitModel } from './digit-tracing.js';
 import { createCountingActivities } from './counting.js';
 import { createDigitRecognizer } from './digit-recognition.js';
@@ -5,7 +6,7 @@ import { useWritingPad } from './writing-pad.js';
 
 export function createNumberSteps(context) {
   const { activity, state, lesson, task, choices, report, error, finishRound, visuals } = context;
-  const depotSort = createCountingActivities({ ...context, lesson: () => ({ type: 'sort', depot: true }) });
+  const depotSort = createCountingActivities({ ...context, lesson: () => ({ type: 'sort', depot: true, speech: lesson().speech }) });
   const inkByBox = new Map();
   const retry = new Set();
   const confirmed = new Set();
@@ -27,6 +28,7 @@ export function createNumberSteps(context) {
     if (sorting()) return depotSort.reset();
     stars = 0;
     ordered = descending() ? [descending()[gap() - 1] - 1] : [...task().numbers].sort((a, b) => a - b);
+    if (task().reverse) ordered.reverse();
     labels = task().steps && !depot() ? ordered.filter((_, i) => task().steps[i] === null) : ordered;
     steps = task().steps ? [...task().steps] : ordered.map(() => null);
     writing = revealed = paper = false;
@@ -40,9 +42,9 @@ export function createNumberSteps(context) {
     if (sorting()) return depotSort.prompt();
     if (revealed) return 'Look at the number shown beside each writing box. Does your number match?';
     if (descending()) return writing ? lesson().labelPrompt : lesson().buildPrompt;
-    if (writing) return depot() ? 'Count each group of parcels. Write the number in the box below that group.'
+    if (writing) return depot() ? lesson().speech.write
       : lesson().writingPrompt;
-    return depot() ? 'Arrange the house numbers in order from smallest to biggest. Tap a number below to fill the next empty step.'
+    return depot() ? lesson().speech[task().reverse ? 'down' : 'up']
       : 'Arrange the numbers in order from smallest to biggest. Tap a number below to fill the next empty step.';
   }
 
@@ -59,6 +61,7 @@ export function createNumberSteps(context) {
   }
 
   function teachingArt(scene) {
+    if (depot()) return depotExample(scene);
     if (scene === 'up') return `<div class="count-stairs">${staircase([0, 1, 2, 3, 4, 5])}</div>`;
     if (scene === 'down') return `<div class="count-stairs">${staircase([5, 4, 3, 2, 1, 0])}</div>`;
     if (scene === 'gap') return `<div class="fix-stair">${staircase([5, 4, 3], 1)}</div>`;
@@ -104,11 +107,7 @@ export function createNumberSteps(context) {
         `<button class="number" id="answer-${n}" data-answer="${n}" data-drag-icon="${n}">${n}</button>`).join('')}</div>
         <p class="step-help">You can also drag a number to the yellow step.</p>`;
     }
-    if (!writing) {
-      return `<ol class="path-stones" aria-label="Number steps">${steps.map(n =>
-        `<li class="path-stone ${n === null ? 'missing-stone' : ''}">${n ?? '?'}</li>`).join('')}</ol>
-        ${choices(task().numbers.filter(n => !steps.includes(n)))}`;
-    }
+    if (!writing) return houseRoute(steps, task().numbers);
 
     const groups = (descending() ? backSteps() : '') + `<div class="write-steps${depot() ? '' : ' star-writing'}" aria-label="${depot() ? 'Parcel groups' : 'Star groups'}">${labels.map((n, i) => {
       const checked = state.roundDone || confirmed.has(i);
@@ -140,12 +139,12 @@ export function createNumberSteps(context) {
     if (n !== ordered[next]) {
       if (!depot()) return error(next === 0 ? 'Start with no stars. Which number means none?'
         : 'Count up one from ' + steps[next - 1] + '. Which number comes next?', 'answer-' + n);
-      return error('Look below the steps. Tap the smallest number you can see there.', `answer-${n}`);
+      return error(task().reverse ? 'Choose the biggest number left below the houses.' : 'Choose the smallest number left below the houses.', `answer-${n}`);
     }
     steps[next] = n;
     writing = !steps.includes(null);
     // Only ordering errors trigger this retry. Handwriting has already been checked.
-    if (writing && state.alternate && !depot()) {
+    if (writing && (state.alternate || task().reverse)) {
       writing = false;
       return finishRound('You put the numbers in order!');
     }
@@ -238,6 +237,7 @@ export function createNumberSteps(context) {
     if (descending() && !writing) return report('Look at the step before the yellow one. Count its stars. Take one away.', 'hint');
     if (writing && !depot()) return status(descending() ? 'Count only the stars on the yellow step.' : 'Count each star once. No stars means zero.');
     if (writing) return status('Touch the objects one at a time. Write the last number you say.');
+    if (task().reverse) return report('Start with the biggest number. Count back one each time.', 'hint');
     if (!depot() && steps[0] === null) return report('Which number means no stars? Put it on the first step.', 'hint');
     return report('Look below the steps. Which of those numbers would you say first when counting?', 'hint');
   }
@@ -247,7 +247,7 @@ export function createNumberSteps(context) {
     continueInBoard: () => !sorting() && writing,
     drop(source, target) {
       if (sorting()) return depotSort.drop(source, target);
-      if (!depot() && !writing && target === 'next-step' && source.answer !== undefined) answer(Number(source.answer));
+      if (!writing && !state.roundDone && target === 'next-step' && source.answer !== undefined) answer(Number(source.answer));
     },
   };
 }
