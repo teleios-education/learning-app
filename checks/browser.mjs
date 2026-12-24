@@ -28,6 +28,18 @@ const urlOverride = process.env.LEARNING_APP_BROWSER_URL;
 if (urlOverride && !['127.0.0.1', 'localhost', '[::1]'].includes(new URL(urlOverride).hostname)) {
   throw new Error('Use a disposable local account preview for browser checks.');
 }
+// The M04 fixtures bring the main course run close to the preview's sign-in
+// limit. Isolate independent suites without changing account protections.
+async function runIsolated(check) {
+  if (urlOverride) return check(browser, urlOverride);
+  const server = await serveAccountPreview();
+  try {
+    await check(browser, server.url);
+  } finally {
+    await server.close();
+  }
+}
+
 const preview = urlOverride ? null : await serveAccountPreview();
 const url = urlOverride || preview.url;
 let browser;
@@ -967,11 +979,11 @@ try {
   assert.match(await page.locator('[data-unit="M16"]').textContent(), /Complete/);
   assert.deepEqual(errors, []);
   console.log('Passed mobile checks for all 16 units, saved progress and course completion.');
-  await checkGradeOneReviews(browser, url);
+  await runIsolated(checkGradeOneReviews);
   console.log('Passed all eight Grade 1 Unit Reviews, changed questions, and synced best scores.');
-  await checkGradeTwoMaths(browser, url);
+  await runIsolated(checkGradeTwoMaths);
   console.log('Passed Grade 2 M01, grade switching, separate progress and offline navigation.');
-  await checkGradeTwoUnits(browser, url);
+  await runIsolated(checkGradeTwoUnits);
   console.log('Passed Grade 2 M02–M16, resumed tracing and review scores.');
 } finally {
   await browser?.close();
