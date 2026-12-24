@@ -1,3 +1,13 @@
+import { createTeamScores } from './team-scores.js';
+import { createToyRace } from './toy-race.js';
+import { createPatternPath } from './pattern-path.js';
+import { createShelfBridge } from './shelf-bridge.js';
+import { createRocket } from './rocket.js';
+import { createCity } from './number-city.js';
+import { createSockPairs } from './sock-pairs.js';
+import { createNumberMoves } from './number-moves.js';
+import { createStickStreet } from './stick-street.js';
+import { createRabbitHops } from './rabbit-hops.js';
 import { createTeenJourney } from './teen-journey.js';
 import { createNumberParts } from './number-parts.js';
 import { createCompareDeliveries } from './depot.js';
@@ -58,6 +68,16 @@ const activityFamilies = [
   { types: ['number-parts'], create: createNumberParts },
   { types: ['two-plates'], create: createTwoPlates },
   { types: ['compare-pairs'], create: createComparePairs },
+  { types: ['stick-street'], create: createStickStreet },
+  { types: ['team-scores'], create: createTeamScores },
+  { types: ['toy-race'], create: createToyRace },
+  { types: ['patterns'], create: createPatternPath },
+  { types: ['shelf-bridge'], create: createShelfBridge },
+  { types: ['count-by'], create: createRocket },
+  { types: ['place-value'], create: createCity },
+  { types: ['sock-pairs','pair-patrol'], create: createSockPairs },
+  { types: ['number-neighbour','bundle-moves'], create: createNumberMoves },
+  { types: ['number-hops'], create: createRabbitHops },
   { types: ['first-words'], create: createFirstWords },
   { types: ['shell-card'], create: createShellCard },
   {
@@ -66,7 +86,7 @@ const activityFamilies = [
   { types: ['spread'], create: createSpread },
   {
     types: ['count', 'sort', 'match',
-      'number-order', 'count-by', 'place-value', 'patterns', 'compare', 'number-neighbour', 'number-hops'],
+      'number-order', 'compare'],
     create: createCountingActivities,
   },
   {

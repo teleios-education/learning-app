@@ -1,127 +1,45 @@
-import { missingStep, neighbour } from './number-paths.js';
+import { scores, race } from './toy-race.js';
+import { rocket, city } from './rocket-city.js';
+import { socks, patrol } from './sock-pairs.js';
+import { neighbours, bundleMoves } from './neighbours.js';
+import { forty, hops } from './forty.js';
+import { patterns, hundred } from './number-paths.js';
 
 export const m04 = [
-  {
-    id: 'M04-L012', title: 'Number Path Hops', short: 'Hop forwards and back', art: ['🐇', '🌿', '🥕'],
-    intro: 'Help the rabbit hop home. Some trails count up and some count down.',
-    model: 'Say each number as the rabbit hops. Start at zero, at one, or at another number. After 99 say 100, then 101. Going back, say 101, 100, 99.',
-    type: 'number-hops',
-    guided: [
-      missingStep([0, 1, null, 3, 4], 2, [1, 3, 2], 'Start at zero and count aloud. Which stone comes after one?'),
-      missingStep([32, 31, null, 29, 28], 30, [30, 28, 32], 'Count backwards. Which stone comes after 31 on this trail?'),
-    ],
-    check: [
-      missingStep([1, 2, 3, null, 5], 4, [4, 3, 5], 'Start at one. Say each number as you count forwards.'),
-      missingStep([72, 71, null, 69, 68], 70, [71, 70, 69], 'The numbers are getting smaller. Fill the missing stone.'),
-      missingStep([98, 99, 100, null, 102], 101, [100, 102, 101], 'Start at 98. Count forwards across 100.'),
-      missingStep([101, 100, null, 98, 97], 99, [98, 99, 100], 'Start at 101. Count backwards across 100.'),
-    ],
-    retry: [
-      missingStep([0, 1, 2, null, 4], 3, [2, 4, 3], 'Start at zero. Count forwards by one.'),
-      missingStep([82, 81, null, 79, 78], 80, [79, 81, 80], 'Count backwards by one.'),
-      missingStep([97, 98, 99, null, 101], 100, [99, 100, 101], 'Count forwards across 100.'),
-      missingStep([102, 101, null, 99, 98], 100, [99, 101, 100], 'Count backwards across 100.'),
-    ],
-  },
-  {
-    id: 'M04-L013', title: 'Neighbour Numbers', short: 'One more or less', art: ['🏡', '🏠', '🏡'],
-    intro: 'Find the house one step before or one step after a number.',
-    model: 'One more means take one step to the right. One less means take one step to the left.',
-    type: 'number-neighbour',
-    guided: [neighbour(12, 1, [12, 13, 14]), neighbour(18, -1, [17, 19, 18])],
-    check: [neighbour(19, 1, [18, 20, 19]), neighbour(30, -1, [30, 31, 29]), neighbour(64, 1, [65, 63, 64]), neighbour(100, -1, [98, 99, 100])],
-    retry: [neighbour(16, -1, [17, 16, 15]), neighbour(39, 1, [40, 38, 39]), neighbour(80, -1, [80, 79, 81]), neighbour(99, 1, [98, 100, 99])],
-  },
-  {
-    id: 'M04-L014', title: 'Pair Patrol', short: 'Count in twos', art: ['🧦', '👟', '2'],
-    intro: 'There are two shoes in each pair. Can you count all the shoes by pairs?',
-    model: 'Touch each pair and say two, four, six, eight. A number is even when every shoe has a partner. One shoe left over makes the number odd.',
-    type: 'count-by',
-    guided: [{ step: 2, groups: 3 }, { classify: 5 }],
-    check: [{ step: 2, from: 6, groups: 3 }, { classify: 7 }, { classify: 8 }],
-    retry: [{ step: 2, from: 2, groups: 3 }, { classify: 10 }, { classify: 9 }],
-  },
-  {
-    id: 'M04-L015', title: 'High-Five and Ten-Step', short: 'Count in fives and tens', art: ['🖐️', '🚀', '🔟'],
-    intro: 'Power up a rocket by counting hands in fives and fuel packs in tens.',
-    model: 'Each hand has five fingers. Each fuel pack holds ten dots. Count one group at a time.',
-    type: 'count-by',
-    guided: [{ step: 5, from: 15, groups: 3 }, { step: 10, from: 30, groups: 3 }],
-    check: [{ step: 5, groups: 4 }, { step: 10, from: 40, groups: 3 }, { step: 10, from: 70, groups: 3 }],
-    retry: [{ step: 5, from: 10, groups: 3 }, { step: 10, from: 20, groups: 4 }, { step: 10, from: 60, groups: 4 }],
-  },
-  {
-    id: 'M04-L016', title: 'Build a Number City', short: 'Build tens and ones', art: ['🏢', '🏠', '🏙️'],
-    intro: 'Build a city with towers of ten and houses worth one.',
-    model: 'A tower has ten floors. A house is one. Two towers and three houses make 23.',
-    type: 'place-value',
-    guided: [{ count: 14 }, { count: 23 }, { count: 43, pencilOrder: true }],
-    check: [{ count: 30 }, { count: 46 }, { count: 78 }, { count: 100 }, { count: 57, pencilOrder: true }],
-    retry: [{ count: 20 }, { count: 35 }, { count: 92 }, { count: 100 }, { count: 62, pencilOrder: true }],
-  },
-  {
-    id: 'M04-L017', title: 'What Comes Next?', short: 'Fix the patterns', art: ['🟢', '🔶', '🌉'],
-    intro: 'Fix the pattern bridge by choosing the missing shape or number.',
-    model: 'Look for the part that repeats. On a number bridge, look at how much the numbers jump each time.',
-    type: 'patterns',
-    guided: [
-      { tiles: ['circle', 'triangle', 'circle', 'triangle', null], shape: 'circle', options: ['triangle', 'circle', 'square'], rule: 'A circle then a triangle. Repeat!' },
-      missingStep([2, 4, 6, null, 10], 8, [7, 8, 9], 'These numbers go up in twos. Fill the gap.'),
-    ],
-    check: [
-      { tiles: ['square', 'circle', 'circle', 'square', 'circle', null], shape: 'circle', options: ['square', 'triangle', 'circle'], rule: 'A square then two circles. Repeat!' },
-      missingStep([14, 16, 18, null, 22], 20, [19, 20, 21], 'How much does the number jump each time?'),
-      missingStep([25, 30, null, 40, 45], 35, [35, 36, 34], 'Keep the number pattern going.'),
-      missingStep([60, 70, 80, null, 100], 90, [85, 95, 90], 'Keep the number pattern going.'),
-    ],
-    retry: [
-      { tiles: ['triangle', 'triangle', 'square', 'triangle', 'triangle', null], shape: 'square', options: ['circle', 'square', 'triangle'], rule: 'Two triangles then a square. Repeat!' },
-      missingStep([24, 26, null, 30, 32], 28, [29, 27, 28], 'How much does the number jump each time?'),
-      missingStep([45, 50, 55, null, 65], 60, [59, 60, 61], 'Keep the number pattern going.'),
-      missingStep([50, 60, null, 80, 90], 70, [70, 75, 65], 'Keep the number pattern going.'),
-    ],
-  },
-  {
-    id: 'M04-L044', title: 'Hundred Bridge', short: 'Read and write to 100', art: ['🌉', '💯', '✏️'],
-    intro: 'Fill the numbers on the chart, then rebuild the bridge across 100.',
-    model: 'On a hundred chart, one step right adds one and one row down adds ten. Add one to 99 to make 100. One more makes 101.',
-    type: 'hundred-bridge',
-    guided: [
-      { kind: 'chart', number: 24 },
-      { kind: 'chart', number: 68 },
-      { kind: 'chart', number: 100 },
-      { kind: 'make-hundred' },
-      { kind: 'bridge', path: [99, 100, 101] },
-    ],
-    check: [
-      ...[36, 70, 99, 100].map(number => ({ kind: 'dictation', number })),
-      { kind: 'bridge', path: [97, 98, 99, 100, 101, 102] },
-      { kind: 'bridge', path: [102, 101, 100, 99, 98, 97] },
-    ],
-    retry: [
-      ...[32, 60, 98, 100].map(number => ({ kind: 'dictation', number })),
-      { kind: 'bridge', path: [98, 99, 100, 101, 102] },
-      { kind: 'bridge', path: [101, 100, 99, 98, 97] },
-    ],
-  },
-  {
-    id: 'M04-L045', title: 'Which Way Does the Sign Face?', short: 'Most, least and signs', art: ['🔴', '⚖️', '🔵'],
-    intro: 'Which team has the most? Line up the teams and choose a sign to compare their scores.',
-    model: 'The open end of < or > points to the larger number. When both sides have the same number, use =.',
-    type: 'compare-signs',
-    guided: [{ teams: [5, 2, 4] }, { pair: [5, 5] }, { pair: [7, 4] }],
-    check: [{ teams: [8, 3, 6] }, { pair: [3, 6] }, { pair: [8, 6] }, { pair: [9, 9] }],
-    retry: [{ teams: [9, 4, 7] }, { pair: [4, 7] }, { pair: [9, 7] }, { pair: [8, 8] }],
-  },
+  forty, hops,
+  neighbours, bundleMoves,
+  socks, patrol,
+  rocket, city,
+  patterns, hundred,
+  scores, race,
   {
     id: 'M04-L046', title: 'Pattern Parade', short: 'Make a repeating pattern', art: ['🎈', '🔺', '🎏'],
-    intro: 'Make a parade banner with shapes or toys that repeat. Can you tell what comes fourth?',
-    model: 'Triangle, triangle, square is the repeating part. Say it again. The fourth item is the first triangle of the next repeat.',
+    intro: 'Make a banner for the parade. Choose a little group and repeat it.',
+    model: 'Red, blue, blue. Red, blue, blue. The fourth bead starts the group again.',
     type: 'pattern-parade',
-    guided: [
-      { kind: 'shapes', size: 3, example: ['triangle', 'triangle', 'square'], position: 4 },
+    teaching: [
+      {scene:'beads',title:'What repeats?',text:'Say the colours in the box. Red, blue, blue. Start again. Red, blue, blue. The same little group comes back in the same order.'},
+      {scene:'shapes',title:'Where does it start again?',text:'Start at the flag. First comes a triangle. Second comes a triangle. Third comes a square. The fourth shape is a triangle. It starts the group again.'},
+      {scene:'repair',title:'Fix the toy banner',text:'Bear, kite. Bear, bear. The last bear is in the wrong place. Change it to a kite. Now both groups say bear, kite.'},
+      {scene:'places',title:'Which end comes first?',text:'Count from the flag. From the left, the third toy is a car. From the right, the third toy is a kite. Each time we pick just one toy.'},
+      {scene:'hidden',title:'What is hiding?',text:'The group is blue, red, red. The fifth bead is the second bead in the next group. It must be red.'},
     ],
-    check: [{ kind: 'objects', size: 2, position: 4 }, { kind: 'shapes', size: 3, position: 4 }],
-    retry: [{ kind: 'objects', size: 3, position: 4 }, { kind: 'shapes', size: 2, position: 4 }],
+    guided: [
+      {kind:'objects',size:2,options:['bear','kite','car']},
+      {kind:'shapes',size:3,options:['triangle','square','circle']},
+      {kind:'hidden',group:['red','red','blue']},
+    ],
+    check: [
+      {kind:'objects',size:2,options:['shell','star','apple']},
+      {kind:'shapes',size:3,options:['diamond','heart','circle']},
+      {kind:'position',from:'right',group:['car','bear','kite']},
+      {kind:'hidden',group:['red','blue','red']},
+    ],
+    retry: [
+      {kind:'objects',size:2,options:['car','banana','kite']},
+      {kind:'shapes',size:3,options:['square','triangle','heart']},
+      {kind:'position',from:'left',group:['star','shell','apple']},
+      {kind:'hidden',group:['blue','red','blue']},
+    ],
   },
 ];

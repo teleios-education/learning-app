@@ -3,15 +3,13 @@ import { treasureChest, matchExample } from './shell-card.js';
 import { sortingExample } from './first-steps.js';
 import { picnicBoard, teachingArt } from './picnic.js';
 import { toyIntro, toyPark, toyPicture } from './toy-park.js';
-import { patternBridge } from './boards.js';
 export function createCountingActivities({ state, lesson, task, choices, report, error, finishRound, render, visuals }) {
-  const { toys, shapeTiles } = visuals;
+  const { toys } = visuals;
   let items = [];
   let selected = -1;
   let counted = [];
   let group = 0;
   let placedCount = 0;
-  let towerCount = 0;
   let chestOpened = false;
 
   function groups() { return [...new Set(task())]; }
@@ -22,7 +20,6 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     counted = [];
     group = 0;
     placedCount = task().walk ? 0 : (task().start ?? 0);
-    towerCount = 0;
     chestOpened = lesson().type === 'match' && state.stage === 'check';
   }
 
@@ -49,18 +46,6 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     }
     if (lesson().type === 'compare') return `Which tray has ${task().question} stars? Choose “Equal” if both have the same number.`;
     if (task().clue) return task().clue;
-    if (lesson().type === 'count-by') {
-      if (task().classify !== undefined) return 'Does every shoe have a partner? Is the number odd or even?';
-      return placedCount < task().groups
-        ? `${task().from ? `Start at ${task().from}. ` : ''}Tap each group and count in ${task().step}s.`
-        : 'How many are there altogether?';
-    }
-    if (lesson().type === 'place-value') {
-      return task().pencilOrder
-        ? `The shop needs ${task().count} pencils. Add packs of ten and loose pencils, then check the order.`
-        : `Build ${task().count}. Add towers of ten and houses worth one.`;
-    }
-    if (lesson().type === 'patterns') return 'Which shape belongs in the pattern?';
     if (task().instruction) return task().instruction;
     return chestOpened
       ? 'Count the treasures. Choose the number that matches.'
@@ -94,7 +79,7 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     const trail = stones.map((n, i) => {
       const number = n ?? (state.roundDone && !ordering ? count : null);
       const stepping = (state.roundDone || delivery) && lastFilled === i;
-      const traveller = delivery ? '🤖' : { 'number-neighbour': '🏡', patterns: '✨' }[lesson().type] ?? '🐇';
+      const traveller = delivery ? '🤖' : '🐇';
       const target = adventure && !state.roundDone && i === (ordering ? placedCount : lastFilled);
       return `<li ${target ? 'data-basket="next-stone"' : ''} class="path-stone ${number === null ? 'missing-stone' : ''} ${stepping ? 'landed' : ''}">
         ${stepping ? `<span class="path-friend" aria-hidden="true">${traveller}</span>` : ''}
@@ -106,61 +91,6 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     return `<div class="number-path${delivery ? ' delivery-number-path' : ''}">${delivery ? '<p class="frame-target">📦 Delivery route</p>' : ''}
       <ol class="path-stones" aria-label="${delivery ? 'Houses on the delivery route' : 'Number path'}">${trail}</ol></div>
       ${state.roundDone ? '' : adventure ? lineCards(remaining) : choices(remaining)}${guide}`;
-  }
-
-  function countByGroups() {
-    const { step, groups, from = 0, classify } = task();
-    if (classify !== undefined) return shoePairs(classify);
-    const groupName = { 2: 'pair of shoes', 5: 'hand of five', 10: 'fuel pack of ten' }[step];
-    const pieces = step === 10
-      ? `<span class="fuel-dots" aria-hidden="true">${'<i></i>'.repeat(10)}</span>`
-      : `<span class="group-icon" aria-hidden="true">${step === 2 ? '👟👟' : '🖐️'}</span>`;
-    const cards = Array.from({ length: groups }, (_, i) => {
-      const countedGroup = i < placedCount;
-      const next = i === placedCount;
-      const tally = from + (i + 1) * step;
-      const label = countedGroup ? (state.stage === 'guided' || state.roundDone ? tally : '✓') : '·';
-      return `<button class="group-card ${countedGroup ? 'group-counted' : ''}" id="group-${i}" data-action="count-group"
-        aria-label="${groupName} ${i + 1}${countedGroup ? ', counted' : ''}" ${next ? '' : 'disabled'}>
-        ${pieces}<span class="group-tally">${label}</span></button>`;
-    }).join('');
-    const total = from + step * groups;
-    const alternatives = total === 100 ? [80, 90, total] : [total - step, total, total + step];
-    const offset = (state.round + (state.alternate ? 1 : 0)) % alternatives.length;
-    return (from ? `<p class="frame-target">Already counted <strong>${from}</strong></p>` : '')
-      + `<div class="count-groups" role="group" aria-label="Groups to count">${cards}</div>`
-      + (placedCount === groups && !state.roundDone ? choices([...alternatives.slice(offset), ...alternatives.slice(0, offset)]) : '');
-  }
-
-  function shoePairs(count) {
-    const paired = Math.floor(count / 2);
-    const leftOver = count % 2;
-    return `<p class="frame-target"><strong>${count}</strong> shoes</p>
-      <div class="count-groups" role="group" aria-label="Shoe groups">
-        ${'<span class="group-card" role="img" aria-label="A pair of shoes">👟👟</span>'.repeat(paired)}
-        ${leftOver ? '<span class="group-card" role="img" aria-label="One shoe left over">👟</span>' : ''}
-      </div>${state.roundDone ? '' : '<div class="choices"><button class="quiet" id="pair-odd" data-parity="odd">Odd</button><button class="quiet" id="pair-even" data-parity="even">Even</button></div>'}`;
-  }
-
-  function cityBoard() {
-    const { pencilOrder, count } = task();
-    const total = towerCount * 10 + placedCount;
-    const bundle = pencilOrder ? 'pack' : 'tower';
-    const single = pencilOrder ? 'loose pencil' : 'house';
-    const orderLabel = pencilOrder ? 'Pencil order:' : 'Build';
-    return `<p class="frame-target">${orderLabel} <strong>${count}</strong>${pencilOrder ? ' pencils' : ''}</p>
-      <div class="number-city">
-        <div class="city-zone"><strong>${pencilOrder ? 'Packs of ten pencils' : 'Towers of ten'}</strong>
-          <div class="city-buildings" role="img" aria-label="${towerCount} ${pencilOrder ? 'packs of ten pencils' : 'towers of ten'}">${`<span class="${pencilOrder ? 'pencil-pack' : 'tower'}" aria-hidden="true"></span>`.repeat(towerCount)}</div>
-          ${state.roundDone ? '' : `<button class="quiet" id="add-tower" data-action="add-tower" ${towerCount >= 10 ? 'disabled' : ''}>Add a ${bundle}</button>
-          <button class="quiet" id="undo-tower" data-action="undo-tower" ${towerCount === 0 ? 'disabled' : ''}>Remove a ${bundle}</button>`}</div>
-        <div class="city-zone"><strong>${pencilOrder ? 'Loose pencils' : 'Houses of one'}</strong>
-          <div class="city-buildings" role="img" aria-label="${placedCount} ${pencilOrder ? 'loose pencils' : 'houses'}">${`<span aria-hidden="true">${pencilOrder ? '✏️' : '🏠'}</span>`.repeat(placedCount)}</div>
-          ${state.roundDone ? '' : `<button class="quiet" id="add-house" data-action="add-house" ${placedCount >= 9 ? 'disabled' : ''}>Add a ${single}</button>
-          <button class="quiet" id="undo-house" data-action="undo-house" ${placedCount === 0 ? 'disabled' : ''}>Remove a ${single}</button>`}</div>
-      </div>
-      ${state.stage === 'guided' || state.roundDone ? `<div>${towerCount} tens and ${placedCount} ones make <strong>${total}</strong></div>` : ''}
-      ${state.roundDone ? '' : `<div class="frame-actions"><button class="quiet" id="check-city" data-action="check-city">${pencilOrder ? 'Check the order' : 'Check my city'}</button></div>`}`;
   }
 
   function compareTrays() {
@@ -267,16 +197,9 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     if (task().path) {
       const reminder = type === 'number-order'
         ? 'Start at ' + task().path[0] + (task().count < task().path[0] ? '. Count back one step.' : '. Count forwards one step.')
-        : type === 'patterns' ? 'Look at the gap between each pair of numbers. How big is each jump?'
         : 'Try counting along the stones, one step at a time.';
       if (n !== task().count) return error(reminder, `answer-${n}`);
       return finishRound(`Yes! ${n} belongs on that stone.`);
-    }
-    if (type === 'count-by') {
-      const { groups, step, from = 0 } = task();
-      if (placedCount !== groups) return;
-      if (n !== from + groups * step) return error(`Try again. Start at ${from} and count in ${step}s, once for each group.`, `answer-${n}`);
-      return finishRound(`Yes! Start at ${from}, then count ${groups} groups of ${step} to reach ${n}.`);
     }
     if (type === 'number-order') {
       if (task().walk) {
@@ -328,9 +251,6 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     if (type === 'count') return picnicBoard(task(), counted, state.roundDone, choices, toys[task().toy].label);
     if (type === 'match') return treasureBoard(reveal);
     if (task().path || type === 'number-order') return numberPath();
-    if (type === 'count-by') return countByGroups();
-    if (type === 'place-value') return cityBoard();
-    if (type === 'patterns') return patternBridge(task(), state.roundDone, shapeTiles);
     if (type === 'compare') return compareTrays();
     return counters(task().toy, task().count) + choices();
   }
@@ -353,13 +273,7 @@ export function createCountingActivities({ state, lesson, task, choices, report,
   }
 
   function handle(button) {
-    const { action, toy, basket, count, compare, unpack, parity } = button.dataset;
-    if (parity !== undefined) {
-      const total = task().classify;
-      const leftOver = total % 2;
-      if (parity !== (leftOver ? 'odd' : 'even')) return error('Look for a shoe without a partner. One shoe left over means odd.', button.id);
-      return finishRound(`${total} is ${parity}. ${leftOver ? 'One shoe is left over.' : 'Every shoe has a partner.'}`);
-    }
+    const { action, toy, basket, count, compare, unpack } = button.dataset;
     if (unpack !== undefined) return unpackSnack(Number(unpack));
     if (action === 'undo-snack' && counted.length) return unpackSnack(counted.at(-1));
     if (action === 'check-picnic') {
@@ -379,28 +293,6 @@ export function createCountingActivities({ state, lesson, task, choices, report,
       chestOpened = true;
       return render('instruction', true);
     }
-    if (action === 'count-group') {
-      placedCount += 1;
-      return report(state.stage === 'guided' ? `${(task().from ?? 0) + placedCount * task().step} so far.` : '',
-        placedCount === task().groups ? 'instruction' : `group-${placedCount}`);
-    }
-    if (action === 'add-tower' || action === 'undo-tower') {
-      towerCount += action === 'add-tower' ? 1 : -1;
-      return report('', towerCount >= 10 ? 'check-city' : 'add-tower');
-    }
-    if (action === 'add-house' || action === 'undo-house') {
-      placedCount += action === 'add-house' ? 1 : -1;
-      return report('', placedCount >= 9 ? 'check-city' : 'add-house');
-    }
-    if (action === 'check-city') {
-      const total = towerCount * 10 + placedCount;
-      if (task().pencilOrder) {
-        if (total !== task().count) return error(`You packed ${total} pencils. Count ten for each pack and one for each loose pencil.`, 'check-city');
-        return finishRound(`Order filled! ${towerCount} packs of ten and ${placedCount} loose pencils make ${total}.`);
-      }
-      if (total !== task().count) return error(`Your city shows ${total}. Count each tower as ten and each house as one.`, 'check-city');
-      return finishRound(total === 100 ? 'Ten towers of ten make one hundred!' : `Yes! ${towerCount} tens and ${placedCount} ones make ${total}.`);
-    }
   }
 
   function hint() {
@@ -411,18 +303,6 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     if (lesson().type === 'count') return report(task().pack
       ? `Count the snacks in the basket. Stop at ${task().count}. Tap a snack in the basket to put it back.`
       : 'Count each snack once. The last number you say tells you how many.', 'hint');
-    if (lesson().type === 'number-neighbour') return error('One more is one step right. One less is one step left.', 'hint');
-    if (lesson().type === 'number-hops') return error('Look at the first two stones. Are the numbers going up or down?', 'hint');
-    if (lesson().type === 'count-by') {
-      const { classify, from = 0, step } = task();
-      return report(classify !== undefined ? 'Say “even” if every shoe has a partner. Say “odd” if one shoe is left over.'
-        : `Start at ${from}. Say one number per group. The first jump lands on ${from + step}.`, 'hint');
-    }
-    if (lesson().type === 'place-value') return error(task().pencilOrder
-      ? 'Count in tens for the packs. Then count on one for each loose pencil.'
-      : 'Add a tower for every group of ten. Use houses for the ones left over.', 'hint');
-    if (lesson().type === 'patterns') return error(task().path ? 'Compare two neighbouring numbers to find the size of one jump.'
-      : 'Say the shapes from left to right. Listen for the part that repeats.', 'hint');
     if (lesson().type === 'number-order') {
       if (task().walk || task().path?.[0] > task().count) return report('Use the number line. Move back one space at a time.', 'hint');
       return report(task().path ? 'Say the numbers in order. Pause at the stone with the question mark.'

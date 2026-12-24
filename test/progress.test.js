@@ -168,3 +168,70 @@ test('inserting Words for 11–20 retains completed M03 lessons and the review b
   assert.equal(reload.count(),6);
   assert.equal(reload.bestQuizScore('G1-Q02'),8);
 });
+
+test('adding the stop at forty preserves earlier M04 completions and the M03–M04 review', t => {
+  guestBrowser(t);
+  const old = ['M04-L012','M04-L013','M04-L014','M04-L015','M04-L016','M04-L017','M04-L044','M04-L045','M04-L046'];
+  const options = { quizIds:['G1-Q02'] };
+  const before = createProgress(old,options);
+  old.forEach(id=>before.complete(id));
+  before.completeQuiz('G1-Q02',9);
+  const ids = ['M04-L087',...old];
+  const after = createProgress(ids,options);
+  assert.ok(old.every(id=>after.isComplete(id)));
+  after.complete('M04-L087');
+  const reload = createProgress(ids,options);
+  assert.equal(reload.count(),10);
+  assert.equal(reload.bestQuizScore('G1-Q02'),9);
+});
+
+test('inserting bundle moves preserves existing M04 credit and review score', t => {
+  guestBrowser(t);
+  const old = ['M04-L087','M04-L012','M04-L013','M04-L014','M04-L015','M04-L016','M04-L017','M04-L044','M04-L045','M04-L046'];
+  const options = { quizIds:['G1-Q02'] };
+  const before = createProgress(old,options);
+  old.forEach(id=>before.complete(id));
+  before.completeQuiz('G1-Q02',8);
+  const ids = [...old.slice(0,3),'M04-L088',...old.slice(3)];
+  const after = createProgress(ids,options);
+  assert.equal(after.count(),3);
+  assert.ok(old.every(id=>after.isComplete(id)));
+  after.complete('M04-L088');
+  const reload = createProgress(ids,options);
+  assert.equal(reload.count(),11);
+  assert.equal(reload.bestQuizScore('G1-Q02'),8);
+});
+
+test('inserting sock pairs preserves existing M04 credit and review score', t => {
+  guestBrowser(t);
+  const old = ['M04-L087','M04-L012','M04-L013','M04-L088','M04-L014','M04-L015','M04-L016','M04-L017','M04-L044','M04-L045','M04-L046'];
+  const options = { quizIds:['G1-Q02'] };
+  const before = createProgress(old,options);
+  old.forEach(id=>before.complete(id));
+  before.completeQuiz('G1-Q02',8);
+  const ids = [...old.slice(0,4),'M04-L089',...old.slice(4)];
+  const after = createProgress(ids,options);
+  assert.equal(after.count(),4);
+  assert.ok(old.every(id=>after.isComplete(id)));
+  after.complete('M04-L089');
+  const reload = createProgress(ids,options);
+  assert.equal(reload.count(),12);
+  assert.equal(reload.bestQuizScore('G1-Q02'),8);
+});
+
+test('adding the toy race keeps Pattern Parade and the saved review score', t => {
+  guestBrowser(t);
+  const old = ['M04-L044','M04-L045','M04-L046'];
+  const options = { quizIds:['G1-Q02'] };
+  const before = createProgress(old,options);
+  old.forEach(id=>before.complete(id));
+  before.completeQuiz('G1-Q02',9);
+  const updated = ['M04-L044','M04-L045','M04-L090','M04-L046'];
+  const after = createProgress(updated,options);
+  assert.equal(after.count(),2);
+  assert.ok(old.every(id=>after.isComplete(id)));
+  after.complete('M04-L090');
+  const reload = createProgress(updated,options);
+  assert.equal(reload.count(),4);
+  assert.equal(reload.bestQuizScore('G1-Q02'),9);
+});

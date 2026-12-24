@@ -7,7 +7,7 @@ const smallNumbers = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'sev
 const tens = ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 const wordsToTwenty = [...smallNumbers.slice(1), tens[0]];
 
-function numberWord(number) {
+export function numberWord(number) {
   if (number < 20) return smallNumbers[number];
   if (number >= 100) {
     const hundred = `${smallNumbers[Math.floor(number / 100)]} hundred`;
@@ -17,10 +17,10 @@ function numberWord(number) {
   return number % 10 ? `${tensWord}-${smallNumbers[number % 10]}` : tensWord;
 }
 
-function hundredChart(missing, done) {
+export function hundredChart(missing, done) {
   const cells = Array.from({ length: 100 }, (_, index) => {
     const number = index + 1;
-    const isTarget = number === missing;
+    const isTarget = Array.isArray(missing) ? missing.includes(number) : number === missing;
     return `<span class="${isTarget ? 'chart-target' : ''}">${isTarget && !done ? '?' : number}</span>`;
   });
   return `<div class="hundred-chart" role="group" aria-label="Hundred chart">${cells.join('')}</div>`;

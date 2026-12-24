@@ -1,3 +1,4 @@
+import { toyLine } from '../lesson/activities/toy-race.js';
 import { drawAttempt, matchesMoneyBuild, matchesReviewAnswer } from './attempt.js';
 import { mountDigitTracing } from '../lesson/activities/digit-tracing.js';
 import { useWritingPad } from '../lesson/activities/writing-pad.js';
@@ -161,6 +162,7 @@ export function mountReviews(course, progress, narration, showAccount) {
     const heading = add('h3', question.prompt);
     heading.tabIndex = -1;
     heading.focus();
+    if (question.raceFrom) add('div', '').innerHTML = toyLine(question.raceFrom);
     if (question.routeFigure) add('div', '').innerHTML = robotReviewPicture(question.routeFigure);
     if (question.patternFigure) add('div', '').innerHTML = patternStrip(question.patternFigure);
     if (question.dataFigure) add('div', '').innerHTML = dataPicture(question.dataFigure);

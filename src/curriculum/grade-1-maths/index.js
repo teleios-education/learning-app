@@ -61,7 +61,13 @@ export const gradeOneMaths = {
       'Lay cards 1 to 20 in order. Move a toy back from 20 to 9. Hide 17 and ask which number belongs between 18 and 16. Make envelopes in sets of five. Say a number and have your child write both the digits and the word.',
     ],
     M04: [
-      'Pair shoes and count in twos. Say a number for your child to write on a pretend shelf. Compare two toy teams with a paper sign, then build a repeating parade of toys and name the fourth one.',
+      'Make a pattern with a spoon, a cup and a cup. Repeat the group. Ask which item comes fourth. Later, make a different pattern and cover the fifth item. Ask your child to say what is missing and why.',
+      'Compare 5 buttons with 7. Swap the groups and ask your child to read both comparisons. Later, line up ten toys. Mark the start with a spoon, find the fifth toy, then move the spoon to the other end. Ask for the third toy, then for any three toys.',
+      'Make a new path starting at 21. Ask what goes between 23 and 27 when each jump adds 2. Later, ask your child to point to 16 and 60 on a chart, write a shelf label for seventy and count back from 102.',
+      'Clap in groups of five. Count on from 25 in fives and from 40 in tens, then count back. Later, make 25 sticks with one bundle and 15 loose sticks. Ask your child to tie ten more together and explain why there are still 25.',
+      'Put a button on 24 on a number chart. Add a stick and move one space. Reset to 24 and add a bundle of ten. Ask why the button moves down one row. Start at 37 each time and take away 1, 10 or 20 sticks.',
+      'Tie sticks in groups of ten. Build 29 and add one. Ask what changed when you tied the new bundle. Make 36 and find the number just before 40. Move a toy from 98 to 101 and back to 97, saying each number.',
+      'Mix up some shoes. Make pairs with 4, then 5, then 6 shoes. Ask which shoe needs a partner. Count the pairs aloud in twos. Start again with 4 shoes already packed. Say a number for your child to write on a pretend shelf. Compare two toy teams with a paper sign, then make a row of ten toys. Give any three toys a ribbon. Move the start to the right and give just the third toy a ribbon.',
     ],
     M05: [
       'Put snacks or counters on three trays and count the stock. For a pretend market, write 14 and 23 on stock cards. Combine their bundles of ten and loose ones, then write the equation together.',

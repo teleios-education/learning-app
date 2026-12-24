@@ -173,13 +173,6 @@ h1 { margin: 0 0 9px; font-size: clamp(2rem, 5vw, 3.55rem); letter-spacing: -.05
 .group-card:disabled { border-color: #aac3a9; background: #edf5e6; }
 .group-card.group-counted { border-color: #69a580; background: #ccebd0; }
 .group-icon { font-size: 1.3rem; line-height: 1; }
-.fuel-dots { display: grid; grid-template-columns: repeat(5, 6px); gap: 3px; }
-.fuel-dots i { display: block; width: 6px; height: 6px; border-radius: 50%; background: #9c482b; }
-.number-city { justify-self: center; width: min(100%, 495px); display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.city-zone { display: grid; gap: 6px; align-content: start; padding: 7px; border: 1px solid #b1c7af; border-radius: 13px; background: #e4f2e6; }
-.city-zone:nth-child(2) { background: #fff1c9; }
-.city-zone .quiet { padding-inline: 5px; }
-.city-buildings { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; place-items: end center; min-height: 98px; align-content: end; font-size: clamp(.85rem, 3.2vw, 1.35rem); }
 .tower { width: min(100%, 21px); height: 45px; border: 1px solid #28634b; border-radius: 3px 3px 0 0; background: repeating-linear-gradient(to bottom, #ccebd0 0 3px, #458669 3px 4px) center / 100% 40px no-repeat, #458669; }
 .tile-circle { color: #176f49; }
 .tile-triangle { color: #9c482b; }
@@ -245,10 +238,6 @@ h1 { margin: 0 0 9px; font-size: clamp(2rem, 5vw, 3.55rem); letter-spacing: -.05
 .compare-side .ten-frame { padding: 3px; gap: 2px; }
 .compare-side .frame-cell { min-width: 0; min-height: 0; font-size: clamp(.7rem, 3.1vw, 1.35rem); }
 .comparison-choices .number { min-width: 48px; }
-.parade-banner { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.parade-part { padding: 6px; border: 1px solid #9fbda3; border-radius: 12px; background: #f8fbf2; }
-.parade-part ol { display: flex; justify-content: center; gap: 3px; margin: 5px 0 0; padding: 0; list-style: none; }
-.parade-flag { display: grid; place-items: center; width: clamp(27px, 8vw, 40px); min-height: 37px; border-radius: 6px 6px 13px 13px; background: #e6f0dc; font-size: 1.15rem; }
 .feedback { display: grid; align-items: center; min-height: 53px; padding: 6px 0; font-weight: 750; }
 .controls { min-height: 53px; }
 dialog { max-width: min(560px, 94vw); max-height: 90dvh; padding: 22px; color: var(--ink); border: 1px solid var(--line); border-radius: 20px; background: #fffcf4; }
@@ -1939,3 +1928,245 @@ button.collect-shell { cursor:grab; }
 @media (prefers-reduced-motion:no-preference) {
   .hop-example b { animation:step-appear .32s ease calc(.46s * var(--step)) both; }
 }
+
+/* M04 stick bundles and the rabbit's counting path */
+.play-board:has(.stick-street,.meadow) { padding:0; background:none; border:none; grid-template-columns:minmax(0,1fr); }
+.stick-street,.meadow {
+  display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; align-items:center;
+  gap:14px; padding:16px 8px; border-radius:22px; background:#e0f3ff; font-size:18px;
+}
+.street-example,.street-pick,.street-houses,.street-sticks,.street-strip,.meadow-path {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:9px;
+}
+.street-example,.street-pick,.stick-yard { background:#fffdf6; border-radius:18px; width:100%; padding:10px 4px; }
+.street-example strong,.street-house b { background:#6036bd; color:white; padding:4px 10px; border-radius:10px; font-size:24px; }
+.stick-yard { border:2px dashed #6998ba; }
+.street-sticks { min-height:50px; max-width:450px; margin:auto; }
+.stick-pack,.stick-singles { display:flex; gap:2px; position:relative; }
+.stick-pack i,.stick-singles i { width:clamp(3px,.7vw,5px); height:46px; border-radius:5px; background:#aa5323; }
+.stick-pack::after { content:''; position:absolute; inset:40% -2px; background:#007759; border-radius:4px; }
+.stick-singles { gap:5px; }
+.stick-singles i { background:#ce6a0a; }
+.street-house { display:grid; justify-items:center; font-size:36px; line-height:1.15; padding:5px; }
+.street-house.waiting,.hop-stone[data-basket] { border-radius:15px; background:#ffe78e; border:2px dashed #a46208; }
+.street-pick { max-width:430px; border:2px solid #809ec1; box-shadow:0 4px #a5c9e6; }
+.street-pick .street-sticks { flex:1; }
+.stick-street [data-drag-icon] { touch-action:none; cursor:grab; }
+.stick-street .drop-hover,.meadow .drop-hover { outline:3px solid #6432ac; }
+.stick-street .quiet { padding:9px; font-size:16px; }
+#street-entry { width:115px; font-size:30px; text-align:center; font-weight:900; }
+.street-strip { gap:4px; }
+.street-strip b,.meadow-chart b { padding:5px 2px; border-radius:6px; background:white; min-width:28px; }
+.meadow { background:#dff6ec; gap:10px; font-size:17px; }
+.meadow-path { width:100%; padding:40px 4px 15px; margin:0; gap:4px; background:#93dcef; border-radius:19px; }
+.hop-stone { position:relative; display:grid; place-items:center; flex:1; max-width:68px; min-height:45px; font-size:clamp(16px,4vw,25px);
+  font-weight:900; border-radius:45%; background:white; box-shadow:0 5px #509881; }
+.hop-stone span { position:absolute; top:-35px; font-size:30px; }
+.rabbit-here { background:#cbfb92; }
+.meadow .line-guide { padding:0; background:none; width:100%; }
+.meadow-chart { display:grid; width:min(100%,430px); grid-template-columns:repeat(10,minmax(0,1fr)); gap:2px; font-size:clamp(13px,3vw,18px); margin:auto; }
+.meadow-chart b { min-width:0; padding:4px 0; }
+.meadow-chart b:nth-child(n+101) { background:#ffdf8a; }
+.street-strip .here,.meadow-chart b.here { background:#623ac2; color:white; }
+@media (prefers-reduced-motion:no-preference) {
+  .rabbit-here span { animation:pond-hop .4s ease-out; }
+}
+.meadow .street-sticks { width:min(100%,386px); gap:8px 6px; }
+.meadow .stick-pack { width:calc(20% - 6px); gap:0; justify-content:space-between; }
+.meadow .stick-pack i { width:7%; height:39px; }
+.meadow .stick-singles i { height:39px; }
+.explore-houses { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; width:min(100%,360px); }
+.explore-houses button { font-size:19px; min-height:44px; padding:4px; background:white; border:2px solid #90b3ca; border-radius:12px; color:#363166; }
+.explore-houses [aria-pressed="true"] { color:white; background:#6036bd; border-color:#492393; }
+#show-house { width:100%; display:grid; gap:8px; }
+#show-house > strong,.house-word { font-size:26px; }
+.meadow .journey-cards .number { width:60px; }
+
+/* M04 neighbours and moves on the number chart */
+.play-board:has(.move-board) { padding:0; border:none; background:none; grid-template-columns:minmax(0,1fr); }
+.move-board {
+  width:100%; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; align-items:center;
+  gap:12px; padding:14px 8px; border-radius:20px; background:#e9f4ff; color:#2e315c; font-size:17px;
+}
+.move-set,.house-walk,.move-tools { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; }
+.move-set { border-radius:16px; background:#fffdf6; padding:8px; flex-wrap:wrap; }
+.move-set strong,.move-origin,.move-route { background:#623ac2; color:white; font-size:21px; padding:6px 12px; border-radius:12px; }
+.move-board .street-sticks { width:min(100%,386px); gap:8px; }
+.move-set .street-sticks { flex:1; }
+.move-board .stick-pack { width:clamp(39px,12vw,55px); justify-content:space-between; gap:0; }
+.move-board .stick-pack i { width:7%; height:38px; }
+.move-board .stick-singles i { height:38px; }
+.move-board .street-house { border-radius:15px; background:white; min-width:62px; }
+.move-board .home-base { background:#beefce; }
+.move-board .waiting { background:#ffe78e; border:2px dashed #aa6808; }
+.move-board [data-drag-icon] { touch-action:none; cursor:grab; }
+.move-board .drop-hover { outline:3px solid #633ab9; }
+.move-tools { align-items:stretch; gap:5px; }
+.move-tools .quiet { flex:1; min-width:0; max-width:142px; padding:7px 1px; font-size:15px; }
+.move-tools .street-sticks { min-height:54px; gap:4px; }
+.move-tools .stick-pack { width:35px; }
+.jump-chart { display:grid; width:min(100%,460px); grid-template-columns:repeat(10,minmax(0,1fr)); gap:2px; }
+.jump-chart > :is(b,button) {
+  display:grid; place-items:center; min-width:0; min-height:36px; border:0; border-radius:6px;
+  padding:0; background:white; color:#312763; font-size:clamp(15px,4vw,20px); font-weight:900; box-shadow:0 2px #c0cde9;
+}
+.jump-chart .origin { background:#633ab9; color:white; }
+.jump-chart .via { background:#ffe490; }
+.jump-chart .arrived { background:#baf3cc; outline:2px solid #237151; }
+.jump-token { font-size:28px; color:white; background:#633ab9; border-radius:50%; width:46px; height:46px; line-height:44px; box-shadow:0 4px #422194; }
+.jump-token { font-size:20px; font-weight:900; }
+@media (prefers-reduced-motion:no-preference) {
+  .jump-chart .arrived { position:relative; }
+  .jump-chart .arrived::after {
+    content:''; position:absolute; inset:0; border:3px solid #633ab9; border-radius:7px; pointer-events:none;
+    animation:chart-jump .85s ease-in-out both;
+  }
+  .house-walk:not(:has(.waiting)) .home-base span { animation:next-door .55s ease-out both; }
+  @keyframes chart-jump {
+    from { transform:translate(calc(var(--x) * (100% + 2px)),calc(var(--y) * (100% + 2px))); }
+    to { transform:translate(0,0); }
+  }
+  @keyframes next-door {
+    from { transform:translateX(calc(var(--step) * 70px)); }
+    50% { transform:translate(calc(var(--step) * 35px),-18px); }
+  }
+}
+
+/* M04 · Make pairs and count shoes */
+.play-board:has(.partner-board) {grid-template-columns:minmax(0,1fr); padding:0; border:none; background:none}
+.partner-board {display:grid; justify-items:center; gap:14px; padding:16px 8px; background:#edf7ef; border-radius:20px; text-align:center; width:100%}
+.partner-row {display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; max-width:100%}
+.partner-row:empty {display:none}
+.partner-duo,.partner-solo {display:flex; background:#d2f0db; border:2px solid #448360; padding:5px; border-radius:16px; margin:auto}
+.partner-solo {background:#fff0c3; border:2px dashed #aa661d}
+.partner-board .play-toy {display:grid; place-items:center; width:32px; height:36px; font-size:26px}
+.partner-board [data-piece] {touch-action:none; padding:6px; cursor:grab}
+.partner-board [data-piece]:nth-child(odd) {transform:translateY(-4px) rotate(-6deg)}
+.partner-board [data-piece][aria-pressed=true],.partner-board .drop-hover {background:#ffdf87; outline:3px solid #a76515}
+.partner-board [data-pack] {padding:4px; display:grid; gap:4px}
+.partner-board [data-pack]:disabled {opacity:1; background:#d2f0db; color:#15492e}
+.partner-empty {padding:24px; border:4px solid #b47939; border-top:dashed 2px #b47939; border-radius:4px 4px 26px 26px; background:#fff1ce}
+
+.partner-board [data-next-pair] {outline:3px solid #a76515; background:#ffdf87}
+
+/* M04 · rocket paths and number city */
+.play-board:has(.flight-board,.builder) {grid-template-columns:minmax(0,1fr); padding:0; border:none; background:none}
+.flight-board,.builder {display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding:14px 8px; width:100%; text-align:center; justify-items:center; background:#edf7ef; border-radius:20px}
+.flight-board {background:#eeefff}
+.flight-example,.flight-path,.city-digits,.city-pieces,.build-line {display:flex; align-items:center; justify-content:center; gap:8px; width:100%; flex-wrap:wrap}
+.flight-example {background:white; border-radius:14px; padding:8px; flex-wrap:nowrap}
+.flight-example>:first-child {flex:1}
+.flight-example strong,.flight-path strong,.city-digits span {background:white; color:#41308c; padding:7px; border-radius:12px; min-width:44px; font-size:1.24rem}
+.flight-example strong,.flight-path [data-basket] {background:#ffe5a0}
+.flight-path {min-height:80px; align-items:end}
+.flight-path strong {min-height:48px; display:grid; align-items:center}
+.flight-hands {font-size:clamp(22px,6vw,32px)}
+.flight-board .stick-pack i {width:3px; height:32px}
+.flight-board .street-sticks {gap:6px}
+.builder .stick-singles {flex-wrap:wrap; justify-content:center; max-width:75px; gap:5px}
+.builder .stick-singles i {width:3px; height:36px}
+.builder .street-sticks {gap:9px}
+.city-tools {display:grid; width:min(100%,360px); grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+.city-tools>div {display:grid; gap:6px}
+.city-tools .quiet {padding:6px 2px; min-height:46px; font-size:.95rem}
+.city-tools [data-drag-icon] {background:#ffe59c; touch-action:none; cursor:grab}
+.city-pieces {font-size:1.35rem; align-items:end; gap:5px}
+.city-digits span {display:grid; padding:6px 14px; font-size:1rem}
+.city-digits b {font-size:1.5rem}
+.build-zone {border:2px dashed #7ca28c; border-radius:14px; background:#fffef7; width:min(100%,440px); min-height:86px; display:grid; align-items:center; padding:8px}
+.build-line {gap:0; width:calc(100% - 28px); max-width:340px; border-top:3px solid #347757; flex-wrap:nowrap}
+.build-line>* {position:relative; text-align:left; height:36px; font-size:.9rem; flex:1; padding-top:10px; text-indent:-8px}
+.build-line>*::before {content:""; position:absolute; top:0; left:0; height:8px; border-left:2px solid #347757}
+.build-line span:first-child {text-indent:-3px}
+.build-line span:nth-child(4) {flex:.2; text-indent:-14px}
+.build-line b {color:#553bbb; flex:0 0 0; min-width:0; overflow:visible; text-indent:-4px}
+.builder .city-pieces {max-width:175px; margin:auto}
+.builder .tower {width:27px}
+.builder .city-pieces span:not(.tower,.pencil-pack) {width:28px}
+.builder .drop-hover,.flight-path .drop-hover {outline:3px solid #6742bd}
+
+/* M04 · pattern stones and shop shelves */
+.play-board:has(.puzzle-path,.shop-bridge) {grid-template-columns:minmax(0,1fr); padding:0; border:none; background:none}
+.puzzle-path,.shop-bridge {display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding:14px 8px; width:100%; text-align:center; justify-items:center; background:#edf7ef; border-radius:20px}
+.puzzle-path {background:#e8f4ff}
+.puzzle-stones,.shelf-line {display:flex; align-items:center; justify-content:center; gap:4px; width:100%; max-width:430px; border-bottom:5px solid #977050; padding:0 0 3px}
+.puzzle-stones b,.shelf-line b {flex:1; min-width:0; max-width:58px; background:white; border:2px solid #b1c8da; font-size:1.2rem; border-radius:12px; min-height:46px; display:grid; place-items:center}
+.puzzle-path [data-basket] {background:#ffdf91; border-radius:10px; padding:5px}
+.puzzle-path [role=img] {font-size:1.55rem}
+.puzzle-path [data-drag-icon] {touch-action:none; cursor:grab}
+.puzzle-path .drop-hover,.shop-bridge .drop-hover {outline:3px solid #5744b6}
+.shelf-card,.stick-drop {width:min(100%,400px); padding:8px; background:#fffef8; border-radius:14px; display:grid; gap:6px}
+.stick-drop {border:2px dashed #59846e}
+.shop-bridge .stick-pack i,.shop-bridge .stick-singles i {width:3px; height:32px}
+.shop-bridge .street-sticks {gap:6px; min-height:36px}
+.shop-bridge .number-envelope {padding:8px; min-height:60px}
+.shop-bridge .path-stones {display:flex; flex-wrap:nowrap; gap:3px; width:100%; max-width:440px; padding:0; margin:0}
+.shop-bridge .path-stone {flex:1; min-width:0; font-size:clamp(.85rem,3.8vw,1.15rem)}
+.shop-bridge .missing-stone:first-of-type,.shop-bridge .path-stone:not(.missing-stone)+.missing-stone {background:#ffe5a0}
+.shop-bridge .hundred-chart {gap:1px}
+.shop-bridge [data-drag-icon] {touch-action:none}
+
+/* M04 · Team scores and toy race */
+.play-board:has(.team-game,.toy-race) {grid-template-columns:minmax(0,1fr); padding:0; border:none; background:none}
+.team-game,.toy-race {display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding:14px 6px; width:100%; text-align:center; justify-items:center; background:#edf7ef; border-radius:20px}
+.team-game [data-drag-icon],.race-tools [data-drag-icon] {touch-action:none; cursor:grab}
+.point-rows {display:grid; gap:7px; width:min(100%,365px)}
+.score-side {display:grid; gap:5px; text-align:left; border-radius:13px; padding:8px 12px}
+.team-game .side-0 {background:#fff0cc}
+.team-game .side-1 {background:#e5e8ff}
+.team-game .side-2 {background:#e3f7ff}
+.score-dots {display:flex; gap:4px; flex-wrap:wrap}
+.score-dots i {display:block; width:clamp(13px,3vw,19px); aspect-ratio:1; border-radius:50%; background:#bd5816}
+.side-1 .score-dots i {background:#5646c1}
+.side-2 .score-dots i {background:#166a8c}
+.spaced .score-dots {gap:clamp(7px,2.4vw,14px)}
+.score-side .street-sticks {margin:0; justify-content:start}
+.score-sentence,.score-options,.race-tools {display:flex; justify-content:center; align-items:center; gap:10px}
+.score-sentence {font-size:1.55rem}
+.score-sentence strong {min-width:52px; border-radius:12px; background:white; border:2px dashed #7371ab; font-size:1.8rem}
+.score-options.words {flex-direction:column; gap:6px; width:min(100%,260px)}
+.score-options.words button {width:100%; min-height:44px}
+.score-options.sign button {font-size:1.6rem; width:60px}
+.score-podium,.toy-scores {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; width:min(100%,460px)}
+.toy-scores .quiet {display:flex; flex-direction:column; align-items:center; padding:8px 1px; gap:6px; font-size:.9rem; min-width:0}
+.toy-scores .score-dots {justify-content:center; max-width:56px; margin:auto}
+.toy-scores .score-dots i {width:14px}
+.toy-scores b,.score-podium b {display:block; font-size:1.35rem}
+.score-podium>div {border:2px solid #afc8bb; background:white; border-radius:12px; padding:6px 0; font-size:.92rem}
+.score-podium [data-basket] {background:#ffdf91}
+.team-game .drop-hover,.race-track .drop-hover {outline:3px solid #6244c2}
+.toy-race {background:#edf1ff}
+.race-track {width:min(100%,620px); margin:auto; display:grid; gap:6px; grid-template-columns:minmax(0,1fr)}
+.race-flag {color:#423083; background:#fff; border-radius:9px; padding:5px 8px; justify-self:start}
+.race-flag.right {justify-self:end}
+.race-row {display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:2px; padding-bottom:5px; border-bottom:4px solid #b58249}
+.race-row .race-cell {position:relative; display:grid; align-content:center; justify-content:center; gap:4px; min-height:66px; padding:0; margin:0; min-width:0; border:1px solid #c5bfe6; border-radius:9px; background:white; color:#312763; font-size:clamp(18px,5.7vw,34px); line-height:1.15; box-shadow:none}
+.race-row .awarded {background:#ffdf91; border-color:#975116}
+.race-cell small {font-size:clamp(10px,2.9vw,15px); font-weight:800}
+.race-cell b {position:absolute; top:-11px; left:50%; transform:translateX(-50%); font-size:19px}
+.race-tools [data-drag-icon] {font-size:28px; padding:5px; min-width:46px; border-radius:12px; background:white}
+.place-key {display:grid; gap:5px; text-align:left; font-size:1.08rem; font-weight:700}
+
+/* Pattern Parade · keep the entire banner in reading order on phones. */
+.play-board:has(.parade-studio) {grid-template-columns:minmax(0,1fr); padding:0; border:none; background:none}
+.parade-studio {display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding:14px 5px; width:100%; max-width:640px; margin:auto; text-align:center; justify-items:center; background:#edf1ff; border-radius:20px}
+.parade-start {justify-self:start; background:white; padding:4px 8px; border-radius:10px; color:#483777}
+.parade-start.right {justify-self:end}
+.parade-banner {display:flex; width:100%; justify-content:center; gap:5px}
+.parade-part {display:flex; flex:1; justify-content:center; gap:2px; padding:5px 3px; border:2px solid #9687cc; border-top:4px solid #695299; border-radius:8px 8px 15px 15px; background:#f9f8ff}
+.parade-banner .parade-flag {flex:1; min-width:0; min-height:58px; max-width:78px; display:grid; place-content:center; gap:4px; background:#fff0c7; border-radius:4px 4px 40% 40%; font-size:clamp(20px,6.6vw,34px); line-height:1.15; color:#392c72; margin:0; padding:0; border:1px solid #dfc580; box-shadow:none}
+.parade-flag small {font-size:clamp(10px,2.7vw,14px)}
+.parade-banner button.parade-flag {cursor:pointer; border-bottom:4px solid #b89041}
+.parade-banner .parade-flag.marked,.parade-banner .parade-flag[data-basket] {background:#ffe17f; border:2px dashed #805320}
+.parade-banner .parade-flag.drop-hover {outline:3px solid #593ec1}
+.parade-banner.long .parade-part {gap:1px; border:none; border-top:4px solid #695299; padding-inline:0}
+.parade-banner.long .parade-flag {font-size:clamp(17px,5.6vw,32px)}
+.parade-tray {display:flex; justify-content:center; gap:6px; width:100%}
+.parade-tray .quiet {display:grid; justify-items:center; gap:2px; padding:5px; min-width:0; flex:1; max-width:100px; touch-action:none; cursor:grab}
+.parade-tray .parade-icon {font-size:1.7rem}
+.parade-tray small {font-size:.87rem}
+.parade-icon.tile-heart {color:#b42954}
+.parade-icon.tile-diamond {color:#583cab}
+.parade-studio .mini-actions {display:flex; flex-wrap:wrap; justify-content:center; gap:8px}
+.parade-blank {display:inline-grid; place-items:center; min-width:46px; min-height:46px; border:2px dashed #7252b8; border-radius:12px; background:white}
+.parade-blank.drop-hover {background:#ffe17f}

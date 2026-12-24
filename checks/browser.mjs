@@ -1,3 +1,10 @@
+import { checkParade } from './pattern-parade.mjs';
+import { checkToyRace } from './toy-race.mjs';
+import { checkPatterns,checkHundred } from './bridges.mjs';
+import { checkRocketCity } from './rocket-city.mjs';
+import { checkSockPairs, checkPatrol } from './sock-pairs.mjs';
+import { checkNumberMoves } from './number-moves.mjs';
+import { checkForty } from './forty.mjs';
 import { checkLine, checkMail } from './line-mail.mjs';
 import { checkTeenLabels } from './teen-labels.mjs';
 import { checkTeenJourney } from './teen-journey.mjs';
@@ -328,46 +335,28 @@ try {
   await seedTestLearner(page, 'grade-1-maths', beforeOrdering);
   await checkLine(page);
 
-  const cityLesson = gradeOneMaths.lessons.findIndex(({ id }) => id === 'M04-L016');
-  const beforeCity = gradeOneMaths.lessons.slice(0, cityLesson).map(({ id }) => id);
-  await seedTestLearner(page, 'grade-1-maths', beforeCity);
-  assert.equal(await page.locator('#activity-title').textContent(), 'Build a Number City');
-  await play();
-  const buildCityNumber = async count => {
-    for (let i = 0; i < Math.floor(count / 10); i++) await page.locator('#add-tower').click();
-    for (let i = 0; i < count % 10; i++) await page.locator('#add-house').click();
-    await page.locator('#check-city').click();
-  };
-  const city = gradeOneMaths.lessons[cityLesson];
-  for (const { count, pencilOrder } of [...city.guided, ...city.check]) {
-    if (pencilOrder) {
-      assert.match(await page.locator('#instruction').textContent(), new RegExp(`needs ${count} pencils`));
-      assert.equal(await page.locator('#add-tower').textContent(), 'Add a pack');
-      if (count === 43) {
-        await page.locator('#check-city').click();
-        assert.match(await page.locator('.feedback').textContent(), /You packed 0 pencils/);
-      }
-    }
-    await buildCityNumber(count);
-    if (pencilOrder) {
-      assert.equal(await page.locator('.pencil-pack').count(), Math.floor(count / 10));
-      assert.match(await page.locator('.feedback').textContent(), /Order filled/);
-    }
-    await next();
-  }
+  const firstForty = gradeOneMaths.lessons.findIndex(({id})=>id==='M04-L087');
+  await seedTestLearner(page, 'grade-1-maths', gradeOneMaths.lessons.slice(0,firstForty).map(l=>l.id));
+  await checkForty(page);
+
+  await seedTestLearner(page, 'grade-1-maths', gradeOneMaths.lessons.slice(0,firstForty+2).map(l=>l.id));
+  await checkNumberMoves(page);
+
+  await seedTestLearner(page, 'grade-1-maths', gradeOneMaths.lessons.slice(0,firstForty+4).map(l=>l.id));
+  await checkSockPairs(page);
+
+  await seedTestLearner(page, 'grade-1-maths', gradeOneMaths.lessons.slice(0,firstForty+6).map(l=>l.id));
+  await checkRocketCity(page);
+
+  await seedTestLearner(page, 'grade-1-maths', gradeOneMaths.lessons.slice(0,firstForty+8).map(l=>l.id));
+  await checkPatterns(page);
 
   // A learner who finished the previous M03 and M04 should resume at the new lessons.
   const earlierMaths = gradeOneMaths.lessons.filter(({ id }) =>
-    id < 'M05' && (Number(id.slice(-3)) <= 17 || /^M0[12]-/.test(id) || id === 'M03-L086')).map(({ id }) => id);
+    id < 'M05' && (Number(id.slice(-3)) <= 17 || /^M0[12]-/.test(id) || id === 'M03-L086' || id === 'M04-L087' || id === 'M04-L088' || id === 'M04-L089')).map(({ id }) => id);
   await seedTestLearner(page, 'grade-1-maths', earlierMaths);
   assert.equal(await page.locator('#activity-title').textContent(), 'Number Mail 1–20');
   assert.equal(await page.locator('#unit-progress').textContent(), '5 / 6 done');
-  const writeNumber = async value => {
-    const field = page.locator('#number-response');
-    await field.fill(String(value));
-    await field.press('Enter');
-  };
-  const writeAndContinue = async value => { await writeNumber(value); await next(); };
   await checkMail(page);
 
   const openUnit = async id => {
@@ -376,59 +365,12 @@ try {
   };
   await openUnit('M04');
   assert.equal(await page.locator('#activity-title').textContent(), 'Hundred Bridge');
-  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 9 done');
-  await play();
-  assert.equal(await page.locator('.hundred-chart span').count(), 100);
-  for (const number of [24, 68, 100]) await writeAndContinue(number);
-  assert.equal(await page.locator('.bridge-bundles span').count(), 9);
-  await page.locator('#add-piece').click();
-  assert.equal(await page.locator('.bridge-bundles span').count(), 10);
-  await next();
-  for (const number of [100, 101]) await writeNumber(number);
-  await next();
-  for (const number of [36, 70, 99, 100]) {
-    await page.locator('.dictation-clue details').evaluate(el => el.hasAttribute('open'))
-      .then(async open => { if (!open) await page.getByText('Read the number clue').click(); });
-    await writeAndContinue(number);
-  }
-  for (const path of [[98, 99, 100, 101, 102], [101, 100, 99, 98, 97]]) {
-    for (const number of path) await writeNumber(number);
-    await next();
-  }
+  assert.equal(await page.locator('#unit-progress').textContent(), '9 / 13 done');
+  await checkHundred(page);
   await page.locator('[data-action="next"]').click();
-  assert.equal(await page.locator('#activity-title').textContent(), 'Which Way Does the Sign Face?');
-  await play();
-  const orderTeams = async () => {
-    assert.match(await page.locator('#instruction').textContent(), /^Arrange the teams in order from the fewest points to the most/);
-    for (const index of [1, 2, 0]) await page.locator(`#team-${index}`).click();
-    await next();
-  };
-  const compare = async label => {
-    await page.getByRole('button', { name: label, exact: true }).click();
-    await next();
-  };
-  await orderTeams();
-  await compare('is equal to');
-  await compare('is greater than');
-  await orderTeams();
-  await compare('is less than');
-  await compare('is greater than');
-  await compare('is equal to');
+  await checkToyRace(page);
   await page.locator('[data-action="next"]').click();
-  assert.equal(await page.locator('#activity-title').textContent(), 'Pattern Parade');
-  await play();
-  const buildParade = async (core, ordinal) => {
-    for (const piece of [...core, ...core]) await page.locator(`#parade-${piece}`).click();
-    await page.locator('#check-parade').click();
-    assert.match(await page.locator('#instruction').textContent(), /fourth/);
-    await page.locator(`#parade-${ordinal}`).click();
-    await next();
-  };
-  await buildParade(['triangle', 'triangle', 'square'], 'triangle');
-  await buildParade(['bear', 'kite'], 'kite');
-  await buildParade(['square', 'circle', 'triangle'], 'square');
-  assert.equal(await page.locator('#unit-progress').textContent(), '9 / 9 done');
-  assert.equal(await page.locator('.card.complete [data-action="next"]').textContent(), 'Start M05');
+  await checkParade(page);
   await page.reload();
   await page.locator('[data-action="next"]').click();
   assert.match(await page.locator('#unit-code').textContent(), /M05/);
@@ -436,22 +378,8 @@ try {
   await openUnit('M04');
   await page.locator('#my-lessons').click();
   await page.getByRole('button', { name: /Count in twos/ }).click();
-  await play();
-  for (const index of [0, 1, 2]) await page.locator(`#group-${index}`).click();
-  await choose(6);
-  await next();
-  await page.getByRole('button', { name: 'Odd', exact: true }).click();
-  assert.match(await page.locator('.feedback').textContent(), /left over/);
-  await next();
-  assert.match(await page.locator('#instruction').textContent(), /Start at 6/);
-  for (const index of [0, 1, 2]) await page.locator(`#group-${index}`).click();
-  await choose(12);
-  await next();
-  await page.getByRole('button', { name: 'Odd', exact: true }).click();
-  await next();
-  await page.getByRole('button', { name: 'Even', exact: true }).click();
-  await next();
-  assert.equal(await page.locator('#unit-progress').textContent(), '9 / 9 done');
+  await checkPatrol(page);
+  assert.equal(await page.locator('#unit-progress').textContent(), '13 / 13 done');
 
   const beforeParade = gradeOneMaths.lessons.filter(({ id }) => id < 'M05').map(({ id }) => id);
   await seedTestLearner(page, 'grade-1-maths', beforeParade);
