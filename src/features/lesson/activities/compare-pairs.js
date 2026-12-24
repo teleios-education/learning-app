@@ -24,6 +24,8 @@ export function createComparePairs({ task, lesson, state, report, error, finishR
   let phase, items;
   const matched = new Map();
   const speech = key => lesson().speech['pair-' + key];
+  const extended = () => lesson().countDifference;
+  const limit = () => extended() ? 10 : 5;
   function reset() {
     matched.clear();
     items = task().items;
@@ -33,10 +35,11 @@ export function createComparePairs({ task, lesson, state, report, error, finishR
     const t = lesson().examples[lesson().teaching.findIndex(e => e.scene === scene)];
     const pairs = new Set(Array.from({ length: Math.min(t.places, t.items) }, (_, i) => i));
     return `<section class="tea-party demo">${table(t, t.items, pairs)}
-      <strong>${t.places} dolls · ${t.items} cups</strong></section>`;
+      <strong>${t.places} ${t.group.toLowerCase()} · ${t.items} ${t.name.toLowerCase()}</strong></section>`;
   }
   function prompt() {
     if (phase === 'pair') return task().instruction;
+    if (phase === 'difference') return speech('gap');
     return speech(phase === 'compare' ? task().question + '-q' : 'fix');
   }
   function board() {
@@ -51,12 +54,16 @@ export function createComparePairs({ task, lesson, state, report, error, finishR
     } else if (!state.roundDone && phase === 'compare') {
       controls = [t.group, t.name, 'Equal'].map((name, i) =>
         `<button class="quiet" id="compare-${i}" data-compare="${i}">${[picture(t), t.item, '='][i]} ${name}</button>`).join('');
+    } else if (!state.roundDone && phase === 'difference') {
+      controls = [1,2,3,4].map(n =>
+        `<button class="quiet" id="gap-${n}" data-gap="${n}">${n}</button>`).join('');
     } else if (!state.roundDone) {
       controls = `<button class="quiet" data-action="less" id="less" ${items ? '' : 'disabled'}>− 1 ${t.single}</button>
-        <button class="quiet" data-action="more" id="more" ${items === 5 ? 'disabled' : ''}>+ 1 ${t.single}</button>
+        <button class="quiet" data-action="more" id="more" ${items === limit() ? 'disabled' : ''}>+ 1 ${t.single}</button>
         <button class="primary" data-action="check-pairs" id="check-pairs">Check</button>`;
     }
-    return `<section class="tea-party">${table(t, items, paired, moving)}
+    const title = t.group === 'Gold coins' ? '<strong>🧰 Gold coins · 🧰 Silver coins</strong>' : '';
+    return `<section class="tea-party${extended() ? ' big-pairs' : ''}">${title}${table(t, items, paired, moving)}
       <div class="mini-actions">${controls}</div></section>`;
   }
   function drop({ serve }, target) {
@@ -77,11 +84,18 @@ export function createComparePairs({ task, lesson, state, report, error, finishR
       const answer = t.places === items ? 2 : t.question === 'more' ? more : 1 - more;
       if (Number(d.compare) !== answer) {
         return error(answer === 2 ? 'Every pair is complete. Do both groups have the same number?'
-          : 'Look at the pink spot. The group with one left over has more. The other group has fewer.', 'compare-' + d.compare);
+          : 'Look at the pink spaces. The group with extras has more. The other group has fewer.', 'compare-' + d.compare);
       }
       if (answer === 2) return finishRound('Every pair is complete. The groups are equal!');
-      phase = 'fix';
+      phase = extended() ? 'difference' : 'fix';
       return report('Yes! There are ' + t.question + ' ' + [t.group, t.name][answer].toLowerCase() + '.', 'instruction');
+    }
+    if (phase === 'difference' && d.gap !== undefined) {
+      const gap = Math.abs(t.places - items);
+      if (Number(d.gap) !== gap) return error('Count only the spaces with a missing partner.', 'gap-' + d.gap);
+      phase = 'fix';
+      const larger = items > t.places ? t.name : t.group;
+      return report('Yes! ' + gap + ' more ' + (gap === 1 ? larger.slice(0,-1) : larger).toLowerCase() + '.', 'instruction');
     }
     if (phase !== 'fix') return;
     if (d.action === 'check-pairs') {
@@ -89,15 +103,17 @@ export function createComparePairs({ task, lesson, state, report, error, finishR
       return error(items < t.places ? 'Look for an empty spot. Add a ' + t.single + '.' : 'There is an extra ' + t.single + '. Take one away.', 'check-pairs');
     }
     if (d.action === 'more' || d.action === 'less') {
-      items = Math.max(0, Math.min(5, items + (d.action === 'more' ? 1 : -1)));
+      items = Math.max(0, Math.min(limit(), items + (d.action === 'more' ? 1 : -1)));
       if (items > matched.size && matched.size < t.places) {
         const empty = Array.from({ length: t.places }, (_, i) => i).find(i => !matched.has(i));
         matched.set(empty, items);
       } else if (items < matched.size) matched.delete([...matched.keys()].at(-1));
-      report('', items === 0 || items === 5 ? 'check-pairs' : d.action);
+      report('', items === 0 || items === limit() ? 'check-pairs' : d.action);
     }
   }
   function hint() {
+    if (phase === 'difference') return report('Count the pictures that have no partner.', 'hint');
+    if (extended() && phase === 'fix') return report('Make one pair in each space. Check for empty spaces.', 'hint');
     return report(phase === 'pair' ? 'Tap one ' + task().single + ' at a time.'
       : phase === 'compare' ? 'Look for a picture without a partner. That group has more.'
         : 'Give each ' + (task().place === '🥣' ? 'bowl' : 'doll') + ' just one ' + task().single + '.', 'hint');

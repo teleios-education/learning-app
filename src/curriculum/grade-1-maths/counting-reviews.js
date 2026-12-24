@@ -1,3 +1,5 @@
+import { compareGroups, clips } from './teen-labels.js';
+import { speech as journey } from './teen-journey.js';
 import { lines as partsWords } from './parts-words.js';
 import { speech as depotSpeech } from './depot-shop.js';
 import { speech } from './ten-studio.js';
@@ -70,12 +72,14 @@ export const countingReviews = [
   {
     id: 'G1-Q02', units: ['M03', 'M04'], title: 'Review number order, place value and counting steps',
     slots: [
-      [ask('The bus starts with 10 passengers. It needs to leave with 12. How many more must get on?', 2, 'Count on from ten.'),
+      [ask(clips.review15, 'fifteen', 'Look for fif at the start and teen at the end.', ['five','fifteen','fourteen']),
+        ask(journey.busReview, 14, 'Start at ten and count on four more.', [13,14,15]), ask('The bus starts with 10 passengers. It needs to leave with 12. How many more must get on?', 2, 'Count on from ten.'),
         ask('Ten books fill one shelf and 5 are on the next shelf. How many books are there?', 15, 'Count on five from ten.'),
         ask('There are 14 shells. Ten go in a bag. How many stay outside?', 4, 'Fourteen is one ten and extra ones.')],
-      [missing('16, 17, □, 19, 20', 18, 'Count forwards in ones.'), missing('20, 19, □, 17', 18, 'Count backwards in ones.'),
+      [ask(journey.trailReview, 18, 'Count back one step from nineteen.', [18,19,20]), missing('16, 17, □, 19, 20', 18, 'Count forwards in ones.'), missing('20, 19, □, 17', 18, 'Count backwards in ones.'),
         missing('17, 18, □, 20', 19, 'Count forwards in ones.')],
-      [compare(4, 3, 'More than the Pears row'), compare(5, 5, 'The same number as the Pears row'),
+      [countCards(ask(compareGroups.speech['pair-fewer-q'], 'Apples', 'Pair each apple with a pear.', ['Apples','Pears','Equal']), [['Pear','🍐'],['Apple','🍎']], [0,1,0,1,0,1,0,1,0,1,0,0]),
+        compare(4, 3, 'More than the Pears row'), compare(5, 5, 'The same number as the Pears row'),
         compare(4, 6, 'Fewer than the Pears row')],
       [orderNumbers([18, 8, 13]), orderNumbers([7, 19, 12]), orderNumbers([15, 20, 11])],
       [ask('Write 7 in words.', 'seven', 'Say the number slowly.'),

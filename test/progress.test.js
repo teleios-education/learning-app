@@ -151,3 +151,20 @@ test('inserting the two M02 activities retains all prior completions and the rev
   assert.equal(reload.count(),8);
   assert.equal(reload.bestQuizScore('G1-Q01'),9);
 });
+
+test('inserting Words for 11–20 retains completed M03 lessons and the review best', t => {
+  guestBrowser(t);
+  const old = ['M03-L008','M03-L009','M03-L010','M03-L011','M03-L043'];
+  const options = { quizIds:['G1-Q02'] };
+  const before = createProgress(old,options);
+  old.forEach(id=>before.complete(id));
+  before.completeQuiz('G1-Q02',8);
+  const ids = [...old.slice(0,2),'M03-L086',...old.slice(2)];
+  const after = createProgress(ids,options);
+  assert.equal(after.count(),2);
+  assert.ok(old.every(id=>after.isComplete(id)));
+  after.complete('M03-L086');
+  const reload = createProgress(ids,options);
+  assert.equal(reload.count(),6);
+  assert.equal(reload.bestQuizScore('G1-Q02'),8);
+});

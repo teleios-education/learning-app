@@ -1,3 +1,4 @@
+import { createTeenJourney } from './teen-journey.js';
 import { createNumberParts } from './number-parts.js';
 import { createCompareDeliveries } from './depot.js';
 import { createTreasure } from './treasure.js';
@@ -51,6 +52,7 @@ import { createRotatedPattern } from './rotated-pattern.js';
 import { createDataWorkshop } from './data-workshop.js';
 
 const activityFamilies = [
+  { types: ['teen-bus','number-path'], create: createTeenJourney },
   { types: ['parcel-rows'], create: createParcelRows },
   { types: ['zero'], create: createZero },
   { types: ['number-parts'], create: createNumberParts },
@@ -63,7 +65,7 @@ const activityFamilies = [
   },
   { types: ['spread'], create: createSpread },
   {
-    types: ['count', 'sort', 'match', 'teen-bus', 'number-path',
+    types: ['count', 'sort', 'match',
       'number-order', 'count-by', 'place-value', 'patterns', 'compare', 'number-neighbour', 'number-hops'],
     create: createCountingActivities,
   },

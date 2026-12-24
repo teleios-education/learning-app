@@ -1,3 +1,5 @@
+import { labelNarration } from './teen-labels.js';
+import { journeyNarration } from './teen-journey.js';
 import { partsWordsNarration } from './parts-words.js';
 import { shopNarration } from './depot-shop.js';
 import { studioNarration } from './ten-studio.js';
@@ -54,7 +56,9 @@ export const gradeOneMaths = {
       'Empty a bowl. Put one object back, then take it out again. Make seven with five buttons and two more. Move one to make four and three. Ask how many there are now. Put seven buttons in ten spaces. Ask how many more will fit before filling them. Split six to ten buttons between two plates. Try one total each day. Cover four of nine and ask how many are hidden. Label seed trays with number words. Say “eight” and ask your child to write it. Show groups of zero to ten objects in a mixed order and ask your child to write each number. Pair up eight hats and six dolls. Which group has more? Arrange groups of six to nine both ways. Tie ten sticks once. Write 10. Add one stick and write 11. Add another and write 12. Take one away. Which digit changes?',
     ],
     M03: [
-      'Fill a ten-frame with bottle tops and add three more. Write 13 on a paper envelope then ask your child to write thirteen beside it. Try a new envelope with the word first.',
+      'Put ten bottle tops in two rows of five. Add five more, cover those five and ask how many are hidden. Build 17. Add one at a time until you have two full groups of ten. Ask why 20 ends in zero. Write 13 on a paper envelope then ask your child to write thirteen beside it. Try a new envelope with the word first.',
+      'Tie ten sticks together. Add loose sticks and label each set from eleven to twenty. Say twelve, fourteen and eighteen for your child to spell. Match nine plates with six cups. Ask how many more cups you need and why.',
+      'Lay cards 1 to 20 in order. Move a toy back from 20 to 9. Hide 17 and ask which number belongs between 18 and 16. Make envelopes in sets of five. Say a number and have your child write both the digits and the word.',
     ],
     M04: [
       'Pair shoes and count in twos. Say a number for your child to write on a pretend shelf. Compare two toy teams with a paper sign, then build a repeating parade of toys and name the fourth one.',
@@ -106,7 +110,7 @@ export const gradeOneMaths = {
       cedar: `audio/grade-1-maths/${id}-cedar.m4a`,
       marin: `audio/grade-1-maths/${id}-marin.m4a`,
     }])),
-    ...earlyNarration, ...studioNarration, ...shopNarration, ...partsWordsNarration,
+    ...earlyNarration, ...studioNarration, ...shopNarration, ...partsWordsNarration, ...journeyNarration, ...labelNarration,
   },
   quizzes: [...countingReviews, ...operationsReviews, ...everydayReviews, ...shapesDataReviews],
   visuals: { digitStrokes, shapeTiles, toys },

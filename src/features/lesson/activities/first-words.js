@@ -1,3 +1,4 @@
+import { envelope, mailExample, writeAddress, addressGuide } from './mail-board.js';
 function mix(list) {
   const copy = [...list];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -15,16 +16,35 @@ function model(word) {
 const button = (action, text, style = 'quiet') =>
   `<button class="${style}" id="${action}" data-action="${action}">${text}</button>`;
 
+function sticks(n) {
+  const stick = '<i></i>';
+  const ten = '<span class="tied-ten">' + stick.repeat(10) + '</span>';
+  const extra = n === 20 ? ten : '<span>' + stick.repeat(n-10) + '</span>';
+  return `<div class="label-sticks" role="img" aria-label="${n} sticks">${ten}${extra}</div>`;
+}
+
+function contrast(n) {
+  const small = {13:'three',15:'five',18:'eight'}[n];
+  return small ? `<strong class="small-word">${n-10} · ${small}</strong>` : '';
+}
+
 export function createFirstWords({ activity, state, task, lesson, choices, progress, narration, report, error, finishRound }) {
   let phase, card, bank, picked, options, typed, saved, order, listened;
   const speech = key => lesson().speech['word-' + key];
   const guided = () => state.stage === 'guided';
   const save = () => progress?.savePractice(lesson().id, saved);
-  const pictures = c => lesson().seedTray
+  const pictures = c => lesson().sticks ? sticks(c.n) : lesson().seedTray
     ? `<div class="seed-tray" role="img" aria-label="${c.n} ${c.icon === '🌱' ? 'plants' : 'seeds'}">${`<span>${c.icon === 'seed' ? '<i class="single-seed"></i>' : c.icon}</span>`.repeat(c.n)}</div>`
     : `<div class="word-pictures">${c.icon.repeat(c.n)}</div>`;
 
   function teachingArt(scene) {
+    if (lesson().mail) return mailExample(lesson().cards,scene,model);
+    if (lesson().sticks) {
+      return `<div class="label-shop long-label">${sticks(15)}${scene === 'bundle' ? contrast(15) : ''}
+        <b class="label-digit">15</b>${model('fifteen')}
+        ${scene === 'build' ? '<div class="copy-strip seed-copy">✏️ ' +
+          [...'fifteen'].map((l,i) => `<span style="animation-delay:${3+i*.4}s">${l}</span>`).join('') + '</div>' : ''}</div>`;
+    }
     if (lesson().seedTray) {
       const eight = lesson().cards.find(c => c.n === 8);
       return `<div class="label-shop">${pictures(eight)}<b class="label-digit">8</b>
@@ -49,7 +69,7 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
     saved = { next: 0, read: [], spell: [], ...stored };
     if (guided()) {
       card = task();
-      start('learn');
+      start(lesson().mail ? 'figure' : 'learn');
     } else {
       if (!state.alternate && state.round === 0) {
         order = { read: mix(lesson().cards), number: mix(lesson().cards) };
@@ -59,7 +79,9 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
       }
       const { skill, n } = task();
       const position = lesson().cards.findIndex(c => c.n === n);
-      card = order?.[skill]?.[position] ?? task();
+      card = lesson().mail ? task() : order?.[skill]?.[position] ?? task();
+      if (skill === 'figure') return start('figure');
+      if (lesson().mail && skill === 'spell') return start(task().rebuild ? 'rebuild' : 'cover');
       if (state.alternate) card = { ...card, icon: task().icon };
       if (skill === 'number') return start('number');
       start(task().skill === 'read' ? 'match' : state.alternate ? 'rebuild' : 'listen');
@@ -67,6 +89,7 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
   }
 
   function prompt() {
+    if (lesson().mail && phase === 'cover' && !guided()) return 'Write ' + card.n + ' in words.';
     return speech(phase === 'learn' ? card.word : phase);
   }
 
@@ -83,7 +106,9 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
 
   function content() {
     if (state.roundDone) return `<b class="label-digit">${card.n}</b>${model(card.word)}`;
-    if (phase === 'learn') return pictures(card) + model(card.word) + choices(options.map(c => c.n));
+    if (phase === 'figure') return writeAddress(card,guided(),narration?.browserAvailable);
+    if (lesson().mail && phase === 'number') return envelope(card.word) + choices(options.map(c=>c.n));
+    if (phase === 'learn') return pictures(card) + (lesson().sticks ? contrast(card.n) : '') + model(card.word) + choices(options.map(c => c.n));
     if (phase === 'number') return (state.alternate ? pictures(card) : '') + model(card.word) + choices(options.map(c => c.n));
     if (phase === 'match') {
       return (state.alternate ? pictures(card) : '') + `<b class="label-digit">${card.n}</b>
@@ -93,7 +118,7 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
       '<div class="mini-actions">' + button('copy-paper', 'I copied it on paper') + button('check-word', 'Check', 'primary') + '</div>';
     if (phase === 'listen' && !listened) return button('listen-word', '▶ Listen', 'primary');
     const building = phase === 'build' || phase === 'rebuild';
-    return (building ? model(card.word) : phase === 'listen' ? button('listen-word', '▶ Listen again') : pictures(card))
+    return (building ? model(card.word) : phase === 'listen' ? button('listen-word', '▶ Listen again') : lesson().mail ? envelope(card.n) : pictures(card))
       + tiles() + (building ? '' : input()) + '<div class="mini-actions">' + button('undo-letter', 'Undo')
       + (building ? '' : button('check-word', 'Check', 'primary')) + '</div>';
   }
@@ -103,7 +128,12 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
     const spells = lesson().check.length - totals;
     const summary = guided() ? 'Word ' + (state.round+1) + ' of ' + lesson().cards.length :
       'Reading ' + saved.read.length + ' of ' + totals + ' · Spelling ' + saved.spell.length + ' of ' + spells;
-    return `<section class="label-shop"><strong>${summary}</strong>${content()}</section>`;
+    if (lesson().mail) {
+      const title = guided() ? 'Postbag ' + (1+Math.floor(state.round/5)) + ' of 4 · Letter ' + (state.round%5+1) + ' of 5' : summary;
+      return `<section class="label-shop long-label mail-shop"><strong>${title}</strong>${content()}
+        ${guided() && phase === 'figure' ? addressGuide(lesson().cards) : ''}</section>`;
+    }
+    return `<section class="label-shop${lesson().sticks ? ' long-label' : ''}"><strong>${summary}</strong>${content()}</section>`;
   }
 
   function afterRender() {
@@ -148,7 +178,7 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
         start('cover');
         return report('Now try it without looking.', 'instruction');
       }
-      start(guided() ? 'copy' : 'listen');
+      start(guided() ? 'copy' : lesson().mail ? 'cover' : 'listen');
       return report(guided() ? 'You built ' + card.word + '!' : 'Now try it without looking.', 'instruction');
     }
     report('', 'undo-letter');
@@ -165,6 +195,12 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
   function check(onPaper = false) {
     const attempt = typed.trim().toLowerCase() || picked.map(i => bank[i]).join('');
     if (!attempt && !onPaper) return report('Write your word first.', 'write-word');
+    if (phase === 'figure') {
+      if (attempt !== String(card.n)) return error(guided() ? 'Count the beads. Each full frame has ten.' : 'Read the whole word again. Check the order of your digits.', 'write-word');
+      if (!guided()) return record('read');
+      start('build');
+      return report(card.n + ' and ' + card.word + ' go together!', 'instruction');
+    }
     if (!onPaper && attempt !== card.word) {
       if (phase === 'copy') return report('Look at each letter above. Copy them in the same order.', 'write-word');
       start('rebuild');
@@ -177,11 +213,14 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
     if (!guided()) return record('spell');
     saved.next = state.round + 1;
     save();
+    if (lesson().breaks) return finishRound(lesson().breaks.includes(card.n)
+      ? 'Your place is saved. Take a break or keep going!' : 'You wrote ' + card.word + '!');
     finishRound(saved.next % 2 === 0 ? 'Two more words done! Your place is saved. Take a break or continue.' : 'You wrote ' + card.word + '!');
   }
 
   function handle({ dataset: d }) {
     if (state.roundDone) return;
+    if (d.action === 'read-address') return narration.speak(card.word);
     if (d.word && phase === 'match') {
       if (d.word !== card.word && lesson().seedTray) {
         const clue = card.n === 6 ? 'Six ends with x.' : card.n === 7 ? 'Seven ends with n.' : 'Look for the word that starts with ' + card.word[0] + '.';
@@ -208,6 +247,10 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
   }
 
   function hint() {
+    if (lesson().mail && ['figure','number'].includes(phase)) {
+      return report(guided() ? 'Count each bead once. A full frame has ten beads.' :
+        'Say the whole word. Listen for teen at the end.', 'hint');
+    }
     report(phase === 'listen' && !listened ? 'Tap Listen to hear the word.' :
       'Say the word. It starts with ' + card.word[0] + '.', 'hint');
   }

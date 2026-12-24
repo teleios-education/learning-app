@@ -66,5 +66,5 @@ export function createNarration(clips = {}) {
     if (sounds) speechSynthesis.cancel();
   }
 
-  return { available: sounds || Object.keys(clips).length > 0, hasClip, speak, stop };
+  return { browserAvailable: sounds, available: sounds || Object.keys(clips).length > 0, hasClip, speak, stop };
 }

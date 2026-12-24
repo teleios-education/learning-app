@@ -200,6 +200,18 @@ export async function checkGradeOneNarration(browser, url) {
       await click('[data-action="teach-next"]');
       if (n >= 6) await hear(`g1-m02-early-marin-watch${n}.m4a`);
     }
+    await click('#open-units');
+    await click('#unit-list [data-unit="M03"]');
+    await openActivity(16);
+    await hear('g1-m03-journey-marin-board10.m4a');
+    await openActivity(17);
+    await hear('g1-m03-journey-marin-trail16.m4a');
+    await openActivity(18);
+    await hear('g1-m03-journey-marin-label-bundle.m4a');
+    await openActivity(19);
+    await hear('g1-m03-journey-marin-label-pair-even.m4a');
+    await click('#open-units');
+    await click('#unit-list [data-unit="M02"]');
     await openActivity(9);
     await openGuide();
     await picker.selectOption('cedar');
@@ -220,6 +232,18 @@ export async function checkGradeOneNarration(browser, url) {
       await click('[data-action="teach-next"]');
       if (n >= 6) await hear(`g1-m02-early-watch${n}.m4a`);
     }
+    await click('#open-units');
+    await click('#unit-list [data-unit="M03"]');
+    await openActivity(16);
+    await hear('g1-m03-journey-board10.m4a');
+    await openActivity(17);
+    await hear('g1-m03-journey-trail16.m4a');
+    await openActivity(18);
+    await hear('g1-m03-journey-label-bundle.m4a');
+    await openActivity(19);
+    await hear('g1-m03-journey-label-pair-even.m4a');
+    await click('#open-units');
+    await click('#unit-list [data-unit="M02"]');
     await openActivity(9);
     await openActivity(8);
     await hear('g1-m02-early-egg.m4a');

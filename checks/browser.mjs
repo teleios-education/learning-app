@@ -1,3 +1,6 @@
+import { checkLine, checkMail } from './line-mail.mjs';
+import { checkTeenLabels } from './teen-labels.mjs';
+import { checkTeenJourney } from './teen-journey.mjs';
 import { checkDepotShop } from './depot-shop.mjs';
 import { checkTenStudio } from './ten-studio.mjs';
 import { checkEarlyM02 } from './early-m02.mjs';
@@ -316,40 +319,14 @@ try {
   await page.reload();
   await page.locator('[data-action="next"]').click();
   assert.equal(await page.locator('#activity-title').textContent(), gradeOneMaths.lessons.find(lesson => lesson.id === 'M03-L008').title);
+  await checkTeenJourney(page);
+  await page.click('[data-action="next"]');
+  await checkTeenLabels(page);
 
   const orderLesson = gradeOneMaths.lessons.findIndex(({ id }) => id === 'M03-L011');
   const beforeOrdering = gradeOneMaths.lessons.slice(0, orderLesson).map(({ id }) => id);
   await seedTestLearner(page, 'grade-1-maths', beforeOrdering);
-  assert.equal(await page.locator('#activity-title').textContent(), 'Number Line Adventure');
-  await play();
-  assert.equal(await page.locator('#instruction').textContent(),
-    'Arrange the numbers in order from smallest to biggest. Tap a number below to place it on the next stone');
-  const stones = async () => (await page.locator('.path-stones .path-stone').allTextContents())
-    .map(text => text.replace(/\s/g, ''));
-  assert.deepEqual(await stones(), ['?', '?', '?']);
-  await choose(12);
-  assert.match(await page.locator('.feedback').textContent(), /number buttons below the stones/);
-  await choose(8);
-  assert.equal(await page.locator('#answer-8').count(), 0);
-  assert.deepEqual(await stones(), ['8', '?', '?']);
-  await choose(10);
-  await choose(12);
-  assert.deepEqual(await stones(), ['8', '10', '🐇12']);
-  await next();
-  assert.match(await page.locator('#instruction').textContent(), /stone with the question mark/);
-  await choose(13);
-  assert.equal(await page.locator('.path-stones .missing-stone').count(), 0);
-  assert.match(await page.locator('.path-stones .landed').textContent(), /13/);
-  await next();
-  assert.equal(await page.locator('#instruction').textContent(),
-    'Arrange the house numbers in order from smallest to biggest. Tap a number below to send the robot to that house.');
-  await choose(12);
-  assert.match(await page.locator('.feedback').textContent(), /house numbers below/);
-  await choose(8);
-  assert.match(await page.locator('.delivery-number-path .landed').textContent(), /🤖[\s\S]*8/);
-  assert.match(await page.locator('.feedback').textContent(), /Parcel delivered to house 8/);
-  for (const number of [10, 12]) await choose(number);
-  assert.match(await page.locator('.feedback').textContent(), /All parcels delivered/);
+  await checkLine(page);
 
   const cityLesson = gradeOneMaths.lessons.findIndex(({ id }) => id === 'M04-L016');
   const beforeCity = gradeOneMaths.lessons.slice(0, cityLesson).map(({ id }) => id);
@@ -381,30 +358,17 @@ try {
 
   // A learner who finished the previous M03 and M04 should resume at the new lessons.
   const earlierMaths = gradeOneMaths.lessons.filter(({ id }) =>
-    id < 'M05' && (Number(id.slice(-3)) <= 17 || /^M0[12]-/.test(id))).map(({ id }) => id);
+    id < 'M05' && (Number(id.slice(-3)) <= 17 || /^M0[12]-/.test(id) || id === 'M03-L086')).map(({ id }) => id);
   await seedTestLearner(page, 'grade-1-maths', earlierMaths);
   assert.equal(await page.locator('#activity-title').textContent(), 'Number Mail 1–20');
-  assert.equal(await page.locator('#unit-progress').textContent(), '4 / 5 done');
+  assert.equal(await page.locator('#unit-progress').textContent(), '5 / 6 done');
   const writeNumber = async value => {
     const field = page.locator('#number-response');
     await field.fill(String(value));
     await field.press('Enter');
   };
   const writeAndContinue = async value => { await writeNumber(value); await next(); };
-  await play();
-  await page.getByText('Number word guide', { exact: true }).click();
-  assert.equal(await page.locator('.number-writing-guide dd').count(), 20);
-  await choose(14);
-  await next();
-  await writeAndContinue(15);
-  await writeAndContinue('five');
-  await writeAndContinue(' Seven ');
-  await writeAndContinue('thirteen');
-  await writeAndContinue('twenty');
-  await choose(8);
-  await next();
-  await writeAndContinue(19);
-  assert.equal(await page.locator('#unit-progress').textContent(), '5 / 5 done');
+  await checkMail(page);
 
   const openUnit = async id => {
     await page.getByRole('button', { name: 'All units' }).click();
