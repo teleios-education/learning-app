@@ -306,7 +306,7 @@ try {
   await page.click('[data-action="next"]');
   await checkTenStudio(page);
   await page.reload();
-  await page.locator('#resume-lesson').click();
+  await page.locator('.card.complete [data-action="next"]').click();
   assert.equal(await page.locator('#activity-title').textContent(), 'Parcel Sorting Depot');
   assert.equal(await page.locator('#unit-progress').textContent(), '6 / 8 done');
   await checkDepotShop(page);
