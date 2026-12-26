@@ -13,84 +13,24 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
     storySignChosen = false;
   }
 
-  function addends() {
-    const type = operationType();
-    if (type === 'add-story') return [task().left, task().right];
-    if (type === 'add-bond') {
-      const [target, known] = task();
-      return [known, target - known];
-    }
-    if (type === 'add-rocket') return [...task()].sort((a, b) => b - a);
-    return task();
-  }
-
   function additionPrompt() {
-    const type = operationType();
-    const [first, extra] = addends();
-    if (type === 'add-story') return task().story;
-    if (type === 'add-bond') return placedCount < extra
-      ? `Make ${first + extra}. Tap to add berries until the tray is full.`
-      : 'How many berries did you add?';
-    if (placedCount === extra) return type === 'add-rocket'
-      ? 'Where did the rocket land?' : 'How many are there altogether?';
-    if (type === 'add-parade') return 'Bring the two animal groups together.';
-    if (type === 'add-rocket') return `Start at ${first}. Make ${extra} forward jumps, one at a time.`;
-    if (type === 'add-treasure') return `Start with ${first}. Add the ${extra} extra gems. Fill the first frame before the second.`;
-    return `Start with ${first}. Put ${extra} more ${extra === 1 ? 'apple' : 'apples'} on the plate.`;
-  }
-
-  function rocketTrack(first, extra) {
-    const landed = first + placedCount;
-    return `<div class="number-path rocket-path"><ol class="path-stones" aria-label="Rocket number line">
-      ${Array.from({ length: Math.min(10, first + extra + 1) - first + 1 }, (_, i) => {
-        const number = first + i;
-        return `<li class="path-stone ${number === landed ? 'landed' : ''}">
-          ${number === landed ? '<span class="path-friend" aria-hidden="true">🚀</span>' : ''}${number}</li>`;
-      }).join('')}
-    </ol></div>`;
+    const [first, extra] = task();
+    if (placedCount === extra) return 'How many are there altogether?';
+    return `Start with ${first}. Add the ${extra} extra gems. Fill the first frame before the second.`;
   }
 
   function additionBoard() {
-    const type = operationType();
-    const [first, extra] = addends();
+    const [first, extra] = task();
     const total = first + extra;
-    const ready = type === 'add-story' ? storySignChosen : placedCount === extra;
-    const [left, right] = type === 'add-rocket' ? task() : [first, extra];
-    let board;
-    let stepLabel;
-    if (type === 'add-parade') {
-      board = ready
-        ? `<div class="sum-group"><strong>Animal parade</strong><div class="sum-objects" aria-label="${first} chicks and ${extra} frogs">
-            ${'<span>🐥</span>'.repeat(first)}${'<span>🐸</span>'.repeat(extra)}</div></div>`
-        : `<div class="sum-pair">${sumGroup('🐥', first, 'Chicks')}${sumGroup('🐸', extra, 'Frogs')}</div>`;
-      stepLabel = 'Join the parade';
-    } else if (type === 'add-snack' || type === 'add-treasure') {
-      const snack = type === 'add-snack';
-      const icon = snack ? '🍎' : '💎';
-      board = `${sumGroup(icon, extra - placedCount, snack ? 'Apples to add' : 'Extra gems')}
-        <div class="sum-frames ${snack ? 'snack-plate' : ''}">${snack ? '<strong>Snack plate</strong>' : ''}${sumPockets(first, extra, placedCount, icon)}</div>`;
-      stepLabel = snack ? 'Put one apple on' : 'Move one gem';
-    } else if (type === 'add-bond') {
-      board = `<p class="frame-target"><span aria-hidden="true">👾</span> Make <strong>${total}</strong></p>
-        <div class="sum-frames">${sumFrame(total, first, placedCount, '🫐')}</div>`;
-      stepLabel = 'Add one berry';
-    } else if (type === 'add-rocket') {
-      board = rocketTrack(first, extra);
-      stepLabel = 'Jump forward one';
-    } else {
-      board = state.stage === 'guided' || ready ? `<div class="sum-frames">${sumPockets(first, extra, extra, task().icon || '🧸')}</div>` : '';
-      if (!ready) return board + `<p class="sum-equation">${left} ? ${right} = ?</p>
-        <div class="choices" aria-label="Choose a sign">
-          <button class="number" id="story-plus" data-action="story-plus" aria-label="Plus">+</button>
-          <button class="number" id="story-minus" data-action="story-minus" aria-label="Minus">−</button>
-        </div>`;
-    }
-    const sentence = type === 'add-bond'
-      ? `${first} + ${state.roundDone ? extra : '?'} = ${total}`
-      : `${left} + ${right} = ${state.roundDone ? total : '?'}`;
+    const ready = placedCount === extra;
+    const [left, right] = [first, extra];
+    const board = `${sumGroup('💎', extra - placedCount, 'Extra gems')}
+      <div class="sum-frames">${sumPockets(first, extra, placedCount, '💎')}</div>`;
+    const stepLabel = 'Move one gem';
+    const sentence = `${left} + ${right} = ${state.roundDone ? total : '?'}`;
     const canMoveTen = lesson().type === 'within-20' && extra - placedCount >= 10;
     return board + `<p class="sum-equation">${sentence}</p>`
-      + (state.roundDone ? '' : ready ? nearbyChoices(type === 'add-bond' ? extra : total)
+      + (state.roundDone ? '' : ready ? nearbyChoices(total)
         : `<div class="frame-actions"><button class="quiet" id="step-addition" data-action="step-addition">${stepLabel}</button>
           ${canMoveTen ? '<button class="quiet" id="add-ten" data-action="add-ten">Move a full ten</button>' : ''}</div>`);
   }
@@ -270,11 +210,11 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
   function answer(n) {
     const type = operationType();
     if (type.startsWith('add-')) {
-      const [first, extra] = addends();
-      if (type === 'add-story' ? !storySignChosen : placedCount !== extra) return;
-      const expected = type === 'add-bond' ? extra : first + extra;
-      if (n !== expected) return error(type === 'add-bond' ? 'Count only the berries you added.' : 'Count what you started with. Then count what you added.', `answer-${n}`);
-      const [left, right] = type === 'add-rocket' ? task() : [first, extra];
+      const [first, extra] = task();
+      if (placedCount !== extra) return;
+      const expected = first + extra;
+      if (n !== expected) return error('Count what you started with. Then count what you added.', `answer-${n}`);
+      const [left, right] = [first, extra];
       return finishRound(`Yes! ${left} plus ${right} equals ${first + extra}.`);
     }
     if (type.startsWith('subtract-')) {
@@ -288,11 +228,6 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
 
   function handle(button) {
     const { action } = button.dataset;
-    if (action === 'story-minus') return error('More toys joined. Which sign tells us to add?', 'story-plus');
-    if (action === 'story-plus') {
-      storySignChosen = true;
-      return report('Plus means put the groups together. How many are there in all?', 'instruction');
-    }
     if (action === 'step-subtraction' || action === 'subtract-ten') return stepSubtraction(action === 'subtract-ten' ? 10 : 1);
     if (action === 'detective-plus' || action === 'detective-minus') {
       const sign = action === 'detective-plus' ? '+' : '−';
@@ -301,20 +236,17 @@ export function createOperations({ state, lesson, task, nearbyChoices, report, e
       return report('You found the sign! Now choose the answer.', 'instruction');
     }
     if (action === 'step-addition' || action === 'add-ten') {
-      const [first, extra] = addends();
+      const [first, extra] = task();
       const step = action === 'add-ten' ? 10 : 1;
-      placedCount = operationType() === 'add-parade' ? extra : Math.min(extra, placedCount + step);
-      const tally = state.stage === 'guided' && operationType() !== 'add-bond' ? `${first + placedCount} so far.` : '';
+      placedCount = Math.min(extra, placedCount + step);
+      const tally = state.stage === 'guided' ? `${first + placedCount} so far.` : '';
       return report(tally, placedCount === extra ? 'instruction' : 'step-addition');
     }
   }
 
   function hint() {
     if (operationType().startsWith('subtract-')) return error(subtractionHint(), 'hint');
-    const type = operationType();
-    const [first] = addends();
-    if (type === 'add-bond') return error('Count the empty spaces first. They show how many berries are missing.', 'hint');
-    if (type === 'add-story' && !storySignChosen) return error('Use plus when groups join or more toys arrive.', 'hint');
+    const [first] = task();
     return error(`Start at ${first}. Count on one time for each extra item or jump.`, 'hint');
   }
 

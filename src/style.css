@@ -2170,3 +2170,107 @@ button.collect-shell { cursor:grab; }
 .parade-studio .mini-actions {display:flex; flex-wrap:wrap; justify-content:center; gap:8px}
 .parade-blank {display:inline-grid; place-items:center; min-width:46px; min-height:46px; border:2px dashed #7252b8; border-radius:12px; background:white}
 .parade-blank.drop-hover {background:#ffe17f}
+
+/* M05 · Keep the two parts visible as children build the whole. */
+.play-board:has(.first-sums) { padding:0; border:0; background:none; grid-template-columns:minmax(0,1fr) }
+.first-sums {
+  width:100%; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center;
+  gap:12px; padding:16px 8px; border-radius:22px; background:#edf7f1; text-align:center;
+}
+.sum-mat { background:#fffdf6; border:2px dashed #598974; border-radius:20px; padding:10px 5px; width:min(100%,440px) }
+.sum-mat.riders { border:4px solid #efb03b; box-shadow:0 4px #ac681e }
+.sum-mat:is(.apples,.pears) { border:5px double #8ecbbd; border-radius:46px }
+.sum-line,.sum-tiles,.sum-marks,.sum-tools { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:5px; min-width:0 }
+.sum-line { min-height:50px; margin-top:5px }
+.sum-tiles,.sum-marks { padding:7px; border-radius:13px; max-width:100%; font-size:clamp(22px,6vw,32px); line-height:1.2 }
+.first-sums .colour-0 { background:#d8edff }
+.first-sums .colour-1 { background:#ffe49d }
+.sum-parts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; width:min(100%,420px) }
+.sum-parts button.quiet { padding:6px; width:100%; min-width:0 }
+.sum-sketch { display:grid; gap:8px; grid-template-columns:minmax(0,1fr); grid-template-rows:1fr auto auto }
+.first-sums .draw-part { padding:3px; background:white; border:2px dashed #518d77; min-height:98px; border-radius:14px; display:grid; place-items:center }
+.sum-marks i { width:18px; height:18px; border-radius:50%; background:#de423d }
+.sum-marks.colour-1 i { background:#236ad7 }
+.first-equation { font-size:1.65rem; line-height:1.6 }
+.first-equation b { display:inline-block; min-width:48px; background:white; border:2px solid #598974; border-radius:12px }
+.first-sums [data-drag-icon] { touch-action:none; cursor:grab }
+.first-sums .drop-hover { outline:3px solid #177b56 }
+
+.magic-cups { background:#f0edff }
+.berry-cup { background:#fffbef; border:3px solid #e1b254; border-radius:8px 8px 26px 26px; padding:8px 3px; font-size:clamp(18px,5vw,25px); min-width:0; overflow-wrap:anywhere; display:flex; flex-direction:column; justify-content:space-between; gap:6px }
+.berry-cup:last-child { background:#eefbff; border-color:#70b3d2 }
+.berry-destination { width:100%; display:grid; justify-items:center; gap:8px }
+.berry-record { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; width:min(100%,360px) }
+.berry-record span { padding:4px; background:white; border-radius:9px; font-weight:800 }
+.magic-cups .sum-tools .quiet { padding:6px; min-width:44px }
+.magic-cups [aria-pressed=true] { background:#6542d8; color:white }
+.star-flight { background:#edf2ff }
+.star-groups { font-size:clamp(19px,5vw,30px); line-height:1.3; background:#fff; padding:6px; border-radius:14px; overflow-wrap:anywhere; width:100% }
+.star-groups span { color:#7541c7; letter-spacing:2px; font-size:1.2em }
+.launch-track { display:flex; width:min(100%,400px); gap:4px; padding-top:42px }
+.launch-track span { background:white; flex:1; position:relative; font-size:22px; font-weight:900; border:2px solid #d5cfed; border-radius:12px; line-height:2 }
+.launch-track .past { background:#e2d9ff }
+.launch-track .here { background:#ffe79f; border-color:#e1a82a }
+.launch-track b { position:absolute; left:50%; bottom:100%; transform:translateX(-50%); font-size:30px; line-height:1.4 }
+.berry-guess { border:2px dashed #7e69b5; border-radius:14px; background:white; width:min(100%,330px); padding:7px; font-weight:800; overflow-wrap:anywhere }
+.berry-guess div { min-height:25px; font-size:20px }
+
+.ten-studio.egg-box { background:#fff3d8 }
+.ten-studio.gem-trays { background:#e9f5ff }
+.ten-work { display:grid; justify-items:center; width:100%; gap:10px; grid-template-columns:minmax(0,1fr) }
+.ten-tray { width:min(100%,340px); display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; background:#385880; padding:6px; border-radius:16px }
+.egg-box .ten-tray { background:#926345 }
+.ten-tray i { display:grid; place-items:center; background:#ffefd1; font-style:normal; aspect-ratio:1.15; border-radius:9px; font-size:clamp(20px,6vw,29px) }
+.ten-tray .gap { border:2px dashed #ead9b9; background:transparent }
+.ten-tray .filled { background:#abefbf }
+.ten-bag { display:grid; justify-items:center; gap:5px; background:#fff; border-radius:20px; padding:8px; width:min(100%,330px) }
+.ten-bag span { font-size:clamp(19px,5vw,25px); overflow-wrap:anywhere }
+.ten-sum { font-size:1.35rem }
+.egg-dot { background:#fff; border:3px dashed #99622c; padding:8px; width:min(100%,300px); min-height:56px; font-size:1.2rem; border-radius:14px }
+.ten-studio button.ten-bag { display:grid; min-height:44px; padding:6px; touch-action:none }
+
+.story-shop { background:#edf5ff }
+.story-shop .story-option { display:grid; justify-items:center; width:100%; padding:6px; background:white }
+.story-shop .sum-tiles { align-content:center; font-size:clamp(19px,5vw,27px); gap:3px }
+.story-pond { display:flex; background:#a1dbfa; border-radius:44px; padding:14px; gap:4px }
+.story-shop [data-basket],.fruit-drop { border:2px dashed #7b69ba; border-radius:14px; padding:10px; background:#fff; width:min(100%,350px) }
+.fruit-shop { background:#fff0d9 }
+.fruit-row { display:grid; grid-template-columns:repeat(var(--trays),minmax(0,1fr)); gap:5px; width:min(100%,480px) }
+.fruit-box { display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:6px; color:#36335b; background:#fffefa; border:2px solid #d79a52; border-radius:14px; padding:8px 2px; min-width:0 }
+.fruit-box.picked { background:#cef2d7; border-color:#28794a }
+.fruit-box span { display:flex; justify-content:center; flex-wrap:wrap; margin:auto; font-size:0.87rem }
+.fruit-box i { font-style:normal; font-size:clamp(18px,5.6vw,29px); line-height:1.35 }
+.fruit-box b { font-size:1.4rem; line-height:1.2 }
+.fruit-work { display:grid; justify-items:center; grid-template-columns:minmax(0,1fr); gap:10px; width:100% }
+
+.bear-shop { background:#eeeaff }
+.bear-row,.bear-sale,.bear-line { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px }
+.bear-row { background:#d6edff; border-radius:12px; padding:6px; min-width:0 }
+.bear-row i { font-style:normal; font-size:clamp(20px,5.8vw,28px); line-height:1.2 }
+.bear-shelf,.bear-bag,.move-bears { display:grid; gap:6px; width:min(100%,360px); padding:8px; border-radius:12px; background:white }
+.bear-shelf { border-bottom:6px solid #aa7346 }
+.bear-bag { border:2px dashed #966436; background:#fff1cc }
+.bear-shop .move-bears { width:auto; padding:5px }
+.move-bears .bear-row,.bear-bag .bear-row,.bear-row+.bear-row { background:#ffe298 }
+.bear-line,.bear-count { width:min(100%,360px); background:white; border-radius:12px; padding:8px }
+.bear-line span { width:17%; font-weight:900; font-size:1.45rem; line-height:1.8; border-radius:8px }
+.bear-line .next-slot { outline:2px dashed #7750bf; background:#eeeaff }
+.bear-scale { display:grid; grid-template-columns:1fr 30px 1fr; align-items:end; width:min(100%,430px); position:relative; padding-bottom:26px }
+.bear-scale>b { font-size:1.45rem }
+.bear-pan { background:white; display:grid; gap:5px; padding:6px; border-radius:14px 14px 0 0; min-width:0 }
+.bear-scale::after { content:''; position:absolute; bottom:20px; width:100%; height:6px; background:#483482; border-radius:6px }
+.bear-scale::before { content:''; position:absolute; bottom:0; left:calc(50% - 19px); border-bottom:22px solid #8061d2; border-inline:19px solid transparent }
+.bear-scale.tilted { transform:rotate(5deg); margin-block:14px; width:min(92%,380px) }
+.stick-market { background:#e9f6ec }
+.stick-market .market-mat { font-size:clamp(14px,4vw,18px) }
+.stick-market .market-mat th:first-child { width:26% }
+.stick-market .market-mat .count-this { background:#fff1cf }
+.stick-market .market-mat .market-gap,.market-label { border:2px dashed #6e48bd; color:#533892; background:#faf7ff; font-size:1.4rem; font-weight:900 }
+.market-label { padding:8px 14px; border-radius:14px }
+.stick-market .market-mat .street-sticks { min-height:30px; gap:7px 10px; display:flex; flex-wrap:wrap; justify-content:center; margin-bottom:2px }
+.market-mat .stick-pack { width:min(41%,39px); gap:0; justify-content:space-between }
+.market-mat .stick-pack i { width:7%; height:29px }
+.market-mat .stick-singles { gap:4px }
+.market-mat .stick-singles i { width:4px; height:29px }
+.market-extra { background:white; border-radius:12px; padding:10px; width:min(100%,390px) }
+.market-extra summary { cursor:pointer; font-weight:800; padding:6px }

@@ -1,103 +1,13 @@
+import { translator, market } from './equations-market.js';
+import { stories, snackTrays } from './stories-trays.js';
+import { makeTen, treasure } from './make-ten.js';
+import { magic, rocket } from './magic-rocket.js';
+import { parade, snackShop } from './first-sums.js';
+
 export const m05 = [
-  {
-    id: 'M05-L018', title: 'Join the Animal Parade', short: 'Join two groups', art: ['🐥', '🐸', '🎉'],
-    intro: 'Two groups of animals are waiting. Bring them together to start the parade!',
-    model: 'Join one chick and two frogs. Count every animal once. One plus two equals three. Two chicks and two frogs make four.',
-    type: 'add-parade',
-    guided: [[1, 2], [2, 2]],
-    check: [[3, 1], [1, 4]],
-    retry: [[1, 1], [2, 4]],
-  },
-  {
-    id: 'M05-L019', title: 'Snack Shop Plus', short: 'Add more', art: ['🍎', '🍽️', '🛍️'],
-    intro: 'Add apples to the plate to fill a snack order.',
-    model: 'If the plate already has four apples, say four. When one more goes on, say five. Add another and say six.',
-    type: 'add-snack',
-    guided: [[3, 1], [4, 2]],
-    check: [[2, 2], [5, 1], [6, 2], [7, 0]],
-    retry: [[3, 2], [6, 1], [7, 2], [5, 0]],
-  },
-  {
-    id: 'M05-L020', title: 'Make the Magic Number', short: 'Make 5 and 10', art: ['👾', '🫐', '✨'],
-    intro: 'Feed the berry monster exactly five or ten berries.',
-    model: 'The monster wants five and has two. Fill the empty spaces. Two and three make five.',
-    type: 'add-bond',
-    guided: [[5, 2], [10, 7]],
-    check: [[5, 4], [5, 1], [10, 6], [10, 2]],
-    retry: [[5, 3], [5, 0], [10, 8], [10, 5]],
-  },
-  {
-    id: 'M05-L021', title: 'Rocket Sums', short: 'Add within 10', art: ['🚀', '⭐', '🌙'],
-    intro: 'Start on the bigger number. Use tiny jumps to launch the rocket.',
-    model: 'For two plus six, start at six and jump twice: seven, eight. Two plus six equals eight.',
-    type: 'add-rocket',
-    guided: [[2, 6], [5, 3]],
-    check: [[3, 4], [6, 3], [2, 8], [0, 5]],
-    retry: [[4, 3], [2, 6], [6, 4], [8, 0]],
-  },
-  {
-    id: 'M05-L022', title: 'Two-Group Treasure', short: 'Add within 20', art: ['💎', '💰', '✨'],
-    intro: 'Two bags hold treasure. Move the extra pieces into the frames and find the total.',
-    model: 'Start with eight and add five. Two more fill the first frame to ten. Three more make thirteen.',
-    type: 'add-treasure',
-    guided: [[8, 5], [12, 3]],
-    check: [[9, 4], [11, 6], [14, 4], [12, 8]],
-    retry: [[7, 5], [13, 3], [14, 5], [15, 5]],
-  },
-  {
-    id: 'M05-L023', title: 'Tell It, Build It', short: 'Solve addition stories', art: ['🛒', '🧸', '🔢'],
-    intro: 'Listen to a toy shop story and build a number sentence to match it.',
-    model: 'If more toys arrive or two groups join, use plus. The equals sign says both sides show the same amount.',
-    type: 'add-story',
-    guided: [{ left: 3, right: 2, story: 'There are 3 bears on a shelf. A grown-up puts 2 more bears on it. How many bears are there now?' }],
-    check: [
-      { left: 4, right: 3, icon: '🚗', story: 'Ada has 4 toy cars. She gets 3 more cars. How many cars does she have altogether?' },
-      { left: 8, right: 4, story: 'A basket has 8 toys and another basket has 4. How many toys are in both baskets together?' },
-      { left: 12, right: 6, story: 'A shop has 12 bears. It gets 6 more bears. How many bears are in the shop now?' },
-    ],
-    retry: [
-      { left: 5, right: 2, story: 'A shop has 5 bears. It gets 2 more. How many bears are there now?' },
-      { left: 7, right: 6, icon: '🚗', story: 'There are 7 cars on one shelf and 6 on another. How many toy cars are there together?' },
-      { left: 11, right: 8, story: 'There are 11 toys in a basket. Add 8 more. How many toys are in the basket now?' },
-    ],
-  },
-  {
-    id: 'M05-L047', title: 'Three Snack Trays', short: 'Add two or three groups', art: ['🍎', '🍌', '🍐'],
-    intro: 'How many snacks are on the trays? Put the groups together and count all the snacks.',
-    model: 'Join two and three to get five. Add four more and you have nine. An empty tray adds zero.',
-    type: 'snack-trays',
-    guided: [[2, 3, 4], [1, 8], [0, 8, 9]],
-    check: [[1, 3, 4], [0, 9, 9], [7, 8]],
-    retry: [[2, 4, 3], [9, 0, 8], [8, 8]],
-  },
-  {
-    id: 'M05-L048', title: 'Number Sentence Builder', short: 'Make number sentences with +, − and =', art: ['🧸', '➕', '🟰'],
-    intro: 'Turn pictures into number sentences. Then check what the equals sign tells you.',
-    model: 'Three toys and two more make five. Take two away from five and three are left. You can write 5 = 3 + 2 because both sides show five.',
-    type: 'equation-workshop',
-    guided: [
-      { left: 3, operation: '+', right: 2, blanks: [1, 3, 4] },
-      { left: 5, operation: '−', right: 2, blanks: [1, 3, 4] },
-      { left: 3, operation: '+', right: 2, reversed: true, reason: true },
-    ],
-    check: [
-      { left: 4, operation: '+', right: 3, blanks: [0, 1, 2, 3, 4] },
-      { left: 8, operation: '−', right: 3, blanks: [0, 1, 2, 3, 4] },
-      { left: 2, operation: '+', right: 3, reversed: true, reason: true },
-    ],
-    retry: [
-      { left: 2, operation: '+', right: 4, blanks: [0, 1, 2, 3, 4] },
-      { left: 9, operation: '−', right: 3, blanks: [0, 1, 2, 3, 4] },
-      { left: 4, operation: '+', right: 2, reversed: true, reason: true },
-    ],
-  },
-  {
-    id: 'M05-L049', title: 'Tens and Ones Market', short: 'Add two-digit numbers to 40', art: ['🏪', '🪵', '📋'],
-    intro: 'Put the two shops’ supplies together. Join the bundles of ten, then join the loose ones.',
-    model: 'For 14 + 23, join four ones and three ones to make seven. Join one ten and two tens to make three tens. Write 37.',
-    type: 'market-totals',
-    guided: [[14, 23], [12, 15], [20, 20]],
-    check: [[16, 12], [10, 30]],
-    retry: [[13, 14], [21, 18]],
-  },
+  parade, snackShop,
+  magic, rocket,
+  makeTen, treasure,
+  stories, snackTrays,
+  translator, market,
 ];

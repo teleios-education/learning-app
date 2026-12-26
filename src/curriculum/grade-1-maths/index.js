@@ -70,7 +70,11 @@ export const gradeOneMaths = {
       'Mix up some shoes. Make pairs with 4, then 5, then 6 shoes. Ask which shoe needs a partner. Count the pairs aloud in twos. Start again with 4 shoes already packed. Say a number for your child to write on a pretend shelf. Compare two toy teams with a paper sign, then make a row of ten toys. Give any three toys a ribbon. Move the start to the right and give just the third toy a ribbon.',
     ],
     M05: [
-      'Put snacks or counters on three trays and count the stock. For a pretend market, write 14 and 23 on stock cards. Combine their bundles of ten and loose ones, then write the equation together.',
+      'Put 2 buttons beside 6 more. Ask your child to draw a dot for each button and write the sum. Later, put 7 toy passengers on a bus and let 2 more get on. Ask how many arrived and how many are on the bus now.',
+      'Hide some of 9 buttons under a cup. Ask how many are hidden. Move one out and predict what is left. Later, put 2 buttons next to 7. Swap the groups and ask why the total stayed the same.',
+      'Draw a box with two rows of five spaces. Put 9 buttons inside and 6 beside it. Ask how many to move to fill the box and how many will stay outside. Later, try 12 plus 8 with two boxes.',
+      'Ask your child to tell a toy shop story for 6 plus 2. Later, put 6, 4 and 3 snacks on three plates. Ask which two plates make 10. Let your child tell a story for all three plates and explain the total.',
+      'Put 4 buttons and 1 button on one plate. Put 2 and 3 on another. Ask why the plates match. Then use bundles of 10 sticks and loose sticks to check a market label for 14 plus 23. Ask what could happen if the label said 36.',
     ],
     M06: [
       'Make 20 with two groups of 8 and 12 counters. Say two addition facts and two subtraction facts. In a pretend shop, check a takeaway by adding what moved back to the amount left.',

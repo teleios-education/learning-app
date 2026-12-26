@@ -1,3 +1,8 @@
+import { checkEquationsMarket } from './equations-market.mjs';
+import { checkStoriesTrays } from './stories-trays.mjs';
+import { checkMakeTen } from './make-ten.mjs';
+import { checkMagicRocket } from "./magic-rocket.mjs";
+import { checkFirstSums } from './first-sums.mjs';
 import { checkParade } from './pattern-parade.mjs';
 import { checkToyRace } from './toy-race.mjs';
 import { checkPatterns,checkHundred } from './bridges.mjs';
@@ -396,30 +401,19 @@ try {
   const beforeParade = gradeOneMaths.lessons.filter(({ id }) => id < 'M05').map(({ id }) => id);
   await seedTestLearner(page, 'grade-1-maths', beforeParade);
   await openUnit('M05');
-  await play();
-  for (const total of [3, 4, 4, 5]) {
-    await page.locator('#step-addition').click();
-    if ((await page.locator('.pill').innerText()) === 'Your turn · 1 of 2') {
-      await choose(3);
-      await choose(3);
-    }
-    if (total === 5) await page.locator('#hint').click();
-    await choose(total);
-    await next();
-  }
-  assert.equal(await page.locator('.pill').innerText(), 'Try another');
-  assert.equal(await page.locator('.sum-equation').textContent(), '1 + 1 = ?');
-  await page.locator('#step-addition').click();
-  await choose(1);
-  await choose(2);
-  await next();
-  assert.ok(await page.locator('.card.complete').isVisible());
+  await checkFirstSums(page);
+  await page.click('[data-action="next"]');
+  await checkMagicRocket(page);
+  await page.click('[data-action="next"]');
+  await checkMakeTen(page);
+  await page.click('[data-action="next"]');
+  await checkStoriesTrays(page);
 
   const originalOperations = gradeOneMaths.lessons.filter(({ id }) =>
-    id < 'M05' || (id < 'M07' && Number(id.slice(-3)) <= 29)).map(({ id }) => id);
+    id < 'M05' || id === 'M05-L094' || id === 'M05-L047' || (id < 'M07' && Number(id.slice(-3)) <= 29)).map(({ id }) => id);
   await seedTestLearner(page, 'grade-1-maths', originalOperations);
-  assert.equal(await page.locator('#activity-title').textContent(), 'Three Snack Trays');
-  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 9 done');
+  assert.equal(await page.locator('#activity-title').textContent(), 'Equation Translator');
+  assert.equal(await page.locator('#unit-progress').textContent(), '8 / 10 done');
 
   const roundsFor = id => {
     const lesson = gradeOneMaths.lessons.find(entry => entry.id === id);
@@ -430,35 +424,8 @@ try {
     assert.equal(await page.locator('#activity-title').textContent(), title);
     await play();
   };
-  await play();
-  for (const trays of roundsFor('M05-L047')) {
-    for (const _ of trays) await page.locator('#join-tray').click();
-    await choose(trays.reduce((sum, count) => sum + count, 0));
-    await next();
-  }
+  await checkEquationsMarket(page);
   const tile = symbol => page.locator(`[data-equation-tile="${symbol}"]`).click();
-  await startNext('Number Sentence Builder');
-  await tile('−');
-  assert.match(await page.locator('.feedback').textContent(), /try the next tile again/);
-  for (const round of roundsFor('M05-L048')) {
-    if (round.reason) await page.locator('#verify-equation-0').click();
-    else {
-      const { left, operation, right } = round;
-      const answer = operation === '+' ? left + right : left - right;
-      const tokens = [left, operation, right, '=', answer];
-      for (const blank of round.blanks) await tile(tokens[blank]);
-    }
-    await next();
-  }
-
-  await startNext('Tens and Ones Market');
-  for (const [left, right] of roundsFor('M05-L049')) {
-    const total = left + right;
-    await choose(total % 10);
-    await choose(Math.floor(total / 10));
-    await next();
-  }
-  assert.equal(await page.locator('#unit-progress').textContent(), '9 / 9 done');
   await openUnit('M06');
   assert.equal(await page.locator('#activity-title').textContent(), 'Fact Family Keys');
   assert.equal(await page.locator('#unit-progress').textContent(), '6 / 10 done');

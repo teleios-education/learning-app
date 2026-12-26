@@ -235,3 +235,20 @@ test('adding the toy race keeps Pattern Parade and the saved review score', t =>
   assert.equal(reload.count(),4);
   assert.equal(reload.bestQuizScore('G1-Q02'),9);
 });
+
+test('inserting Make ten first keeps finished M05 lessons and the review best', t => {
+  guestBrowser(t);
+  const old=['M05-L018','M05-L019','M05-L020','M05-L021','M05-L022','M05-L023','M05-L047','M05-L048','M05-L049'];
+  const options={quizIds:['G1-Q03']};
+  const before=createProgress(old,options);
+  old.forEach(id=>before.complete(id));
+  before.completeQuiz('G1-Q03',8);
+  const ids=[...old.slice(0,4),'M05-L094',...old.slice(4)];
+  const after=createProgress(ids,options);
+  assert.ok(old.every(id=>after.isComplete(id)));
+  assert.equal(after.isComplete('M05-L094'),false);
+  after.complete('M05-L094');
+  const reload=createProgress(ids,options);
+  assert.equal(reload.count(),10);
+  assert.equal(reload.bestQuizScore('G1-Q03'),8);
+});

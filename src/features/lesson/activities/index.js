@@ -1,3 +1,11 @@
+import { createTranslator } from './equation-translator.js';
+import { createMarketTotals } from './market-totals.js';
+import { createStoryShop } from './story-shop.js';
+import { createSnackTrays } from './snack-trays.js';
+import { createMakeTen } from './make-ten.js';
+import { createMagic } from './magic.js';
+import { createRocketSums } from './rocket-sums.js';
+import { createFirstSums } from './first-sums.js';
 import { createTeamScores } from './team-scores.js';
 import { createToyRace } from './toy-race.js';
 import { createPatternPath } from './pattern-path.js';
@@ -35,7 +43,7 @@ import { createMoneyPayment } from './money-payment.js';
 import { createMoneyRecognition } from './money-recognition.js';
 import { createOperations } from './operations.js';
 import { createEquationWorkshop } from './equation-workshop.js';
-import { createMarketTotals, createShopCheck, createSnackTrays } from './stock-activities.js';
+import { createShopCheck } from './stock-activities.js';
 import { createSharingActivities } from './sharing.js';
 import { createEqualArrays } from './equal-arrays.js';
 import { createShapeStudio } from './shape-studio.js';
@@ -89,8 +97,13 @@ const activityFamilies = [
       'number-order', 'compare'],
     create: createCountingActivities,
   },
+  { types: ['add-bond'], create: createMagic },
+  { types: ['add-rocket'], create: createRocketSums },
+  { types: ['add-parade', 'add-snack'], create: createFirstSums },
+  { types: ['make-ten-first', 'add-treasure'], create: createMakeTen },
+  { types: ['add-story'], create: createStoryShop },
   {
-    types: ['add-parade', 'add-snack', 'add-bond', 'add-rocket', 'add-treasure', 'add-story',
+    types: [
       'subtract-pond', 'subtract-rocket', 'subtract-compare', 'subtract-trail', 'subtract-mystery', 'subtract-story',
       'within-20'],
     create: createOperations,
@@ -126,6 +139,7 @@ const activityFamilies = [
   { types: ['number-mail', 'hundred-bridge'], create: createNumberNotation },
   { types: ['compare-signs'], create: createCompareSigns },
   { types: ['pattern-parade'], create: createPatternParade },
+  { types: ['equation-translator'], create: createTranslator },
   { types: ['equation-workshop'], create: createEquationWorkshop },
   { types: ['snack-trays'], create: createSnackTrays },
   { types: ['market-totals'], create: createMarketTotals },
