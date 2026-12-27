@@ -1,134 +1,15 @@
+import { shop } from './shop-count.js';
+import { zero, box } from './zero-box.js';
+import { keys, teenParts } from './family-parts.js';
+import { mystery, detectives } from './mystery-stories.js';
+import { difference, trail } from './difference-trail.js';
+import { pond, backward } from './take-away.js';
+
 export const m06 = [
-  {
-    id: 'M06-L024', title: 'Duck Pond Take-Away', short: 'Take away and count what is left', art: ['🦆', '💧', '🌾'],
-    intro: 'Some ducks are ready to leave the pond. Help them swim to the reeds.',
-    model: 'Five ducks are in the pond. Two swim to the reeds. Count the ducks still in the pond. Five minus two equals three.',
-    type: 'subtract-pond',
-    guided: [[5, 2], [4, 1]],
-    check: [[6, 2], [3, 3], [8, 3], [7, 0]],
-    retry: [[7, 3], [4, 4], [9, 2], [5, 0]],
-  },
-  {
-    id: 'M06-L025', title: 'Backward Rocket', short: 'Count back on a number line', art: ['🚀', '🌕', '⭐'],
-    intro: 'The rocket needs to fly backwards to reach its landing pad.',
-    model: 'To work out eight minus three, start at eight. Jump back to seven, then six, then five. Three jumps land you on five.',
-    type: 'subtract-rocket',
-    guided: [[8, 3], [6, 2]],
-    check: [[9, 1], [10, 4], [7, 3], [5, 5]],
-    retry: [[8, 1], [9, 4], [6, 3], [4, 4]],
-  },
-  {
-    id: 'M06-L026', title: 'How Many More?', short: 'Compare two groups', art: ['⭐', '🔵', '🔶'],
-    intro: 'Ada and Tomi collected stars. Pair them up to see how many extra stars one friend has.',
-    model: 'If Ada has six and Tomi has four, match one star from each row. Two of Ada’s stars have no match. Ada has two more.',
-    type: 'subtract-compare',
-    guided: [[6, 4], [2, 5]],
-    check: [[7, 4], [4, 8], [5, 5]],
-    retry: [[8, 5], [3, 7], [6, 6]],
-  },
-  {
-    id: 'M06-L027', title: 'Take-Away Trail', short: 'Subtract within 20', art: ['🥾', '🪨', '🌲'],
-    intro: 'Clear rocks from the trail. Each tray holds ten rocks. Look at the trays to see how many are left.',
-    model: 'Start with thirteen rocks. Move three to get back to ten, then move two more. Thirteen minus five equals eight.',
-    type: 'subtract-trail',
-    guided: [[9, 3], [13, 5]],
-    check: [[9, 6], [18, 4], [12, 5], [20, 10]],
-    retry: [[8, 5], [17, 3], [18, 6], [20, 9]],
-  },
-  {
-    id: 'M06-L028', title: 'Mystery Number Box', short: 'Find the missing part', art: ['🎁', '🔍', '🔢'],
-    intro: 'A number is hiding in the box. Find the missing part to open it.',
-    model: 'If a mystery number plus three makes seven, set aside the three you know. There are four left. Four plus three equals seven.',
-    type: 'subtract-mystery',
-    guided: [{ left: 4, right: 3, total: 7, operation: '+', missing: 'left' }, { left: 9, right: 2, total: 7, operation: '−', missing: 'right' }],
-    check: [
-      { left: 5, right: 3, total: 8, operation: '+', missing: 'right' },
-      { left: 6, right: 4, total: 10, operation: '+', missing: 'left' },
-      { left: 10, right: 4, total: 6, operation: '−', missing: 'right' },
-    ],
-    retry: [
-      { left: 3, right: 4, total: 7, operation: '+', missing: 'right' },
-      { left: 2, right: 6, total: 8, operation: '+', missing: 'left' },
-      { left: 8, right: 3, total: 5, operation: '−', missing: 'right' },
-    ],
-  },
-  {
-    id: 'M06-L029', title: 'Story Problem Detectives', short: 'Choose plus or minus', art: ['🔍', '🚗', '🍌'],
-    intro: 'Play detective. Listen to the story, choose plus or minus, and find the answer.',
-    model: 'If more things arrive or two groups join, add. If things are taken away, or you want to find how many more one group has, subtract.',
-    type: 'subtract-story',
-    guided: [
-      { left: 6, right: 2, operation: '−', icon: '🍌', story: 'Ada has 6 bananas. She gives away 2. How many bananas does she have left?' },
-      { left: 3, right: 2, operation: '+', icon: '🚗', story: 'Tomi has 3 toy cars. He finds 2 more. How many toy cars does he have now?' },
-    ],
-    check: [
-      { left: 9, right: 4, operation: '−', icon: '🧦', story: 'There are 9 socks on the floor. Ada puts 4 away. How many are still on the floor?' },
-      { left: 8, right: 4, operation: '+', icon: '🍊', story: 'One bowl has 8 oranges and another has 4. How many oranges are there altogether?' },
-      { left: 11, right: 7, operation: '−', icon: '🧱', comparison: true, story: 'Ada has 11 blocks and Tomi has 7. How many more blocks does Ada have?' },
-    ],
-    retry: [
-      { left: 7, right: 3, operation: '+', icon: '📕', story: 'There are 7 books on one shelf and 3 on another. How many books are there altogether?' },
-      { left: 12, right: 5, operation: '−', icon: '🚗', story: 'There are 12 toy cars on the mat. Tomi puts 5 in a box. How many are still on the mat?' },
-      { left: 9, right: 3, operation: '−', icon: '🐚', comparison: true, story: 'Ada has 9 shells and Tomi has 3. How many more shells does Ada have?' },
-    ],
-  },
-  {
-    id: 'M06-L050', title: 'Fact Family Keys', short: 'Use the same numbers four ways', art: ['🔑', '🔒', '🟰'],
-    intro: 'Use the same three numbers to make two adding sentences and two taking-away sentences.',
-    model: 'Eleven and nine make twenty, in either order. Take eleven away from twenty and nine are left. Take nine away and eleven are left.',
-    type: 'equation-workshop',
-    guided: [{ family: [11, 9] }, { family: [6, 4] }, { family: [10, 8] }],
-    check: [{ family: [8, 12], reason: true }],
-    retry: [{ family: [7, 13], reason: true }],
-  },
-  {
-    id: 'M06-L051', title: 'Zero Keeps It Still', short: 'Use zero and work within 20', art: ['📦', '🔢', '0️⃣'],
-    intro: 'Trade counters with a partner. What changes if you add or take away zero?',
-    model: 'Sixteen plus zero and sixteen minus zero both keep sixteen. Take all sixteen away and zero are left.',
-    type: 'within-20',
-    guided: [[16, 0, '+'], [16, 0, '−'], [16, 16, '−'], [11, 6, '+'], [20, 10, '−'], [18, 12, '−']],
-    check: [[12, 0, '+'], [10, 10, '+'], [17, 17, '−'], [19, 13, '−']],
-    retry: [[15, 0, '+'], [14, 6, '+'], [12, 12, '−'], [18, 11, '−']],
-  },
-  {
-    id: 'M06-L052', title: 'The Box on Either Side', short: 'Find and check missing numbers', art: ['📦', '🔍', '🟰'],
-    intro: 'Find the number that belongs in the box. It could be on either side of the equals sign.',
-    model: 'For 7 = □ − 9, put seven and nine together to get sixteen. Check by taking nine away from sixteen. Seven are left.',
-    type: 'equation-workshop',
-    guided: [
-      { left: 16, operation: '−', right: 9, reversed: true, missing: 'left' },
-      { left: 8, operation: '+', right: 1, missing: 'right' },
-      { left: 8, operation: '−', right: 4, missing: 'right' },
-      { left: 8, operation: '−', right: 3, missing: 'left' },
-    ],
-    check: [
-      { left: 6, operation: '+', right: 3, missing: 'right' },
-      { left: 9, operation: '−', right: 4, missing: 'right' },
-      { left: 15, operation: '−', right: 8, reversed: true, missing: 'left' },
-    ],
-    retry: [
-      { left: 4, operation: '+', right: 3, reversed: true, missing: 'right' },
-      { left: 10, operation: '−', right: 6, missing: 'right' },
-      { left: 14, operation: '−', right: 8, reversed: true, missing: 'left' },
-    ],
-  },
-  {
-    id: 'M06-L053', title: 'Check the Shop Count', short: 'Explain and check a shop count', art: ['🏪', '📦', '📋'],
-    intro: 'Help the shopkeeper count the boxes. See how many were added or taken away, then check your answer.',
-    model: 'Four boxes need five more to make nine. Check by taking the five extra boxes away from nine. Four are left.',
-    type: 'shop-check',
-    guided: [
-      { before: 4, after: 9, story: 'The shop has 4 boxes. How many more does it need to have 9?' },
-      { before: 9, after: 6, story: 'The shop had 9 boxes. Now there are 6. How many boxes were sold?' },
-      { before: 18, after: 11, story: 'The shop had 18 boxes. Now there are 11. How many boxes were sold?' },
-    ],
-    check: [
-      { before: 5, after: 11, story: 'The shop has 5 boxes. How many more does it need to have 11?' },
-      { before: 18, after: 10, story: 'The shop had 18 boxes. Now there are 10. How many boxes were sold?' },
-    ],
-    retry: [
-      { before: 6, after: 13, story: 'The shop has 6 boxes. How many more does it need to have 13?' },
-      { before: 9, after: 4, story: 'The shop had 9 boxes. Now there are 4. How many boxes were sold?' },
-    ],
-  },
+  pond, backward,
+  difference, trail,
+  mystery, detectives,
+  keys, teenParts,
+  zero, box,
+  shop,
 ];

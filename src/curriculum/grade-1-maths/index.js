@@ -77,7 +77,12 @@ export const gradeOneMaths = {
       'Put 4 buttons and 1 button on one plate. Put 2 and 3 on another. Ask why the plates match. Then use bundles of 10 sticks and loose sticks to check a market label for 14 plus 23. Ask what could happen if the label said 36.',
     ],
     M06: [
-      'Make 20 with two groups of 8 and 12 counters. Say two addition facts and two subtraction facts. In a pretend shop, check a takeaway by adding what moved back to the amount left.',
+      'Put 7 buttons on a plate. Move 2 off and ask which buttons are left. Start again and take away all 7, then try taking away none. Later, lay out number cards from 0 to 10. Put a toy on 10 and move it back 4 spaces. Count each jump aloud.',
+      'Line up 9 pens and 7 lids. Ask how many pens have no lid, then count everything together. Later, put 15 counters on a trail. Take away 7 by moving 5 first and then 2. Ask your child to show both jumps.',
+      'Count 12 buttons. Hide some under a cup. Ask how many are hidden, then uncover them and join the two parts to check. Later, tell two stories with 8 toys and 4 toys. Ask your child to show what changes when 4 arrive or 4 leave.',
+      'Make a set of 12 buttons in two colours. Hide one colour. Ask your child to find the hidden part, then write two adding and two taking-away sentences. Later, split 18 buttons two different ways and check by taking one part away.',
+      'Set out 14 seeds. Compare adding none, taking none and taking all 14. Later, hide the starting number in a story. If 3 birds left and 8 stayed, ask your child to put them back and check by taking 3 away again.',
+      'Make 20 with two groups of 8 and 12 counters. Say two addition facts and two subtraction facts. Play shop with 14 buttons as rolls. Sell 6 and say there are 9 left. Ask your child to fix your count and put the 6 back to check. Could you fill an order for 9 rolls after the sale?',
     ],
     M07: [
       'Arrange bottle tops in two rows of five. Pack ten counters into pairs and count the groups. Fold a strip twice, then point to one of the four equal pieces.',

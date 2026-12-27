@@ -1,3 +1,9 @@
+import { checkShopCount } from './shop-count.mjs';
+import { checkZeroBox } from './zero-box.mjs';
+import { checkFamilyParts } from './family-parts.mjs';
+import { checkMysteryStories } from './mystery-stories.mjs';
+import { checkDifferenceTrail } from './difference-trail.mjs';
+import { checkTakeAway } from './take-away.mjs';
 import { checkEquationsMarket } from './equations-market.mjs';
 import { checkStoriesTrays } from './stories-trays.mjs';
 import { checkMakeTen } from './make-ten.mjs';
@@ -425,51 +431,22 @@ try {
     await play();
   };
   await checkEquationsMarket(page);
-  const tile = symbol => page.locator(`[data-equation-tile="${symbol}"]`).click();
+  const completedM05=gradeOneMaths.lessons.filter(({id})=>id<'M06').map(({id})=>id);
+  await seedTestLearner(page,'grade-1-maths',completedM05);
+  await checkTakeAway(page);
+  await page.click('[data-action="next"]');
+  await checkDifferenceTrail(page);
+  await page.click('[data-action="next"]');
+  await checkMysteryStories(page);
+  await seedTestLearner(page,'grade-1-maths',[...completedM05,...originalOperations.filter(id=>id.startsWith('M06'))]);
   await openUnit('M06');
   assert.equal(await page.locator('#activity-title').textContent(), 'Fact Family Keys');
-  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 10 done');
-  await play();
-  for (const { family: [first, second], reason } of roundsFor('M06-L050')) {
-    const total = first + second;
-    for (const value of [second, total, first, total, first, second, second, first]) await tile(value);
-    if (reason) await page.locator('#verify-equation-0').click();
-    await next();
-  }
-
-  await startNext('Zero Keeps It Still');
-  for (const [first, extra, operation] of roundsFor('M06-L051')) {
-    const addition = operation === '+';
-    const control = addition ? '#step-addition' : '#subtraction-step';
-    const bundle = addition ? '#add-ten' : '#subtract-ten';
-    if (extra >= 10) await page.locator(bundle).click();
-    for (let i = 0; i < extra % 10; i++) await page.locator(control).click();
-    const answer = addition ? first + extra : first - extra;
-    if (answer === 0) assert.equal(await page.locator('#answer--1').count(), 0);
-    await choose(answer);
-    await next();
-  }
-
-  await startNext('The Box on Either Side');
-  for (const { left, operation, right, missing, reversed } of roundsFor('M06-L052')) {
-    if (reversed) assert.equal(await page.locator('.sum-equation').textContent(), `${left - right} = □ − ${right}`);
-    await tile(missing === 'left' ? left : right);
-    assert.match(await page.locator('#instruction').textContent(), /Work out the result/);
-    await page.locator('#verify-equation-0').click();
-    await next();
-  }
-
-  await startNext('Check the Shop Count');
-  for (const { before, after } of roundsFor('M06-L053')) {
-    await page.locator(after > before ? '#stock-add' : '#stock-remove').click();
-    await choose(Math.abs(after - before));
-    await page.locator('#stock-check-0').click();
-    assert.match(await page.locator('#instruction').textContent(), /know exactly how many boxes/);
-    await page.locator('#stock-check-0').click();
-    await next();
-  }
-  assert.equal(await page.locator('#unit-progress').textContent(), '10 / 10 done');
-  assert.equal(await page.locator('.card.complete [data-action="next"]').textContent(), 'Start M07');
+  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 11 done');
+  await checkFamilyParts(page);
+  await page.click('[data-action="next"]');
+  await checkZeroBox(page);
+  await page.click('[data-action="next"]');
+  await checkShopCount(page);
   await page.reload();
   await page.locator('[data-action="next"]').click();
   assert.match(await page.locator('#unit-code').textContent(), /M07/);

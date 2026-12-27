@@ -1,262 +1,107 @@
-import { sumFrame, sumPockets, sumGroup } from './boards.js';
-export function createOperations({ state, lesson, task, nearbyChoices, report, error, finishRound }) {
-  let placedCount = 0;
-  let storySignChosen = false;
+import { lineCards } from './number-line.js';
 
-  function operationType() {
-    if (lesson().type !== 'within-20') return lesson().type;
-    return task()[2] === '+' ? 'add-treasure' : 'subtract-trail';
+const wrap=body=>'<section class="first-sums plum-picnic">'+body+'</section>';
+const maths=text=>'<strong class="ten-sum">'+text+'</strong>';
+function trays(count,capacity,added=0) {
+  function tray(start) {
+    const cells=Array.from({length:10},(_,i)=>{
+      const index=start+i;
+      return '<span class="'+(index<count&&index>=count-added?'fresh':'')+'">'+(index<count?'<i></i>':'')+'</span>';
+    });
+    return '<div class="plum-tray">'+cells.join('')+'</div>';
   }
+  return tray(0)+(capacity>10?tray(10):'');
+}
+function teachingArt(scene) {
+  const [count,capacity,label,added=0]={
+    plums:[9,9,'9 − 0 = ?'],none:[9,9,'9 − 0 = 9'],all:[0,9,'9 − 9 = 0'],
+    add:[16,16,'16 + 0 = 16'],stay:[16,16,'16 − 0 = 16'],empty:[0,16,'16 − 16 = 0'],
+    double:[20,20,'10 + 10 = 20',10],ones:[14,14,'11 + 3 = 14',3],remove:[6,18,'18 − 10 = 8'],
+  }[scene];
+  const away=capacity-count;
+  return wrap(trays(count,capacity,added)+(away?'<b>🧺 In the basket · '+away+'</b>':'')+
+    maths(label)+(scene==='remove'?maths('8 − 2 = 6'):''));
+}
 
-  function reset() {
-    placedCount = 0;
-    storySignChosen = false;
+export function createOperations({state,task,report,error,finishRound}) {
+  let moved,phase;
+  function model(){
+    const [a,b,op]=task(),add=op==='+';
+    const result=add?a+b:a-b;
+    return {a,b,op,add,result,all:result===0,zero:b===0};
   }
-
-  function additionPrompt() {
-    const [first, extra] = task();
-    if (placedCount === extra) return 'How many are there altogether?';
-    return `Start with ${first}. Add the ${extra} extra gems. Fill the first frame before the second.`;
+  function reset(){
+    moved=0;
+    const {all,zero}=model();
+    phase=all||zero?'answer':'move';
   }
-
-  function additionBoard() {
-    const [first, extra] = task();
-    const total = first + extra;
-    const ready = placedCount === extra;
-    const [left, right] = [first, extra];
-    const board = `${sumGroup('💎', extra - placedCount, 'Extra gems')}
-      <div class="sum-frames">${sumPockets(first, extra, placedCount, '💎')}</div>`;
-    const stepLabel = 'Move one gem';
-    const sentence = `${left} + ${right} = ${state.roundDone ? total : '?'}`;
-    const canMoveTen = lesson().type === 'within-20' && extra - placedCount >= 10;
-    return board + `<p class="sum-equation">${sentence}</p>`
-      + (state.roundDone ? '' : ready ? nearbyChoices(total)
-        : `<div class="frame-actions"><button class="quiet" id="step-addition" data-action="step-addition">${stepLabel}</button>
-          ${canMoveTen ? '<button class="quiet" id="add-ten" data-action="add-ten">Move a full ten</button>' : ''}</div>`);
-  }
-
-  function subtractionRound() {
-    const type = operationType();
-    if (type === 'subtract-story') {
-      const { left, right, operation } = task();
-      return { left, right, operation, expected: operation === '+' ? left + right : left - right };
+  function prompt(){
+    const {a,b,add,all,zero}=model();
+    if(state.roundDone) return 'You counted the plums!';
+    if(phase==='why') return all?'Why are there no plums left?':'Why did the number of plums stay the same?';
+    if(phase==='move'){
+      const left=b-moved;
+      return (add?'Add ':'Take away ')+left+(moved?' more':'')+(left===1?' plum.':' plums.')+' Tap a card or drag it to the tray.';
     }
-    if (type === 'subtract-mystery') {
-      const model = task();
-      return { ...model, expected: model[model.missing] };
+    if(zero||all) return 'There are '+a+' plums. '+(add?'Add ':'Take away ')+b+'. How many plums are '+(a>10?'on the trays?':'on the tray?');
+    return 'How many plums are on the trays? Choose a number.';
+  }
+  function board(){
+    const {a,b,op,add,result,zero,all}=model();
+    const revealed=state.roundDone||phase==='why';
+    const count=revealed?result:add?a+moved:a-moved;
+    const sum=maths(a+' '+op+' '+b+' = '+(revealed?result:'□'));
+    const art='<div class="picnic-target" data-basket="tray">'+trays(count,Math.max(a,result),add?moved:0)+'</div>';
+    const tally=!add&&a>count?'<b>🧺 In the basket · '+(a-count)+'</b>':'';
+    if(state.roundDone) return wrap(art+tally+sum);
+    if(phase==='move'){
+      const cards=[1,10].map(n=>'<button class="quiet" id="move-'+n+'" data-move="'+n+'" data-drag-icon="'+op+n+'">'+
+        (add?'Add ':'Take away ')+n+'</button>').join('');
+      return wrap(art+tally+sum+'<b>'+moved+' of '+b+' moved</b><div class="clue-options">'+cards+'</div>');
     }
-    const [first, second] = task();
-    const compare = type === 'subtract-compare';
-    const left = compare ? Math.max(first, second) : first;
-    const right = compare ? Math.min(first, second) : second;
-    return { left, right, operation: '−', expected: left - right };
-  }
-
-  function subtractionReady(model) {
-    const type = operationType();
-    if (type === 'subtract-story') return storySignChosen;
-    if (type === 'subtract-mystery') return placedCount >= mysteryParts(model).known;
-    return placedCount >= model.right;
-  }
-
-  function mysteryParts(model) {
-    const addition = model.operation === '+';
-    return { whole: addition ? model.total : model.left, known: addition ? model.total - model.expected : model.total };
-  }
-
-  function subtractionPrompt() {
-    const type = operationType();
-    const model = subtractionRound();
-    const { left, right } = model;
-    const ready = subtractionReady(model);
-    if (type === 'subtract-story') return task().story;
-    if (type === 'subtract-mystery') {
-      if (state.roundDone) return 'You opened the mystery box!';
-      if (ready) return 'Count the counters that are still in the box. What number was hiding?';
-      const { whole, known } = mysteryParts(model);
-      return `Start with ${whole} counters. Set aside ${known} to find the hidden part.`;
+    if(phase==='why'){
+      const reasons=add?['I added no plums.','I added all the plums.']:['I took away no plums.','I took away all the plums.'];
+      return wrap(art+tally+sum+'<div class="clue-options">'+reasons.map((text,i)=>
+        '<button class="quiet" id="why-'+i+'" data-why="'+i+'">'+text+'</button>').join('')+'</div>');
     }
-    if (type === 'subtract-compare') {
-      const [ada, tomi] = task();
-      if (!ready) return 'Match one star from each row. Keep going until no more pairs can be made.';
-      if (ada === tomi) return 'The rows match. How many stars are left without a partner?';
-      return ada > tomi ? 'How many more stars does Ada have?' : 'How many more stars does Tomi have?';
+    const choices=zero||all?[0,a,a-1]:[result-1,result,result===20?10:result+1];
+    const offset=(a+b+Number(add))%3;
+    return wrap(art+tally+'<div class="match-drop" data-basket="sum">'+sum+'</div>'+lineCards(choices.slice(offset).concat(choices.slice(0,offset))));
+  }
+  function clue(){
+    const {a,b,add,all,zero}=model();
+    if(all) return 'All '+a+' go into the basket. Which number means none are left?';
+    if(zero) return (add?'Adding zero puts no new plums on the tray.':'Taking away zero leaves every plum on the tray.')+' Count the plums you started with.';
+    if(phase==='move') return b-moved<10?'You need fewer than 10. Move one plum at a time.':'One full tray holds 10. You can move 10 together.';
+    return 'Count only the plums on the trays. Each full tray holds 10.';
+  }
+  function handle({dataset:d}){
+    if(state.roundDone) return;
+    const {a,b,all}=model();
+    if(phase==='why'&&d.why!==undefined){
+      if(Number(d.why)!==Number(all)) return error(clue(),'why-'+d.why);
+      return finishRound(all?'All '+a+' went into the basket. None are left!':'No plums moved. All '+a+' stayed!');
     }
-    if (type === 'subtract-rocket') return ready ? 'Where did the rocket land?'
-      : `Start at ${left}. Jump back ${right} ${right === 1 ? 'space' : 'spaces'}.`;
-    if (type === 'subtract-pond') return ready ? 'How many ducks are still in the pond?'
-      : `There are ${left} ducks in the pond. Move ${right} to the reeds.`;
-    return ready ? 'How many rocks are left on the trail?'
-      : `Start with ${left} rocks. Move ${right} aside, one at a time.`;
+    if(phase!=='move'||d.move===undefined) return;
+    const n=Number(d.move);
+    if(![1,10].includes(n)||n>b-moved) return error(clue(),'instruction');
+    moved+=n;
+    if(moved===b) phase='answer';
+    report('',phase==='answer'?'instruction':'move-'+n);
   }
-
-  function subtractionEquation(model) {
-    const left = !state.roundDone && model.missing === 'left' ? '□' : model.left;
-    const right = !state.roundDone && model.missing === 'right' ? '□' : model.right;
-    const result = model.total ?? (state.roundDone ? model.expected : '?');
-    const operation = operationType() === 'subtract-story' && !storySignChosen ? '?' : model.operation;
-    return `${left} ${operation} ${right} = ${result}`;
-  }
-
-  function takeAwayFrames(start, removed, icon) {
-    const remaining = start - removed;
-    return `<div class="sum-frames">${sumFrame(10, Math.min(remaining, 10), 0, icon)}
-      ${start > 10 ? sumFrame(10, Math.max(remaining - 10, 0), 0, icon) : ''}</div>`;
-  }
-
-  function duckPond(start, goal) {
-    const ducks = Array.from({ length: start - placedCount }, (_, i) => placedCount < goal
-      ? `<button class="pond-duck" id="duck-${i}" data-action="step-subtraction" data-drag-icon="🦆" aria-label="Move duck ${i + 1} to the reeds">🦆</button>`
-      : '<span aria-hidden="true">🦆</span>').join('');
-    return `<div class="pond-zones"><div class="sum-group pond-water" role="group" aria-label="Pond with ${start - placedCount} ducks">
-        <strong>Pond</strong><div class="sum-objects">${ducks || '<small>No ducks left</small>'}</div>
-      </div><div class="sum-group duck-reeds" role="group" aria-label="Reeds with ${placedCount} ducks" data-basket="duck-reeds">
-        <strong>Reeds</strong><div class="sum-objects" aria-hidden="true">${'<span>🦆</span>'.repeat(placedCount) || '<small>No ducks yet</small>'}</div>
-      </div></div>`;
-  }
-
-  function backwardRocket(start) {
-    const landed = start - placedCount;
-    const first = Math.max(0, start - 5);
-    return `<div class="number-path rocket-path"><ol class="path-stones" aria-label="Rocket number line, starting at ${start}">
-      ${Array.from({ length: start - first + 1 }, (_, i) => {
-        const number = first + i;
-        return `<li class="path-stone ${number === landed ? 'landed' : ''} ${number === start ? 'rocket-start' : ''}"${number === landed ? ' aria-current="location"' : ''}>
-          ${number === landed ? '<span class="path-friend" aria-hidden="true">🚀</span>' : ''}${number}</li>`;
-      }).join('')}
-    </ol></div>`;
-  }
-
-  function pairedRows(first, second, pairs, icon = '⭐') {
-    const row = (name, count) => `<div class="pair-row" role="group" aria-label="${name}, ${count} items">
-      <strong>${name}</strong><div class="pair-cells" aria-hidden="true">
-        ${Array.from({ length: Math.max(first, second) }, (_, i) => {
-          if (i >= count) return '<span></span>';
-          const state = i < pairs ? 'paired' : i >= Math.min(first, second) ? 'unpaired' : '';
-          return `<span class="${state}">${icon}</span>`;
-        }).join('')}
-      </div></div>`;
-    return `<div class="star-pairs">${row('Ada', first)}${row('Tomi', second)}</div>`;
-  }
-
-  function subtractionBoard() {
-    const type = operationType();
-    const model = subtractionRound();
-    const { left, right, expected } = model;
-    const ready = subtractionReady(model);
-    let board = '';
-    let stepLabel;
-    if (type === 'subtract-pond') {
-      board = duckPond(left, right) + (ready ? '' : '<p class="sort-help">Tap a duck or drag it to the reeds.</p>');
-    } else if (type === 'subtract-rocket') {
-      board = backwardRocket(left);
-      stepLabel = '← Jump back one';
-    } else if (type === 'subtract-compare') {
-      board = pairedRows(...task(), placedCount);
-      stepLabel = 'Match one pair';
-    } else if (type === 'subtract-trail') {
-      board = takeAwayFrames(left, placedCount, '🪨') + sumGroup('🪨', placedCount, 'Rocks moved aside');
-      stepLabel = 'Move one rock aside';
-    } else if (type === 'subtract-mystery') {
-      const { whole, known } = mysteryParts(model);
-      board = `<div class="sum-group mystery-box"><strong>${state.roundDone ? 'Box opened!' : 'Mystery box'}</strong>
-        ${takeAwayFrames(whole, placedCount, '🔵')}</div>` + sumGroup('🔵', placedCount, 'Counters set aside');
-      stepLabel = `Set aside one counter (${placedCount} of ${known})`;
-    } else if (ready) {
-      const { icon, comparison, operation } = task();
-      board = comparison ? pairedRows(left, right, right, icon)
-        : operation === '+' ? `<div class="sum-frames">${sumPockets(left, right, right, icon)}</div>`
-          : takeAwayFrames(left, right, icon) + sumGroup(icon, right, 'Taken away');
+  function answer(n){
+    if(state.roundDone||phase!=='answer') return;
+    const {a,add,b,all,zero,result}=model();
+    if(n!==result) return error(clue(),'answer-'+n);
+    if(zero||all){
+      phase='why';
+      return report('','instruction');
     }
-    const equation = `<p class="sum-equation">${subtractionEquation(model)}</p>`;
-    if (state.roundDone) return board + equation;
-    if (ready) return board + equation + nearbyChoices(expected);
-    if (type === 'subtract-story') return equation + `<div class="choices" aria-label="Choose a sign">
-      <button class="number" id="detective-plus" data-action="detective-plus" aria-label="Plus">+</button>
-      <button class="number" id="detective-minus" data-action="detective-minus" aria-label="Minus">−</button>
-    </div>`;
-    const canMoveTen = lesson().type === 'within-20' && right - placedCount >= 10;
-    return board + equation + (stepLabel
-      ? `<div class="frame-actions"><button class="quiet" id="subtraction-step" data-action="step-subtraction">${stepLabel}</button>
-        ${canMoveTen ? '<button class="quiet" id="subtract-ten" data-action="subtract-ten">Move a full ten aside</button>' : ''}</div>`
-      : '');
+    finishRound(a+(add?' plus ':' minus ')+b+' equals '+result+'!');
   }
-
-  function subtractionHint() {
-    const type = operationType();
-    if (type === 'subtract-pond') return 'Count only the ducks that are still in the pond.';
-    if (type === 'subtract-rocket') return 'Start on the marked number. Move one space left for every jump.';
-    if (type === 'subtract-compare') return 'Match one star from each row. Count the stars without a partner.';
-    if (type === 'subtract-mystery') return 'Set aside the part you know, then count what is still in the box.';
-    if (type === 'subtract-trail') return 'Count the rocks still in the ten-frames.';
-    return storySignChosen ? 'Use the pictures to count the total, the amount left, or the extra items.'
-      : 'What happened in the story? Put together means add. Take away or find how many more means subtract.';
+  function drop(d,target){
+    if(target==='tray'&&d.move!==undefined) handle({dataset:d});
+    if(target==='sum'&&d.answer!==undefined) answer(Number(d.answer));
   }
-
-  function stepSubtraction(amount = 1) {
-    if (state.roundDone) return;
-    const model = subtractionRound();
-    if (subtractionReady(model)) return;
-    placedCount = Math.min(model.right, placedCount + amount);
-    const ready = subtractionReady(model);
-    const type = operationType();
-    const tally = type === 'subtract-pond' ? `${placedCount} of ${model.right} moved to the reeds.`
-      : type === 'subtract-rocket' ? `${placedCount} of ${model.right} jumps.`
-        : type === 'subtract-compare' ? `${placedCount} ${placedCount === 1 ? 'pair' : 'pairs'} made.`
-          : type === 'subtract-trail' ? `${placedCount} of ${model.right} rocks moved aside.` : '';
-    return report(tally, ready ? 'instruction' : type === 'subtract-pond' ? 'duck-0' : 'subtraction-step');
-  }
-
-  function answer(n) {
-    const type = operationType();
-    if (type.startsWith('add-')) {
-      const [first, extra] = task();
-      if (placedCount !== extra) return;
-      const expected = first + extra;
-      if (n !== expected) return error('Count what you started with. Then count what you added.', `answer-${n}`);
-      const [left, right] = [first, extra];
-      return finishRound(`Yes! ${left} plus ${right} equals ${first + extra}.`);
-    }
-    if (type.startsWith('subtract-')) {
-      const model = subtractionRound();
-      if (!subtractionReady(model)) return;
-      if (n !== model.expected) return error(subtractionHint(), `answer-${n}`);
-      const sign = model.operation === '+' ? 'plus' : 'minus';
-      return finishRound(`Yes! ${model.left} ${sign} ${model.right} equals ${model.total ?? model.expected}.`);
-    }
-  }
-
-  function handle(button) {
-    const { action } = button.dataset;
-    if (action === 'step-subtraction' || action === 'subtract-ten') return stepSubtraction(action === 'subtract-ten' ? 10 : 1);
-    if (action === 'detective-plus' || action === 'detective-minus') {
-      const sign = action === 'detective-plus' ? '+' : '−';
-      if (sign !== task().operation) return error(subtractionHint(), action);
-      storySignChosen = true;
-      return report('You found the sign! Now choose the answer.', 'instruction');
-    }
-    if (action === 'step-addition' || action === 'add-ten') {
-      const [first, extra] = task();
-      const step = action === 'add-ten' ? 10 : 1;
-      placedCount = Math.min(extra, placedCount + step);
-      const tally = state.stage === 'guided' ? `${first + placedCount} so far.` : '';
-      return report(tally, placedCount === extra ? 'instruction' : 'step-addition');
-    }
-  }
-
-  function hint() {
-    if (operationType().startsWith('subtract-')) return error(subtractionHint(), 'hint');
-    const [first] = task();
-    return error(`Start at ${first}. Count on one time for each extra item or jump.`, 'hint');
-  }
-
-  function drop(source, basket) {
-    if (source.action === 'step-subtraction' && basket === 'duck-reeds') stepSubtraction();
-  }
-
-  return {
-    reset, answer, handle, hint, drop,
-    prompt: () => operationType().startsWith('add-') ? additionPrompt() : subtractionPrompt(),
-    board: () => operationType().startsWith('add-') ? additionBoard() : subtractionBoard(),
-  };
+  return {reset,prompt,board,teachingArt,answer,handle,drop,hint:()=>report(clue(),'hint')};
 }

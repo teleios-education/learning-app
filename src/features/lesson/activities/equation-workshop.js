@@ -1,156 +1,72 @@
-import { sumGroup, sumPockets } from './boards.js';
+import { lineCards } from './number-line.js';
 
-const signs = ['+', '−', '='];
-const signNames = { '+': 'plus', '−': 'minus', '=': 'equals' };
-
-function arrange(left, operation, right, reversed = false) {
-  const total = operation === '+' ? left + right : left - right;
-  return reversed ? [total, '=', left, operation, right] : [left, operation, right, '=', total];
+const wrap=body=>'<section class="first-sums bird-box">'+body+'</section>';
+const maths=text=>'<strong class="ten-sum">'+text+'</strong>';
+function birds(total,part,add,hide=''){
+  const second=total-part;
+  function bar(label,n,key){
+    const hidden=hide===key;
+    return '<div class="bird-bar '+key+'"><b>'+label+' · '+(hidden?'?':n)+'</b><span>'+
+      (hidden?'□':'🐦'.repeat(n))+'</span></div>';
+  }
+  return '<div class="bird-model"><b>'+(add?'In all':'At first')+' · '+(hide==='whole'?'□':total)+'</b><div>'+
+    bar(add?'At first':'Stayed',part,'known')+bar(add?'Came':'Flew away',second,'extra')+'</div></div>';
 }
-
-function familyFacts([first, second]) {
-  const whole = first + second;
-  return [
-    arrange(first, '+', second), arrange(second, '+', first),
-    arrange(whole, '−', first), arrange(whole, '−', second),
-  ];
+function teachingArt(scene){
+  const [whole,part,hidden,first,second]={
+    birds:[7,5,'whole','□ − 2 = 5'],back:[7,5,'','5 + 2 = 7'],prove:[7,5,'','7 − 2 = 5'],
+    join:[7,5,'','5 + 2 = 7','7 − 2 = 5'],gone:[7,5,'','7 − 2 = 5','5 + 2 = 7'],
+    flip:[16,7,'whole','7 = □ − 9'],rebuild:[16,7,'','7 + 9 = 16'],test:[16,7,'','7 = 16 − 9'],
+  }[scene];
+  return wrap(birds(whole,part,scene==='join',hidden)+maths(first)+(second?maths(second):''));
 }
-
-export function createEquationWorkshop({ state, task, report, error, finishRound }) {
-  let facts;
-  let index;
-  let blanks;
-  let filled;
+function problem([kind,a,b]){
+  const add=kind==='add',start=kind==='start'||kind==='flip';
+  const whole=add?a+b:a,part=add?a:a-b;
+  const sentence=n=>add?a+' + '+n+' = '+whole:kind==='gone'?a+' − '+n+' = '+part:
+    kind==='flip'?part+' = '+n+' − '+b:n+' − '+b+' = '+part;
+  const check=n=>add?whole+' − '+b+' = '+n:start?n+' + '+b+' = '+whole:part+' + '+b+' = '+n;
+  return {kind,add,start,whole,part,b,sentence,check,missing:start?a:b,proof:add||start?part:whole};
+}
+export function createEquationWorkshop({state,task,report,error,finishRound}){
   let verifying;
-  const tokens = () => facts[index];
-  const pending = () => blanks[filled.length];
-
-  function reset() {
-    const round = task();
-    facts = round.family ? familyFacts(round.family) : [arrange(round.left, round.operation, round.right, round.reversed)];
-    index = 0;
-    blanks = round.family ? [2, 4]
-      : round.missing ? [round.reversed ? { left: 2, right: 4 }[round.missing] : { left: 0, right: 2 }[round.missing]]
-        : round.blanks ?? [];
-    filled = [];
-    verifying = blanks.length === 0;
+  function reset(){verifying=false;}
+  function prompt(){
+    const {kind,whole,part,b,add,start}=problem(task());
+    if(state.roundDone) return 'Both sides match!';
+    if(verifying&&start) return 'You started with '+whole+' birds. '+b+' flew away. How many stayed?';
+    if(verifying) return add?'Take away the birds that came. How many were here at first?':
+      'Check by bringing back the birds that flew away. How many were there at first?';
+    if(kind==='add') return part+' birds were here. Now there are '+whole+'. How many came?';
+    if(kind==='gone') return whole+' birds were here. '+part+' stayed. How many flew away?';
+    return b+' birds flew away. '+part+' stayed. How many were here at first?';
   }
-
-  function prompt() {
-    const round = task();
-    if (verifying && round.missing) return 'The box now has your number. Work out the result to check it.';
-    if (verifying) return round.family ? 'Why does taking away one part leave the other part?'
-      : 'Choose the sentence that explains why both sides show the same amount.';
-    if (round.family) return 'Look at the two groups and their total. Tap numbers below to fill the empty boxes.';
-    if (round.missing) return 'Look at the picture or the numbers you know. Tap the number that belongs in the empty box.';
-    if (typeof tokens()[pending()] === 'string') return 'Which sign goes in the next box?';
-    return 'Count the objects in the picture. Tap the number for the next empty box.';
+  function board(){
+    const {whole,part,add,start,missing,proof,check,sentence}=problem(task());
+    const done=state.roundDone;
+    const art=birds(whole,part,add,done?'':verifying?(add||start?'known':'whole'):start?'whole':'extra');
+    if(done) return wrap(art+maths(sentence(missing))+maths(check(proof)));
+    const expected=verifying?proof:missing;
+    const choices=[expected-1,expected,expected+1];
+    const offset=(whole+part+Number(verifying))%3;
+    const sum=verifying?check('□'):sentence('□');
+    return wrap(art+'<div class="match-drop" data-basket="blank">'+maths(sum)+'</div>'+
+      lineCards(choices.slice(offset).concat(choices.slice(0,offset))));
   }
-
-  function model() {
-    const { family, missing, left, operation, right } = task();
-    if (family) {
-      return `<div class="part-whole"><p class="frame-target">Whole <strong>${family[0] + family[1]}</strong></p>
-        <div class="sum-pair">${sumGroup('🔵', family[0], `Part: ${family[0]}`)}${sumGroup('🟡', family[1], `Part: ${family[1]}`)}</div></div>`;
-    }
-    if (operation === '+') {
-      if (missing && !verifying && !state.roundDone) {
-        return `<div class="sum-frames">${sumPockets(left, right, right, '🧸')}</div>`;
-      }
-      return `<div class="sum-pair">${sumGroup('🧸', left, 'Start with')}${sumGroup('🧸', right, 'Join this group')}</div>`;
-    }
-    if (missing === 'left' && !verifying && !state.roundDone) {
-      return `<div class="sum-pair">${sumGroup('🔵', left - right, 'Left over')}${sumGroup('🟡', right, 'Taken away')}</div>`;
-    }
-    if (missing === 'right' && !verifying && !state.roundDone) {
-      return `<div class="sum-pair">${sumGroup('🔵', left, 'Start with')}${sumGroup('🔵', left - right, 'Left over')}</div>`;
-    }
-    return `<div class="equation-picture">${sumGroup('🧸', left, 'Start with')}${sumGroup('🧸', right, 'Take away')}</div>`;
+  function clue(){
+    const {whole,part,b,add,start}=problem(task());
+    if(verifying&&(add||start)) return 'Start with '+whole+' birds. Count back '+b+' steps.';
+    if(start||verifying&&!add) return 'Put the '+b+' birds back with the '+part+' that stayed. Count both groups.';
+    return 'Count on from '+part+' to '+whole+'. Hold up one finger for each step.';
   }
-
-  function sentence() {
-    return `<p class="sum-equation">${tokens().map((token, position) => {
-      if (verifying && task().missing && !state.roundDone && position === (task().reversed ? 0 : 4)) return '<span aria-label="Result to check">?</span>';
-      const slot = blanks.indexOf(position);
-      if (slot < 0 || state.roundDone) return `<span>${token}</span>`;
-      return `<span class="equation-cell ${position === pending() ? 'equation-cursor' : ''}">${filled[slot] ?? '<span aria-label="Blank">□</span>'}</span>`;
-    }).join(' ')}</p>`;
+  function answer(n){
+    if(state.roundDone) return;
+    const {missing,proof}=problem(task());
+    if(n!==(verifying?proof:missing)) return error(clue(),'answer-'+n);
+    if(verifying) return finishRound('It fits! You checked the missing number.');
+    verifying=true;
+    report('You filled the box! Now check it.','instruction');
   }
-
-  function tilePalette() {
-    const expected = tokens()[pending()];
-    const numbers = tokens().filter(token => typeof token === 'number');
-    const tiles = typeof expected === 'string' ? signs
-      : [...new Set([...numbers, expected < 20 ? expected + 1 : expected - 1])].sort((a, b) => a - b);
-    return `<div class="choices" aria-label="Choose a tile">${tiles.map((value, i) =>
-      `<button class="number" id="equation-tile-${i}" data-equation-tile="${value}" aria-label="${signNames[value] ?? value}">${value}</button>`).join('')}</div>
-      ${filled.length ? '<button class="quiet" id="undo-equation" data-action="undo-equation">Undo last tile</button>' : ''}`;
-  }
-
-  function verificationOptions() {
-    const { family, missing, left, operation, right } = task();
-    if (missing) {
-      const result = operation === '+' ? left + right : left - right;
-      return [String(result), String(result === 20 ? 19 : result + 1)];
-    }
-    if (family) {
-      const [first, second] = family;
-      return [`Take ${first} away from ${first + second} and the other part, ${second}, is left.`,
-        `Take ${first} away and all ${first + second} are still there.`];
-    }
-    const total = operation === '+' ? left + right : left - right;
-    return [`Both sides show ${total}.`, 'The side with a plus sign is always larger.'];
-  }
-
-  function verification() {
-    const answers = verificationOptions();
-    const order = state.round % 2 ? [1, 0] : [0, 1];
-    return `<div class="equation-answers">${order.map(i =>
-      `<button class="quiet" id="verify-equation-${i}" data-verify-equation="${i}">${answers[i]}</button>`).join('')}</div>`;
-  }
-
-  function board() {
-    const completedFacts = facts.slice(0, index);
-    return model() + (completedFacts.length
-      ? `<ul class="fact-keys" aria-label="Facts you built">${completedFacts.map(fact => `<li>🔑 ${fact.join(' ')}</li>`).join('')}</ul>` : '')
-      + sentence() + (state.roundDone ? '' : verifying ? verification() : tilePalette());
-  }
-
-  function handle(button) {
-    if (state.roundDone) return;
-    const { action, equationTile, verifyEquation } = button.dataset;
-    if (action === 'undo-equation') {
-      filled.pop();
-      return report('', 'equation-tile-0');
-    }
-    if (verifyEquation !== undefined) {
-      if (verifyEquation !== '0') return error('Check both sides again. Both sides of the equals sign should show the same amount.', button.id);
-      return finishRound(task().missing ? 'That number fits. Both sides match!' : 'You showed that both sides match!');
-    }
-    if (equationTile === undefined || verifying) return;
-    const expected = tokens()[pending()];
-    if (equationTile !== String(expected)) return error('Check the picture or the numbers you already have. Then try the next tile again.', button.id);
-    filled.push(expected);
-    if (filled.length < blanks.length) return report('', 'equation-tile-0');
-    if (index + 1 < facts.length) {
-      index += 1;
-      filled = [];
-      return report('One key found! Finish the next fact.', 'instruction');
-    }
-    if (task().reason || task().missing) {
-      verifying = true;
-      return report('Now check why it works.', 'instruction');
-    }
-    return finishRound(task().family ? 'You made all four related facts!' : 'You wrote the number sentence!');
-  }
-
-  function hint() {
-    const { missing, family } = task();
-    if (verifying) return report('Work out each side of the equals sign. Both sides must make the same number.', 'hint');
-    if (missing) return report('Look at the two numbers you know. Count up from the smaller number, or add the two numbers to find how many there were at the start.', 'hint');
-    if (family) return report('The two parts join to make the whole. Start with the whole when you take one part away.', 'hint');
-    return report('Start with the first picture. Choose plus to join, minus to take away, and equals when you show the result.', 'hint');
-  }
-
-  return { reset, prompt, board, handle, hint };
+  function drop(d,target){if(target==='blank'&&d.answer!==undefined) answer(Number(d.answer));}
+  return {reset,prompt,board,teachingArt,answer,drop,hint:()=>report(clue(),'hint')};
 }

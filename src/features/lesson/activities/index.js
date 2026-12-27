@@ -1,3 +1,10 @@
+import { createFactKeys, createTeenParts } from './family-parts.js';
+import { createMystery } from './mystery-box.js';
+import { createDetectives } from './detectives.js';
+import { createDifference } from './difference.js';
+import { createTrail } from './take-away-trail.js';
+import { createDuckPond } from './duck-pond.js';
+import { createBackwardRocket } from './backward-rocket.js';
 import { createTranslator } from './equation-translator.js';
 import { createMarketTotals } from './market-totals.js';
 import { createStoryShop } from './story-shop.js';
@@ -102,12 +109,9 @@ const activityFamilies = [
   { types: ['add-parade', 'add-snack'], create: createFirstSums },
   { types: ['make-ten-first', 'add-treasure'], create: createMakeTen },
   { types: ['add-story'], create: createStoryShop },
-  {
-    types: [
-      'subtract-pond', 'subtract-rocket', 'subtract-compare', 'subtract-trail', 'subtract-mystery', 'subtract-story',
-      'within-20'],
-    create: createOperations,
-  },
+  { types: ['subtract-mystery'], create: createMystery },
+  { types: ['subtract-story'], create: createDetectives },
+  { types: ['within-20'], create: createOperations },
   {
     types: ['share-double', 'share-picnic', 'fraction-half', 'fraction-quarter'],
     create: createSharingActivities,
@@ -139,7 +143,13 @@ const activityFamilies = [
   { types: ['number-mail', 'hundred-bridge'], create: createNumberNotation },
   { types: ['compare-signs'], create: createCompareSigns },
   { types: ['pattern-parade'], create: createPatternParade },
+  { types: ['subtract-compare'], create: createDifference },
+  { types: ['subtract-trail'], create: createTrail },
+  { types: ['subtract-pond'], create: createDuckPond },
+  { types: ['subtract-rocket'], create: createBackwardRocket },
   { types: ['equation-translator'], create: createTranslator },
+  { types: ['fact-keys'], create: createFactKeys },
+  { types: ['teen-parts'], create: createTeenParts },
   { types: ['equation-workshop'], create: createEquationWorkshop },
   { types: ['snack-trays'], create: createSnackTrays },
   { types: ['market-totals'], create: createMarketTotals },

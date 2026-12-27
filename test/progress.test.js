@@ -252,3 +252,21 @@ test('inserting Make ten first keeps finished M05 lessons and the review best', 
   assert.equal(reload.count(),10);
   assert.equal(reload.bestQuizScore('G1-Q03'),8);
 });
+
+test('inserting Parts of teen numbers preserves all earlier M06 credits and the review best', t => {
+  guestBrowser(t);
+  const old=['024','025','026','027','028','029','050','051','052','053'].map(id=>'M06-L'+id);
+  const options={quizIds:['G1-Q03']};
+  const before=createProgress(old,options);
+  old.forEach(id=>before.complete(id));
+  before.completeQuiz('G1-Q03',9);
+  const ids=[...old.slice(0,7),'M06-L095',...old.slice(7)];
+  const after=createProgress(ids,options);
+  assert.ok(old.every(id=>after.isComplete(id)));
+  assert.equal(after.isComplete('M06-L095'),false);
+  assert.equal(after.count(),7);
+  after.complete('M06-L095');
+  const reload=createProgress(ids,options);
+  assert.equal(reload.count(),11);
+  assert.equal(reload.bestQuizScore('G1-Q03'),9);
+});
