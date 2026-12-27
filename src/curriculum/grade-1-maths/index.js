@@ -85,6 +85,13 @@ export const gradeOneMaths = {
       'Make 20 with two groups of 8 and 12 counters. Say two addition facts and two subtraction facts. Play shop with 14 buttons as rolls. Sell 6 and say there are 9 left. Ask your child to fix your count and put the 6 back to check. Could you fill an order for 9 rolls after the sale?',
     ],
     M07: [
+      'Fold a square in half twice. Colour one quarter and turn the paper. Later, make four equal parking spaces and share 12 toy cars among them. How many cars are in two spaces?',
+      'Fold a paper pizza and give a toy one half. Later, fold a ribbon so the ends meet. Ask your child to put a flag at the fold and explain how both sides match.',
+      'Hide the total under a cup. Make 3 equal handfuls and count them back together. Later, play shopkeeper. Cover one part of a picture and ask your child what is missing.',
+      'Make pairs of socks and count the pairs. Later, share 8 blocks among 4 toys. Next, pack 4 blocks in each bag. Ask what the 2 counts each time.',
+      'Draw a mystery picture of 3 bags with 7 oranges each. Ask your child to tell the story. Another day, share 21 counters among 3 toys. Count one share and put all the counters back together.',
+      'Park 2, 4 and 3 toy cars in three rows. Move one car to make the rows match. Later, lay out 5 socks and give each a partner. Ask how many socks there are in all.',
+      'Count shoes in pairs. Hide a pair and count again. Make 3 rows of 4 bottle tops. Turn the tray and ask what changed and what stayed the same.',
       'Arrange bottle tops in two rows of five. Pack ten counters into pairs and count the groups. Fold a strip twice, then point to one of the four equal pieces.',
     ],
     M08: [

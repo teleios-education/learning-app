@@ -40,7 +40,7 @@ test('the 16-unit trail keeps the M01–M16 sequence with tracing before Number 
     'M05-L047', 'M05-L048', 'M05-L049',
     'M06-L024', 'M06-L025', 'M06-L026', 'M06-L027', 'M06-L028', 'M06-L029',
     'M06-L050', 'M06-L095', 'M06-L051', 'M06-L052', 'M06-L053',
-    'M07-L030', 'M07-L031', 'M07-L032', 'M07-L033', 'M07-L054', 'M07-L055', 'M07-L056', 'M07-L057',
+    'M07-L096', 'M07-L030', 'M07-L097', 'M07-L054', 'M07-L098', 'M07-L031', 'M07-L055', 'M07-L099', 'M07-L100', 'M07-L101', 'M07-L032', 'M07-L056', 'M07-L033', 'M07-L057',
     'M08-L034', 'M08-L035', 'M08-L036', 'M08-L037', 'M08-L038', 'M08-L039',
     'M09-L058', 'M09-L059', 'M09-L060', 'M10-L061', 'M10-L062', 'M10-L063', 'M10-L064',
     'M11-L065', 'M11-L066', 'M11-L067', 'M11-L068', 'M12-L069', 'M12-L070', 'M12-L071',
@@ -180,4 +180,19 @@ test('Grade 2 final lessons and review match the account catalogue', () => {
   const sql = readFileSync(new URL('../supabase/migrations/20261210000500_add_grade_2_maths_m15_m16.sql', import.meta.url), 'utf8');
   assert.deepEqual([...sql.matchAll(/\('grade-2-maths', '(G2-M\d+-L\d+)'\)/g)].map(match => match[1]), planned);
   assert.match(sql, /\('grade-2-maths', 'G2-Q08'\)/);
+});
+
+test('M07 shows all workbook titles while only released activities count for unlocks', () => {
+  const { outline } = units.find(unit => unit.id === 'M07');
+  assert.deepEqual(outline.map(entry => entry.title), [
+    'Do They Match?', 'Double Trouble', 'Count the Groups', 'Rows of Muffins',
+    'Tell a Story in Groups', 'Fair Share Picnic', 'Pack the Party Bags',
+    'How Many Each? How Many Bags?', 'Put the Groups Back Together',
+    'What Do We Need to Find?', 'Half of a whole', 'Halfway Helpers',
+    'Quarter Quest', 'Four Equal Pieces',
+  ]);
+  assert.deepEqual(outline.filter(entry => entry.planned).map(entry => entry.id),
+    []);
+  assert.deepEqual(outline.filter(entry => !entry.planned).map(entry => entry.id),
+    lessons.filter(entry => entry.id.startsWith('M07-')).map(entry => entry.id));
 });

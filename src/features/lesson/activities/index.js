@@ -1,3 +1,10 @@
+import { createQuarters } from './quarters.js';
+import { createHalves } from './halves.js';
+import { createGroupChecks, createStoryClues } from './group-checks.js';
+import { createPartyBags, createDivisionStories } from './party-bags.js';
+import { createGroupStories, createFairPicnic } from './group-stories.js';
+import { createGroupCounting } from './group-counting.js';
+import { createEqualGroups } from './equal-groups.js';
 import { createFactKeys, createTeenParts } from './family-parts.js';
 import { createMystery } from './mystery-box.js';
 import { createDetectives } from './detectives.js';
@@ -90,6 +97,16 @@ const activityFamilies = [
   { types: ['shelf-bridge'], create: createShelfBridge },
   { types: ['count-by'], create: createRocket },
   { types: ['place-value'], create: createCity },
+  { types: ['group-stories'], create: createGroupStories },
+  { types: ['quarters'], create: createQuarters },
+  { types: ['halves'], create: createHalves },
+  { types: ['group-checks'], create: createGroupChecks },
+  { types: ['story-clues'], create: createStoryClues },
+  { types: ['party-bags'], create: createPartyBags },
+  { types: ['division-stories'], create: createDivisionStories },
+  { types: ['fair-picnic'], create: createFairPicnic },
+  { types: ['count-groups', 'muffin-rows'], create: createGroupCounting },
+  { types: ['match-groups', 'build-double'], create: createEqualGroups },
   { types: ['sock-pairs','pair-patrol'], create: createSockPairs },
   { types: ['number-neighbour','bundle-moves'], create: createNumberMoves },
   { types: ['number-hops'], create: createRabbitHops },
@@ -113,7 +130,7 @@ const activityFamilies = [
   { types: ['subtract-story'], create: createDetectives },
   { types: ['within-20'], create: createOperations },
   {
-    types: ['share-double', 'share-picnic', 'fraction-half', 'fraction-quarter'],
+    types: ['share-double', 'share-picnic'],
     create: createSharingActivities,
   },
   {

@@ -1,3 +1,5 @@
+import { m07Outline } from './m07.js';
+
 // The sequence and IDs follow the curriculum workbook.
 export const units = [
   { id: 'M01', title: 'Counting and sorting', celebration: 'You counted, compared groups, wrote number words and found ways to make five!' },
@@ -6,7 +8,7 @@ export const units = [
   { id: 'M04', title: 'Counting, place value and patterns to 100', celebration: 'You counted across 100, compared team scores and made your own repeating patterns!' },
   { id: 'M05', title: 'Addition', celebration: 'You joined groups, wrote number sentences and added tens and ones to make totals up to 40!' },
   { id: 'M06', title: 'Subtraction and missing numbers', celebration: 'You found missing numbers, made fact families and checked your answers another way!' },
-  { id: 'M07', title: 'Groups, sharing and fractions', celebration: 'You built equal rows, packed fair shares and found halves and quarters!' },
+  { id: 'M07', outline: m07Outline, title: 'Groups, sharing and fractions', celebration: 'You built equal rows, packed fair shares and found halves and quarters!' },
   { id: 'M08', title: 'Measurement, time and money', celebration: 'You measured, read clocks, paid with coins, found shapes, and guided the robot home!' },
   { id: 'M09', title: 'Measuring length, weight and how much fits', celebration: 'You measured distances, weighed parcels and compared how much the jugs held!' },
   { id: 'M10', title: 'Time, dates and clocks', celebration: 'You put events in order, measured time and placed both hands on the clock!' },

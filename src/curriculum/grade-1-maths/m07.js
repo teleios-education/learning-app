@@ -1,85 +1,20 @@
-export const m07 = [
-  {
-    id: 'M07-L030', title: 'Double Trouble', short: 'Make two equal groups', art: ['🐶', '🦴', '🐱'],
-    intro: 'Two pets want biscuits. Give each pet the same number to make a double.',
-    model: 'Two biscuits for the puppy and two for the kitten make four biscuits altogether. Double two is four.',
-    type: 'share-double',
-    guided: [3, 4].map(count => ({ count, guests: 2 })),
-    check: [1, 2, 5].map(count => ({ count, guests: 2 })),
-    retry: [3, 4, 2].map(count => ({ count, guests: 2 })),
-  },
-  {
-    id: 'M07-L031', title: 'Fair Share Picnic', short: 'Share equally', art: ['🧺', '🍓', '🍽️'],
-    intro: 'The picnic guests are ready to eat. Give everyone a fair share.',
-    model: 'Share six strawberries between two guests. Give one to each guest, then go around again. Each guest gets three.',
-    type: 'share-picnic',
-    guided: [{ count: 6, guests: 2 }, { count: 6, guests: 3 }],
-    check: [{ count: 8, guests: 2 }, { count: 9, guests: 3 }, { count: 12, guests: 4 }],
-    retry: [{ count: 4, guests: 2 }, { count: 12, guests: 3 }, { count: 8, guests: 4 }],
-  },
-  {
-    id: 'M07-L032', title: 'Half of a whole', short: 'Find one of two equal parts', art: ['🍕', '📄', '🍊'],
-    intro: 'Share pizza or fold paper to find one half.',
-    model: 'Two equal parts make a whole. Each part is one half. If the pieces are different sizes, neither piece is a half.',
-    type: 'fraction-half',
-    guided: [{ shape: 'pizza', fold: true, correct: 0 }, { kind: 'collection', count: 6, guests: 2 }],
-    check: [{ shape: 'paper', correct: 1 }, { shape: 'pizza', correct: 2 }, { kind: 'collection', count: 8, guests: 2 }],
-    retry: [{ shape: 'pizza', correct: 0 }, { shape: 'paper', correct: 2 }, { kind: 'collection', count: 4, guests: 2 }],
-  },
-  {
-    id: 'M07-L033', title: 'Quarter Quest', short: 'Find one of four equal parts', art: ['🗺️', '🧭', '🍰'],
-    intro: 'The treasure map shows just one quarter of an island. Find out what a quarter looks like.',
-    model: 'Fold a square in half, then fold it in half again. Open it up. There are four equal parts. Each part is one quarter.',
-    type: 'fraction-quarter',
-    guided: [{ shape: 'map', fold: true, correct: 1 }, { shape: 'cake', correct: 0 }],
-    check: [{ shape: 'map', correct: 2 }, { shape: 'cake', correct: 2 }, { shape: 'paper', correct: 1 }],
-    retry: [{ shape: 'paper', correct: 2 }, { shape: 'map', correct: 0 }, { shape: 'cake', correct: 1 }],
-  },
-  {
-    id: 'M07-L054', title: 'Rows of Muffins', short: 'Make rows with the same number', art: ['🧁', '🧑‍🍳', '🥣'],
-    intro: 'Put the same number of muffins in each line across the tray. Each line is a row. How many muffins are there altogether?',
-    model: 'Put two muffins in each of three rows. Count two, four, six. Three rows of two make six muffins.',
-    type: 'equal-arrays',
-    guided: [{ rows: 3, size: 2 }, { rows: 3, size: 5 }],
-    check: [{ rows: 2, size: 5 }, { rows: 4, size: 2 }],
-    retry: [{ rows: 2, size: 3 }, { rows: 3, size: 4 }],
-  },
-  {
-    id: 'M07-L055', title: 'Pack the Party Bags', short: 'Share snacks and fill bags', art: ['🎁', '🍓', '🍽️'],
-    intro: 'Give each guest the same number of snacks. Then fill bags with the same number of snacks in each.',
-    model: 'Share twelve snacks among three guests. Each gets four. Put twelve snacks in bags of three and you fill four bags.',
-    type: 'share-party',
-    guided: [
-      { kind: 'collection', count: 12, guests: 3 },
-      { kind: 'pack', count: 12, size: 3 },
-      { kind: 'pack', count: 12, size: 4 },
-    ],
-    check: [{ kind: 'collection', count: 8, guests: 4 }, { kind: 'pack', count: 10, size: 2 }],
-    retry: [{ kind: 'collection', count: 6, guests: 3 }, { kind: 'pack', count: 12, size: 2 }],
-  },
-  {
-    id: 'M07-L056', title: 'Halfway Helpers', short: 'Find half of a group, shape or ribbon', art: ['🎀', '🍎', '🍊'],
-    intro: 'Help make fair shares, put a flag halfway along a ribbon, and fit two halves back together.',
-    model: 'Fold a ribbon so its ends meet. The fold marks halfway. Share eight oranges into two groups of the same size. One group of four is half.',
-    type: 'fraction-half',
-    guided: [
-      { kind: 'collection', count: 8, guests: 2 },
-      { shape: 'apple', fold: true, correct: 0 },
-      { kind: 'rebuild', shape: 'paper' },
-    ],
-    check: [{ kind: 'collection', count: 10, guests: 2 }, { kind: 'strip', length: 8 }, { shape: 'paper', correct: 1 }],
-    retry: [{ kind: 'collection', count: 6, guests: 2 }, { kind: 'strip', length: 6 }, { shape: 'apple', correct: 2 }],
-  },
-  {
-    id: 'M07-L057', title: 'Four Equal Pieces', short: 'Find a quarter and read ¼', art: ['🍰', '🎀', '¼'],
-    intro: 'Find a quarter of a group, a shape or a ribbon. Learn what the two numbers in ¼ tell you.',
-    model: 'Put twelve counters into four equal groups. One group of three is a quarter. In ¼, the 1 counts the part we chose. The 4 counts all the equal parts.',
-    type: 'fraction-quarter',
-    guided: [
-      { kind: 'collection', count: 12, guests: 4 }, { kind: 'strip', length: 8 },
-      { kind: 'rebuild', shape: 'cake' }, { kind: 'notation', parts: 2 }, { kind: 'notation', parts: 4 },
-    ],
-    check: [{ kind: 'collection', count: 8, guests: 4 }, { shape: 'apple', correct: 1 }, { kind: 'notation', parts: 4, shape: 'cake' }],
-    retry: [{ kind: 'collection', count: 12, guests: 4 }, { shape: 'cake', correct: 2 }, { kind: 'notation', parts: 4, shape: 'map' }],
-  },
+import { quarterQuest, fourPieces } from './quarters.js';
+import { halfWhole, halfwayHelpers } from './halves.js';
+import { groupChecks, storyClues } from './group-checks.js';
+import { partyBags, divisionStories } from './party-bags.js';
+import { groupStories, fairPicnic } from './group-stories.js';
+import { countGroups, muffins } from './group-counting.js';
+import { matchGroups, doubleTrouble } from "./equal-groups.js";
+
+export const m07Outline = [
+  matchGroups, doubleTrouble,
+  countGroups, muffins,
+  groupStories, fairPicnic,
+  partyBags, divisionStories,
+  groupChecks, storyClues,
+  halfWhole, halfwayHelpers,
+  quarterQuest, fourPieces,
 ];
+
+// Only playable lessons participate in unlocks, reviews and saved progress.
+export const m07 = m07Outline.filter(lesson => !lesson.planned);

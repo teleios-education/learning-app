@@ -3,8 +3,6 @@
 // index into that lesson's retry questions, in check-question order.
 export const gradeOneRetryOrder = {
   'M06-L029': [1, 0, 2],
-  'M07-L032': [1, 0, 2],
-  'M07-L033': [1, 2, 0],
   'M08-L035': [2, 1, 0],
   'M11-L065': [0, 2, 1, 0, 3, 4],
   'M12-L069': [7, 6, 5, 4, 3, 2, 1, 0],

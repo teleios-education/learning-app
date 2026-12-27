@@ -1,3 +1,10 @@
+import { checkQuarters } from './quarters.mjs';
+import { checkHalves } from './halves.mjs';
+import { checkGroupChecks } from './group-checks.mjs';
+import { checkPartyBags } from './party-bags.mjs';
+import { checkGroupStories } from './group-stories.mjs';
+import { checkGroupCounting } from './group-counting.mjs';
+import { checkEqualGroups } from "./equal-groups.mjs";
 import { checkShopCount } from './shop-count.mjs';
 import { checkZeroBox } from './zero-box.mjs';
 import { checkFamilyParts } from './family-parts.mjs';
@@ -450,59 +457,20 @@ try {
   await page.reload();
   await page.locator('[data-action="next"]').click();
   assert.match(await page.locator('#unit-code').textContent(), /M07/);
+  await checkEqualGroups(page);
 
-  const completedLessons = gradeOneMaths.lessons.filter(({ id }) =>
-    id < 'M07' || (/^M07-/.test(id) && Number(id.slice(-3)) <= 33)).map(({ id }) => id);
-  await seedTestLearner(page, 'grade-1-maths', completedLessons);
-  assert.equal(await page.locator('#activity-title').textContent(), 'Rows of Muffins');
-  assert.match(await page.locator('#trail [aria-current="step"]').textContent(), /Make rows with the same number/);
-  assert.match(await page.locator('#instruction').textContent(), /Each line is a row/);
-  assert.equal(await page.locator('#unit-progress').textContent(), '4 / 8 done');
-  await play();
-  for (const { rows, size } of roundsFor('M07-L054')) {
-    for (let i = 0; i < rows; i++) await choose(size);
-    await choose(rows * size);
-    assert.equal(await page.locator('#instruction').textContent(), 'Which number sentence adds up all the rows?');
-    await page.locator('#array-reason-0').click();
-    await next();
-  }
-  const share = async ({ count, guests }) => {
-    for (let i = 0; i < count; i++) await page.locator(`#give-${i % guests}`).click();
-    await choose(count / guests);
-  };
-  await startNext('Pack the Party Bags');
-  for (const round of roundsFor('M07-L055')) {
-    if (round.kind === 'collection') await share(round);
-    else {
-      for (let i = 0; i < round.count / round.size; i++) await choose(round.size);
-      await choose(round.count / round.size);
-    }
-    await next();
-  }
-  const fractions = async (id, parts) => {
-    for (const round of roundsFor(id)) {
-      if (round.kind === 'collection') await share(round);
-      else if (round.kind === 'strip') await choose(round.length / parts);
-      else if (round.kind === 'rebuild') {
-        for (let i = 0; i < parts; i++) await page.locator('#rebuild-fraction').click();
-      } else if (round.kind === 'notation') {
-        await choose(0);
-        assert.match(await page.locator('.feedback').textContent(), /numerator/);
-        await choose(1);
-        assert.match(await page.locator('.feedback').textContent(), /denominator/);
-      } else {
-        if (round.fold) await page.locator('#fold-fraction').click();
-        await choose(round.correct);
-      }
-      await next();
-    }
-  };
-  await startNext('Halfway Helpers');
-  await fractions('M07-L056', 2);
-  await startNext('Four Equal Pieces');
-  await fractions('M07-L057', 4);
-  assert.equal(await page.locator('#unit-progress').textContent(), '8 / 8 done');
-
+  await page.click('[data-action="next"]');
+  await checkGroupCounting(page);
+  await page.click('[data-action="next"]');
+  await checkGroupStories(page);
+  await page.click('[data-action="next"]');
+  await checkPartyBags(page);
+  await page.click('[data-action="next"]');
+  await checkGroupChecks(page);
+  await page.click('[data-action="next"]');
+  await checkHalves(page);
+  await page.click('[data-action="next"]');
+  await checkQuarters(page);
   await startNext('Measure the Dragon’s Tail');
   for (const { kind, sizes, distance } of roundsFor('M08-L034')) {
     if (kind === 'measure') {

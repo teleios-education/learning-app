@@ -10,6 +10,9 @@ const appAssets = new Set(assets.map(path => new URL(path, self.registration.sco
 const recordings = new Set(narration.map(path => new URL(path, self.registration.scope).href));
 const shell = new URL('./', self.registration.scope).href;
 const shellFile = new URL('./index.html', self.registration.scope).href;
+const previewFiles = new Set(['localhost', '127.0.0.1'].includes(self.location.hostname)
+  ? [shell, shellFile, ...['app.js', 'style.css'].map(name => new URL(name, shell).href)]
+  : []);
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)).then(() => self.skipWaiting()));
@@ -36,14 +39,27 @@ self.addEventListener('fetch', event => {
     const base = `${url.origin}${url.pathname}`;
     if ((base === shell || base === shellFile) && url.searchParams.has('course')
       && [...url.searchParams.keys()].every(key => key === 'course')) {
-      event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(base)) ?? fetch(request)));
+      event.respondWith(serveAsset(request, base));
     }
   }
 });
 
-async function serveAsset(request) {
+async function serveAsset(request, key = request.url) {
   const cache = await caches.open(cacheName);
-  return (await cache.match(request.url)) ?? fetch(request);
+  // A local rebuild can precede activation of the next worker. Refresh the
+  // preview on navigation, keeping a working copy for offline practice.
+  if (previewFiles.has(key)) {
+    try {
+      const response = await fetch(request, { cache: 'no-store' });
+      if (response.ok) await cache.put(key, response.clone()).catch(() => {});
+      return response;
+    } catch (error) {
+      const saved = await cache.match(key);
+      if (saved) return saved;
+      throw error;
+    }
+  }
+  return (await cache.match(key)) ?? fetch(request);
 }
 
 async function serveRecording(request) {

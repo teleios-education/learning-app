@@ -31,6 +31,13 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   const unitById = new Map(units.map(unit => [unit.id, unit]));
   const lessonIndexesByUnit = new Map(units.map(unit => [unit.id, []]));
   lessons.forEach((_, i) => lessonIndexesByUnit.get(unitAt(i)).push(i));
+  // The display order may include upcoming lessons. Navigation skips those slots.
+  const outlines = new Map(units.map(unit => {
+    const indexes = lessonIndexesByUnit.get(unit.id);
+    const released = new Map(indexes.map(i => [lessons[i].id, i]));
+    const entries = unit.outline ?? indexes.map(i => lessons[i]);
+    return [unit.id, entries.map(entry => ({ entry, index: released.get(entry.id) }))];
+  }));
   const lastReleasedUnit = unitAt(lessons.length - 1);
   const nextPlannedUnit = units[units.findIndex(unit => unit.id === lastReleasedUnit) + 1];
 
@@ -167,17 +174,20 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     document.querySelector('#trail-heading').textContent = activeUnit.title;
     document.querySelector('#current-unit').textContent = activeUnit.title;
     const position = indexes.indexOf(index);
-    const count = `${position + 1} of ${indexes.length}`;
+    const outline = outlines.get(activeUnit.id);
+    const displayPosition = outline.findIndex(slot => slot.index === index);
+    const count = `${displayPosition + 1} of ${outline.length}`;
     document.querySelector('#activity-count').textContent = count;
     positionButton.setAttribute('aria-label', `Activity ${count}. Choose an activity in ${activeUnit.title}`);
     previous.disabled = !canOpenLesson(indexes[position - 1]);
     next.disabled = !canOpenLesson(indexes[position + 1]);
     const guest = !signedIn();
-    document.querySelector('#unit-progress').textContent = guest ? 'Sign in to unlock more' : `${done} / ${indexes.length} done`;
+    document.querySelector('#unit-progress').textContent = guest ? 'Sign in to unlock more' : `${done} / ${outline.length} done`;
     resumeLesson.hidden = guest || completed >= lessons.length || index === completed
       || (stage === 'complete' && index + 1 === completed);
-    trail.innerHTML = indexes.map((i, position) => {
-      const entry = lessons[i];
+    trail.innerHTML = outline.map(({ entry, index: i }, position) => {
+      if (entry.planned) return `<li><button type="button" class="trail-item upcoming" disabled>
+        <span class="step-n" aria-hidden="true">${position + 1}</span><span class="lesson-picture" aria-hidden="true">⌛</span><span>${entry.title}<small>Coming soon</small></span></button></li>`;
       const finished = (!guest || i === 0) && isDone(i);
       const locked = !canOpenLesson(i);
       const status = finished ? 'Done' : locked ? (guest ? 'Sign in to unlock' : 'Locked') : 'Ready to play';
@@ -378,7 +388,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     return {
       active: id === unitAt(index),
       available: indexes.some(canOpenLesson),
-      total: indexes.length,
+      total: outlines.get(id).length,
       guest: !signedIn(),
       done: indexes.filter(isDone).length,
     };
