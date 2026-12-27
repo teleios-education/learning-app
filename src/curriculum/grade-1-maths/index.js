@@ -89,7 +89,7 @@ export const gradeOneMaths = {
       'Fold a paper pizza and give a toy one half. Later, fold a ribbon so the ends meet. Ask your child to put a flag at the fold and explain how both sides match.',
       'Hide the total under a cup. Make 3 equal handfuls and count them back together. Later, play shopkeeper. Cover one part of a picture and ask your child what is missing.',
       'Make pairs of socks and count the pairs. Later, share 8 blocks among 4 toys. Next, pack 4 blocks in each bag. Ask what the 2 counts each time.',
-      'Draw a mystery picture of 3 bags with 7 oranges each. Ask your child to tell the story. Another day, share 21 counters among 3 toys. Count one share and put all the counters back together.',
+      'Put 3 buttons on each of 2 plates. Count all 6. Next time, share 6 between 2 toys, then pack 6 in pairs. Ask what the 3 counts each time. Later, share 8 between 2 toys and then among 4. Which share is half? Which is a quarter?',
       'Park 2, 4 and 3 toy cars in three rows. Move one car to make the rows match. Later, lay out 5 socks and give each a partner. Ask how many socks there are in all.',
       'Count shoes in pairs. Hide a pair and count again. Make 3 rows of 4 bottle tops. Turn the tray and ask what changed and what stayed the same.',
       'Arrange bottle tops in two rows of five. Pack ten counters into pairs and count the groups. Fold a strip twice, then point to one of the four equal pieces.',

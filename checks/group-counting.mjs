@@ -51,7 +51,7 @@ export async function checkGroupCounting(page, snap = async () => {}) {
   await page.dragAndDrop('[data-cake]','#gc-hole-1');
   if (await page.evaluate(() => navigator.maxTouchPoints)) await page.tap('#gc-hole-8');
   else await click('#gc-hole-8');
-  for(const [g,s] of [[2,5],[4,2],[4,9],[3,8]]) {
+  for(const [g,s] of [[2,5],[4,2],[3,3]]) {
     const draw = n => click('[data-end="'+n+'"]');
     await snap('drawing'+s);
     for(let i=0;i<g;i++) await draw(s);
@@ -63,15 +63,14 @@ export async function checkGroupCounting(page, snap = async () => {}) {
     await click('[data-turn]');
     await snap('turned'+s);
     assert.equal(await page.locator('.gc-row').count(),s);
-    if(s===9) await number(8);
+    if(s===2) await number(1);
     await number(s);
     await number(g*s);
     await next();
     if(s===5) {
       await click('[data-turn]');
-      await number(6);
-      await number(24);
-      await number(28);
+      await number(4);
+      await number(12);
       await next();
     }
   }

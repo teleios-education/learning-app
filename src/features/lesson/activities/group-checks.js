@@ -18,13 +18,10 @@ const examples={
   fixed:[4,3,'cherry','child','12 ÷ 4 = 3 · 4 × 3 = 12'],
   extra:[3,3,'apple','friend','6 apples · 9 needed'],
   less:[3,2,'apple','friend','2 + 2 + 2 = 6'],
-  seeds:[5,8,'seed','bag','40 ÷ 5 = 8 · 40 ÷ 8 = 5'],
   all:[2,4,'mango','basket','4 + 4 = 8 mangoes','all'],
   each:[2,4,'mango','basket','8 ÷ 2 = 4 mangoes each','each'],
   groups:[2,4,'mango','basket','8 ÷ 4 = 2 baskets','groups'],
   wrong:[2,4,'mango','basket','2 baskets · 4 mangoes each','groups'],
-  beads:[3,9,'bead','jar','3 × 9 = 27 beads','all'],
-  jars:[3,9,'bead','jar','27 ÷ 3 = 9 beads each','each'],
 };
 function teachingArt(scene){
   const [g,s,item,box,text,focus]=examples[scene];

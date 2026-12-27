@@ -29,7 +29,7 @@ export async function checkGroupStories(page, snap = async () => {}) {
       await click('#gs-check');
     }
     if(kind==='swap') await click('#gs-swap');
-    if(groups*size===15) await number(14);
+    if(kind==='read' && groups*size===15) await number(14);
     await number(groups*size);
     await click('#continue');
   }
@@ -44,13 +44,13 @@ export async function checkGroupStories(page, snap = async () => {}) {
         await click('#gs-plate-3');
       }
     } else {
-      if(total===36) await number(8);
+      if(total===12) await number(3);
       if(total>10) await number(each);
-      else {
+      else if(guests===2) {
         await page.dragAndDrop('#gs-supply','#gs-plate-0');
         await click('#gs-plate-1');
       }
-      for(let i=total>10?0:1;i<each;i++) await click('#gs-round');
+      for(let i=guests===2?1:0;i<each;i++) await click('#gs-round');
     }
     await snap('plates'+guests);
     await click('#gs-plate-1');

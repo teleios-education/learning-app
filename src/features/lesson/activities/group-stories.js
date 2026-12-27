@@ -33,8 +33,8 @@ function storyArt(scene) {
     case 'dots': return panel(groups('dot',[2,2,2])+banner('2 + 2 + 2 = 6'));
     case 'sum': return panel(bowls()+banner('2 + 2 + 2 = 6'));
     case 'make': return panel(groups('flower',[2,2])+banner('2 + 2 = 4'));
-    case 'seven': return panel(groups('orange',[7,7,7])+banner('7 + 7 + 7 = 21'));
-    case 'times': return panel(groups('orange',[7,7,7])+banner('3 × 7 = 21'));
+    case 'single': return panel(groups('orange',[2],false,'bowl')+banner('1 × 2 = 2'));
+    case 'times': return panel(bowls()+banner('3 × 2 = 6'));
   }
 }
 
@@ -61,7 +61,7 @@ export function createGroupStories({task,state,report,error,finishRound,nearbyCh
           return 'Tap “Copy to empty '+many+'” to put '+size+' in each empty '+one+'.';
         return (kind==='tell'?'Show '+sum(g,size)+'. ':'Put '+size+' '+plural(item,size)+' in each '+one+'. ')+
         'Tap a '+one+' or drag a '+item+' to it.';
-      case 'swap': return 'Here are 3 baskets of 7 oranges. Tap “Make 7 baskets” to put 3 in each.';
+      case 'swap': return 'Here are '+g+' baskets of '+size+' oranges. Tap “Make '+size+' baskets” to put '+g+' in each.';
       case 'swapped': return 'We moved the oranges. How many oranges are there in all now?';
       case 'total': return 'There are '+g+' '+many+' with '+size+' '+plural(item,size)+' '+(item==='bow'?'on':'in')+' each. How many '+plural(item,2)+' are there in all?';
     }
@@ -73,8 +73,8 @@ export function createGroupStories({task,state,report,error,finishRound,nearbyCh
     if(phase==='howMany') return panel(banner(sum(g,size)),nearbyChoices(g));
     const build=phase==='build';
     const visual=groups(item,amounts,build);
-    if(state.roundDone) return panel(visual+banner(sum(amounts.length,amounts[0])+' = '+g*size));
-    if(phase==='swap') return panel(visual+banner('3 × 7 = 21'),button('swap','Make 7 baskets',true));
+    if(state.roundDone) return panel(visual+banner(amounts.length+' × '+amounts[0]+' = '+g*size));
+    if(phase==='swap') return panel(visual+banner(g+' × '+size+' = '+g*size),button('swap','Make '+size+' baskets',true));
     if(!build) return panel(visual+banner(sum(amounts.length,amounts[0])+' = ?'),nearbyChoices(g*size));
     const tools=supply(item)+(amounts.some(Boolean)?button('undo','Undo'):'')+
       (amounts.some(Boolean)&&amounts.includes(0)?button('copy','Copy to empty '+items[item][2]):'')+
@@ -99,7 +99,7 @@ export function createGroupStories({task,state,report,error,finishRound,nearbyCh
     if(phase==='swap' && action==='swap') {
       amounts=Array(task().size).fill(task().groups);
       phase='swapped';
-      return report('Now each basket has 3 oranges.','instruction');
+      return report('Now each basket has '+task().groups+' oranges.','instruction');
     }
     if(phase!=='build') return;
     if(d.target!==undefined) return add(Number(d.target));
@@ -128,7 +128,7 @@ export function createGroupStories({task,state,report,error,finishRound,nearbyCh
     }
     if(phase!=='total' && phase!=='swapped') return;
     if(n!==g*size) return error('Count only the '+plural(item,2)+'. Start at 0 and add '+amounts[0]+' for each '+items[item][1]+'.','instruction');
-    finishRound(phase==='swapped'?'Still 21! The baskets changed, but we kept all the oranges.':
+    finishRound(phase==='swapped'?'Still '+n+'! The baskets changed, but we kept all the oranges.':
       'Your story has '+n+' '+plural(item,n)+' in all!');
   }
   function hint() {
@@ -159,9 +159,8 @@ function picnicArt(scene) {
     once:['cracker',[1,1,1],'3 crackers left'],
     twice:['cracker',[2,2,2],'2 crackers each'],
     unfair:['cracker',[1,2,3],'1, 2 and 3'],
-    fixed:['cracker',[2,2,2],'2 each · 6 in all'],
-    rounds:['orange',[7,7,7],'7 + 7 + 7 = 21'],
-    divide:['orange',[7,7,7],'21 ÷ 3 = 7'],
+    fixed:['cracker',[2,2,2],'6 ÷ 3 = 2 · 2 each'],
+    divide:['cracker',[3,3],'6 ÷ 2 = 3 · 3 each'],
   }[scene];
   const left=scene==='start'?6:scene==='once'?3:0;
   return panel((left?pieces(item,left):'')+plates(item,shares)+banner(note),'',true);

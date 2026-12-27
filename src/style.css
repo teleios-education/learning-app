@@ -2439,7 +2439,9 @@ button.collect-shell { cursor:grab; }
 .gc-bundle:after {content:"";position:absolute;inset:43% -2px;background:#1a825c;border-radius:4px}
 .gc-bag {display:flex;flex-wrap:wrap;gap:6px;max-width:155px;justify-content:center;padding:10px 6px 6px;
   border-radius:5px 5px 12px 12px;background:#ffe4ad;border-top:4px solid #c77b36}
-.gc-bag i {width:20px;height:20px;border:6px double #6b49b4;border-radius:50%;background:#dfd3ff}
+.gc-plate {display:flex;align-items:center;justify-content:center;gap:4px;width:98px;height:98px;
+  background:#fff;border:5px solid #82c9dc;border-radius:50%;box-shadow:inset 0 0 0 4px #ddf5ff,0 3px #4c9db8}
+.gc-plate i,.gc-bag i {width:20px;height:20px;border:6px double #6b49b4;border-radius:50%;background:#dfd3ff}
 .gc-tray {display:grid;gap:5px;background:#344462;border:4px solid #7888a7;border-radius:18px;padding:7px;box-shadow:0 4px #253653}
 .gc-row,.gc-line {display:flex;align-items:center;gap:4px;background:#536787;padding:3px;border-radius:8px;justify-content:center}
 .gc-highlight {background:#ffc960;outline:2px solid #fff}

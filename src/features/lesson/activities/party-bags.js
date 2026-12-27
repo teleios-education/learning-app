@@ -16,7 +16,7 @@ function packingArt(scene) {
     case 'pairs':return panel(bags(4,2,'sticker')+'<strong>8 ÷ 2 = 4 bags</strong>');
     case 'dots':return panel(row(rings(4,2))+'<strong>4 rings · 4 bags</strong>');
     case 'fix':return panel(bags(3,2,'sticker')+'<strong>2 left</strong>'+pieces(2,'sticker')+'↓'+bags(1,2,'sticker')+'<strong>3 + 1 = 4 bags</strong>');
-    case 'oranges':return panel(bags(3,7,'orange')+'<strong>21 ÷ 7 = 3</strong>');
+    case 'shells':return panel(bags(3,2,'shell')+'<strong>6 ÷ 2 = 3 · 3 bags</strong>');
   }
 }
 
@@ -120,11 +120,11 @@ function picture({total,size,item,kind},label=true){
     (label?'<strong>'+(share?words(n,item)+' each':words(n,'bag'))+'</strong>':'')+'</div>';
 }
 function comparisonArt(scene){
-  const [total,size,item]=scene==='one'?[8,1,'shell']:scene==='all'?[8,8,'shell']:[12,3,'biscuit'];
-  const t={total,size,item};
+  const children={one:1,all:10,five:5}[scene];
+  const t=children?{total:10,size:children,item:'bead'}:{total:12,size:3,item:'biscuit'};
   const share=picture({...t,kind:'share'});
   const pack=picture(t);
-  return panel('<div class="pb-compare">'+(scene==='children'?share:scene==='bags'||scene==='mistake'?pack:share+pack)+'</div><strong>'+equation(t)+'</strong>');
+  return panel('<div class="pb-compare">'+(scene==='children'||scene==='five'||scene==='all'?share:scene==='bags'||scene==='mistake'?pack:share+pack)+'</div><strong>'+equation(t)+'</strong>');
 }
 
 export function createDivisionStories({task,state,report,error,finishRound,nearbyChoices}){

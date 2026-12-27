@@ -35,18 +35,25 @@ function tray(rows,size,{dots=false,first=false,holes=false,filled=new Set()}={}
 
 function teachingArt(scene) {
   const sums = (r,s) => '<strong>'+sum(r,s)+' = '+r*s+'</strong>';
+  const times = (g,s) => '<strong>'+g+' × '+s+' = '+g*s+'</strong>';
+  const plateSize = {plates1:1,plates2:2,plates3:3}[scene];
+  if(plateSize) {
+    const plate = '<div class="gc-plate" role="img" aria-label="Plate with '+plateSize+' '+(plateSize===1?'button':'buttons')+'">'+'<i></i>'.repeat(plateSize)+'</div>';
+    return wrap('<div class="gc-sets">'+plate+plate+'</div>'+sums(2,plateSize)+times(2,plateSize));
+  }
   switch(scene) {
     case 'pairs': return wrap(sets('shoe',3,2)+sums(3,2));
     case 'jumps': return wrap(sets('shoe',3,2)+'<strong>0 ⟶ 2 ⟶ 4 ⟶ 6</strong>'+sums(3,2));
-    case 'hands': return wrap(sets('finger',2,5)+sums(2,5));
-    case 'sticks': return wrap(sets('stick',3,10)+sums(3,10));
+    case 'hands': return wrap(sets('finger',2,5)+sums(2,5)+times(2,5));
+    case 'sticks': return wrap(sets('stick',2,10)+times(2,10));
     case 'oneBag': return wrap(sets('button',1,7)+'<strong>1 bag · 7 buttons</strong>');
     case 'manyBags': return wrap(sets('button',7,1)+'<strong>7 bags · 7 buttons</strong>');
     case 'row': return wrap(tray(3,4,{first:true})+'<strong>1 row → 4 muffins</strong>');
-    case 'tray': return wrap(tray(3,4)+sums(3,4));
-    case 'turn': return wrap(tray(4,3)+sums(4,3));
+    case 'tray': return wrap(tray(3,4)+sums(3,4)+times(3,4));
+    case 'turn': return wrap(tray(4,3)+sums(4,3)+times(4,3));
     case 'dots': return wrap(tray(4,3,{dots:true})+sums(4,3));
-    case 'big': return wrap(tray(4,6)+sums(4,6));
+    case 'fives': return wrap(tray(5,2)+times(5,2)+times(2,5));
+    case 'tens': return wrap(tray(10,2,{dots:true})+times(10,2)+times(2,10));
   }
 }
 
@@ -78,7 +85,6 @@ export function createGroupCounting({task,state,report,error,finishRound,nearbyC
       case 'rotate': return 'Will the total change? Tap “Turn the tray” to find out.';
       case 'rows': return 'How many rows do you see now? Count from top to bottom.';
       case 'again': return 'How many muffins are there now? Count in '+({2:'twos',3:'threes',4:'fours'})[groups]+'.';
-      case 'extra': return 'The baker wants to add one more row of 4. How many muffins will there be in all?';
     }
   }
   function drawBoard() {
@@ -108,14 +114,14 @@ export function createGroupCounting({task,state,report,error,finishRound,nearbyC
         (visited.has(i)?'disabled>'+groupPicture('button',1):'><span class="gc-bag">+</span>')+'</button>')+'</div>');
     let picture;
     if(mode) {
-      picture=tray(turned?s+(state.roundDone && mode==='turn'?1:0):g,turned?g:s,
+      picture=tray(turned?s:g,turned?g:s,
         {dots:mode==='draw' || mode==='fill',holes:phase==='fill',filled:visited});
     } else if(phase==='bags') picture=sets('button',1,g);
     else picture=sets(item,phase==='predict'?3:g,s,phase==='count'?visited:null);
     if(phase==='total' && s>1 && g>1) picture+='<strong>'+sum(g,s)+' = ?</strong>';
     if(state.roundDone) return wrap(picture+'<strong>'+(
-      mode==='turn'?'24 + 4 = 28':item==='button'?g+' bags · '+g+' buttons':
-      turned?sum(s,g)+' = '+g*s:sum(g,s)+' = '+g*s)+'</strong>');
+      item==='button'?g+' bags · '+g+' buttons':
+      turned?s+' × '+g+' = '+g*s:g+' × '+s+' = '+g*s)+'</strong>');
     let tools='';
     switch(phase) {
       case 'count': tools='<strong>0'+repeat(visited.size,i=>' → '+(i+1)*s)+'</strong>';break;
@@ -124,7 +130,6 @@ export function createGroupCounting({task,state,report,error,finishRound,nearbyC
       case 'sum': tools=sumChoices(g,s);break;
       case 'rotate': tools='<button class="primary" data-turn>Turn the tray ↻</button>';break;
       case 'rows': tools=nearbyChoices(s);break;
-      case 'extra': tools=nearbyChoices(g*s+g);break;
       default: tools=nearbyChoices(g*s);
     }
     return wrap(picture+tools);
@@ -195,15 +200,10 @@ export function createGroupCounting({task,state,report,error,finishRound,nearbyC
       if(n!==s) return error('Count the lines across. Start with the top one.','instruction');
       return advance('again',s+' rows with '+g+' in each.');
     }
-    if(phase==='extra') {
-      if(n!==g*s+g) return error('Start at 24. Count on 4 more.','instruction');
-      return finishRound('One more row makes 28 muffins!');
-    }
     if(!['predict','total','again'].includes(phase)) return;
     if(n!==g*s) return error(phase==='predict'?'One more pair means 2 more shoes.':item==='button'?
       'Each bag holds one button. Count the bags.':'Count each group once. Add '+(turned?g:s)+' each time.','instruction');
     if(phase==='predict') return advance('count','Yes! Let’s check by counting.');
-    if(phase==='again' && mode==='turn') return advance('extra','We still have 24.');
     if(phase==='again') return finishRound('Still '+g*s+'! Turning the tray keeps the total the same.');
     if(mode) return advance('rotate',g*s+' muffins.');
     finishRound(item==='button'?'The same '+g+' buttons fit in one bag or '+g+' little bags.':sum(g,s)+' = '+g*s+'.');
@@ -211,7 +211,7 @@ export function createGroupCounting({task,state,report,error,finishRound,nearbyC
   function hint() {
     const {groups:g,size:s,item}=task();
     report(phase==='draw'?(drawing.length===g?'Count the dots across each row. Tap Undo row to change the last row.':'Tap '+s+' to draw a line of '+s+' dots.'):
-      phase==='extra'?'Add 4 to 24.':phase==='fill'?'Tap each space marked with a plus sign.':
+      phase==='fill'?'Tap each space marked with a plus sign.':
       phase==='again'?'Count from the top row. '+counts(s,g)+'.':
       phase==='total' && task().mode?'Count from the top row. '+counts(g,s)+'.':
       phase==='rows'?'Follow each row across. Count the rows from the top.':

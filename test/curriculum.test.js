@@ -182,6 +182,16 @@ test('Grade 2 final lessons and review match the account catalogue', () => {
   assert.match(sql, /\('grade-2-maths', 'G2-Q08'\)/);
 });
 
+test('M07 keeps larger table practice out of core rounds and retries', () => {
+  const groups = lessons.filter(entry => entry.id.startsWith('M07-')).slice(2,10);
+  for (const lesson of groups) {
+    for (const round of [...lesson.guided, ...lesson.check, ...lesson.retry]) {
+      const total = round.total ?? round.groups * round.size;
+      assert.ok(total > 0 && total <= 20, lesson.title + ' total ' + total);
+    }
+  }
+});
+
 test('M07 shows all workbook titles while only released activities count for unlocks', () => {
   const { outline } = units.find(unit => unit.id === 'M07');
   assert.deepEqual(outline.map(entry => entry.title), [

@@ -13,6 +13,18 @@ function setup(round,stage='check') {
   return {game,state,tap:dataset=>game.handle({dataset})};
 }
 
+test('the first times sentences keep two plates and change the buttons on each',()=>{
+  const {game}=setup(countGroups.guided[0],'guided');
+  for(const n of [1,2,3]){
+    const scene='plates'+n;
+    assert.ok(countGroups.teaching.some(step=>step.scene===scene));
+    const picture=game.teachingArt(scene);
+    assert.equal(picture.match(/class="gc-plate"/g).length,2);
+    assert.equal(picture.match(/<i>/g).length,2*n);
+    assert.ok(picture.includes('2 × '+n+' = '+2*n));
+  }
+});
+
 test('counting in groups requires the right sum and total',()=>{
   for(const round of [...countGroups.check,...countGroups.retry].filter(t=>t.item!=='button')) {
     const {game,state,tap}=setup(round);

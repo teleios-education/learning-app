@@ -11,11 +11,11 @@ export const partyBags = {
     {scene:'pairs',title:'Count the bags',text:'I keep putting 2 stickers in each new bag. I count 4 bags. Making equal groups is one way to divide.'},
     {scene:'dots',title:'Draw a ring',text:'Each dot stands for a sticker. I draw a ring around every 2 dots. Each ring shows one bag.'},
     {scene:'fix',title:'Did I pack them all?',text:'I see 3 full bags. I still have 2 stickers left. I need one more bag. That makes 4 bags.'},
-    {scene:'oranges',title:'Pack 21 oranges',text:'I put 7 oranges in each bag. I count 7, 14, 21. I filled 3 bags. We say 21 divided by 7 equals 3.'},
+    {scene:'shells',title:'What does the 3 count?',text:'I have 6 shells. I put 2 in each bag. Six divided by two equals three. This time the 3 counts full bags.'},
   ],
-  guided:[pack(8,2,'sticker','ring'),pack(8,4,'sticker','predict'),pack(12,4,'roll'),pack(21,7,'orange'),pack(40,8,'shell')],
-  check:[pack(15,5,'shell'),pack(36,9,'orange'),pack(40,4,'shell')],
-  retry:[pack(9,3,'block'),pack(28,7,'orange'),pack(30,3,'shell')],
+  guided:[pack(8,2,'sticker','ring'),pack(8,4,'sticker','predict'),pack(12,4,'roll')],
+  check:[pack(15,5,'shell')],
+  retry:[pack(9,3,'block')],
 };
 
 export const divisionStories = {
@@ -28,8 +28,9 @@ export const divisionStories = {
     {scene:'bags',title:'How many bags?',text:'Now I pack the same 12 biscuits. I put 3 in each bag. I count the bags. I fill 4 bags.'},
     {scene:'both',title:'What does 4 mean?',text:'Look at the 3 children. The 4 tells us how many biscuits one child gets. Now look at the bags. The 4 counts full bags.'},
     {scene:'mistake',title:'Check the story',text:'Did I put 4 biscuits in each bag? Look inside one bag. It holds 3 biscuits. I filled 4 bags.'},
-    {scene:'one',title:'Divide by 1',text:'One child gets all 8 shells. If I put just 1 shell in each bag, I need 8 bags. Eight divided by 1 equals 8.'},
-    {scene:'all',title:'Divide by 8',text:'I share 8 shells among 8 children. Each gets 1 shell. If I put all 8 in one bag, I fill 1 bag. Eight divided by 8 equals 1.'},
+    {scene:'five',title:'Share 10 beads',text:'I share 10 beads among 5 children. Each gets 2 beads. Ten divided by five equals two.'},
+    {scene:'all',title:'Now try 10 children',text:'Each child gets just 1 bead. Ten divided by ten equals one.'},
+    {scene:'one',title:'What if there is just 1 child?',text:'One child gets all 10 beads. Ten divided by one equals ten. If I pack one bead in each bag, I fill 10 bags.'},
   ],
   guided:[...pair(10,2,'bead'),...pair(8,1,'shell'),...pair(8,8,'shell')],
   check:[...pair(15,3,'apple'),...pair(10,1,'bead').reverse(),...pair(10,10,'bead')],
