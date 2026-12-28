@@ -1,54 +1,45 @@
+import { fullOrEmpty, fillLab } from './capacity.js';
+import { parcelBalance, weighingChallenge } from './weighing.js';
+import { shorterWay, heavyLight } from './paths-weight.js';
+import { longShort } from './long-short.js';
+
+const book = size => ({ book:true, size });
+const feet = size => ({ unit:'foot lengths', feet:true, objects:[['👣','Mat',size]] });
+const overlap = size => ({ overlap:true, size });
+const ribbons = (a, b, height) => ({
+  unit: 'blocks', compare: 'order-and-double',
+  objects: [['🎀', 'Red ribbon', a], ['🎗️', 'Gold ribbon', b], ['🧸', 'Bear', height, 'height']],
+});
+const spans = (name, size) => ({ unit: 'hand spans', objects: [['🖐️', name, size]], spans: true });
+const ruler = (name, size) => ({ unit: 'cm', objects: [['🖍️', name, size]], ruler: true });
+const gap = (size, missing) => ({ gap: true, size, missing });
 export const m09 = [
+  longShort,
   {
-    id: 'M09-L058', title: 'Measure the Room', short: 'Measure and compare lengths', art: ['📏', '🧸', '🧱'],
-    intro: 'Measure toy-room objects and choose the shortest route for a toy.',
-    model: 'Start at the same edge. Lay equal blocks end to end with no gaps. For height, start at the floor. A strip six blocks long is twice as long as a strip three blocks long.',
+    id: 'M09-L058', title: 'Measure the Room', short: 'Measure the Room', art: ['📏', '🧸', '🧱'],
+    intro: 'How long is my book?',
+    model: 'Line up equal blocks. Make sure they touch without covering each other.',
     type: 'measure-room',
-    guided: [
-      { unit: 'blocks', objects: [['🎀', 'Red ribbon', 2], ['🎗️', 'Gold ribbon', 4]], compare: 'double' },
-      { unit: 'cm', objects: [['🖍️', 'Crayon', 5]], ruler: true },
-      { unit: 'hand spans', objects: [['🧺', 'Basket', 3], ['📦', 'Box', 2, 'height']], compare: 'order' },
+    teaching: [
+      {scene:'book',title:'How long is my book?',text:'I line up 3 long blocks along the book. Each block touches the next one. Will I need more or fewer short blocks?'},
+      {scene:'units',title:'The book stayed the same',text:'Now 6 short blocks fit along the same book. I need more blocks because each one is shorter.'},
+      {scene:'gap',title:'Look for a gap',text:'There is an empty space between two blocks. I need one more block to fill it.'},
+      {scene:'overlap',title:'Look at these two blocks',text:'One block covers part of another. That is called an overlap. I slide the blocks apart until just their edges touch.'},
+      {scene:'fixed',title:'Ready to count',text:'No gaps. No overlaps. I count 6 blocks from one end to the other.'},
+      { scene: 'line', title: 'Start at the same line', text: 'I line up the ribbons on the left. I count 2, 3 and 4 blocks. The red ribbon is shortest. The gold ribbon is longest.' },
+      { scene: 'double', title: 'Twice as long', text: 'Two red ribbons fit along one gold ribbon. 2 and 2 make 4. The gold ribbon is twice as long as one red ribbon.' },
+      { scene: 'tall', title: 'How tall is Bear?', text: 'I start at the floor. I stack the same blocks up to the top of Bear’s head. Bear is 3 blocks tall.' },
+      { scene: 'signs', title: 'Smallest to biggest', text: 'First 2, then 3, then 4. The wide end of the sign faces the bigger number. 2 is less than 4. 4 is greater than 2.' },
+      { scene: 'spans', title: 'Measure with your hand', text: 'I stretch my hand wide. From my thumb to my little finger is one hand span. I move my hand along the shelf with no gaps. I count 3 hand spans.' },
+      {scene:'feet',title:'How long is the mat?',text:'I start at the edge. I put my heel against my toes each time. The mat is 4 foot lengths long.'},
+      { scene: 'ruler', title: 'Start at zero', text: 'I put the end of my crayon at 0. Each space is 1 centimetre. The other end is at 4. My crayon is 4 centimetres long. We write 4 cm.' },
     ],
-    check: [
-      { unit: 'blocks', objects: [['🎀', 'Red ribbon', 3], ['🎗️', 'Gold ribbon', 6], ['🧸', 'Teddy', 4, 'height']], compare: 'order-and-double' },
-      { unit: 'steps', objects: [['🐇', 'Rabbit route', 5], ['🐢', 'Turtle route', 3]], compare: 'shortest' },
-    ],
-    retry: [
-      { unit: 'blocks', objects: [['🎀', 'Blue ribbon', 4], ['🎗️', 'Yellow ribbon', 8], ['🪆', 'Doll', 5, 'height']], compare: 'order-and-double' },
-      { unit: 'steps', objects: [['🦊', 'Fox route', 4], ['🐻', 'Bear route', 6]], compare: 'shortest' },
-    ],
+    guided: [book(3), gap(5,2), overlap(4), ribbons(2,4,3), spans('Shelf',4), feet(3), ruler('Pencil',5)],
+    check: [gap(6,1), overlap(5), ribbons(3,6,4), spans('Table',5), feet(5), ruler('Crayon',7), book(4)],
+    retry: [gap(7,4), overlap(6), ribbons(4,8,5), spans('Bench',3), feet(4), ruler('Chalk',3), book(2)],
   },
-  {
-    id: 'M09-L059', title: 'Parcel Balance', short: 'Weigh and record two parcels', art: ['📦', '⚖️', '🔵'],
-    intro: 'Compare parcels for your parcel desk. Guess first, then weigh each parcel with equal counters.',
-    model: 'Start with a level balance. Put the parcel on one side and add equal weights to the other. When the pans are level, count the weights.',
-    type: 'measure-lab',
-    guided: [{ kind: 'mass', objects: [['📕', 'Book parcel', 4], ['🧦', 'Sock parcel', 2]], compare: 'lighter' }],
-    check: [{ kind: 'mass', objects: [['🧽', 'Sponge parcel', 3], ['🪨', 'Stone parcel', 6]], compare: 'heavier' }],
-    retry: [{ kind: 'mass', objects: [['🧸', 'Toy parcel', 5], ['🪶', 'Feather parcel', 2]], compare: 'lighter' }],
-  },
-  {
-    id: 'M09-L060', title: 'Fill-to-the-Line Lab', short: 'Measure and compare liquid', art: ['🪣', '💧', '🥛'],
-    intro: 'Fill the jars with equal scoops. Record how much each one holds and how much is already inside.',
-    model: 'Four equal scoops fill this jug. Two scoops make it half full, one scoop makes it a quarter full, and zero scoops means it is empty.',
-    type: 'measure-lab',
-    guided: [
-      { kind: 'capacity', objects: [['🥛', 'Cup', 2], ['🥣', 'Bowl', 3], ['🪣', 'Pail', 4]], compare: 'holds most' },
-      { kind: 'jug', objects: [['💧', 'Blue jug', 2], ['💧', 'Green jug', 3]], unitSize: 50, compare: 'holds least' },
-      { kind: 'remaining', full: 4, start: 0 },
-      { kind: 'fraction', full: 4, start: 4 },
-    ],
-    check: [
-      { kind: 'capacity', objects: [['🫗', 'Jug', 5], ['🥛', 'Cup', 3]], compare: 'holds most' },
-      { kind: 'remaining', full: 6, start: 2 },
-      { kind: 'fraction', full: 4, start: 2 },
-      { kind: 'fraction', full: 4, start: 1 },
-    ],
-    retry: [
-      { kind: 'capacity', objects: [['🥣', 'Bowl', 4], ['🪣', 'Pail', 6]], compare: 'holds least' },
-      { kind: 'remaining', full: 5, start: 3 },
-      { kind: 'fraction', full: 8, start: 4 },
-      { kind: 'fraction', full: 8, start: 2 },
-    ],
-  },
+  shorterWay, heavyLight,
+  parcelBalance, weighingChallenge, fullOrEmpty, fillLab,
 ];
+
+export const m09Outline = m09;

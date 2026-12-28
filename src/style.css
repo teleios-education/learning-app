@@ -2768,3 +2768,77 @@ button.collect-shell { cursor:grab; }
   @keyframes qt-turn { from { transform:rotate(-90deg); } }
   @keyframes qt-fit { from { opacity:1; } to { opacity:0; } }
 }
+
+.m9-panel svg { display:block; width:100%; max-width:370px; margin:auto }
+.m9-panel .room-object { min-width:0 }
+.m9-panel .choices, .m9-panel .frame-actions { flex-wrap:wrap; margin:0 }
+.m9-panel .measurement-records { grid-template-columns:repeat(auto-fit,minmax(88px,1fr)) }
+.m9-panel .room-measure { width:auto }
+.m9-panel .room-measure .laid-unit { background:#54c3e9; border-color:#1b5690; border-radius:4px }
+.m9-panel .room-ruler { margin-bottom:25px }
+.m9-panel .room-ruler small { font-size:15px }
+.m9-panel .room-object strong { font-weight:900 }
+.m9-panel .lab-scale { width:100% }
+.m9-panel .routine-events { margin:0; text-align:left }
+.m9-panel button[data-answer]:has(svg) { width:100%; display:block }
+.m9-panel .room-object:has([aria-label^="Red ribbon"]) .measured-span:not(.laid-unit) { background:#f98788; border-color:#ac4546 }
+.m9-panel .room-object:has([aria-label^="Gold ribbon"]) .measured-span:not(.laid-unit) { background:#ffcb54; border-color:#a66a1e }
+.ls-board [data-basket], .ls-grid {width:100%;max-width:370px}
+.ls-align {padding:8px 0}
+.ls-grid {padding:14px 18px}
+.ls-grid>div {display:flex;position:relative;margin:10px 0}
+.ls-grid i {flex:1;height:52px;background:white;border:1px solid #c9cbe1;position:relative}
+.ls-grid b {position:absolute;top:23px;background:#d84a56;height:6px;border-radius:4px;pointer-events:none}
+.ls-grid>div+div b {background:#148365}
+.ls-grid .ls-stop,.ls-grid .ls-dot,.ls-grid em {position:absolute;min-width:0;min-height:0;padding:0;top:0;width:100%;height:100%;right:-50%;border:0;background:transparent;box-shadow:none;z-index:1;display:grid;place-items:center}
+.ls-grid .ls-dot,.ls-grid em {left:-15px;width:30px}
+.ls-grid .ls-stop:after,.ls-grid .ls-dot:after,.ls-grid em:after {content:"";width:12px;height:12px;background:#6355b5;border-radius:50%}
+.ls-grid .ls-dot:after,.ls-grid em:after {width:20px;height:20px;background:#148365}
+
+.road-game #trace-road { touch-action:none; cursor:crosshair }
+.road-records,.road-list,.pan-guess,.pan-lift { display:flex; gap:5px; width:100%; justify-content:center }
+.road-records:empty { display:none }
+.road-records span,.pan-guess span { background:white; padding:7px 2px; border-radius:12px; font-size:clamp(13px,3vw,16px); flex:1; max-width:142px }
+.road-records b,.pan-guess b { display:block; color:#5335af }
+.road-list div { flex:1; min-width:0; font-size:clamp(12px,3vw,16px) }
+.road-list svg { margin-bottom:5px }
+.road-game strong { font-size:1.55rem }
+.pan-game svg text { text-anchor:middle; font-size:17px; font-weight:800; fill:#282149 }
+.pan-game .drop-hover rect { fill:#c7e9c3 }
+.pan-guess b { font-size:36px }
+.pan-lift { align-items:end; gap:32px; font-size:38px }
+.pan-lift span:first-child { font-size:66px }
+.road-pick {display:grid;gap:8px;width:100%}
+.road-pick button.quiet {display:grid;grid-template-columns:55% 1fr;align-items:center;padding:5px;gap:4px}
+.road-list div {display:grid;align-content:start}
+
+.weight-game .weight-row,.weight-scales,.weight-bag {width:100%}
+.weight-game .weight-row {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.weight-ticket,.weight-place {display:grid;place-content:center;background:#fff;border-radius:12px;padding:8px 1px;font-size:clamp(13px,3vw,16px);min-height:84px}
+.weight-ticket span,.weight-game button span {display:block;font-size:29px}
+.weight-ticket b,.weight-reading b,.weight-game button b {display:block;color:#5335af}
+.weight-scales {display:grid;gap:6px}
+.weight-reading {display:grid;align-items:center;grid-template-columns:66% 34%;border-radius:14px;background:white;padding:3px;border:2px solid transparent;font-size:clamp(13px,3vw,16px)}
+.weight-reading.weigh-now {border-color:#7449cf;background:#f6f1ff}
+.weight-bag {background:#ffe5a0;border:2px solid #bc772c;border-radius:12px 12px 24px 24px;padding:10px 6px}
+.weight-bag strong {display:block;margin-bottom:8px}
+.weight-place {border:2px dashed #aa6b23;color:#855025;background:#ffffff88;font-weight:900}
+.weight-game .drop-hover {outline:3px solid #288362}
+.weight-game .fm-actions {width:100%;gap:6px}
+.weight-game .fm-actions button {max-width:100%;padding:8px;font-size:clamp(14px,3vw,17px)}
+.weight-game .fm-actions button[data-drag-icon] {min-width:50px}
+.weight-game svg[aria-label$="blocks"] {max-width:315px}
+
+.water-lab .water-row {display:flex;align-items:end;justify-content:center;gap:6px;width:100%}
+.water-lab .water-card {flex:1;min-width:0;width:100%;max-width:146px;text-align:center}
+.water-lab .water-row button[data-answer] {flex:1;min-width:0;padding:4px 1px 8px;border-radius:14px}
+.water-lab .water-row button:disabled {opacity:.65}
+.water-lab .water-card b {display:block;font-size:clamp(14px,3vw,17px)}
+.water-lab .pour-target {display:grid;justify-items:center;width:100%;border-radius:18px}
+.water-lab .drop-hover {outline:3px dashed #6942cf}
+.water-lab .fm-actions {display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:0}
+.water-lab .fm-actions button {min-width:50px;padding:8px;font-size:clamp(15px,3vw,18px)}
+.water-lab #answer-92 {background:#ffe575}
+.water-lab .scoop-row {display:flex;gap:3px}
+.water-lab .scoop-row span {width:clamp(28px,8vw,40px);padding:4px 0;background:white;border-radius:8px}
+.water-lab .scoop-row .extra {background:#ffe293}

@@ -1,3 +1,4 @@
+import { m09Outline } from './m09.js';
 import { m07Outline } from './m07.js';
 
 // The sequence and IDs follow the curriculum workbook.
@@ -10,7 +11,7 @@ export const units = [
   { id: 'M06', title: 'Subtraction and missing numbers', celebration: 'You found missing numbers, made fact families and checked your answers another way!' },
   { id: 'M07', outline: m07Outline, title: 'Groups, sharing and fractions', celebration: 'You built equal rows, packed fair shares and found halves and quarters!' },
   { id: 'M08', title: 'Measurement, time and money', celebration: 'You measured, read clocks, paid with coins, found shapes, and guided the robot home!' },
-  { id: 'M09', title: 'Measuring length, weight and how much fits', celebration: 'You measured distances, weighed parcels and compared how much the jugs held!' },
+  { id: 'M09', outline: m09Outline, title: 'Measuring length, weight and how much fits', celebration: 'You measured distances, weighed parcels and compared how much the jugs held!' },
   { id: 'M10', title: 'Time, dates and clocks', celebration: 'You put events in order, measured time and placed both hands on the clock!' },
   { id: 'M11', title: 'Nigerian money and kobo', celebration: 'You read Nigerian coin values, counted change and split a kobo pot into equal shares!' },
   { id: 'M12', title: 'British money and pence', celebration: 'You read pounds and pence, named note values and paid with the right wallet!' },

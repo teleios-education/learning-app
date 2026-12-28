@@ -104,7 +104,13 @@ export const gradeOneMaths = {
       'Measure two objects from the same edge with equal blocks. Guess which of two safe objects feels heavier and check. Hunt for shapes at home or set up a pretend shop with one currency at a time.',
     ],
     M09: [
-      'Measure two ribbons using the same blocks. Record the results, then try a ruler. Use one scoop to compare two cups and record how many scoops fill each.',
+      'Line up bookmarks and draw a shorter one. Measure a toy and a shelf opening with the same blocks. Will the toy fit? Try a ruler from zero.',
+      'Make three roads to a toy house. Follow each bend with string. Straighten the strings and count equal toy steps. How many steps does the shortest road save?',
+      'Lift two safe objects, one in each hand. Guess which is heavier. Check on a balance, swap sides and look for a pair that stays level.',
+      'Lift two light parcels and guess which feels heavier. Weigh each with matching blocks. Draw a balance for a pencil case. Label it with the block count.',
+      'Draw three parcels and their block counts. Ask which goes in the bag last if the lightest goes first. Later, swap their places and try again.',
+      'With a grown-up, mark half and a quarter on a straight cup or colour a paper jar. Ask how many equal cups fill each part.',
+      'Choose a jug for a family drink. Count scoops over a sink or draw them. Next week, partly fill the jug and ask how many more scoops fit.',
     ],
     M10: [
       'Find tomorrow on a real calendar. Use a timer for a ten-second tidy-up and a one-minute toy sort. Draw clock hands on paper to show breakfast time.',

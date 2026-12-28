@@ -1,3 +1,8 @@
+import { createCapacity } from './capacity.js';
+import { createWeighing } from './weighing.js';
+import { createPaths } from './measure-paths.js';
+import { createPans } from './compare-pans.js';
+import { createLongShort } from './long-short.js';
 import { createQuarters } from './quarters.js';
 import { createHalves } from './halves.js';
 import { createGroupChecks, createStoryClues } from './group-checks.js';
@@ -179,7 +184,12 @@ const activityFamilies = [
   { types: ['market-totals'], create: createMarketTotals },
   { types: ['shop-check'], create: createShopCheck },
   { types: ['equal-arrays', 'share-party'], create: createEqualArrays },
+  { types: ['measure-paths'], create: createPaths },
+  { types: ['compare-pans'], create: createPans },
+  { types: ['long-short'], create: createLongShort },
   { types: ['measure-room'], create: createMeasureRoom },
+  { types: ['capacity'], create: createCapacity },
+  { types: ['weighing'], create: createWeighing },
   { types: ['measure-lab'], create: createMeasureLab },
   { types: ['calendar-trail'], create: createCalendarTrail },
   { types: ['duration-lab'], create: createDurationLab },

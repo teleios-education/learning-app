@@ -1,3 +1,4 @@
+import { checkRoomAndParcels } from './room-parcels.mjs';
 import { checkSafariMap } from './safari-map.mjs';
 import { checkDayMarket } from './day-market.mjs';
 import { checkFirstMeasures } from './first-measures.mjs';
@@ -480,55 +481,9 @@ try {
   await checkDayMarket(page);
   await page.click('[data-action="next"]');
   await checkSafariMap(page);
-  await startNext('Measure the Room');
-  for (const { objects, compare, ruler } of roundsFor('M09-L058')) {
-    const sizes = objects.map(object => object[2]);
-    for (const size of sizes) {
-      if (!ruler) for (let i = 0; i < size; i++) await page.locator('#lay-room-unit').click();
-      await choose(size);
-    }
-    if (compare?.startsWith('order')) {
-      assert.match(await page.locator('#instruction').textContent(), /^Arrange the objects in order from the smallest measurement to the biggest/);
-      for (const size of [...sizes].sort((a, b) => a - b)) await page.locator(`#room-object-${sizes.indexOf(size)}`).click();
-      await page.locator(sizes[0] < sizes[1] ? '#room-less' : '#room-more').click();
-    }
-    if (compare?.endsWith('double')) await page.locator(`#room-object-${sizes.indexOf(sizes[0] * 2)}`).click();
-    if (compare === 'shortest') await page.locator(`#room-object-${sizes.indexOf(Math.min(...sizes))}`).click();
-    await next();
-  }
-  await startNext('Parcel Balance');
-  for (const { objects, compare } of roundsFor('M09-L059')) {
-    await page.locator('#lab-object-0').click();
-    const sizes = objects.map(object => object[2]);
-    for (const size of sizes) {
-      for (let i = 0; i < size; i++) await page.locator('#lab-add').click();
-      await page.locator('#lab-add').click();
-      assert.match(await page.locator('.lab-scale').textContent(), /Weights side is lower/);
-      await page.locator('#lab-remove').click();
-      await choose(size);
-    }
-    const expected = compare === 'heavier' ? Math.max(...sizes) : Math.min(...sizes);
-    await page.locator(`#lab-object-${sizes.indexOf(expected)}`).click();
-    await next();
-  }
-  await startNext('Fill-to-the-Line Lab');
-  for (const { kind, objects, compare, unitSize, full, start } of roundsFor('M09-L060')) {
-    if (kind === 'fraction') await choose(start === 0 ? 0 : start === full ? 3 : start === full / 2 ? 2 : 1);
-    else if (kind === 'remaining') {
-      for (let i = start; i < full; i++) await page.locator('#lab-add').click();
-      await choose(full - start);
-    } else {
-      const sizes = objects.map(object => object[2]);
-      for (const size of sizes) {
-        for (let i = 0; i < size; i++) await page.locator('#lab-add').click();
-        await choose(size * (unitSize ?? 1));
-      }
-      const expected = compare === 'holds most' ? Math.max(...sizes) : Math.min(...sizes);
-      await page.locator(`#lab-object-${sizes.indexOf(expected)}`).click();
-    }
-    await next();
-  }
-  assert.equal(await page.locator('#unit-progress').textContent(), '3 / 3 done');
+  await page.click('[data-action="next"]');
+  await checkRoomAndParcels(page);
+  assert.equal(await page.locator('#unit-progress').textContent(), '8 / 8 done');
 
   await startNext('What Happens When?');
   for (const { kind, order, right } of roundsFor('M10-L061')) {
