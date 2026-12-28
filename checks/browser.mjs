@@ -1,3 +1,7 @@
+import {checkClockStories} from './clock-stories.mjs';
+import { checkClockReading } from './clock-reading.mjs';
+import { checkCalendarDuration } from './calendar-duration.mjs';
+import { checkRoutines } from './routines.mjs';
 import { checkRoomAndParcels } from './room-parcels.mjs';
 import { checkSafariMap } from './safari-map.mjs';
 import { checkDayMarket } from './day-market.mjs';
@@ -485,69 +489,11 @@ try {
   await checkRoomAndParcels(page);
   assert.equal(await page.locator('#unit-progress').textContent(), '8 / 8 done');
 
-  await startNext('What Happens When?');
-  for (const { kind, order, right } of roundsFor('M10-L061')) {
-    for (const answer of kind === 'sequence' ? order : [right]) await choose(answer);
-    await next();
-  }
-  await startNext('Calendar Trail');
-  for (const { kind, today, month, year } of roundsFor('M10-L062')) {
-    const expected = {
-      yesterday: today - 1, tomorrow: today + 1, week: 7,
-      'now-month': month, 'next-month': month + 1, year,
-    }[kind];
-    if (kind === 'tomorrow') assert.match(await page.locator(`#answer-${expected}`).textContent(), /Monday/);
-    await choose(expected);
-    await next();
-  }
-  await startNext('Which Takes Longer?');
-  for (const { kind, unit, amount, records, question, start, end } of roundsFor('M10-L063')) {
-    if (kind === 'unit') await choose(['seconds', 'minutes', 'hours'].indexOf(unit));
-    else if (kind === 'hours') await choose(end - start);
-    else if (kind === 'timer') {
-      const realTimer = page.getByText('Time a real activity', { exact: true });
-      if (await realTimer.count()) {
-        await realTimer.click();
-        await page.locator('#real-timer').click();
-        await page.locator('#real-timer').click();
-        assert.match(await page.locator('.number-writing-guide').textContent(), /Write down the real time: [0-9]+ seconds/);
-      }
-      for (let i = 0; i < amount; i++) await page.locator('#tick-timer').click();
-      await choose(amount);
-    } else {
-      const times = records.map(record => record[1]);
-      const expected = question === 'earlier' || question === 'quicker' ? Math.min(...times) : Math.max(...times);
-      await choose(times.indexOf(expected));
-    }
-    await next();
-  }
-  await startNext('Clock Hands Workshop');
-  for (const { kind, hour, half, outing } of roundsFor('M10-L064')) {
-    if (outing) assert.match(await page.locator('#instruction').textContent(), new RegExp(outing));
-    if (kind === 'read') await choose(0);
-    else {
-      await page.locator(`#clock-position-${half ? 6 : 12}`).click();
-      if (half) {
-        await page.locator(`#clock-position-${hour}`).click();
-        assert.match(await page.locator('.feedback').textContent(), /short hand is halfway/);
-        await page.locator('#clock-between').click();
-      }
-      await page.locator(`#clock-position-${hour}`).click();
-      if (outing) assert.match(await page.locator('.feedback').textContent(), /Teddy is ready/);
-      if (hour === 12 && half) assert.match(await page.locator('.lesson-clock').getAttribute('aria-label'), /between 12 and 1/);
-    }
-    await next();
-  }
-  // Only the missed half-past setting question comes back with a new time.
-  if (!(await page.locator('.card.complete').count())) {
-    assert.match(await page.locator('.feedback').textContent(), /Try one more like the question you missed/);
-    assert.match(await page.locator('#instruction').textContent(), /Show half past 6/);
-    await page.locator('#clock-position-6').click();
-    await page.locator('#clock-between').click();
-    await page.locator('#clock-position-6').click();
-    await next();
-  }
-  assert.equal(await page.locator('#unit-progress').textContent(), '4 / 4 done');
+  await page.click('[data-action="next"]');
+  await checkRoutines(page);
+  await checkCalendarDuration(page);
+  await checkClockReading(page);
+  await checkClockStories(page);
   assert.match(await page.locator('#instruction').textContent(), /Next up: Nigerian money and kobo/);
   const choosePrinted = async value => {
     await page.locator('[data-answer]').filter({ has: page.getByText(value, { exact: true }) }).click();

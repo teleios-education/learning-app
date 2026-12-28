@@ -2842,3 +2842,91 @@ button.collect-shell { cursor:grab; }
 .water-lab .scoop-row {display:flex;gap:3px}
 .water-lab .scoop-row span {width:clamp(28px,8vw,40px);padding:4px 0;background:white;border-radius:8px}
 .water-lab .scoop-row .extra {background:#ffe293}
+
+.time-story {gap:12px}
+.time-story .time-cards,.time-story .time-hops {display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
+.time-story .time-tile,.time-hops div {display:grid;align-content:center;justify-items:center;gap:3px;background:white;border-radius:14px;min-width:0;padding:7px 3px;font-size:clamp(13px,3vw,16px);font-weight:800;flex:1 1 29%}
+.time-story .time-tile:where(:first-child:nth-last-child(n+4),:first-child:nth-last-child(n+4) ~ div),.time-hops div {flex-basis:42%}
+.time-story .time-tile span {font-size:30px}
+.time-story small,.time-hops b {color:#6443ad;font-weight:900}
+.time-story .time-gap {border:2px dashed #7753ae;border-radius:14px;padding:12px;color:#513493;background:#f7f3ff;font-weight:900;width:100%}
+.time-story .drop-hover {outline:3px solid #228755;background:#dcffdc}
+.time-pip {padding:10px 20px;border-radius:22px;background:#d6f5bf;font-weight:900;border:2px solid #64a369}
+.time-story .time-scene {font-size:54px}
+.time-story .fm-actions button {font-size:clamp(14px,3vw,17px);padding:8px;max-width:100%}
+.time-story .time-days {width:100%}
+.time-days button {flex:1 1 42%}
+.time-hops div {display:flex;align-items:center;justify-content:center;gap:6px}
+
+.time-lab {min-width:0;grid-template-columns: minmax(0,1fr);padding:12px 6px}
+.time-lab .month-page {width:100%;max-width:380px;background:#fff;border-radius:16px;overflow:hidden;padding-bottom:5px}
+.month-page strong {display:block;background:#52369e;color:white;padding:10px;font-size:19px}
+.date-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;gap:3px 1px;padding:4px}
+.date-grid b {font-size:clamp(12px,3vw,16px);color:#583ca5;padding:6px 0}
+.date-grid span,.date-grid button.quiet {min-width:0;width:100%;padding:0;min-height:34px;border-radius:9px;display:grid;place-items:center;font-size:clamp(15px,3vw,18px);font-weight:800}
+.date-grid button.quiet {background:#f2effc;border:1px solid #d5c9f3;box-shadow:none}
+.date-grid button.quiet:hover,.date-grid .date-picked,.date-grid .date-picked button,.date-grid .date-head {background:#ffdf75;border-radius:8px;color:#312754}
+.date-grid .date-from {background:#cae7ff}
+.time-lab .fm-actions button {font-size:clamp(14px,3vw,17px);min-width:54px;padding:8px}
+.month-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:5px}
+.month-list:empty {display:none}
+.month-list span {background:white;border-radius:10px;font-size:clamp(14px,3vw,17px);padding:8px 0;font-weight:800}
+.month-list b {color:#6443ad}
+.time-lab .time-gap {border:2px dashed #7753ae;border-radius:14px;padding:12px;color:#513493;background:#f7f3ff;font-weight:900;width:95%}
+.time-lab .drop-hover {background:#dcffdc}
+.lab-watch {border:5px solid #443088;background:white;padding:14px 18px;font-size:clamp(21px,5vw,28px);font-weight:900;border-radius:25px}
+.lab-race {display:flex;gap:6px;width:100%;font-size:clamp(14px,3vw,18px)}
+.lab-race>div {flex:1;background:white;border-radius:15px;padding:10px 4px}
+.lab-race strong,.real-watch b {display:block;color:#5335af}
+.lab-bar {height:13px;border-radius:7px;background:#2e976e;margin-top:8px}
+.hour-strip {display:flex;gap:6px;align-items:center;font-size:22px}
+.hour-strip b {border-radius:50%;width:41px;line-height:41px;background:white;color:#513493}
+.real-watch {background:#fff;border-radius:14px;padding:12px;font-size:15px}
+.real-watch summary {cursor:pointer;font-weight:800}
+
+.pip-clocks {grid-template-columns:minmax(0,1fr);padding:12px 6px}
+.pip-face {width:min(100%,274px);position:relative;aspect-ratio:1;border:5px solid #554198;border-radius:50%;background:#fff;box-shadow:0 4px #d4caed;container-type:inline-size}
+.pip-face.shaded {background:linear-gradient(to right,#fff 50%,#ffe39b 50%)}
+.pip-face .pip-mark,.pip-face .pip-hand {position:absolute;display:grid;place-items:center;min-height:0;min-width:0;border:0;padding:0;box-shadow:none;background:transparent;color:#272344}
+.pip-face .pip-mark {width:19%;height:19%;border-radius:50%;transform:translate(-50%,-50%);font-size:8cqw;line-height:1;font-weight:900}
+.pip-face .blank,.pip-face .visited {background:#dcefe1;color:#136344}
+.pip-face .current,.pip-face .blank.next-gap,.pip-face .drop-hover {background:#ffdf75;color:#332951}
+.pip-face .pip-hand {left:50%;bottom:50%;width:15%;border-radius:18px;transform-origin:50% 100%;transform:translateX(-50%) rotate(var(--angle));height:30%}
+.pip-face .pip-hand::before {content:"";position:absolute;inset:0 41% 0;background:#1262b5;border-radius:16px}
+.pip-face .pip-hour {height:20%}
+.pip-face .pip-hour::before {inset:0 35% 0;background:#cf3c40}
+.pip-face i {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:6%;height:6%;border-radius:50%;background:#312754;pointer-events:none}
+.pip-face.moving .pip-hand {animation:pip-turn 2.5s linear forwards}
+@keyframes pip-turn {to {transform:translateX(-50%) rotate(calc(var(--angle) + var(--sweep)))}}
+.pip-face.around .pip-mark {animation:pip-pulse .48s ease both}
+.pip-face.around .pip-mark:last-of-type {animation-delay:0s}
+@keyframes pip-pulse {0%,100% {background:transparent} 40%,80% {background:#ffdf75}}
+.pip-clocks .fm-actions button {font-size:clamp(14px,3vw,17px);min-width:48px}
+.pip-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%}
+.pip-pair button.quiet,.pip-pair>div {display:grid;justify-items:center;min-width:0;padding:6px 1px;gap:12px;font-size:15px}
+.pip-pair .pip-face {border-width:3px}
+.pip-pair .pip-mark {font-size:max(11px,8cqw)}
+.pip-explore {display:grid;justify-items:center;gap:10px;width:100%}
+.pip-clocks summary {cursor:pointer;font-weight:800}
+@media (prefers-reduced-motion:reduce) {
+  .pip-face.moving .pip-hand {animation-duration:1ms}
+  .pip-face.around .pip-mark {animation:none}
+}
+
+.clock-editor {width:min(100%,274px)}
+.clock-editor .pip-mark {z-index:2}
+.clock-editor button.pip-mark {background:#f1eefb}
+.clock-editor .pip-hand {pointer-events:none}
+.hand-pad {position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;stroke-width:6;stroke-linecap:round}
+.pip-clocks button[aria-pressed=true] {background:#ffdf75;color:#242148}
+.zoo-list {display:grid;gap:6px;text-align:left}
+.zoo-list div,.zoo-slot {padding:8px;border-radius:12px;background:#dff4e7}
+.zoo-slot {border:2px dashed #62499b;background:white}
+.zoo-slot.drop-hover {background:#ffdf75}
+.hour-jumps {display:flex;align-items:center;font-size:clamp(22px,6vw,32px);font-weight:900;gap:5px}
+.hour-jumps span {padding:4px;border-radius:10px;background:white}
+.hour-jumps .counted {background:#ffdf75;color:#302552}
+@media (prefers-reduced-motion:no-preference){
+  .draw-long .pip-minute::before,.draw-short .pip-hour::before {animation:draw-hand 1.4s ease both;transform-origin:bottom}
+  @keyframes draw-hand {from {transform:scaleY(0)} to {transform:scaleY(1)}}
+}

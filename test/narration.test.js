@@ -1,11 +1,45 @@
+import {workshop,zoo} from '../src/curriculum/grade-1-maths/clock-stories.js';
+import { meetClock,halfPast } from '../src/curriculum/grade-1-maths/clock-reading.js';
+import { durationLab } from '../src/curriculum/grade-1-maths/calendar-duration.js';
+import { routines, sevenDays, days } from '../src/curriculum/grade-1-maths/routines.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { gradeOneMaths } from '../src/curriculum/grade-1-maths/index.js';
 import { createActivityRegistry } from '../src/features/lesson/activities/index.js';
 
-// These new M04–M09 prompts use device speech until both recordings are available.
+// These new M04–M10 prompts use device speech until both recordings are available.
 const deviceSpeech = new Set([
+  ...[workshop,zoo].flatMap(l=>[l.intro+' '+l.model,...[...l.guided,...l.check,...l.retry].map(t=>t.prompt)]),
+  'Help Pip read a clock. The two hands tell us the time.',
+  'Take a half turn with Pip. Watch how both hands move.',
+  'Pip needs 4 o’clock. Which hand should point to 12? Tap that hand to fix the clock.',
+  'Which number goes in the yellow space? Tap a number or drag it there.',
+  ...[12,10,5].map(n=>'Follow the numbers clockwise from '+n+'. Tap the next number or drag the yellow circle to it.'),
+  ...['minute','hour'].map(name=>'Which hand is the '+name+' hand? Tap it on the clock.'),
+  'What time does this clock show?',
+  'Which hour has the short hand just passed?',
+  'The long hand will go halfway round. Where do you think it will stop?',
+  'The long hand will go all the way round. Where will the short hand stop?',
+  ...[meetClock,halfPast].flatMap(l=>[...l.guided,...l.check,...l.retry].filter(t=>t.kind==='match').map(t=>t.story+' Choose the clock that shows this time.')),
+  'Help Pip find a birthday. Each page shows one month. Each numbered square is one day.',
+  'Help Ada time two jobs. A timer shows how long a job takes.',
+  ...['January','May','September','November','December'].map(m=>'Arrange the months in order. Start with '+m+'. Tap a card or drag it to the next space.'),
+  ...['30 June 2026','31 December 2024','30 September 2027','31 December 2026','31 March 2028','31 December 2028'].map(date=>'Today is '+date+'. Which calendar page comes next?'),
+  ...['Pip’s birthday is on 8 May 2026','Picnic day is on 8 June 2027','Family day is on 10 March 2028'].map(s=>s+'. Tap the date on the calendar.'),
+  ...[...durationLab.guided,...durationLab.check,...durationLab.retry].filter(t=>t.job).map(t=>t.job.replace(/^\S+ /,'')+'. '+(
+    t.kind==='unit'?'Which unit would you use to time this activity?':t.kind==='hours'?'From '+t.start+' o’clock to '+t.end+' o’clock, how many hours pass?':'Tap Start to see how long this job takes on the practice timer.')),
+  ...['Ada stacks blocks. Bayo packs toys. ','Ada draws a cat. Bayo draws an elephant. '].map(s=>s+'Who do you think will take longer? Tap a name to guess.'),
+  'Who is quicker?', 'Who is slower?', 'Who starts earlier?', 'Who starts later?',
+  ...[routines,sevenDays].flatMap(lesson=>[
+    lesson.intro+' '+lesson.model,
+    ...[...lesson.guided,...lesson.check,...lesson.retry].map(t=>{
+      if(t.kind==='pick')return t.prompt;
+      if(t.kind==='sequence')return (t.story?t.story+' Arrange the pictures from first to last.':'Arrange the days in order. Start with Monday.')+' Tap a card or drag it to the next space.';
+      const question=t.steps===7?'What day will it be one week later?':t.steps===1?'What day is tomorrow?':'What day was yesterday?';
+      return 'Today is '+days[t.start]+'. '+(t.story?t.story+' ':'')+question+' Tap a day or drag Pip there.';
+    }),
+  ]),
   'Help Ada share a drink. Count the equal spaces from the bottom of the jar.',
   'Help Ada make a drink for her family. Use the same scoop each time to see how much fits.',
   ...['empty','nearly empty','full','nearly full'].map(word=>'Which jar is '+word+'? Tap the jar.'),

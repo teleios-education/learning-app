@@ -1,3 +1,4 @@
+import { createClockReading } from './clock-reading.js';
 import { createCapacity } from './capacity.js';
 import { createWeighing } from './weighing.js';
 import { createPaths } from './measure-paths.js';
@@ -59,7 +60,8 @@ import { createHomeMap } from './home-map.js';
 import { createEverydayMaths } from './everyday-maths.js';
 import { createMeasureRoom } from './measure-room.js';
 import { createMeasureLab } from './measure-lab.js';
-import { createCalendarTrail, createDurationLab } from './time-lab.js';
+import { createDurationLab } from './duration-lab.js';
+import { createCalendarTrail } from './time-lab.js';
 import { createClockWorkshop } from './clock-workshop.js';
 import { createKoboChange, createKoboShares } from './kobo-maths.js';
 import { createMoneyPayment } from './money-payment.js';
@@ -193,6 +195,7 @@ const activityFamilies = [
   { types: ['measure-lab'], create: createMeasureLab },
   { types: ['calendar-trail'], create: createCalendarTrail },
   { types: ['duration-lab'], create: createDurationLab },
+  { types: ['clock-reading'], create: createClockReading },
   { types: ['clock-workshop'], create: createClockWorkshop },
   { types: ['money-recognition'], create: createMoneyRecognition },
   { types: ['money-payment'], create: createMoneyPayment },

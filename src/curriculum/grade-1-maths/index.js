@@ -113,7 +113,14 @@ export const gradeOneMaths = {
       'Choose a jug for a family drink. Count scoops over a sink or draw them. Next week, partly fill the jug and ask how many more scoops fit.',
     ],
     M10: [
-      'Find tomorrow on a real calendar. Use a timer for a ten-second tidy-up and a one-minute toy sort. Draw clock hands on paper to show breakfast time.',
+      'Draw three events from your day. Hide one and act it out. Ask what happened earlier and later. Different families can have different routines.',
+      'Make a week strip. Move a counter back one day and ahead one day. Find the same day next week. Later, try again from Sunday.',
+      'Find a family date. Read the weekday, date, month and year. Find the same weekday next week. Later, try the last day of December.',
+      'Time two jobs with the same timer. Draw the times and label the units. Ask which took longer. Use the practice times if you prefer.',
+      'Make a clock with two paper strips of different lengths. Show a mealtime. Ask which hand tells the hour. Later, try 12 o’clock.',
+      'Fold a paper circle in half. Move the long hand halfway round and the short hand halfway to the next number. Ask which hour it has just passed.',
+      'Draw the hands for a music lesson. Ask a grown-up to read the time. Swap roles.',
+      'Plan a pretend outing. Draw three clocks. Mix up the stops and ask someone to spot the mistake.',
     ],
     M11: [
       'Trace a coin or a card model on brown and white paper. Label the value and the unit. Make paper kobo tokens for the historical shop and count up from the price to work out change.',
