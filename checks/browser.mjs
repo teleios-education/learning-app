@@ -1,3 +1,6 @@
+import { checkSafariMap } from './safari-map.mjs';
+import { checkDayMarket } from './day-market.mjs';
+import { checkFirstMeasures } from './first-measures.mjs';
 import { checkQuarters } from './quarters.mjs';
 import { checkHalves } from './halves.mjs';
 import { checkGroupChecks } from './group-checks.mjs';
@@ -471,63 +474,12 @@ try {
   await checkHalves(page);
   await page.click('[data-action="next"]');
   await checkQuarters(page);
-  await startNext('Measure the Dragon’s Tail');
-  for (const { kind, sizes, distance } of roundsFor('M08-L034')) {
-    if (kind === 'measure') {
-      for (let i = 0; i < sizes[0]; i++) await page.locator('#lay-block').click();
-      await choose(sizes[0]);
-    } else if (kind === 'order') {
-      assert.match(await page.locator('#instruction').textContent(), /^Arrange the bridges in order from shortest to longest/);
-      for (const size of [...sizes].sort((a, b) => a - b)) await choose(sizes.indexOf(size));
-    } else {
-      const expected = kind === 'river' ? distance : kind === 'longer' ? Math.max(...sizes) : Math.min(...sizes);
-      await choose(sizes.indexOf(expected));
-    }
-    await next();
-  }
-  await startNext('Heavy, Light, Full');
-  for (const { kind, objects } of roundsFor('M08-L035')) {
-    const sizes = objects.map(object => object[2]);
-    const choice = sizes.indexOf(kind === 'heavier' || kind === 'holds more' ? Math.max(...sizes) : Math.min(...sizes));
-    await page.locator(`#guess-${1 - choice}`).click();
-    await page.locator('#test-measure').click();
-    await choose(choice);
-    await next();
-  }
-  await startNext('My Day Adventure');
-  for (const { kind, order, right } of roundsFor('M08-L036')) {
-    if (kind === 'sequence') assert.match(await page.locator('#instruction').textContent(), /^Arrange the events in order from first to last/);
-    for (const number of kind === 'sequence' ? order : [right]) await choose(number);
-    await next();
-  }
-  await startNext('Home Mini-Market');
-  for (const { kind, value } of roundsFor('M08-L037')) {
-    await page.locator(kind === 'pay' ? '#market-gb' : '#market-ng').click();
-    if (kind === 'coin') await choose(value);
-    else {
-      for (let remaining = value; remaining > 0;) {
-        const coin = Math.min(remaining, 2);
-        await page.locator(`#add-coin-${coin}`).click();
-        remaining -= coin;
-      }
-      await page.locator('#pay-coins').click();
-    }
-    await next();
-  }
-  await startNext('Shape Safari at Home');
-  for (const { kind, shape, options, right } of roundsFor('M08-L038')) {
-    await choose(kind === 'find-example' ? right : options.indexOf(shape));
-    await next();
-  }
-  await startNext('Robot’s Home Map');
-  for (const { kind, shape, right, moves } of roundsFor('M08-L039')) {
-    if (kind === 'pattern') await page.locator(`#tile-${shape}`).click();
-    else if (kind === 'position') await choose(right);
-    else for (const move of moves) await page.locator(`#robot-${move}`).click();
-    await next();
-  }
-  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 6 done');
-  assert.match(await page.locator('#instruction').textContent(), /Next up: Measuring length, weight and how much fits/);
+  await page.click('[data-action="next"]');
+  await checkFirstMeasures(page);
+  await page.click('[data-action="next"]');
+  await checkDayMarket(page);
+  await page.click('[data-action="next"]');
+  await checkSafariMap(page);
   await startNext('Measure the Room');
   for (const { objects, compare, ruler } of roundsFor('M09-L058')) {
     const sizes = objects.map(object => object[2]);

@@ -47,6 +47,10 @@ import { createCompareSigns } from './compare-signs.js';
 import { createNumberNotation } from './number-notation.js';
 import { createNumberSteps } from './number-steps.js';
 import { createPatternParade } from './pattern-parade.js';
+import { createLength, createWeightCapacity } from './first-measures.js';
+import { createDayAdventure, createMiniMarket } from './day-market.js';
+import { createShapeSafari } from './shape-safari.js';
+import { createHomeMap } from './home-map.js';
 import { createEverydayMaths } from './everyday-maths.js';
 import { createMeasureRoom } from './measure-room.js';
 import { createMeasureLab } from './measure-lab.js';
@@ -133,10 +137,13 @@ const activityFamilies = [
     types: ['share-double', 'share-picnic'],
     create: createSharingActivities,
   },
-  {
-    types: ['home-length', 'home-capacity', 'home-time', 'home-money', 'home-shapes', 'home-robot'],
-    create: createEverydayMaths,
-  },
+  { types: ['home-length'], create: createLength },
+  { types: ['home-capacity'], create: createWeightCapacity },
+  { types: ['day-adventure'], create: createDayAdventure },
+  { types: ['home-money'], create: createMiniMarket },
+  { types: ['home-shapes'], create: createShapeSafari },
+  { types: ['home-robot'], create: createHomeMap },
+  { types: ['home-time'], create: createEverydayMaths },
   { types: ['treasure'], create: createTreasure },
   { types: ['trace'], create: createTracing },
   { types: ['place-value-lab'], create: createPlaceValueLab },

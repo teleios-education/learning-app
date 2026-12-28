@@ -95,6 +95,12 @@ export const gradeOneMaths = {
       'Arrange bottle tops in two rows of five. Pack ten counters into pairs and count the groups. Fold a strip twice, then point to one of the four equal pieces.',
     ],
     M08: [
+      'Line up two spoons at one end. Ask which is longer. Measure each spoon with identical blocks that touch. Another day, try three straws and put them in order from shortest to longest.',
+      'Compare a big empty box with a small full tin. Help your child lift each safely. Then fill two jugs with the same small cup. Ask which holds more and how they know.',
+      'Ask your child to tell you what they do in the morning, afternoon, evening and at night. Mix up four pictures of their day. Ask what comes before and after lunch.',
+      'Make paper coins for a pretend shop. Choose one currency at a time. Later, try making 6p in two ways. Ask why 5p and 1p buy the same toy as three 2p coins.',
+      'Place a box or a toy cube on paper. Trace around one face and lift it away. Ask your child to name the solid and the drawing. Draw three shape treasures you find at home.',
+      'Hop and clap in a pattern. Ask your child to continue it. Then pretend to be a robot. Let your child give you three steps to a toy. Another day, describe a route to the shop.',
       'Measure two objects from the same edge with equal blocks. Guess which of two safe objects feels heavier and check. Hunt for shapes at home or set up a pretend shop with one currency at a time.',
     ],
     M09: [
