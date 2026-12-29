@@ -83,6 +83,7 @@ export function mirrorGrid(left, right, buttons) {
 }
 
 export function shapeLessonPicture(figure) {
+  if (figure.views) return '<div class="solid-stage">'+figure.views.map(shapePicture).join('')+'</div>';
   if (figure.mirror) return figure.mirror.map(({ left,right,label }) =>
     `<div class="geometry-review-grid"><strong>${label}</strong>${mirrorGrid(left,right,false)}</div>`).join('');
   return shapePicture(figure);

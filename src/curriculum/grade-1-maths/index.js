@@ -138,7 +138,11 @@ export const gradeOneMaths = {
       'Label pretend wallets with ₦ and £, and write price tags that match. Compare the play money with the official examples in “Curriculum and resources”.',
     ],
     M13: [
-      'Turn paper shapes sideways and trace the outlines of household objects. Find a cube and a longer box, then compare their faces.',
+      'Find a lid, a book cover and a square tile. Trace their outlines. Turn the paper. Ask which shape has four equal sides and four square corners.',
+      'Cut out small and big paper shapes in two colours. Sort by shape, then by size. Another day, ask your child to pick all the small triangles and explain one piece they left out.',
+      'Draw a bus together. Ask your child to name the shapes they used. Cut a paper square from corner to corner. Let your child turn the triangles to make the square again.',
+      'Compare a Ludo die and a long carton. Find all six faces. On another day, trace two different faces of a carton. Match the outlines to the faces. Find another solid that could leave the same print.',
+      'Make a low ramp with a book. Predict how a ball and a small box will move. Try a closed tin on its side, then stand it on a flat end on the table. Ask which way it could hold a light block.',
     ],
     M14: [
       'Use a toy and a box to act out position clues. Draw a grid and let your child give you directions. Spin a paper arrow on one spot to show each turn.',

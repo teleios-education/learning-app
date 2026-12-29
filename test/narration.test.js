@@ -1,3 +1,7 @@
+import {rollSlide} from '../src/curriculum/grade-1-maths/roll-slide.js';
+import {solidStudio,printing} from '../src/curriculum/grade-1-maths/solid-workshop.js';
+import {discover,makeShape} from '../src/curriculum/grade-1-maths/shape-workshop.js';
+import {studio,station} from '../src/curriculum/grade-1-maths/flat-shapes.js';
 import {m12} from '../src/curriculum/grade-1-maths/m12.js';
 import {shares,market} from '../src/curriculum/grade-1-maths/kobo-market.js';
 import {enough,changeCounter} from '../src/curriculum/grade-1-maths/kobo-counter.js';
@@ -13,8 +17,14 @@ import { readFileSync } from 'node:fs';
 import { gradeOneMaths } from '../src/curriculum/grade-1-maths/index.js';
 import { createActivityRegistry } from '../src/features/lesson/activities/index.js';
 
-// These new M04–M12 prompts use device speech until both recordings are available.
+// These new M04–M13 prompts use device speech until both recordings are available.
 const deviceSpeech = new Set([
+  'Ada needs a small shape with three straight sides. Which piece should she pick?',
+  'Kemi drew two sides of a triangle. How many more sides must she draw to close it?', 'Join two equal squares along a whole side. What do you make?',
+  'Which box has six square faces?', 'Ada draws round a side of a pyramid that goes up to the tip. What shape does she draw?', 'Chidi traces one face of a cube. What is the print?',
+  'Ada traces the flat end of a tin. Which shape does she draw?',
+  'How can Ada put a tin on the table so it can hold a block on top?',
+  ...[studio,station,discover,makeShape,solidStudio,printing,rollSlide].flatMap(l=>[l.intro+' '+l.model,...[...l.guided,...l.check,...l.retry].filter(t=>t.prompt).map(t=>t.prompt)]),
   ...m12.flatMap(l=>[l.intro+' '+l.model,...[...l.guided,...l.check,...l.retry].map(t=>t.speech)]),
   ...['₦10','£5','£20'].map(price=>'A book costs '+price+'. Which note matches the price?'),
   ...[workshop,zoo,detective,exchanges,till,wallets,enough,changeCounter,shares,market].flatMap(l=>[l.intro+' '+l.model,...[...l.guided,...l.check,...l.retry].map(t=>t.prompt)]),

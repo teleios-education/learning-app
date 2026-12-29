@@ -1,3 +1,7 @@
+import {checkRollSlide} from './roll-slide.mjs';
+import {checkSolidWorkshop} from './solid-workshop.mjs';
+import {checkShapeWorkshop} from './shape-workshop.mjs';
+import {checkFlatStudio} from './flat-studio.mjs';
 import {checkBritishMoney} from './british-money.mjs';
 import {checkKoboMarket} from './kobo-market.mjs';
 import {checkKoboCounter} from './kobo-counter.mjs';
@@ -505,38 +509,10 @@ try {
   await checkKoboCounter(page);
   await checkKoboMarket(page);
   await checkBritishMoney(page);
-  await startNext('Shape Match Studio');
-  const shapeLabel = shape => shape === 'cuboid' ? 'Other cuboid' : shape[0].toUpperCase() + shape.slice(1);
-  await page.locator('#turn-shape').press('Enter');
-  assert.equal(await page.locator('#turn-shape').getAttribute('aria-pressed'), 'true');
-  await page.getByRole('button', { name: 'Triangle', exact: true }).click();
-  assert.match(await page.locator('.feedback').textContent(), /Count the corners/);
-  for (const { kind, shape, part } of roundsFor('M13-L072')) {
-    if (kind === 'bus-part' && part === 'wheel') {
-      assert.match(await page.locator('.geometry-bus').getAttribute('aria-label'), /empty wheel spot/);
-      await page.getByRole('button', { name: 'Triangle', exact: true }).click();
-      assert.equal(await page.locator('.bus-part-slot .geometry-triangle').count(), 1);
-      assert.match(await page.locator('.feedback').textContent(), /does not fit/);
-      assert.equal(await page.locator('#continue').count(), 0);
-    }
-    if (kind === 'square-reason') await page.getByRole('button', { name: 'All four sides are equal' }).click();
-    else await page.getByRole('button', { name: shapeLabel(shape), exact: true }).click();
-    if (kind === 'bus-part') {
-      assert.match(await page.locator('.geometry-bus').getAttribute('aria-label'), new RegExp(`fitted ${part}`));
-      assert.equal(await page.locator(`.bus-part-slot .geometry-${shape}`).count(), 1);
-    }
-    await next();
-  }
-
-  await startNext('Box, Ball or Pyramid?');
-  await page.locator('#turn-shape').click();
-  assert.equal(await page.locator('#turn-shape').getAttribute('aria-pressed'), 'true');
-  for (const { kind, shape } of roundsFor('M13-L073')) {
-    if (kind === 'cube-reason') await page.getByRole('button', { name: 'All six faces are squares' }).click();
-    else await page.getByRole('button', { name: shapeLabel(shape), exact: true }).click();
-    await next();
-  }
-  assert.equal(await page.locator('#unit-progress').textContent(), '2 / 2 done');
+  await checkFlatStudio(page);
+  await checkShapeWorkshop(page);
+  await checkSolidWorkshop(page);
+  await checkRollSlide(page);
   await startNext('Toy Delivery Route');
   await choose(1);
   assert.match(await page.locator('.feedback').textContent(), /Find the objects in the clue/);

@@ -1,3 +1,6 @@
+import {createShapeDrawing} from './shape-drawing.js';
+import {createShapeBuilder} from './shape-builder.js';
+import { createFlatStudio } from './flat-studio.js';
 import { createBritishMoney } from './british-money.js';
 import { createClockReading } from './clock-reading.js';
 import { createCapacity } from './capacity.js';
@@ -76,6 +79,8 @@ import { createEquationWorkshop } from './equation-workshop.js';
 import { createShopCheck } from './stock-activities.js';
 import { createSharingActivities } from './sharing.js';
 import { createEqualArrays } from './equal-arrays.js';
+import { createRollSlide } from './roll-slide.js';
+import { createSolidWorkshop } from './solid-workshop.js';
 import { createShapeStudio } from './shape-studio.js';
 import { createToyDelivery } from './toy-delivery.js';
 import { createRobotTurns } from './robot-turns.js';
@@ -204,12 +209,17 @@ const activityFamilies = [
   { types: ['clock-workshop'], create: createClockWorkshop },
   { types: ['kobo-shop'], create: createKoboShop },
   { types: ['coin-studio'], create: createCoinStudio },
+  { types: ['shape-drawing'], create: createShapeDrawing },
+  { types: ['shape-builder'], create: createShapeBuilder },
+  { types: ['flat-studio'], create: createFlatStudio },
   { types: ['british-money'], create: createBritishMoney },
   { types: ['money-recognition'], create: createMoneyRecognition },
   { types: ['money-payment'], create: createMoneyPayment },
   { types: ['kobo-change'], create: createKoboChange },
   { types: ['kobo-market'], create: createKoboMarket },
   { types: ['kobo-shares'], create: createKoboShares },
+  { types: ['roll-slide'], create: createRollSlide },
+  { types: ['solid-workshop'], create: createSolidWorkshop },
   { types: ['shape-studio'], create: createShapeStudio },
   { types: ['toy-delivery'], create: createToyDelivery },
   { types: ['robot-turns'], create: createRobotTurns },

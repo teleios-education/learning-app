@@ -3045,3 +3045,99 @@ button.collect-shell { cursor:grab; }
 .gb-tray .currency-note small { font-size:.65rem; }
 .gb-price { background:#ffe5a0; border-radius:12px; font-weight:900; padding:8px 16px; width:fit-content; margin:auto; font-size:1.3rem; }
 .gb-result { font-weight:800; }
+
+/* M13 flat shapes and sorting */
+.play-board:has(.fs-lesson) { grid-template-columns:minmax(0,1fr); background:none; padding:0; border:0 }
+.fs-lesson { display:grid; justify-items:center; grid-template-columns:minmax(0,1fr); gap:12px; background:#f5f3ff; border:1px solid #e6dfff; border-radius:24px; padding:14px 8px; width:100%; margin:0 auto 12px; max-width:620px; text-align:center; font-weight:800; }
+.fs-lesson p { margin:0; line-height:1.35 }
+.fs-lesson .fs-piece {width:clamp(44px,13vw,68px); height:auto; flex:none}
+.fs-lesson .fs-big {width:min(185px,100%); background:white; border-radius:24px; box-shadow:0 4px #ded7fb}
+.fs-lesson .fs-big .fs-piece {width:100%}
+.fs-row {display:flex; width:100%; gap:7px; align-items:center; justify-content:center; flex-wrap:wrap}
+.fs-row .fs-big {width:min(46%,164px)}
+.fs-row b {font-size:26px; color:var(--purple)}
+.fs-lesson .quiet {font-size:1rem; padding:8px 11px; border-radius:15px}
+.fs-lesson .fs-pick,.fs-empty {width:clamp(54px,16vw,86px); aspect-ratio:1; padding:0; display:grid;place-items:center;touch-action:none}
+.fs-lesson .fs-pick .fs-piece {width:100%}
+.fs-lesson [aria-pressed=true],.fs-lesson .drop-hover {background:#fff1b7;border-color:#8051e7;box-shadow:0 0 0 2px #8051e7}
+.fs-empty {background:#e2f6ec;color:#247058;border-radius:16px}
+.fs-lesson .fs-slot {display:grid;place-items:center;align-content:start;min-width:0;background:white; border:2px dashed #9784db; padding:6px; border-radius:16px; max-width:100%}
+.fs-row > .fs-slot {width:46%;min-height:110px}
+.fs-slot strong,.fs-grid strong {text-transform:capitalize}
+.fs-slot .fs-row {gap:0}
+.fs-slot .fs-piece {width:min(50%,62px)}
+.fs-grid {display:grid;width:min(100%,345px);grid-template-columns: .82fr 1fr 1fr;gap:4px;align-items:stretch}
+.fs-grid>* {display:grid;place-items:center;background:white;border-radius:12px;min-height:42px}
+.fs-grid strong {font-size:clamp(.84rem,3vw,1rem);color:#4b348d;background:#e8e1ff}
+.fs-grid .fs-guide {background:#ffe5a0}
+.fs-grid .fs-slot {color:#5532af;font-size:1.5rem}
+.fs-grid .fs-piece {width:64px}
+.fs-cake {width:180px;max-width:100%;background:repeating-linear-gradient(#ed9460 0 12px,#fff2ce 12px 20px);border:2px solid #be7148;border-radius:48% / 32%;padding-bottom:30px;margin:6px auto;box-shadow:0 6px #b5cbe6}
+.fs-cake>div {display:flex;min-height:62px;align-items:center;justify-content:center; background:#fff4ea; border:3px solid #ffbdce; border-radius:50%;box-shadow:0 6px #fd98b1}
+.fs-cake .fs-piece {width:52px}
+.fs-trace {stroke-dasharray:1; animation:fs-outline 2.4s ease-in-out both}
+.fs-count {animation:fs-pop .3s ease-out calc(.45s * var(--n)) both}
+@keyframes fs-outline {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fs-pop {from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.fs-trace,.fs-count{animation:none}}
+.fs-focus {background:#ffe27b;border-radius:12px;border:2px solid #efb32b}
+
+/* M13 drawing and cut-out puzzles */
+.shape-lab {width:min(100%,440px);margin:12px auto;text-align:center;background:#f0edff;color:#302657;padding:12px;border-radius:22px;font-weight:650;}
+.shape-lab > svg,.lab-scene svg {display:block;width:100%;border-radius:14px;background:white;}
+.lab-scene {position:relative;margin:0 auto 10px;}
+.lab-scene canvas,.lab-scene button,.lab-puzzle > * {position:absolute;background:transparent;box-shadow:none;padding:0;min-width:0;min-height:0;border:none;border-radius:0;margin:0;}
+.lab-scene canvas {inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;}
+.lab-scene button.lab-dot {transform:translate(-50%,-50%);width:44px;height:44px;font-size:26px;color:#48309d;line-height:1;}
+.lab-tools {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px auto 0;}
+.lab-scene button[data-radius] {left:50%;width:50%;height:50%;}
+.lab-scene button[data-radius] svg {box-shadow:inset 0 0 0 2px #c7b9ff;}
+.lab-tools button[data-piece] {width:68px;height:68px;background:white;border:2px solid #ccc5ee;border-radius:14px;touch-action:none;padding:6px;box-shadow:none;}
+.lab-tools button[aria-pressed=true] {border-color:#5533cf;box-shadow:0 0 0 2px #5533cf;}
+.lab-puzzle {position:relative;margin:30px auto;}
+.lab-puzzle .play-toy,.lab-tools .play-toy {display:block;width:100%;height:100%;pointer-events:none;}
+.lab-puzzle button:is(:focus-visible,.drop-hover) svg {filter:brightness(.78);}
+.lab-puzzle button:hover,.lab-scene button:hover {transform:none;background:rgba(95,65,215,.12);}
+@media (prefers-reduced-motion:no-preference) {
+  .lab-trace {stroke-dasharray:1;animation:draw-outline 1.4s ease both;}
+  @keyframes draw-outline {from {stroke-dashoffset:1;}to {stroke-dashoffset:0;}}
+}
+
+/* M13 solid models and footprint choices */
+.solid-stage,.solid-cards {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;}
+.solid-stage > svg,.solid-stage .solid-toy {width:min(100%,190px);display:block;}
+.solid-stage > div,.solid-stage > svg:not(:only-child),.solid-cards button {width:calc(50% - 5px);}
+.solid-stage svg,.solid-cards svg,.print-choice svg {display:block;max-width:100%;pointer-events:none;}
+.solid-stage .solid-toy {background:transparent;box-shadow:none;border:0;padding:0;touch-action:none;cursor:grab;}
+.solid-stage .solid-toy .play-toy {width:100%;height:auto;}
+.solid-cards button.quiet,.lab-tools button.print-choice {display:grid;place-items:center;gap:2px;white-space:normal;padding:6px;line-height:1.15;}
+.solid-cards button[aria-pressed=true],.shape-lab .lab-tools .drop-hover {background:#d5f7df;border-color:#228152;box-shadow:inset 0 0 0 2px #228152;opacity:1;}
+.solid-cards button:only-child {width:100%;}
+.lab-tools button.print-choice {width:calc(50% - 5px);min-height:110px;}
+.print-choice svg {width:62px;}
+.prior-print {display:flex;align-items:center;justify-content:center;gap:8px;}
+.prior-print svg {width:48px;background:white;border-radius:8px;}
+
+/* M13 movement experiments. The resting frame also works with reduced motion. */
+.shape-lab .rs-scene {background:linear-gradient(#cceeff,#f4fbff);width:100%;display:block;border-radius:15px;}
+.rs-scene + p {margin:8px 0;}
+.rs-tray {display:flex;justify-content:center;gap:6px;margin-top:10px;}
+.rs-tray button.quiet {display:grid;place-items:center;align-content:center;gap:3px;flex:1;max-width:130px;min-width:0;padding:7px 2px;white-space:normal;line-height:1.15;touch-action:none;}
+.rs-tray svg.play-toy {width:100%;height:auto;max-width:82px;pointer-events:none;}
+.rs-drop {border-radius:16px;}
+.rs-drop.drop-hover {outline:4px solid #6742c9;}
+.rs-run {transform:translateX(205px);}
+.rs-spin {transform:rotate(452deg);}
+.rs-drive {transform:translateX(160px);}
+.rs-wheel {transform:rotate(509deg);}
+.rs-fall {transform:translate(78px,var(--rs-height));}
+.rs-tip {transform:rotate(58.74deg);}
+.rs-roll-short {transform:rotate(203deg);}
+.rs-nudge {transform:translateX(92px);}
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes rs-move {from {transform:none;}}
+  @keyframes rs-lower {from {transform:translateY(-28px);}}
+  .rs-run,.rs-spin,.rs-drive,.rs-wheel,.rs-tip,.rs-nudge,.rs-roll-short {animation:rs-move 1.65s ease-in both;}
+  .rs-stack {animation:rs-lower .65s ease-out both;}
+  .rs-fall {animation:rs-move .8s ease-in both;}
+}
