@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Teleios Learning",
   "short_name": "Teleios",
-  "description": "Interactive lessons and progress for learning at home.",
+  "description": "Learn at your own pace with Teleios. Explore new ideas step by step, put them to work in real-life challenges and see how far you’ve come.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
