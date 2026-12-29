@@ -1,3 +1,7 @@
+import {checkKoboMarket} from './kobo-market.mjs';
+import {checkKoboCounter} from './kobo-counter.mjs';
+import {checkKoboShop} from './kobo-shop.mjs';
+import {checkCoinStudio} from './coin-studio.mjs';
 import {checkClockStories} from './clock-stories.mjs';
 import { checkClockReading } from './clock-reading.mjs';
 import { checkCalendarDuration } from './calendar-duration.mjs';
@@ -498,64 +502,16 @@ try {
   const choosePrinted = async value => {
     await page.locator('[data-answer]').filter({ has: page.getByText(value, { exact: true }) }).click();
   };
-  await startNext('Kobo Coin Detective');
-  for (const { kind, value, paper, outline } of roundsFor('M11-L065')) {
-    if (kind === 'trace') {
-      if (paper === 'brown') {
-        const pad = page.locator('#coin-outline-pad');
-        await pad.scrollIntoViewIfNeeded();
-        const box = await pad.boundingBox();
-        await page.mouse.move(box.x + 130, box.y + 60);
-        await page.mouse.down();
-        for (let i = 1; i <= 32; i++) {
-          const angle = 2 * Math.PI * i / 32;
-          await page.mouse.move(box.x + 90 + 40 * Math.cos(angle), box.y + 60 + 40 * Math.sin(angle));
-        }
-        await page.mouse.up();
-      } else {
-        await page.locator('#paper-coin-trace').click();
-        await page.locator('#paper-traced').click();
-      }
-      await choose(outline);
-    } else if (kind === 'unit') await choose(value.startsWith('₦') ? 1 : 0);
-    else if (kind === 'pair') await choosePrinted(value);
-    else await page.getByRole('button', { name: value, exact: true }).click();
-    await next();
-  }
+  await checkCoinStudio(page);
   const payAmount = async (price, values) => {
     for (const value of values) {
       for (; price >= value; price -= value) await page.locator(`#add-money-${value}`).click();
     }
     await page.locator('#check-payment').click();
   };
-  await startNext('The Kobo Till');
-  for (const { price } of roundsFor('M11-L066')) {
-    assert.match(await page.locator('.money-price').textContent(), /The 5k coin is from long ago/);
-    await payAmount(price, [10, 5, 1]);
-    await choose(price);
-    await next();
-  }
-  await startNext('Little Change Counter');
-  for (const { price, paid } of roundsFor('M11-L067')) {
-    for (let value = price; value < paid; value++) await page.locator('#step-kobo').click();
-    await choose(paid - price);
-    await page.locator('#verify-kobo-0').click();
-    await next();
-  }
-  await startNext('Split the Kobo Pot');
-  for (const { total, parts } of roundsFor('M11-L068')) {
-    const each = total / parts;
-    for (let dealt = 0; dealt < each;) {
-      const step = each - dealt >= 5 ? 5 : 1;
-      await page.locator(`#deal-kobo-${step}`).click();
-      dealt += step;
-    }
-    await choose(each);
-    await page.locator('#verify-kobo-0').click();
-    await next();
-  }
-  assert.equal(await page.locator('#unit-progress').textContent(), '4 / 4 done');
-
+  await checkKoboShop(page);
+  await checkKoboCounter(page);
+  await checkKoboMarket(page);
   await startNext('Pounds and Pence Match');
   for (const { kind, value } of roundsFor('M12-L069')) {
     if (kind === 'unit') await choose(value.startsWith('£') ? 1 : 0);

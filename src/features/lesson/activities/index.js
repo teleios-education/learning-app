@@ -63,8 +63,12 @@ import { createMeasureLab } from './measure-lab.js';
 import { createDurationLab } from './duration-lab.js';
 import { createCalendarTrail } from './time-lab.js';
 import { createClockWorkshop } from './clock-workshop.js';
-import { createKoboChange, createKoboShares } from './kobo-maths.js';
+import { createKoboChange } from './kobo-counter.js';
+import { createKoboMarket } from './kobo-market.js';
+import { createKoboShares } from './kobo-maths.js';
 import { createMoneyPayment } from './money-payment.js';
+import { createKoboShop } from './kobo-shop.js';
+import { createCoinStudio } from './coin-studio.js';
 import { createMoneyRecognition } from './money-recognition.js';
 import { createOperations } from './operations.js';
 import { createEquationWorkshop } from './equation-workshop.js';
@@ -197,9 +201,12 @@ const activityFamilies = [
   { types: ['duration-lab'], create: createDurationLab },
   { types: ['clock-reading'], create: createClockReading },
   { types: ['clock-workshop'], create: createClockWorkshop },
+  { types: ['kobo-shop'], create: createKoboShop },
+  { types: ['coin-studio'], create: createCoinStudio },
   { types: ['money-recognition'], create: createMoneyRecognition },
   { types: ['money-payment'], create: createMoneyPayment },
   { types: ['kobo-change'], create: createKoboChange },
+  { types: ['kobo-market'], create: createKoboMarket },
   { types: ['kobo-shares'], create: createKoboShares },
   { types: ['shape-studio'], create: createShapeStudio },
   { types: ['toy-delivery'], create: createToyDelivery },

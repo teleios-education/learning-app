@@ -1,3 +1,7 @@
+import {shares,market} from '../src/curriculum/grade-1-maths/kobo-market.js';
+import {enough,changeCounter} from '../src/curriculum/grade-1-maths/kobo-counter.js';
+import {till,wallets} from '../src/curriculum/grade-1-maths/kobo-shop.js';
+import {detective,exchanges} from '../src/curriculum/grade-1-maths/coin-studio.js';
 import {workshop,zoo} from '../src/curriculum/grade-1-maths/clock-stories.js';
 import { meetClock,halfPast } from '../src/curriculum/grade-1-maths/clock-reading.js';
 import { durationLab } from '../src/curriculum/grade-1-maths/calendar-duration.js';
@@ -8,9 +12,9 @@ import { readFileSync } from 'node:fs';
 import { gradeOneMaths } from '../src/curriculum/grade-1-maths/index.js';
 import { createActivityRegistry } from '../src/features/lesson/activities/index.js';
 
-// These new M04–M10 prompts use device speech until both recordings are available.
+// These new M04–M11 prompts use device speech until both recordings are available.
 const deviceSpeech = new Set([
-  ...[workshop,zoo].flatMap(l=>[l.intro+' '+l.model,...[...l.guided,...l.check,...l.retry].map(t=>t.prompt)]),
+  ...[workshop,zoo,detective,exchanges,till,wallets,enough,changeCounter,shares,market].flatMap(l=>[l.intro+' '+l.model,...[...l.guided,...l.check,...l.retry].map(t=>t.prompt)]),
   'Help Pip read a clock. The two hands tell us the time.',
   'Take a half turn with Pip. Watch how both hands move.',
   'Pip needs 4 o’clock. Which hand should point to 12? Tap that hand to fix the clock.',

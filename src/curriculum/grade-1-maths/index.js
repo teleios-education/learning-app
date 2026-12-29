@@ -123,7 +123,16 @@ export const gradeOneMaths = {
       'Plan a pretend outing. Draw three clocks. Mix up the stops and ask someone to spot the mistake.',
     ],
     M11: [
-      'Trace a coin or a card model on brown and white paper. Label the value and the unit. Make paper kobo tokens for the historical shop and count up from the price to work out change.',
+      'Make a coin museum. Trace card coins on brown and white paper. Label both outlines. Turn a picture over and ask if its value changed.',
+      'Draw ₦5, ₦10 and ₦20 cards. Turn each over and match its value. Swap two ₦50 cards for ₦100. Check what stayed the same.',
+      'Trade one 10k play coin for two 5k play coins. Ask how the value stayed the same. Later, try making 20k two ways.',
+      'Give two toys pretend prices. Pay for both with play coins. Keep the total at or below 25k. Later, put a ₦20 tag on one toy. Pay two ways with paper notes.',
+      'Give three items different prices. Move the cheapest item. Ask which costs least now and how much cheaper it is than the most expensive one. Later, match both sides of ₦200, ₦500 and ₦1,000 notes. Take turns naming one to find.',
+      'Give a toy a price. Lay out just enough play coins. Take one away. Ask how much more you need. Later, try 9k for a 7k toy. With play notes, raise the price from ₦10 to ₦15. How much more is needed?',
+      'Take turns shopping with play coins. Give the wrong change for your child to fix. Check that price and change add up to the payment. Swap jobs and try paying ₦20 for a ₦15 toy.',
+      'Share paper money between two toys. Invite two more and share the same money again. Compare what each toy gets. Ask your child to show one half and one quarter.',
+      'Draw a shop. Hide a price on a receipt and swap roles. A week later, buy two things for 6k, pay 10k and share the change between two toys.',
+      'Trace a coin or a card model on brown and white paper. Label the value and the unit. Make paper kobo coins for the historical shop and count up from the price to work out change.',
     ],
     M12: [
       'Label pretend wallets with ₦ and £, and write price tags that match. Compare the play money with the official examples in “Curriculum and resources”.',

@@ -9,7 +9,9 @@ import { copyPublicFiles, includeTracingAudio, narrationFiles } from './narratio
 validateCatalogue(courses, activityTypes);
 
 const narratedAudio = courses.flatMap(narrationFiles);
+import {coinFiles} from '../src/features/lesson/activities/coin-pictures.js';
 const publicFiles = [
+  ...coinFiles,
   'nunito-600.ttf', 'nunito-800.ttf', 'nunito-900.ttf', 'Nunito-OFL.txt',
   'index.html', 'style.css', 'app.webmanifest', 'icon-192.png', 'icon-512.png',
   ...narratedAudio,
@@ -40,7 +42,7 @@ await build({
 const worker = includeTracingAudio(await readFile('src/sw.js', 'utf8'), courses);
 const hash = createHash('sha256').update(worker);
 for (const file of [...publicFiles, 'app.js']) hash.update(await readFile(`dist/${file}`));
-await writeFile('dist/sw.js', worker.replace('__BUILD_HASH__', hash.digest('hex').slice(0, 16))
+await writeFile('dist/sw.js', worker.replace('/*__COIN_FILES__*/ []', JSON.stringify(coinFiles.map(name=>'./'+name))).replace('__BUILD_HASH__', hash.digest('hex').slice(0, 16))
   .replace('/*__NARRATION_ASSETS__*/ []', JSON.stringify(narratedAudio.map(name => './' + name))));
 
 if (process.argv.includes('--serve')) {

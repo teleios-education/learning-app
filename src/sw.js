@@ -2,6 +2,7 @@ const prefix = 'number-explorers-';
 const cacheName = prefix + 'learning-__BUILD_HASH__';
 const narration = /*__NARRATION_ASSETS__*/ [];
 const assets = [
+  .../*__COIN_FILES__*/ [],
   .../*__TRACING_AUDIO__*/ [],
   './nunito-600.ttf', './nunito-800.ttf', './nunito-900.ttf', './Nunito-OFL.txt',
   './', './index.html', './style.css', './app.js',
