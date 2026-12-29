@@ -1,3 +1,4 @@
+import { createBritishMoney } from './british-money.js';
 import { createClockReading } from './clock-reading.js';
 import { createCapacity } from './capacity.js';
 import { createWeighing } from './weighing.js';
@@ -203,6 +204,7 @@ const activityFamilies = [
   { types: ['clock-workshop'], create: createClockWorkshop },
   { types: ['kobo-shop'], create: createKoboShop },
   { types: ['coin-studio'], create: createCoinStudio },
+  { types: ['british-money'], create: createBritishMoney },
   { types: ['money-recognition'], create: createMoneyRecognition },
   { types: ['money-payment'], create: createMoneyPayment },
   { types: ['kobo-change'], create: createKoboChange },

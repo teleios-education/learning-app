@@ -16,7 +16,7 @@ export const units = [
   { id: 'M09', outline: m09Outline, title: 'Measuring length, weight and how much fits', celebration: 'You measured distances, weighed parcels and compared how much the jugs held!' },
   { id: 'M10', outline: m10Outline, title: 'Time, dates and clocks', celebration: 'You put events in order, measured time and placed both hands on the clock!' },
   { id: 'M11', outline: m11Outline, title: 'Nigerian money and kobo', celebration: 'You read Nigerian coin values, counted change and split a kobo pot into equal shares!' },
-  { id: 'M12', title: 'British money and pence', celebration: 'You read pounds and pence, named note values and paid with the right wallet!' },
+  { id: 'M12', title: 'British money and pence', celebration: 'You read pounds and pence, named note values and matched prices to money!' },
   { id: 'M13', title: 'Flat and solid shapes', celebration: 'You turned, named and sorted flat and solid shapes!' },
   { id: 'M14', title: 'Position, movement and turns', celebration: 'You followed delivery clues and made quarter, half, three-quarter and whole turns!' },
   { id: 'M15', title: 'Collecting and grouping data', celebration: 'You made age and height cards, put them in groups and counted them!' },

@@ -1,3 +1,4 @@
+import {m12} from '../src/curriculum/grade-1-maths/m12.js';
 import {shares,market} from '../src/curriculum/grade-1-maths/kobo-market.js';
 import {enough,changeCounter} from '../src/curriculum/grade-1-maths/kobo-counter.js';
 import {till,wallets} from '../src/curriculum/grade-1-maths/kobo-shop.js';
@@ -12,8 +13,10 @@ import { readFileSync } from 'node:fs';
 import { gradeOneMaths } from '../src/curriculum/grade-1-maths/index.js';
 import { createActivityRegistry } from '../src/features/lesson/activities/index.js';
 
-// These new M04–M11 prompts use device speech until both recordings are available.
+// These new M04–M12 prompts use device speech until both recordings are available.
 const deviceSpeech = new Set([
+  ...m12.flatMap(l=>[l.intro+' '+l.model,...[...l.guided,...l.check,...l.retry].map(t=>t.speech)]),
+  ...['₦10','£5','£20'].map(price=>'A book costs '+price+'. Which note matches the price?'),
   ...[workshop,zoo,detective,exchanges,till,wallets,enough,changeCounter,shares,market].flatMap(l=>[l.intro+' '+l.model,...[...l.guided,...l.check,...l.retry].map(t=>t.prompt)]),
   'Help Pip read a clock. The two hands tell us the time.',
   'Take a half turn with Pip. Watch how both hands move.',

@@ -1,3 +1,4 @@
+import {checkBritishMoney} from './british-money.mjs';
 import {checkKoboMarket} from './kobo-market.mjs';
 import {checkKoboCounter} from './kobo-counter.mjs';
 import {checkKoboShop} from './kobo-shop.mjs';
@@ -499,42 +500,11 @@ try {
   await checkClockReading(page);
   await checkClockStories(page);
   assert.match(await page.locator('#instruction').textContent(), /Next up: Nigerian money and kobo/);
-  const choosePrinted = async value => {
-    await page.locator('[data-answer]').filter({ has: page.getByText(value, { exact: true }) }).click();
-  };
   await checkCoinStudio(page);
-  const payAmount = async (price, values) => {
-    for (const value of values) {
-      for (; price >= value; price -= value) await page.locator(`#add-money-${value}`).click();
-    }
-    await page.locator('#check-payment').click();
-  };
   await checkKoboShop(page);
   await checkKoboCounter(page);
   await checkKoboMarket(page);
-  await startNext('Pounds and Pence Match');
-  for (const { kind, value } of roundsFor('M12-L069')) {
-    if (kind === 'unit') await choose(value.startsWith('£') ? 1 : 0);
-    else await page.getByRole('button', { name: value, exact: true }).click();
-    await next();
-  }
-  await startNext('Note Detective');
-  for (const { kind, value } of roundsFor('M12-L070')) {
-    if (kind === 'note-price') await choosePrinted(value);
-    else await page.getByRole('button', { name: value, exact: true }).click();
-    await next();
-  }
-  await startNext('Two Pretend Shops');
-  await page.locator('#wallet-ng').click();
-  assert.match(await page.locator('.feedback').textContent(), /The price tag uses British pounds/);
-  assert.equal(await page.locator('[data-add-money]').count(), 0);
-  for (const { kind, price, code } of roundsFor('M12-L071')) {
-    await page.locator(`#wallet-${code}`).click();
-    if (kind === 'shop') await payAmount(price, [2, 1]);
-    await next();
-  }
-  assert.equal(await page.locator('#unit-progress').textContent(), '3 / 3 done');
-  assert.match(await page.locator('#instruction').textContent(), /Next up: Flat and solid shapes/);
+  await checkBritishMoney(page);
   await startNext('Shape Match Studio');
   const shapeLabel = shape => shape === 'cuboid' ? 'Other cuboid' : shape[0].toUpperCase() + shape.slice(1);
   await page.locator('#turn-shape').press('Enter');

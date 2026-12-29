@@ -3033,3 +3033,15 @@ button.collect-shell { cursor:grab; }
 .market-example:not([hidden]) {display:grid;gap:8px;justify-items:center;width:100%}
 .market-example[hidden],.market-stock[hidden] {display:none}
 .market-note .naira-photo {margin:5px auto;width:min(100%,116px)}
+
+/* British play money */
+.gb-tray { display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; justify-content:center; margin:14px auto; max-width:480px; }
+.gb-tray > div, .gb-tray > button { display:grid; justify-items:center; align-content:center; gap:6px; padding:9px; background:#fffdf6; border:2px solid #c2d6c6; border-radius:18px; }
+.gb-tray > div { min-width:105px; }
+.gb-tray > .gb-match { background:#daf5ce; border-color:#28734f; }
+.gb-match::after { content:'✓'; color:#175e40; font-weight:900; }
+.gb-tray .currency-coin small { display:none; }
+.gb-tray .currency-note { min-width:78px; }
+.gb-tray .currency-note small { font-size:.65rem; }
+.gb-price { background:#ffe5a0; border-radius:12px; font-weight:900; padding:8px 16px; width:fit-content; margin:auto; font-size:1.3rem; }
+.gb-result { font-weight:800; }

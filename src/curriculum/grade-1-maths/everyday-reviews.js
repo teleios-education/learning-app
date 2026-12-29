@@ -42,11 +42,8 @@ const change = (price, paid) => then(ask(`The price is ${price}k. You pay ${paid
     [`The price plus the change is ${paid}k.`, `The price plus the change is ${price + paid}k.`]));
 const koboShare = (amount, parts) => ask(`Share ${amount}k equally into ${parts} pots. How many kobo are in one ${parts === 2 ? 'half' : 'quarter'}?`,
   amount / parts, 'Keep the same amount in every pot. Count the value in one pot.');
-const wallet = (currency, price, options) => then(
-  ask(`You are shopping at the ${currency} pretend stall. The price is ${price}. Which wallet should you use?`,
-    currency === 'Nigerian' ? 'Nigerian wallet' : 'British wallet', 'Look at the money symbol on the price tag.', ['Nigerian wallet', 'British wallet']),
-  ask(`Which play coins pay exactly ${price}?`, options[0], 'Add the coins in the same currency.', options),
-);
+const matchPrice = (price, options) => ask('A book costs ' + price + '. Which note matches the price?',
+  price, 'Match the sign and the number.', options);
 const larger = (a, b) => withPicture(ask('Which British coin is worth more?', `${Math.max(a, b)}p`,
   'Both coins show pence. Compare the numbers.', [`${a}p`, `${b}p`]),
   'moneyCards', [a, b].map(value => ({ code: 'gb', value: `${value}p` })));
@@ -89,8 +86,8 @@ export const everydayReviews = [
       [koboShare(50, 2), koboShare(20, 4), koboShare(12, 4), koboShare(30, 2)],
       [coin('gb', '2p', ['1p', '2p', '£2']), coin('gb', '£1', ['1p', '£1', '£2']), coin('gb', '20p', ['10p', '50p', '20p'])],
       [note('£5'), note('£10', true), note('£20'), note('£50', true)],
-      [wallet('Nigerian', '₦3', ['₦1 + ₦2', '₦2 + ₦2', '₦1 + ₦1']), wallet('British', '6p', ['5p + 1p', '5p + 2p', '2p + 2p']),
-        wallet('British', '£3', ['£2 + £1', '£2 + £2', '£1 + £1'])],
+      [matchPrice('₦10', ['£10','₦10','₦20']), matchPrice('£5', ['₦5','£10','£5']),
+        matchPrice('£20', ['£20','₦20','£10'])],
       [coin('ng', '₦2', ['₦2', '₦1', '50k'], true), coin('ng', '50k', ['50k', '10k', '₦1'], true),
         coin('ng', '1k', ['1k', '₦1', '₦2'], true)],
       [larger(2, 5), larger(20, 10), larger(10, 50)],
