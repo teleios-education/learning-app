@@ -143,6 +143,33 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     return currentActivity().spokenPrompt?.() ?? currentActivity().prompt();
   }
 
+  // Partial missions belong to this learner and device. Only finishing the lesson
+  // writes course completion, including any required fresh questions.
+  function checkpoint(){
+    if(!lesson().saveMissions)return;
+    const saved=progress.readPractice(lesson().id);
+    if(!saved||!['guided','check'].includes(saved.stage)||!Array.isArray(saved.missed))return;
+    if(saved.missed.some(i=>!Number.isInteger(i)||!lesson().check[i]))return;
+    const length=saved.alternate?saved.missed.length:lesson()[saved.stage].length;
+    if(Number.isInteger(saved.round)&&saved.round>=0&&saved.round<length)return saved;
+  }
+
+  function resumeMissions(){
+    const saved=checkpoint();
+    if(!saved)return enter('guided');
+    narration.stop();
+    stage=saved.stage;
+    round=saved.round;
+    alternate=saved.alternate;
+    missedRounds=saved.missed;
+    if(saved.finished){
+      roundDone=true;
+      return nextRound();
+    }
+    initRound();
+    render('instruction');
+  }
+
   function enter(next, focus = 'activity-title') {
     narration.stop();
     stage = next;
@@ -208,8 +235,10 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     let body;
     if (example) {
       const last = round === entry.teaching.length - 1;
+      const resume=checkpoint() ? '<button class="primary" data-action="resume-missions">Continue the party</button>' : '';
       body = `${currentActivity().teachingArt(example.scene)}
         <div class="lesson-steps">
+          ${round===0?resume:''}
           ${round ? '<button class="quiet" data-action="teach-back">Back</button>' : ''}
           ${last ? '<button class="quiet" data-action="teach-replay">See again</button><button class="primary" data-action="guided">Let’s play</button>'
             : '<button class="primary" data-action="teach-next">Next →</button>'}
@@ -279,7 +308,10 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   function error(text, focus) {
     if (stage === 'check') {
       if (!retryOrder) needsFreshCheck = true;
-      else if (!alternate && !givingHint && missedRounds.at(-1) !== round) missedRounds.push(round);
+      else if (!alternate && !givingHint && missedRounds.at(-1) !== round) {
+        missedRounds.push(round);
+        saveMission(false);
+      }
     }
     report(text, focus);
   }
@@ -289,7 +321,12 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     render(focus);
   }
 
+  function saveMission(finished) {
+    if(lesson().saveMissions)progress.savePractice(lesson().id,{stage,round,alternate,missed:missedRounds,finished});
+  }
+
   function finishRound(text) {
+    saveMission(true);
     roundDone = true;
     report(text, 'continue');
   }
@@ -318,6 +355,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
       needsFreshCheck = false;
       return report('Nice practice! Try this set by yourself to finish.', 'instruction');
     }
+    if(lesson().saveMissions)progress.savePractice(lesson().id,null);
     progress.complete(lesson().id);
     completed = progress.count();
     enter('complete');
@@ -335,6 +373,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
       round = action === 'teach-replay' ? 0 : round + (action === 'teach-next' ? 1 : -1);
       return render('instruction');
     }
+    if (action === 'resume-missions'||(action==='guided'&&checkpoint()))return resumeMissions();
     if (action === 'guided') return enter('guided');
     if (action === 'hear') return narration.speak(spokenPrompt());
     if (action === 'continue') return nextRound();

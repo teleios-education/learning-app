@@ -1,3 +1,8 @@
+import {partyPrompt} from '../src/features/lesson/activities/party-mission.js';
+import {shopPrompt} from '../src/features/lesson/activities/market-mission.js';
+import {m16} from '../src/curriculum/grade-1-maths/m16.js';
+import {mysteryQuestion} from '../src/features/lesson/activities/number-mystery.js';
+import {picnicPrompt} from '../src/features/lesson/activities/picnic-measure.js';
 import {robot,treasure} from '../src/curriculum/grade-1-maths/treasure.js';
 import {delivery,firstTurns} from '../src/curriculum/grade-1-maths/moving.js';
 import {teddy,sides} from '../src/curriculum/grade-1-maths/toy-positions.js';
@@ -22,13 +27,16 @@ import { createActivityRegistry } from '../src/features/lesson/activities/index.
 
 // These new M04–M13 prompts use device speech until both recordings are available.
 const deviceSpeech = new Set([
-  ...gradeOneMaths.quizzes.find(q=>q.id==='G1-Q08').slots.slice(4,8).flat().map(q=>q.prompt),
+  ...gradeOneMaths.quizzes.find(q=>q.id==='G1-Q08').slots.slice(4).flat().map(q=>q.prompt),
   'One dot is missing. Use + to put it back. Tap Check.',
   'Who read the most books?',
   'How many friends voted for a picnic snack?',
   'Put one dot on each object. Tap an object or drag a dot to it. Tap Check.',
   ...['colour','fruit'].map(x=>'Each friend chose one '+x+'. Which title tells us about these votes?'),
-  ...gradeOneMaths.lessons.filter(l=>l.id.startsWith('M15-')).flatMap(l=>[l.intro+' '+l.model,...l.teaching.map(s=>s.title.replace(/\?$/,'')+'. '+s.text)]),
+  ...m16.slice(4).flatMap(l=>[...l.guided,...l.check,...l.retry].map(l.type==='market-mission'?shopPrompt:partyPrompt)),
+  ...m16.filter(l=>['number-mystery','picnic-measure'].includes(l.type)).flatMap(l=>[...l.guided,...l.check,...l.retry].map(t=>l.type==='number-mystery'?mysteryQuestion(t)+' Tap a number or drag it to the box.':picnicPrompt(t))),
+  ...gradeOneMaths.lessons.filter(l=>l.type==='maths-model').flatMap(l=>[...l.guided,...l.check,...l.retry].map(t=>t.text?t.text+(l.id==='M16-L078'?' How will you show it first?':' What will help you find out?'):'Make up a story for '+t.a+' − '+t.b+'. Choose what your story is about.')),
+  ...gradeOneMaths.lessons.filter(l=>l.id.startsWith('M15-')||l.id.startsWith('M16-')).flatMap(l=>[l.intro+' '+l.model,...l.teaching.map(s=>s.title.replace(/\?$/,'')+'. '+s.text)]),
   ...['Ada','Emeka','Sola'].map(name=>'Find out how old '+name+' is. Tap Ask.'),
   'The first toy is on a block. Where should its feet be before we measure?',
   'How tall is Bola? Choose the height in centimetres.',

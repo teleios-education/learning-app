@@ -161,7 +161,7 @@ export const gradeOneMaths = {
       'Use pretend votes to choose a family game. Switch one vote. Ask what changed and what stayed the same. Then add one new voter.',
     ],
     M16: [
-      'Ask your child to draw how they solved a toy-shop problem. Plan a pretend picnic together. Measure with blocks, scales, scoops or a timer, then ask what the numbers tell you.',
+      'Ask your child to show one story with dots and jumps. Ask which things changed and what the answer counts. Compare making rows with sharing equally. Hide some of 10 buttons. Ask how many are hidden and uncover them to check. At a toy picnic, test a mat with equal blocks, compare bags and jugs, set a clock and share paper sandwiches. Ask how you know the shares are fair. Make price tags and check change by adding it to the price. Use naira and kobo separately. Plan a birthday party with toy guests. Ask your child to show why the seats are enough.',
     ],
   },
   completionTitle: 'You’re a Number Explorer!',

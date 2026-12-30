@@ -1,3 +1,6 @@
+import {checkFinale} from './finale.mjs';
+import {checkPicnicAndMystery} from './picnic-mystery.mjs';
+import {checkModels} from './models.mjs';
 import {checkSurveys} from './surveys.mjs';
 import {checkTreasure} from './treasure.mjs';
 import {checkMovement} from './movement.mjs';
@@ -522,43 +525,10 @@ try {
   await checkTreasure(page);
   await checkSurveys(page);
 
-  await startNext('Choose a Maths Model');
-  for (const [round, { kind, a, b }] of roundsFor('M16-L078').entries()) {
-    if (round === 0) {
-      await page.locator('#model-line').click();
-      assert.match(await page.locator('.feedback').textContent(), /last part of the story/);
-    }
-    await page.locator(`#model-${kind}`).click();
-    const solution = { join: a + b, compare: a - b, line: a - b, rows: a * b, frame: b - a, share: a / b };
-    await choose(solution[kind]);
-    if (round === 0) {
-      await page.locator('#model-reason-1').click();
-      assert.match(await page.locator('.feedback').textContent(), /stands for/);
-    }
-    await page.locator('#model-reason-0').click();
-    await next();
-  }
-
-  await startNext('Plan a Toy Picnic');
-  const unitsFor = { length: 'blocks', weight: 'weights', liquid: 'scoops', time: 'seconds' };
-  const finishPicnicRound = async ({ kind, amounts, goal }) => {
-    await page.locator(`#picnic-unit-${unitsFor[kind]}`).click();
-    for (const amount of amounts) {
-      for (let i = 0; i < amount; i++) await page.locator('#picnic-measure').click();
-      await choose(amount);
-    }
-    const records = await page.locator('.measurement-records dd').allTextContents();
-    assert.deepEqual(records, amounts.map(amount => `${amount} ${unitsFor[kind]}`));
-    const result = kind === 'length' ? goal : kind === 'liquid' ? Math.max(...amounts) : Math.min(...amounts);
-    await page.locator(`#picnic-item-${amounts.indexOf(result)}`).click();
-    await page.locator('#picnic-reason-0').click();
-    await next();
-  };
-  await page.locator('#picnic-unit-seconds').click();
-  assert.match(await page.locator('.feedback').textContent(), /what you need to measure/);
-  for (const round of roundsFor('M16-L079')) await finishPicnicRound(round);
-
-  assert.equal(await page.locator('#unit-progress').textContent(), '2 / 2 done');
+  await checkModels(page);
+  await checkPicnicAndMystery(page);
+  await checkFinale(page);
+  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 6 done');
   assert.equal(await page.locator('#activity-title').textContent(), 'You’re a Number Explorer!');
   await page.reload();
   assert.match(await page.locator('#instruction').textContent(), /You finished all 16 units/);
@@ -567,7 +537,7 @@ try {
   assert.equal(await page.locator('#unit-list small').filter({ hasText: /^Complete$/ }).count(), 16);
 
   // A learner can finish M16 early while first-unit activities still need practice.
-  const finalLessonIds = gradeOneMaths.lessons.slice(-2).map(lesson => lesson.id);
+  const finalLessonIds = gradeOneMaths.lessons.filter(l=>l.id.startsWith('M16-')).map(lesson => lesson.id);
   await seedTestLearner(page, 'grade-1-maths', finalLessonIds);
   assert.equal(await page.locator('.card.complete').count(), 0);
   assert.match(await page.locator('#unit-code').textContent(), /M01/);

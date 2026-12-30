@@ -1,143 +1,150 @@
-import { measuringVessel, weighingScale } from './measure-lab.js';
-import { measuredObject } from './measure-room.js';
+import {panel,tools,choices} from './shape-art.js';
+import {strip,marks} from './model-art.js';
+import {cake,clock,lengths,measure,picnicDemo,toys} from './picnic-art.js';
 
-const supplies = {
-  length: { unit: 'blocks', action: 'Lay one block', names: [['🎀', 'Blue ribbon'], ['🎀', 'Green ribbon']] },
-  weight: { unit: 'weights', action: 'Add one weight', names: [['📦', 'Blue parcel'], ['📦', 'Green parcel']] },
-  liquid: { unit: 'scoops', action: 'Add one scoop', names: [['🥤', 'Blue cup'], ['🥤', 'Green cup']] },
-  time: { unit: 'seconds', action: 'Count one second', names: [['🧺', 'Unpack the basket'], ['🧸', 'Seat the toys']] },
-};
+const control=(key,label,attrs='')=>'<button class="quiet" id="pic-'+key+'" data-pic="'+key+'" '+attrs+'>'+label+'</button>';
+const units={mass:'cubes',water:'cups',fit:'blocks'};
+export const picnicPrompt=({kind,a,b})=>({
+  fit:'The space is '+b+' blocks wide. Take a guess. Will the mat fit?',
+  mass:'Weigh bag 1. Tap Add a cube or drag it to the scale. Stop when the sides are level.',
+  water:'Fill jug 1. Tap Add a cup until the water reaches the top line.',
+  clock:b?'The picnic starts at half past '+a+'. Set the clock.':'The toys eat at '+a+' o’clock and play at half past '+a+'. Which comes first?',
+  deal:'Share '+a+' sandwiches equally among '+b+' toys. Tap a toy or drag a sandwich to it.',
+  cake:'We need '+(a===2?'halves':'quarters')+'. Are these '+a+' pieces equal?'
+})[kind];
 
-export function createPicnicMeasure({ state, task, nearbyChoices, report, error, finishRound }) {
-  let phase;
-  let recorded;
-  let steps;
-  let selected;
-
-  const details = () => supplies[task().kind];
-  const unit = () => details().unit;
-  const amount = () => task().amounts[recorded.length];
-
-  function reset() {
-    phase = 'unit';
-    recorded = [];
-    steps = 0;
-    selected = null;
+export function createPicnicMeasure({lesson,state,task,report,error,finishRound,nearbyChoices,activity,narration}){
+  let mode,count,index,history,half,selected,prediction;
+  function reset(){
+    mode='start';count=0;index=0;history=[];half=false;selected=-1;prediction=null;
   }
-
-  function goalPrompt() {
-    const { kind, goal, item } = task();
-    if (kind === 'length') return `Which ribbon is exactly as long as a table that is ${goal} blocks long?`;
-    if (kind === 'time') return 'Which job takes less time?';
-    return `Which ${item} ${kind === 'weight' ? 'is ' : ''}${goal}?`;
-  }
-
-  function prompt() {
-    const { kind, item } = task();
-    if (phase === 'unit') {
-      if (kind === 'length') return 'What can you lay end to end to measure each ribbon?';
-      if (kind === 'weight') return 'What can you put on the other side of the scales to weigh each parcel?';
-      if (kind === 'liquid') return 'What can you count as you fill each cup?';
-      return 'What can you count on the timer for these short jobs?';
+  const amount=()=>index?task().b:task().a;
+  function prompt(){
+    const t=task(),{kind,a}=t;
+    if(mode==='measure'){
+      if(kind==='fit')return 'Measure the mat. Tap Add a block. Start at the left edge and leave no gaps.';
+      return picnicPrompt(t).replace(' 1.', ' 2.');
     }
-    if (phase === 'reason') return 'Which sentence explains your choice?';
-    if (phase === 'compare') return goalPrompt();
-    if (steps === amount()) return `How many ${unit()} did you count? Tap the number to save it.`;
-    if (kind === 'time') return 'Run the pretend timer one second at a time until the job is done.';
-    if (kind === 'weight') return 'Add weights of the same size until both sides are level.';
-    if (kind === 'liquid') return 'Fill the cup with scoops of the same size.';
-    return `Start at the left edge of the ${item}. Lay blocks of the same size with no gaps.`;
+    if(mode==='record')return 'How many '+units[kind]+' did you use? Tap the number to save it.';
+    if(mode==='compare')return kind==='mass'?'Which bag is lighter?':kind==='water'?'Which jug holds more?':'Does the mat fit in the space?';
+    if(mode==='explain')return 'How do you know?';
+    if(mode==='slice')return 'Tap one '+(a===2?'half':'quarter')+' of the cake.';
+    if(mode==='count')return 'How many sandwiches does each toy get?';
+    if(kind==='deal'&&history.length===a)return 'Does each toy have the same number? Tap Check or use Undo.';
+    return picnicPrompt(t);
   }
-
-  function visual() {
-    const { names } = details();
-    const [icon, name] = names[recorded.length];
-    const total = amount();
-    switch (task().kind) {
-      case 'length': return measuredObject([icon, name, total], 'blocks', steps, false);
-      case 'weight': return weighingScale([icon, name, total], steps);
-      case 'liquid': return `<strong>${name}</strong>` + measuringVessel(total, steps);
-      case 'time': return `<div class="time-card"><strong>${name}</strong>
-        <span aria-hidden="true">${icon}</span><p class="time-reading">${steps} <small>${steps === 1 ? 'second' : 'seconds'}</small></p>
-        <p>${steps === total ? 'Job done!' : 'Still going…'}</p></div>`;
+  function clue(){
+    const {kind,a,b}=task();
+    if(mode==='record')return 'Count every '+({mass:'cube',water:'blue strip',fit:'block'})[kind]+' once.';
+    if(mode==='count')return 'Count the sandwiches beside just one toy.';
+    if(kind==='clock')return b?'At half past, the long hand points to 6.':'The long hand reaches 12 for the hour before it reaches 6 for half past.';
+    if(kind==='cake')return mode==='slice'?'Choose any one equal piece.':'Look at the pieces on the left and right. Are they the same size?';
+    if(kind==='deal')return 'Give each toy one at a time. Use all '+a+' sandwiches.';
+    if(kind==='fit')return 'Line up the left ends. Does the mat stick out?';
+    if(mode==='compare')return kind==='mass'?'Find the bag that needs fewer cubes.':'Find the jug that needs more cups.';
+    return kind==='mass'?'Add one cube at a time. Stop when the two sides match.':'One cup fills one blue strip.';
+  }
+  function art(){
+    const {kind,a,b}=task();
+    if(kind==='clock')return b?clock(a,half):'<div class="picnic-times">'+clock(a,true)+clock(a,false)+'</div>';
+    if(kind==='cake')return cake(a,b===2,mode!=='slice'&&b!==1,selected,mode==='slice'&&!state.roundDone);
+    if(kind==='deal'){
+      const active=mode!=='count';
+      const left=a-history.length;
+      const source=active&&left?'<span class="mm-source" data-drag-icon="🥪">🥪</span> '+left+' left':'';
+      return source+toys.slice(0,b).map((toy,i)=>{
+        const n=history.filter(x=>x===i).length;
+        const contents=toy+' '+marks('🥪',n);
+        return active?control('toy-'+i,contents,'data-basket="'+i+'" aria-label="Toy '+(i+1)+', '+n+' sandwiches"'):strip(contents);
+      }).join('');
+    }
+    if(kind==='fit')return lengths(a,b,count);
+    const name=kind==='mass'?'Bag':'Jug';
+    const record=(n,v)=>strip(name+' '+n+' · '+v+' '+(v===1?units[kind].slice(0,-1):units[kind]));
+    return (index?record(1,a):'')+(mode==='compare'?record(2,b):measure(kind,index,amount(),count));
+  }
+  function controls(){
+    const {kind,a,b}=task();
+    if(mode==='record')return nearbyChoices(amount());
+    if(mode==='count')return nearbyChoices(a/b);
+    if(mode==='compare'&&kind!=='fit')return choices(kind==='mass'?['Bag 1','Bag 2']:['Jug 1','Jug 2']);
+    if(mode==='explain')return choices(['The mat sticks out.','The mat fits inside.']);
+    if(mode==='measure'||kind==='mass'||kind==='water')return tools(control('add',{fit:'Add a block',mass:'Add a cube',water:'Add a cup'}[kind],kind==='mass'?'data-drag-icon="🟦"':''));
+    if(kind==='fit')return choices(['Yes','No']);
+    if(kind==='clock')return b?tools(control('turn',half?'Go back half an hour':'Move on half an hour')+control('check','Check')):choices(['Half past '+a,a+' o’clock']);
+    if(kind==='cake')return mode==='slice'?'':choices(['Yes','No']);
+    return tools(control('undo','Undo')+control('check','Check'));
+  }
+  function board(){return panel('<div class="picnic-play">'+art()+(state.roundDone?'':controls())+'</div>');}
+  function next(stage,text=''){mode=stage;report(text,'instruction');}
+  function answer(n){
+    const {kind,a,b}=task();
+    const wrong=()=>error(clue(),'answer-'+n);
+    if(mode==='record'){
+      if(n!==amount())return wrong();
+      if(kind==='fit'||index)return next('compare');
+      index=1;count=0;return next('measure');
+    }
+    if(kind==='fit'){
+      const fits=a<=b;
+      if(mode==='start'){prediction=n===0;return next('measure','Let’s test your guess.');}
+      if(mode==='compare'){
+        if((n===0)!==fits)return wrong();
+        return next('explain',prediction===fits?'Your guess was right.':'Measuring helped us check.');
+      }
+      if((n===1)!==fits)return wrong();
+      return finishRound(a+' blocks '+(fits?'fit in ':'are too wide for ')+b+' blocks.');
+    }
+    if(kind==='cake'){
+      if((n===0)!==(b===1))return wrong();
+      return next('slice',b===1?'Yes! All the pieces match.':'You spotted it! Now the pieces are equal.');
+    }
+    if(kind==='clock'){
+      if(n!==1)return wrong();
+      return finishRound(a+' o’clock comes before half past '+a+'.');
+    }
+    if(kind==='deal'){
+      if(n!==a/b)return wrong();
+      return finishRound(a+' sandwiches for '+b+' toys. Each toy gets '+n+'.');
+    }
+    const first=kind==='mass'?a<b:a>b;
+    if(n!==Number(!first))return wrong();
+    finishRound(kind==='mass'?'Fewer cubes means a lighter bag.':'More cups means the jug holds more.');
+  }
+  function give(i){
+    const {kind,a,b}=task();
+    if(kind!=='deal'||mode==='count'||history.length>=a||i<0||i>=b)return;
+    history.push(i);report('','pic-toy-'+i);
+  }
+  function handle({dataset:{pic,slice,demo}}){
+    narration.stop();
+    if(demo!==undefined){
+      activity.querySelector('.shape-lab').outerHTML=picnicDemo(lesson().teaching[state.round].scene,demo==='1');
+      return activity.querySelector('#record-demo').focus({preventScroll:true});
+    }
+    if(state.roundDone)return;
+    const {kind,a,b}=task();
+    if(pic==='add'){
+      count++;
+      if(count===amount())return next('record');
+      return report('','pic-add');
+    }
+    if(pic==='turn'){half=!half;return report('','pic-turn');}
+    if(pic==='undo'){history.pop();return report('','pic-undo');}
+    if(pic?.startsWith('toy-'))return give(Number(pic.slice(4)));
+    if(pic==='check'){
+      if(kind==='clock')return half?finishRound('Half past '+a+'! The long hand points to 6.'):error(clue(),'pic-check');
+      const equal=toys.slice(0,b).every((_,i)=>history.filter(x=>x===i).length===a/b);
+      return equal?next('count'):error(clue(),'pic-check');
+    }
+    if(slice!==undefined){
+      selected=Number(slice);
+      finishRound('One of '+a+' equal pieces is a '+(a===2?'half':'quarter')+'!');
     }
   }
-
-  function explanation() {
-    const { kind, goal } = task();
-    const name = details().names[selected][1];
-    const n = recorded[selected];
-    const other = recorded[1 - selected];
-    if (kind === 'length') return [`It is ${n} blocks long, the same as the ${goal}-block table.`, `The ${other}-block ribbon is the same length as the ${goal}-block table.`];
-    const prefix = kind === 'time' ? `${name} took` : kind === 'liquid' ? `${name} held` : `${name} needed`;
-    const word = kind === 'liquid' ? 'more' : 'fewer';
-    return [
-      `${prefix} ${n} ${unit()}. That is ${word} than ${other}.`,
-      `${prefix} ${n} ${unit()}. That is ${word === 'more' ? 'fewer' : 'more'} than ${other}.`,
-    ];
-  }
-
-  function board() {
-    if (phase === 'unit') return `<div class="sum-pair" role="group" aria-label="What you will measure">${details().names.map(([icon, name]) =>
-      `<div class="sum-group"><span aria-hidden="true">${icon}</span> <strong>${name}</strong></div>`).join('')}</div>
-      <div class="choices" aria-label="Choose what to count">${Object.values(supplies).map(({ unit: label }) =>
-        `<button class="quiet" id="picnic-unit-${label}" data-picnic-unit="${label}">${label}</button>`).join('')}</div>`;
-    const records = recorded.length ? `<dl class="measurement-records">${recorded.map((n, i) =>
-      `<div><dt>${details().names[i][1]}</dt><dd>${n} ${unit()}</dd></div>`).join('')}</dl>` : '';
-    if (state.roundDone) return records;
-    if (phase === 'measure') {
-      return records + visual() + (steps === amount() ? nearbyChoices(amount())
-        : `<button class="quiet" id="picnic-measure" data-action="picnic-measure">${details().action}</button>`);
-    }
-    if (phase === 'compare') return records + `<div class="choices">${details().names.map(([, label], i) =>
-      `<button class="quiet" id="picnic-item-${i}" data-picnic-item="${i}">${label}</button>`).join('')}</div>`;
-    const order = (state.round + Number(state.stage === 'check')) % 2 ? [1, 0] : [0, 1];
-    return records + `<div class="equation-answers">${order.map(i =>
-      `<button class="quiet" id="picnic-reason-${i}" data-picnic-reason="${i}">${explanation()[i]}</button>`).join('')}</div>`;
-  }
-
-  function answer(n) {
-    if (phase !== 'measure' || steps !== amount()) return;
-    if (n !== steps) return error(task().kind === 'time' ? 'Read the number on the timer.' : `Count the ${unit()} you used.`, `answer-${n}`);
-    recorded.push(n);
-    steps = 0;
-    if (recorded.length === 2) phase = 'compare';
-    return report(`You wrote down ${n} ${unit()}.`, 'instruction');
-  }
-
-  function handle(button) {
-    if (state.roundDone) return;
-    const { action, picnicUnit, picnicItem, picnicReason } = button.dataset;
-    if (phase === 'unit' && picnicUnit) {
-      if (picnicUnit !== unit()) return error('Think about what you need to measure. Read the question and choose again.', button.id);
-      phase = 'measure';
-      return report(`Use ${unit()} for both.`, 'instruction');
-    }
-    if (phase === 'measure' && action === 'picnic-measure') {
-      if (steps === amount()) return;
-      steps += 1;
-      return report('', steps === amount() ? 'instruction' : button.id);
-    }
-    if (phase === 'compare' && picnicItem !== undefined) {
-      const { kind, goal } = task();
-      const target = kind === 'length' ? goal : kind === 'liquid' ? Math.max(...recorded) : Math.min(...recorded);
-      const index = Number(picnicItem);
-      if (recorded[index] !== target) return error('Look at both numbers you wrote down. Check what the question asks for.', button.id);
-      selected = index;
-      phase = 'reason';
-      return report('', 'instruction');
-    }
-    if (phase === 'reason' && picnicReason !== undefined) {
-      if (picnicReason !== '0') return error('Use the two numbers you measured to explain your choice.', button.id);
-      return finishRound(explanation()[0]);
-    }
-  }
-
-  function hint() {
-    return report(phase === 'unit' ? 'Start by asking what you are measuring. Use the same thing for both.'
-      : phase === 'measure' ? 'Count one at a time. Stop when you reach the end, fill the cup, balance the scales or finish the job.'
-        : 'Read the two measurements and compare the numbers.', 'hint');
-  }
-
-  return { reset, prompt, board, answer, handle, hint };
+  return {reset,board,prompt,answer,handle,teachingArt:scene=>picnicDemo(scene),hint:()=>report(clue(),'hint'),drop:(_,target)=>{
+    if(target==='scale'){
+      if(task().kind==='mass'&&['start','measure'].includes(mode))handle({dataset:{pic:'add'}});
+    }else give(Number(target));
+  }};
 }

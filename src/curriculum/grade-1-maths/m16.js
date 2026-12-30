@@ -1,47 +1,40 @@
-const story = (kind, a, b, text, icon) => ({ kind, a, b, text, icon });
-const picnic = (kind, item, amounts, goal) => ({ kind, item, amounts, goal });
-
-export const m16 = [
-  {
-    id: 'M16-L078', title: 'Choose a Maths Model', short: 'Show your thinking with pictures', art: ['🟠', '🧸', '✏️'],
-    intro: 'Pick something that helps you see the maths. Then use it to answer and show how you know.',
-    model: 'A counter can stand for one toy. Put 3 counters with 2 more to show 5 toys. To compare two groups, draw the toys in pairs and look for the ones without a partner.',
-    type: 'maths-model',
-    guided: [
-      story('join', 3, 2, 'There are 3 ducks in the pond. 2 more join. How many ducks are there now?', '🦆'),
-      story('compare', 6, 4, 'Ada has 6 shells. Tobi has 4. How many more shells does Ada have? Show the matching pairs.', '🐚'),
-      story('line', 7, 3, 'A frog starts on stone 7 and hops back 3 stones. Where does it land? Show the hops.', '🐸'),
-      story('rows', 3, 2, 'A baker makes 3 rows of 2 buns. How many buns altogether? Show the rows.', '🧁'),
-      story('frame', 6, 10, 'A tray holds 10 berries. It has 6. How many more berries will fill it? Show the empty spaces.', '🫐'),
-      story('share', 8, 2, 'Share 8 berries between 2 guests. How many does each get? Show both shares.', '🍓'),
-    ],
-    check: [
-      story('join', 4, 3, '4 toy cars are parked. 3 more arrive. How many are parked now?', '🚗'),
-      story('compare', 7, 5, 'One pouch has 7 buttons. Another has 5. How many more are in the first pouch? Show the matching pairs.', '🔵'),
-      story('share', 12, 3, 'Share 12 strawberries among 3 guests. How many does each get? Show all the shares.', '🍓'),
-    ],
-    retry: [
-      story('join', 2, 6, '2 ducks are swimming. 6 more join. How many are swimming now?', '🦆'),
-      story('compare', 8, 5, 'One plate has 8 crackers. Another has 5. How many more are on the first plate? Show the matching pairs.', '🍪'),
-      story('share', 10, 2, 'Share 10 grapes between 2 guests. How many does each get? Show both shares.', '🍇'),
-    ],
-  },
-  {
-    id: 'M16-L079', title: 'Plan a Toy Picnic', short: 'Measure and explain what fits', art: ['🧺', '🧸', '📏'],
-    intro: 'Get the toy picnic ready. Pick what to measure with, write down what you find, and use it to make a choice.',
-    model: 'Measure two ribbons with blocks of the same size, with no gaps. A table 5 blocks long needs a ribbon that is 5 blocks long to fit exactly.',
-    type: 'picnic-measure',
-    guided: [
-      picnic('length', 'ribbon', [3, 5], 5), picnic('weight', 'parcel', [4, 2], 'lighter'),
-      picnic('liquid', 'cup', [5, 3], 'holds more'), picnic('time', 'activity', [3, 6], 'takes less time'),
-    ],
-    check: [
-      picnic('length', 'ribbon', [6, 4], 4), picnic('weight', 'parcel', [2, 5], 'lighter'),
-      picnic('liquid', 'cup', [3, 5], 'holds more'), picnic('time', 'activity', [5, 3], 'takes less time'),
-    ],
-    retry: [
-      picnic('length', 'ribbon', [3, 7], 7), picnic('weight', 'parcel', [4, 3], 'lighter'),
-      picnic('liquid', 'cup', [4, 2], 'holds more'), picnic('time', 'activity', [2, 4], 'takes less time'),
-    ],
-  },
-];
+import {shop,adventure} from './finale.js';
+import {modelStories} from './model-stories.js';
+const step=(title,text,scene)=>({title,text,scene});
+const puzzle=(kind,a,b,extra={})=>({kind,a,b,...extra});
+const receipt=(a,b,price)=>puzzle('receipt',a,b,{price});
+const lost=(a,b,item,icon)=>puzzle('start',a,b,{item,icon});
+const mystery={
+  id:'M16-L126',type:'number-mystery',title:'The Missing Number Mystery',short:'The Missing Number Mystery',art:['🥭','🔍','🧾'],
+  intro:'Find the number that is hiding.',model:'Put it back in the box. Do both sides match?',
+  teaching:[
+    step('How many at first?','Tobi gave away 3 mangoes. He has 5 left. Put the 3 back to find out how many he had at first.','restore'),
+    step('Check the start','We think Tobi had 8 mangoes. Take 3 away again. Do we get 5?','verify'),
+    step('Hide the total','I have 6 red buttons and 3 blue buttons. The box hides the total. Count both groups.','total'),
+    step('Hide a part','There are 9 buttons. I see 6 red ones. How many are under the cup? Count up from 6 to 9.','part'),
+    step('Hide the first part','Now I can see 3 blue buttons. There are still 9 in all. Which number goes before the plus sign?','first'),
+    step('How many went away?','I had 9 buttons. I have 6 left. Did I take away 4? Try it. Then fix the mistake.','removed'),
+    step('Check a receipt','A receipt is a note from a shop. I bought 6 red buttons and 3 blue ones. The note says 8 buttons. Count them to check.','receipt')
+  ],
+  guided:[puzzle('total',4,3),puzzle('part',5,2),puzzle('first',5,2),puzzle('removed',7,2),lost(7,2,'apples','🍎'),receipt(5,2,8)],
+  check:[puzzle('total',8,4),puzzle('part',7,5),puzzle('first',7,5),puzzle('removed',12,5),lost(13,4,'oranges','🍊'),receipt(7,5,11)],
+  retry:[puzzle('total',6,4),puzzle('part',6,4),puzzle('first',6,4),puzzle('removed',10,4),lost(10,4,'pears','🍐'),receipt(6,4,9)]
+};
+const picnic={
+  id:'M16-L079',type:'picnic-measure',title:'Plan a Toy Picnic',short:'Plan a Toy Picnic',art:['🧺','🧸','📏'],
+  intro:'Help the toys get ready for a picnic.',model:'Check what fits. Measure the food and drink. Share the snacks fairly.',
+  teaching:[
+    step('Will it fit?','The tray is 5 blocks wide. The box is 4 blocks wide. I line up the left ends. Will the box fit?','fit'),
+    step('Mind the gap','I left a gap between the blocks. That makes the row look too long. Slide the blocks together.','gap'),
+    step('Pack the lighter bag','I put a bag on the scale. I add equal cubes until both sides are level. The bag that needs fewer cubes is lighter.','mass'),
+    step('Fill the jugs','I fill each jug to its line. I use the same cup each time. Which jug needs more cups of water?','water'),
+    step('When shall we eat?','At 2 o’clock the long hand points to 12. Half an hour later it points to 6. The short hand moves halfway from 2 to 3.','clock'),
+    step('A fair share','I have 8 sandwiches for 4 toys. Give each toy one sandwich. Keep going until all the sandwiches are shared.','deal'),
+    step('Half a cake','Cut one cake into 2 equal pieces. Each piece is one half. Are these two pieces the same size?','half'),
+    step('A quarter of a cake','Cut both halves in half again. Now we have 4 equal pieces. Each piece is one quarter.','quarter')
+  ],
+  guided:[puzzle('fit',6,5),puzzle('mass',4,2),puzzle('water',3,2),puzzle('clock',3,1),puzzle('deal',6,3),puzzle('cake',2,0),puzzle('cake',4,0)],
+  check:[puzzle('fit',7,6),puzzle('mass',3,5),puzzle('water',4,6),puzzle('clock',4,0),puzzle('deal',12,4),puzzle('cake',2,1),puzzle('cake',4,1)],
+  retry:[puzzle('fit',4,5),puzzle('mass',3,1),puzzle('water',5,2),puzzle('clock',5,0),puzzle('deal',8,2),puzzle('cake',2,2),puzzle('cake',4,2)]
+};
+export const m16=[...modelStories,mystery,picnic,shop,adventure];

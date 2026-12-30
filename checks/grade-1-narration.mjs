@@ -266,15 +266,15 @@ export async function checkGradeOneNarration(browser, url) {
     assert.equal(await guideUnit.inputValue(), 'M16');
     await closeGuide();
     const lastUnit = gradeOneMaths.lessons.find(lesson => lesson.id === 'M16-L078');
-    await hear(gradeOneMaths.narration[lastUnit.narration ?? `${lastUnit.intro} ${lastUnit.model}`].marin);
+    assert.ok((await page.textContent('#instruction')).includes(lastUnit.teaching[0].text));
+    assert.equal(await page.locator('.card-meta small').count(),0);
+    for(const step of lastUnit.teaching.slice(1))await click('[data-action="teach-next"]');
     await play();
-    const lastUnitPrompt = `${lastUnit.guided[0].text} Which picture shows the two groups side by side so you can count them together?`;
-    await hear(gradeOneMaths.narration[lastUnitPrompt].marin);
-    await click('#model-join');
-    const nextClip = gradeOneMaths.narration['Use the picture to find the answer.'].marin;
-    await hear(nextClip);
+    assert.ok((await page.textContent('#instruction')).includes(lastUnit.guided[0].text));
+    await click('#mm-dots');
     await context.setOffline(true);
-    await hear(nextClip);
+    await click('#mm-move');
+    assert.match(await page.textContent('#instruction'),/Add a dot/);
     await context.setOffline(false);
 
     await click('#open-reviews');

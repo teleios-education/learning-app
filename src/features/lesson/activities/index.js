@@ -1,3 +1,5 @@
+import {createMarketMission} from './market-mission.js';
+import {createPartyMission} from './party-mission.js';
 import {createShapeDrawing} from './shape-drawing.js';
 import {createShapeBuilder} from './shape-builder.js';
 import { createFlatStudio } from './flat-studio.js';
@@ -89,6 +91,7 @@ import {createTreasureMap} from './treasure-map.js';
 import { createRobotTurns } from './robot-turns.js';
 import { createSurveyCards } from './survey-cards.js';
 import { createMathsModel } from './maths-model.js';
+import { createNumberMystery } from './number-mystery.js';
 import { createPicnicMeasure } from './picnic-measure.js';
 import { createTracing } from './tracing.js';
 import { createPlaceValueLab } from './place-value-lab.js';
@@ -231,6 +234,9 @@ const activityFamilies = [
   { types: ['robot-turns'], create: createRobotTurns },
   { types: ['survey-cards', 'height-survey', 'picture-records'], create: createSurveyCards },
   { types: ['maths-model'], create: createMathsModel },
+  { types: ['market-mission'], create: createMarketMission },
+  { types: ['party-mission'], create: createPartyMission },
+  { types: ['number-mystery'], create: createNumberMystery },
   { types: ['picnic-measure'], create: createPicnicMeasure },
 ];
 

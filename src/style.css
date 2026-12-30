@@ -3281,3 +3281,61 @@ button.mark-object.drop-hover {background:#e2fbdd;}
 .adjust-row button {width:44px;height:44px;border-radius:10px;border:0;background:#e6dfff;color:#40298f;font-size:23px;font-weight:900;padding:0;}
 #picture-check {background:#5736ca;color:#fff;}
 .upright .plot-cell b {display:grid;place-items:center;min-height:44px;line-height:1.15;}
+
+/* M16 story models */
+.mm-strip,.mm-bag,.shape-lab [data-model^="put-"] {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;background:white;border-radius:15px;margin:6px auto;min-height:54px;padding:8px;width:100%}
+.mm-marks {font-size:clamp(20px,5vw,27px);line-height:1.35;letter-spacing:2px;color:#5532b8;overflow-wrap:anywhere;max-width:100%}
+.mm-strip em .mm-marks {color:#09715a;font-style:normal}
+.mm-strip s {text-decoration:line-through 4px #b52346;overflow-wrap:anywhere}
+.mm-strip s .mm-marks {color:#9089a9}
+.mm-pairs {display:flex;justify-content:center;gap:2px;container-type:inline-size}
+.mm-pairs span {background:white;border-radius:12px;padding:5px 1px;font-size:clamp(14px,7cqw,25px)}
+.mm-picked,.shape-lab [data-model].drop-hover {background:#d6ffed;outline:2px solid #08785f}
+.mm-source {display:inline-grid;place-items:center;background:white;border-radius:50%;font-size:30px;width:54px;height:54px;touch-action:none;cursor:grab}
+.shape-lab [data-model] {min-height:46px;white-space:normal}
+.shape-lab #mm-check {background:#5735cf;color:white}
+.shape-lab .mm-line {height:auto}
+
+/* Missing numbers and picnic */
+.mystery-sum .mystery-box {display:inline-grid;place-items:center;min-width:55px;min-height:54px;border:3px dashed #634bc7;background:#fff2bc;border-radius:12px}
+.mystery-sum .mystery-box.drop-hover,.picnic-play .drop-hover {background:#b4f7d3}
+.mystery-sum {font-size:clamp(20px,5vw,28px);font-weight:900;margin:12px auto}
+.lab-tools [id^="mystery-"].number {touch-action:none;min-width:50px}
+.picnic-play .lab-vessel,.shape-lab .lesson-clock,.shape-lab .lab-vessel {margin:10px auto}
+.picnic-play .lab-vessel,.shape-lab .lab-vessel {min-height:0}
+.shape-lab .lab-vessel > div {height:29px;border-top:2px solid #5997ba}
+.picnic-length {padding:10px;text-align:left;background:#fff;border-radius:14px}
+.picnic-blocks {display:flex;margin:4px 0 12px;min-height:25px}
+.picnic-blocks i {width:12%;aspect-ratio:1;border:1px solid #5735cf;background:#c7bcff;border-radius:4px}
+.picnic-blocks.space i {background:#beefdf;border-color:#08785f}
+.picnic-blocks.gap i:first-child {margin-right:12%}
+.picnic-base {height:28px;background:repeating-linear-gradient(45deg,#ffce62 0 8px,#ffeeb7 8px 16px);border:2px solid #b47110;border-radius:5px}
+.picnic-cake {margin:12px auto;display:grid;grid-template-columns:1fr 1fr;width:min(165px,100%);aspect-ratio:1;border-radius:50%;overflow:hidden;border:5px solid #99502f;background:#99502f;gap:3px}
+.picnic-cake.square {border-radius:12px}
+.picnic-cake.unequal {grid-template-columns:2fr 1fr}
+.picnic-cake .slice {display:grid;place-items:center;font-size:26px;background:#ffe4a3;border:0;border-radius:0;padding:0;box-shadow:none}
+.picnic-cake .slice.chosen {background:#9df2c9}
+.picnic-play [data-basket] {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;margin:5px auto;min-height:54px;gap:6px;padding:4px;font-size:26px}
+.picnic-play .mm-marks {font-size:22px}
+.shape-lab .lab-scale svg {display:block;width:100%;background:#fff;border-radius:14px}
+.picnic-play #pic-add[data-drag-icon] {touch-action:none}
+.picnic-play .lab-scale.drop-hover svg {background:#d6ffed}
+.picnic-times {display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.picnic-times .lesson-clock {width:140px;margin:0}
+
+/* M16 market and party */
+.fruit-price {display:grid;place-items:center;min-height:44px;background:#ffefbd;border-radius:12px;padding:8px;font-size:16px}
+.fruit-note {display:block;width:clamp(72px,20vw,108px);font-size:16px}
+.fruit-tray,.party-drop {margin:10px auto;border:2px dashed #8369cb;border-radius:15px;background:#fff;padding:3px;overflow-wrap:anywhere}
+.fruit-tray.drop-hover,.party-drop.drop-hover {border-color:#037556;background:#cdfde7}
+.shape-lab [data-shop],.shape-lab [data-party] {min-height:46px;white-space:normal;padding:7px 10px}
+.shape-lab [data-shop][data-drag-icon],.shape-lab [data-party][data-drag-icon] {touch-action:none;cursor:grab;padding:5px}
+#party-check,#shop-check {background:#5936bf;color:white}
+.party-guests {display:grid;gap:7px;justify-items:center;min-height:66px;align-content:center;padding:6px}
+.party-ten {display:grid;grid-template-columns:repeat(5,1fr);padding:4px 8px;gap:2px;font-size:22px;border:2px solid #159184;background:#e4ffef;border-radius:13px}
+.party-shape {font-size:clamp(21px,5vw,29px)}
+.party-whole {grid-column:1/-1;background:#ffe4a3;display:grid;place-items:center;font-size:45px}
+.party-game .mm-marks {font-size:22px}
+.shape-lab .robot-map {max-width:290px}
+.shape-lab .robot-map-square {min-width:0;font-size:18px}
+.shape-lab .robot-facing {font-size:16px}

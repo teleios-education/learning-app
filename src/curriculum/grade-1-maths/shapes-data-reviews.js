@@ -70,18 +70,15 @@ const bandsFor = (objects, n) => then(
     'dataFigure', { kind: 'table', rows: objects.map(([name, icon, h]) => [`${name} (cm)`, icon, h]) }),
   band(objects.find(([, , value]) => value === n)[0], n),
 );
-const compareStory = (a, b, things) => then(
-  ask(`One plate has ${a} ${things}. Another has ${b}. How many more are on the first plate?`, a - b, 'Match the amounts in pairs. Count the ones without partners.'),
-  ask('Which picture helps you show the difference?', 'Two rows with items lined up in pairs',
-    'Look for a picture that lets you see what is left over.', ['Two rows with items lined up in pairs', 'One pile with all the items mixed', 'A clock with two hands']),
-);
+const missingStart = (gave,left,things) => ask(
+  `I gave away ${gave} ${things}. I have ${left} left. How many did I have at first?`,
+  gave+left, 'Put back the ones you gave away. Take them away again to check.');
 const picnic = (object, a, b) => ask(`A picnic space is ${a} blocks long. The ${object} is ${b} blocks long. Does it fit?`,
   b === a ? 'It fits exactly' : b < a ? 'It fits with room left' : 'It is too long',
   'Both lengths use the same size blocks. Compare the numbers.',
   ['It fits exactly', 'It fits with room left', 'It is too long']);
-const record = (toy, n) => withPicture(ask(`Measure the ${toy} on the ruler. Which label should go on its height card?`,
-  `${n} cm`, 'Read the number at the top and copy the unit shown beside the ruler.', [`${n} cm`, `${n + 1} cm`, `${n} blocks`]),
-  'measurePicture', { kind: 'ruler', picture: { length: n, direction: 'vertical' } });
+const partySeats = (n,width) => ask(`Seat ${n} party guests in rows of ${width}. How many rows do you need?`,n/width,'Make equal rows. Count the rows, not the chairs.');
+const shopCheck = (cost,paid) => ask(`A card costs ${cost} kobo. You pay ${paid} kobo. How many kobo do you get back?`,paid-cost,'Count from the price up to what you paid.');
 
 const markedSet=(a,b)=>withPicture(ask('One dot stands for one toy. How many dots do we need for all these toys?',a+b,
   'Touch each toy once. Count both kinds.'),'recordFigure',{items:['Ball','Doll'],counts:[a,b],objectsOnly:true});
@@ -157,8 +154,8 @@ export const shapesDataReviews = [
       [snackGraph(5,3,'How many fewer votes did pear get than mango?',2),
         snackGraph(2,4,'How many friends voted altogether?',6,true),
         snackGraph(4,2,'One friend switches from mango to pear. How many pear votes will there be?',3)],
-      [compareStory(7, 5, 'crackers'), compareStory(8, 4, 'grapes'), compareStory(6, 5, 'berries')],
-      [record('doll', 6), record('toy truck', 4), record('robot', 8)],
+      [missingStart(2, 6, 'pencils'), missingStart(3, 7, 'grapes'), shopCheck(6,10), shopCheck(5,8)],
+      [partySeats(15,5), partySeats(8,4), partySeats(12,3), ask('I have 7 balloons. I need 13. How many more must I get?',6,'Count from 7 to 13.')],
     ],
   },
 ];
