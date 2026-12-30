@@ -79,10 +79,13 @@ import { createEquationWorkshop } from './equation-workshop.js';
 import { createShopCheck } from './stock-activities.js';
 import { createSharingActivities } from './sharing.js';
 import { createEqualArrays } from './equal-arrays.js';
+import { createToyPositions } from './toy-positions.js';
 import { createRollSlide } from './roll-slide.js';
 import { createSolidWorkshop } from './solid-workshop.js';
 import { createShapeStudio } from './shape-studio.js';
 import { createToyDelivery } from './toy-delivery.js';
+import {createClockRobot} from './clock-robot.js';
+import {createTreasureMap} from './treasure-map.js';
 import { createRobotTurns } from './robot-turns.js';
 import { createSurveyCards } from './survey-cards.js';
 import { createMathsModel } from './maths-model.js';
@@ -218,10 +221,13 @@ const activityFamilies = [
   { types: ['kobo-change'], create: createKoboChange },
   { types: ['kobo-market'], create: createKoboMarket },
   { types: ['kobo-shares'], create: createKoboShares },
+  { types: ['toy-positions'], create: createToyPositions },
   { types: ['roll-slide'], create: createRollSlide },
   { types: ['solid-workshop'], create: createSolidWorkshop },
   { types: ['shape-studio'], create: createShapeStudio },
-  { types: ['toy-delivery'], create: createToyDelivery },
+  { types: ['toy-delivery','first-turns'], create: createToyDelivery },
+  { types: ['clock-robot'], create: createClockRobot },
+  { types: ['treasure-map'], create: createTreasureMap },
   { types: ['robot-turns'], create: createRobotTurns },
   { types: ['survey-cards', 'height-survey'], create: createSurveyCards },
   { types: ['maths-model'], create: createMathsModel },

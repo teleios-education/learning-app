@@ -21,11 +21,13 @@ const tree = marker('Tree', '🌳', 1, 2);
 const cottage = marker('Cottage', '🏡', 2, 4);
 const pond = marker('Pond', '💧', 3, 2);
 const markers = [library, tree, cottage, pond];
-const route = (move, steps) => {
-  const end = followCommand(start, { move, steps });
-  const goal = markers.find(place => place.x === end.x && place.y === end.y);
-  return withPicture(ask(`Move the robot ${steps} ${steps === 1 ? 'square' : 'squares'} ${move}. Where does it stop?`,
-    goal.name, 'The robot’s arrow points up. Moving forwards goes up the map.', markers.map(place => place.name)), 'routeFigure', { start, markers });
+const route = facing => {
+  const robot = {...start, facing};
+  const stops = directions.map((_,i)=>marker(markers[i].name, markers[i].icon, [2,3,2,1][i], [1,2,3,2][i]));
+  const end = followCommand(followCommand(robot,{move:'forward',steps:2}),{move:'backward',steps:1});
+  const goal = stops.find(place=>place.x===end.x && place.y===end.y);
+  return withPicture(ask(`The robot faces ${directions[facing]}. Go forwards two squares. Go back one square. Where does it stop?`,
+    goal.name,'The arrow points forwards. Go back the other way.',stops.map(place=>place.name)), 'routeFigure', {start:robot,markers:stops});
 };
 const relative = (position, answer) => withPicture(ask(`The robot is ${position} which place?`, answer,
   'Find the robot in the middle first. Use the other places to check the clue.', markers.map(place => place.name)),
@@ -35,6 +37,22 @@ const turn = (facing, steps) => {
   return withPicture(ask(`The robot faces ${directions[facing]}. Make a ${turnSize} turn ${steps > 0 ? 'clockwise' : 'anticlockwise'}. Which way does it face now?`,
     directions[directionIndex(facing + steps)], 'Stay on the same square. Move the arrow one direction for each quarter turn.', directions),
     'routeFigure', { start: { ...start, facing } });
+};
+const clockTurn=(from,n)=>{
+  const numbers=['12','3','6','9'];
+  const size=['quarter','half','three-quarter','whole'][Math.abs(n)-1];
+  return ask(`Start at ${numbers[from]}. Make a ${size} turn ${n>0?'clockwise':'anticlockwise'}. Which number do you reach?`,
+    numbers[directionIndex(from+n)],'Clockwise goes from 12 to 3. Anticlockwise goes from 12 to 9.',numbers);
+};
+const mapTurn=(facing,d)=>{
+  const robot={...start,facing};
+  const first=followCommand(robot,{move:'forward',steps:1});
+  const end=followCommand(followCommand(first,{turn:d}),{move:'forward',steps:1});
+  const stops=[marker('Tree','🌳',1,1),marker('Pond','💧',3,1),marker('Cottage','🏡',3,3),marker('Library','📚',1,3)];
+  const goal=stops.find(p=>p.x===end.x&&p.y===end.y);
+  return withPicture(ask(`Face ${directions[facing]}. Step forwards once. Turn a quarter to the ${d>0?'right':'left'}. Step forwards once. Where are you?`,
+    goal.name,'Stay on the same square when you turn. Then follow the arrow.',stops.map(p=>p.name)),
+    'routeFigure',{start:robot,markers:stops});
 };
 const ages = [5, 6, 7].map(age => `${age} years old`);
 const countAge = (values, target) => {
@@ -84,18 +102,22 @@ export const shapesDataReviews = [
         ask('Which box has six square faces?', 'Cube', 'Look at every face.', ['Long carton','Cube','Pyramid']),
         withPicture(ask('How can Ada put a tin on the table so it can hold a block on top?', 'Stand it on a flat end.', 'Find a flat top for the block.', ['Lay it on its curved side.','Stand it on a flat end.']),
           'shapeFigure', {views:[{shape:'cylinder',reversed:true},{shape:'cylinder'}]})],
-      [relative('to the right of', 'Tree'), relative('directly above', 'Cottage'), relative('to the left of', 'Pond')],
-      [turn(0, 1), turn(1, -1), turn(3, 1), turn(2, -1)],
+      [relative('to the right of', 'Tree'), relative('directly above', 'Cottage'), relative('to the left of', 'Pond'),
+        ask('Teddy is above the box. There is a gap. Is he touching the box?', 'No', 'Look for the space under Teddy.', ['Yes','No'])],
+      [turn(0, 1), turn(1, -1), turn(3, 1), turn(2, -1),
+        ask('Six drums are in a row. Which drum is second from the right? Count from the left.', 'Fifth', 'Find the second drum from the right. Count up to it from the left.', ['Second','Fourth','Fifth'])],
       [boxShape('square', 'Square', -30), boxShape('rectangle', 'Rectangle', 34), boxShape('square', 'Square', 15),
         ask('Kemi drew two sides of a triangle. How many more sides must she draw to close it?', '1', 'A triangle has three sides.', ['1','2','3']),
         ask('Join two equal squares along a whole side. What do you make?', 'Long rectangle', 'Look around the outside.', ['Long rectangle','Circle','Triangle'])],
       [ask('Ada draws round a side of a pyramid that goes up to the tip. What shape does she draw?', 'Triangle', 'Follow the three sides of the face.', ['Pyramid','Square','Triangle']),
         ask('Chidi traces one face of a cube. What is the print?', 'Square', 'Trace just one face.', ['Cube','Square','Circle']),
         ask('Ada traces the flat end of a tin. Which shape does she draw?', 'Circle', 'Follow the edge of the flat end.', ['Cylinder','Circle','Triangle'])],
-      [route('forward', 2), route('backward', 2), route('left', 1), route('right', 1)],
-      [turn(1, 2), turn(2, -2), turn(3, 2)],
-      [turn(0, 3), turn(1, -3), turn(3, 3)],
-      [turn(0, -4), turn(2, 4), turn(3, -4)],
+      [0,1,2,3].map(route),
+      [1,2,4].map(n=>ask('Stay on one spot. Make '+(n===1?'one quarter turn':n+' quarter turns')+' to the right. What have you done?',
+        ({1:'A quarter turn',2:'A half turn',4:'A whole turn'})[n], 'Count the parts of a circle. Four parts take you all the way round.',
+        ['A quarter turn','A half turn','A whole turn','A step forward'])),
+      [clockTurn(2,3),clockTurn(1,-3),clockTurn(3,1),clockTurn(0,-2),clockTurn(1,4)],
+      [mapTurn(2,-1),mapTurn(1,1),mapTurn(0,-1),mapTurn(3,-1),mapTurn(0,1)],
     ],
   },
   {

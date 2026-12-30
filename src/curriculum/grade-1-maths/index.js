@@ -145,7 +145,12 @@ export const gradeOneMaths = {
       'Make a low ramp with a book. Predict how a ball and a small box will move. Try a closed tin on its side, then stand it on a flat end on the table. Ask which way it could hold a light block.',
     ],
     M14: [
-      'Use a toy and a box to act out position clues. Draw a grid and let your child give you directions. Spin a paper arrow on one spot to show each turn.',
+      'Hide a toy near a box. Ask where it is. Compare sitting on the box with holding the toy above it. Leave a gap the child can see.',
+      'Line up six toys. Ask your child to find the fourth from the right. Count again from the left. The same toy is third from that end.',
+      'Draw a street. Point a toy van left, then down. Ask which way is forwards each time. Another day, ask for a route to the shop and back.',
+      'Stand on a paper spot. Turn to face the opposite wall. Ask what changed. Compare two quarter turns with one half turn. Try a whole turn without leaving the spot.',
+      'Point a pencil at 3 on a paper clock. Turn it a quarter anticlockwise. Ask which number it points to now.',
+      'Draw a treasure map with a book for a pond. Ask your child to guide a toy to a coin and back. Another day, move the pond and try again.',
     ],
     M15: [
       'Give toys pretend birthdays and sort their age cards. Line up three toys on the same flat surface, measure their heights in centimetres and make a chart.',

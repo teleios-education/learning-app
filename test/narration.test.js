@@ -1,3 +1,6 @@
+import {robot,treasure} from '../src/curriculum/grade-1-maths/treasure.js';
+import {delivery,firstTurns} from '../src/curriculum/grade-1-maths/moving.js';
+import {teddy,sides} from '../src/curriculum/grade-1-maths/toy-positions.js';
 import {rollSlide} from '../src/curriculum/grade-1-maths/roll-slide.js';
 import {solidStudio,printing} from '../src/curriculum/grade-1-maths/solid-workshop.js';
 import {discover,makeShape} from '../src/curriculum/grade-1-maths/shape-workshop.js';
@@ -19,12 +22,21 @@ import { createActivityRegistry } from '../src/features/lesson/activities/index.
 
 // These new M04–M13 prompts use device speech until both recordings are available.
 const deviceSpeech = new Set([
+  ...gradeOneMaths.quizzes.find(q=>q.id==='G1-Q07').slots.slice(8).flat().map(q=>q.prompt),
+  'Which square is just in front of the van? Tap a + to show where it will go next.',
+  'Show Ada how to reach the house. Go around the puddle. Tap or drag arrows into the box. Then tap Play.',
+  'Show the way back to the flag. Go around the puddle. Tap or drag arrows into the box. Then tap Play.',
+  ...['up','down','left','right'].flatMap(d=>[
+    'Take the parcel to the house. Follow the arrows in order. Move one square '+d+'.',
+    'The robot faces '+d+'. Go forwards two squares. Go back one square. Where does it stop?']),
+  ...['one quarter turn','2 quarter turns','4 quarter turns'].map(q=>'Stay on one spot. Make '+q+' to the right. What have you done?'),
   'Ada needs a small shape with three straight sides. Which piece should she pick?',
   'Kemi drew two sides of a triangle. How many more sides must she draw to close it?', 'Join two equal squares along a whole side. What do you make?',
   'Which box has six square faces?', 'Ada draws round a side of a pyramid that goes up to the tip. What shape does she draw?', 'Chidi traces one face of a cube. What is the print?',
   'Ada traces the flat end of a tin. Which shape does she draw?',
   'How can Ada put a tin on the table so it can hold a block on top?',
-  ...[studio,station,discover,makeShape,solidStudio,printing,rollSlide].flatMap(l=>[l.intro+' '+l.model,...[...l.guided,...l.check,...l.retry].filter(t=>t.prompt).map(t=>t.prompt)]),
+  'Teddy is above the box. There is a gap. Is he touching the box?', 'Six drums are in a row. Which drum is second from the right? Count from the left.',
+  ...[robot,treasure,teddy,sides,delivery,firstTurns,studio,station,discover,makeShape,solidStudio,printing,rollSlide].flatMap(l=>[l.intro+' '+l.model,...[...l.guided,...l.check,...l.retry].filter(t=>t.prompt).map(t=>t.prompt)]),
   ...m12.flatMap(l=>[l.intro+' '+l.model,...[...l.guided,...l.check,...l.retry].map(t=>t.speech)]),
   ...['₦10','£5','£20'].map(price=>'A book costs '+price+'. Which note matches the price?'),
   ...[workshop,zoo,detective,exchanges,till,wallets,enough,changeCounter,shares,market].flatMap(l=>[l.intro+' '+l.model,...[...l.guided,...l.check,...l.retry].map(t=>t.prompt)]),

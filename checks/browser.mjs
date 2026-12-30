@@ -1,3 +1,6 @@
+import {checkTreasure} from './treasure.mjs';
+import {checkMovement} from './movement.mjs';
+import {checkToyPositions} from './toy-positions.mjs';
 import {checkRollSlide} from './roll-slide.mjs';
 import {checkSolidWorkshop} from './solid-workshop.mjs';
 import {checkShapeWorkshop} from './shape-workshop.mjs';
@@ -513,48 +516,9 @@ try {
   await checkShapeWorkshop(page);
   await checkSolidWorkshop(page);
   await checkRollSlide(page);
-  await startNext('Toy Delivery Route');
-  await choose(1);
-  assert.match(await page.locator('.feedback').textContent(), /Find the objects in the clue/);
-  const directionFor = { '-5': 'forwards', 5: 'backwards', '-1': 'left', 1: 'right' };
-  for (const { kind, path, goal, options } of roundsFor('M14-L074')) {
-    if (path) {
-      for (let i = 1; i < path.length; i++) {
-        const direction = directionFor[path[i] - path[i - 1]];
-        const expected = kind === 'describe' ? /square with the pin/ : new RegExp(direction);
-        assert.match(await page.locator('#instruction').textContent(), expected);
-        await page.locator(`#delivery-${direction}`).click();
-      }
-    } else await choose(kind === 'box' ? options.indexOf(goal) : goal);
-    await next();
-  }
-
-  await startNext('Turn the Robot');
-  const headings = ['up', 'right', 'down', 'left'];
-  const turnRound = async ({ start, quarters, direction }, rejectWrongDirection = false) => {
-    const signed = quarters * (direction === 'clockwise' ? 1 : -1);
-    const facing = headings[(headings.indexOf(start) + signed + 4) % 4];
-    await choose(headings.indexOf(facing));
-    if (rejectWrongDirection) {
-      for (let i = 0; i < quarters; i++) await page.locator('#turn-anticlockwise').click();
-      assert.equal(await page.locator('.turn-dial').getAttribute('aria-label'), `The robot faces ${facing}`);
-      await page.locator('#check-turn').click();
-      assert.match(await page.locator('.feedback').textContent(), /number of quarter turns and the direction/);
-      assert.equal(await page.locator('#continue').count(), 0);
-      await page.locator('#reset-turn').click();
-    }
-    for (let i = 0; i < quarters; i++) await page.locator(`#turn-${direction}`).click();
-    assert.equal(await page.locator('.turn-dial').getAttribute('aria-label'), `The robot faces ${facing}`);
-    await page.locator('#check-turn').click();
-    await next();
-  };
-  const turnLesson = gradeOneMaths.lessons.find(lesson => lesson.id === 'M14-L075');
-  for (const round of turnLesson.guided) await turnRound(round);
-  for (const round of turnLesson.check) await turnRound(round, round.quarters === 4);
-  assert.match(await page.locator('.feedback').textContent(), /Try one more like the question you missed/);
-  await turnRound(turnLesson.retry[3]);
-
-  assert.equal(await page.locator('#unit-progress').textContent(), '2 / 2 done');
+  await checkToyPositions(page);
+  await checkMovement(page);
+  await checkTreasure(page);
   assert.match(await page.locator('#instruction').textContent(), /Next up: Collecting and grouping data/);
   const surveyGroup = (groups, value) => groups.findIndex(([low, high]) => value >= low && value <= high);
   const sortSurvey = async (group, value) => {
