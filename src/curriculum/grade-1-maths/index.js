@@ -153,7 +153,12 @@ export const gradeOneMaths = {
       'Draw a map with a pond. Give a friend a route with 2 steps, a turn and 1 step. Ask how many steps that makes. Another day, compare two safe paths to the same coin. How many steps can you save?',
     ],
     M15: [
-      'Give toys pretend birthdays and sort their age cards. Line up three toys on the same flat surface, measure their heights in centimetres and make a chart.',
+      'Give four toys pretend ages. Ask each toy once and put matching ages together. How many toys answered? How many different ages did you find?',
+      'Stand three toys on the floor beside a ruler. Record each height. Ask whether the tallest toy belongs to the group with the most toys.',
+      'Put a button beside each spoon and each cup. Hide the objects. Ask someone to rebuild the set from the buttons.',
+      'Give six toys a snack vote each. Draw one dot per vote. Keep a label for a snack nobody chose. Turn rows into columns.',
+      'Make a toy graph with one extra dot. Ask your child to check each dot against a toy. Swap jobs.',
+      'Use pretend votes to choose a family game. Switch one vote. Ask what changed and what stayed the same. Then add one new voter.',
     ],
     M16: [
       'Ask your child to draw how they solved a toy-shop problem. Plan a pretend picnic together. Measure with blocks, scales, scoops or a timer, then ask what the numbers tell you.',

@@ -1,3 +1,4 @@
+import {chart,objects} from '../lesson/activities/picture-art.js';
 import {trailPicture} from '../lesson/activities/treasure-map.js';
 import { toyLine } from '../lesson/activities/toy-race.js';
 import { drawAttempt, matchesMoneyBuild, matchesReviewAnswer } from './attempt.js';
@@ -167,6 +168,11 @@ export function mountReviews(course, progress, narration, showAccount) {
     if (question.trailFigure) add('div', '').innerHTML = trailPicture(question.trailFigure);
     if (question.routeFigure) add('div', '').innerHTML = robotReviewPicture(question.routeFigure);
     if (question.patternFigure) add('div', '').innerHTML = patternStrip(question.patternFigure);
+    if (question.recordFigure) {
+      const figure=question.recordFigure;
+      add('div','').innerHTML=figure.objectsOnly?objects(figure):
+        (figure.original?objects({...figure,counts:figure.original}):'')+chart(figure,figure.counts);
+    }
     if (question.dataFigure) add('div', '').innerHTML = dataPicture(question.dataFigure);
     if (question.counterFrame) {
       const { size, filled } = question.counterFrame;

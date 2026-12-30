@@ -61,16 +61,9 @@ const countAge = (values, target) => {
     values.filter(value => value === target).length, 'Sort by age. Count only the cards with the chosen age.'),
     ages.map((label, i) => [label, String(i + 5)]), cards);
 };
-const compareAges = (counts, i) => withPicture(ask('Which age group has the most pretend cards?', ages[i],
-  'Compare the three counts.', ages), 'dataFigure',
-  { kind: 'pictures', rows: ages.map((age, j) => [age, '🎂', counts[j]]) });
-const readAge = (name, age) => ask(`A pretend birthday card says “${name} is ${age} years old.” What age goes in ${name}’s record?`,
-  age, 'Copy the number from the birthday card.');
 const band = (toy, n) => ask(`The ${toy} is ${n} cm tall. Which group should its height card go in?`,
   ['3 to 4 cm', '5 to 6 cm', '7 to 8 cm'][Math.floor((n - 3) / 2)],
   'Find the group that includes the height on the card.', ['3 to 4 cm', '5 to 6 cm', '7 to 8 cm']);
-const height = (toy, n) => withPicture(ask(`Read the ruler to find the height of the ${toy}. How many centimetres tall is it?`,
-  n, 'Start at zero, then read the mark level with the top.'), 'measurePicture', { kind: 'ruler', picture: { length: n, direction: 'vertical' } });
 const bandsFor = (objects, n) => then(
   withPicture(ask(`Which toy is ${n} cm tall?`, objects.find(([, , value]) => value === n)[0],
     'Read the height beside each toy. All heights start at the floor.', objects.map(([name]) => name)),
@@ -90,6 +83,15 @@ const record = (toy, n) => withPicture(ask(`Measure the ${toy} on the ruler. Whi
   `${n} cm`, 'Read the number at the top and copy the unit shown beside the ruler.', [`${n} cm`, `${n + 1} cm`, `${n} blocks`]),
   'measurePicture', { kind: 'ruler', picture: { length: n, direction: 'vertical' } });
 
+const markedSet=(a,b)=>withPicture(ask('One dot stands for one toy. How many dots do we need for all these toys?',a+b,
+  'Touch each toy once. Count both kinds.'),'recordFigure',{items:['Ball','Doll'],counts:[a,b],objectsOnly:true});
+const voteRow=(a,b,i)=>withPicture(ask('How many dots belong beside '+['Mango','Pear','Apple'][i]+'? Each card shows one vote.',[a,b,0][i],
+  'Only count the cards for that fruit.'),'recordFigure',{items:['Mango','Pear','Apple'],counts:[a,b,0],objectsOnly:true});
+const findError=(n,k)=>withPicture(ask('Check the '+n+' books against the dots. What should you do?',n>k?'Add one dot':'Remove one dot',
+  'Match each book to one dot.', ['Add one dot','Remove one dot','Keep the dots']),'recordFigure',
+  {items:['Book'],counts:[k],original:[n],key:'● means one book'});
+const snackGraph=(a,b,prompt,answer,vertical=false)=>withPicture(ask(prompt,answer,'Use the key. Each friend voted once.'),
+  'recordFigure',{items:['Mango','Pear'],counts:[a,b],title:'Picnic votes',key:'● means one vote',vertical});
 export const shapesDataReviews = [
   {
     id: 'G1-Q07', units: ['M13', 'M14'], title: 'Review shapes, directions and turns',
@@ -149,10 +151,12 @@ export const shapesDataReviews = [
         ask('Which picture would show the hops?', 'A numbered path', 'Use a path with the stones in number order.',
           ['A numbered path', 'A picture of two clocks', 'A drawing of four equal quarters']))],
       [picnic('ribbon', 5, 5), picnic('mat', 6, 4), picnic('banner', 4, 6)],
-      [readAge('Ada', 5), readAge('Tobi', 6), readAge('Mina', 7)],
-      [compareAges([4, 2, 1], 0), compareAges([1, 4, 2], 1), compareAges([2, 1, 4], 2)],
-      [height('toy robot', 5), height('toy bear', 7), height('toy duck', 4)],
-      [band('rabbit', 3), band('cat', 6), band('dinosaur', 8)],
+      [markedSet(2,3),markedSet(1,2),markedSet(4,2)],
+      [voteRow(3,1,2),voteRow(2,3,1),voteRow(4,2,0)],
+      [findError(4,3),findError(3,4),findError(2,1)],
+      [snackGraph(5,3,'How many fewer votes did pear get than mango?',2),
+        snackGraph(2,4,'How many friends voted altogether?',6,true),
+        snackGraph(4,2,'One friend switches from mango to pear. How many pear votes will there be?',3)],
       [compareStory(7, 5, 'crackers'), compareStory(8, 4, 'grapes'), compareStory(6, 5, 'berries')],
       [record('doll', 6), record('toy truck', 4), record('robot', 8)],
     ],

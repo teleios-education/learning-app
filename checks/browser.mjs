@@ -1,3 +1,4 @@
+import {checkSurveys} from './surveys.mjs';
 import {checkTreasure} from './treasure.mjs';
 import {checkMovement} from './movement.mjs';
 import {checkToyPositions} from './toy-positions.mjs';
@@ -519,43 +520,7 @@ try {
   await checkToyPositions(page);
   await checkMovement(page);
   await checkTreasure(page);
-  assert.match(await page.locator('#instruction').textContent(), /Next up: Collecting and grouping data/);
-  const surveyGroup = (groups, value) => groups.findIndex(([low, high]) => value >= low && value <= high);
-  const sortSurvey = async (group, value) => {
-    await page.locator(`#survey-group-${group}`).click();
-    assert.match(await page.locator('.feedback').textContent(), /Card sorted/);
-    assert.match(await page.locator('.survey-group').nth(group).textContent(), new RegExp(String(value)));
-  };
-
-  await startNext('Birthday Card Survey');
-  for (const [round, { values, groups, target }] of roundsFor('M15-L076').entries()) {
-    for (const [i, age] of values.entries()) {
-      if (round === 0 && i === 0) await page.locator('#open-survey-card').click();
-      else assert.equal(await page.locator('#open-survey-card').count(), 0);
-      assert.match(await page.locator('.survey-current').textContent(), new RegExp(String(age)));
-      const group = surveyGroup(groups, age);
-      if (round === 0 && i === 0) {
-        await page.locator(`#survey-group-${(group + 1) % 3}`).click();
-        assert.match(await page.locator('.feedback').textContent(), /includes 6/);
-        assert.equal(await page.locator('.survey-card').count(), 0);
-      }
-      await sortSurvey(group, age);
-    }
-    await choose(values.filter(age => surveyGroup(groups, age) === target).length);
-    await next();
-  }
-
-  await startNext('Height Line-Up');
-  for (const { heights, groups, target } of roundsFor('M15-L077')) {
-    for (const [,, height] of heights) {
-      assert.match(await page.locator('.survey-ruler').getAttribute('aria-label'), new RegExp(height + ' centimetre'));
-      await choose(height);
-      await sortSurvey(surveyGroup(groups, height), height);
-    }
-    await choose(heights.filter(([,, height]) => surveyGroup(groups, height) === target).length);
-    await next();
-  }
-  assert.equal(await page.locator('#unit-progress').textContent(), '2 / 2 done');
+  await checkSurveys(page);
 
   await startNext('Choose a Maths Model');
   for (const [round, { kind, a, b }] of roundsFor('M16-L078').entries()) {

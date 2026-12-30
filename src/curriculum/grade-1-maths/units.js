@@ -21,6 +21,6 @@ export const units = [
   { id: 'M12', title: 'British money and pence', celebration: 'You read pounds and pence, named note values and matched prices to money!' },
   { id: 'M13', outline: m13Outline, title: 'Flat and solid shapes', celebration: 'You turned, named and sorted flat and solid shapes!' },
   { id: 'M14', outline: m14Outline, title: 'Position, movement and turns', celebration: 'You followed delivery clues and made quarter, half, three-quarter and whole turns!' },
-  { id: 'M15', title: 'Collecting and grouping data', celebration: 'You made age and height cards, put them in groups and counted them!' },
+  { id: 'M15', title: 'Collecting Data and Making Picture Graphs', celebration: 'You collected answers, built picture graphs and solved stories with dots!' },
   { id: 'M16', title: 'Putting maths to work', celebration: 'You solved stories with pictures and used maths to plan a picnic!' },
 ];

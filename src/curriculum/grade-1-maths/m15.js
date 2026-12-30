@@ -1,29 +1,36 @@
-const ageCards = (values, target) => ({
-  values, target,
-  groups: [[5, 5], [6, 6], [7, 7]],
-});
-const heightCards = (heights, groups, target) => ({ heights, groups, target });
-
-export const m15 = [
-  {
-    id: 'M15-L076', title: 'Birthday Card Survey', short: 'Sort and count age cards', art: ['🎂', '🎈', '✉️'],
-    intro: 'Open pretend birthday cards. Put children of the same age together, then count the cards.',
-    model: 'If two cards say “6 years old”, put both in the 6 pile. Count each card once. You can make pretend cards for toys at home too.',
-    type: 'survey-cards',
-    guided: [ageCards([6, 5, 6], 1)],
-    check: [ageCards([7, 6, 5, 7, 6, 7], 2)],
-    retry: [ageCards([5, 7, 6, 5, 5, 7], 0)],
-  },
-  {
-    id: 'M15-L077', title: 'Height Line-Up', short: 'Measure heights and sort the cards', art: ['📏', '🧸', '🤖'],
-    intro: 'Measure from the floor. Write down each toy’s height and put it with heights that belong in the same group.',
-    model: 'Start at zero every time. Use centimetres (cm) for every height. A toy that is 5 cm tall goes in the 5 to 6 cm group.',
-    type: 'height-survey',
-    guided: [
-      heightCards([['🧸', 'Bear', 5], ['🤖', 'Robot', 7], ['🦆', 'Duck', 3]], [[3, 4], [5, 6], [7, 8]], 1),
-      heightCards([['🧒', 'Child A', 100], ['🧒', 'Child B', 120], ['🧒', 'Child C', 110]], [[90, 100], [101, 110], [111, 130]], 2),
-    ],
-    check: [heightCards([['🐰', 'Rabbit', 4], ['🦖', 'Dinosaur', 8], ['🧸', 'Bear', 7]], [[3, 4], [5, 6], [7, 8]], 2)],
-    retry: [heightCards([['🐱', 'Cat', 5], ['🐻', 'Bear', 4], ['🐘', 'Elephant', 6]], [[3, 4], [5, 6], [7, 8]], 1)],
-  },
-];
+import {matching,graph,detective,stories} from './picture-graphs.js';
+const step=(title,text,scene)=>({title,text,scene});
+const party=(values,names)=>({kind:'party',values,names});
+const measure=(values,names,bands)=>({kind:'measure',values,names,bands});
+const toys=['Bear','Robot','Duck','Rabbit'];
+const guests=['Ada','Tobi','Zainab','Chidi','Bisi','Musa'];
+const ages={
+  id:'M15-L076',type:'survey-cards',title:'Birthday Card Survey',short:'Birthday Card Survey',art:['🎂','🎈','✉️'],
+  intro:'Find out how old our friends are.',model:'Ask each friend once. Make one card for each answer.',
+  teaching:[
+    step('Ask a friend','We are planning a party. How old is Ada? Tap Ask to find out.','ask'),
+    step('One friend, one card','Ada and Tobi are both six. They each need a card. What if we give Ada two cards? Tap Check cards.','duplicate'),
+    step('What is data?','Zainab is five. Put her card with the fives. The answers we collect are called data.','classify'),
+    step('Children or ages?','Count the cards. Three children answered. Now count the different ages. We see only 5 and 6. That makes two different ages.','different'),
+    step('Compare the groups','Two children are six. One child is five. The group of sixes has more children. What if a friend aged five joins us?','equal'),
+  ],
+  guided:[party([5,6,6,7,5],guests.slice(0,5))],
+  check:[party([7,5,6,7,6,7],['Emeka','Bola','Ife','Ayo','Kemi','Umar'])],
+  retry:[party([5,5,6,5],['Sola','Efe','Amina','Obi'])],
+};
+const heights={
+  id:'M15-L077',type:'height-survey',title:'Height Line-Up',short:'Height Line-Up',art:['📏','🧸','🤖'],
+  intro:'Help us measure our toys.',model:'Start at zero. Read the number beside the top of the toy.',
+  teaching:[
+    step('Start at zero','Bear is on a block. His feet are too high. Tap Remove block. Watch where his feet land.','zero'),
+    step('Read the ruler','Each little space is one centimetre. We write cm for centimetres. Look across from the top of Bear’s strip. It reaches 8. Bear is 8 cm tall.','read'),
+    step('A tall wall chart','We measure children from the floor too. Here is the top of a long chart. Follow the line across. Ada is 96 cm tall.','wall'),
+    step('Which height repeats?','Two toys are 8 cm tall. Put their cards together. The tallest toy is 9 cm tall. The 8 cm group has the most toys.','repeat'),
+    step('How much taller?','The duck is 6 cm tall. The rabbit is 9 cm tall. Count up from 6 to 9. That is 3 extra centimetres.','gap'),
+    step('Two heights can share a group','The first box takes 6 or 7 cm. The next box takes 8 or 9 cm. Where will the 7 cm card go?','band'),
+  ],
+  guided:[measure([95,98,98],['Bola','Ife','Umar']),measure([6,7,8,8],toys,[[6,7],[8,9]])],
+  check:[measure([5,7,7,9],['Cat','Elephant','Bear','Rabbit'],[[5,6],[7,9]])],
+  retry:[measure([6,6,8],['Duck','Robot','Cat'],[[5,6],[7,9]])],
+};
+export const m15=[ages,heights,matching,graph,detective,stories];

@@ -229,7 +229,7 @@ const activityFamilies = [
   { types: ['clock-robot'], create: createClockRobot },
   { types: ['treasure-map'], create: createTreasureMap },
   { types: ['robot-turns'], create: createRobotTurns },
-  { types: ['survey-cards', 'height-survey'], create: createSurveyCards },
+  { types: ['survey-cards', 'height-survey', 'picture-records'], create: createSurveyCards },
   { types: ['maths-model'], create: createMathsModel },
   { types: ['picnic-measure'], create: createPicnicMeasure },
 ];

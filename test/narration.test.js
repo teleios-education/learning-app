@@ -22,6 +22,16 @@ import { createActivityRegistry } from '../src/features/lesson/activities/index.
 
 // These new M04–M13 prompts use device speech until both recordings are available.
 const deviceSpeech = new Set([
+  ...gradeOneMaths.quizzes.find(q=>q.id==='G1-Q08').slots.slice(4,8).flat().map(q=>q.prompt),
+  'One dot is missing. Use + to put it back. Tap Check.',
+  'Who read the most books?',
+  'How many friends voted for a picnic snack?',
+  'Put one dot on each object. Tap an object or drag a dot to it. Tap Check.',
+  ...['colour','fruit'].map(x=>'Each friend chose one '+x+'. Which title tells us about these votes?'),
+  ...gradeOneMaths.lessons.filter(l=>l.id.startsWith('M15-')).flatMap(l=>[l.intro+' '+l.model,...l.teaching.map(s=>s.title.replace(/\?$/,'')+'. '+s.text)]),
+  ...['Ada','Emeka','Sola'].map(name=>'Find out how old '+name+' is. Tap Ask.'),
+  'The first toy is on a block. Where should its feet be before we measure?',
+  'How tall is Bola? Choose the height in centimetres.',
   'From 9 to 6 takes 3 quarter turns clockwise and 1 anticlockwise. How many quarter turns do you save going anticlockwise?',
   'From 6 to 12, which way takes fewer quarter turns?',
   'Walk 2 steps up. Turn right. Walk 2 more steps. The green path takes 6 steps. How many steps does the purple path save?',
@@ -618,8 +628,6 @@ test('Grade 1 openings and review variants have both voices or a named device sp
     prompts.add(lesson.narration ?? `${lesson.intro} ${lesson.model}`);
     for (const phase of ['guided', 'check', 'retry']) {
       for (const [round, task] of lesson[phase].entries()) {
-        // The age on an already-open birthday card is read with the live prompt.
-        if (lesson.type === 'survey-cards' && phase !== 'guided') continue;
         const state = { stage: phase === 'guided' ? 'guided' : 'check', round, alternate: phase === 'retry', roundDone: false };
         const registry = createActivityRegistry({ state, lesson: () => lesson, task: () => task, visuals });
         const activity = registry.get(task.activityType ?? lesson.type);
