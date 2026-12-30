@@ -20,13 +20,31 @@ export async function checkTreasure(page,shot=async()=>{}){
     await act('teach-replay');
     for(let i=1;i<l.teaching.length;i++)await act('teach-next');
     await act('guided');
-    for(const t of [...l.guided,...l.check,l.retry[l===robot?3:1]]){
+    for(const t of [...l.guided,...l.check,...(l===robot?[l.retry[3],l.retry[8]]:[l.retry[3],l.retry[4]])]){
       if(l.retry.includes(t))assert.match(await page.textContent('.card-meta'),/Try another/);
       await fit();
-      if(l===robot){
+      if(t.kind==='compare'){
+        const answer=i=>page.click('#answer-'+i);
+        const retry=l.retry.includes(t);
+        if(!retry){
+          if(l===robot){
+            const equal=(t.end-t.start+4)%4===2;
+            await answer(equal?2:0);
+          }else{
+            await answer(1);
+            await answer(0);
+          }
+          if(t===l.check[l===robot?8:3])await answer(1);
+        }else assert.match(await page.textContent('#instruction'),/fewer quarter|save/);
+        if(l!==robot||(t.end-t.start+4)%4!==2){
+          await shot(l===robot?'quarters':'savings');
+          await answer(2);
+        }
+      }else if(l===robot){
         const index=(t.start+t.steps+4)%4;
         if(t===l.check[2])await shot('pick');
-        await page.click('#answer-'+index);
+        if(t===l.retry[3])assert.equal(await page.locator('button.clock-num').count(),0);
+        else await page.click('#answer-'+index);
         const dir=t.steps>0?'cw':'ccw';
         if(t===l.check[3]){
           for(let i=0;i<4;i++)await page.click('#clock-ccw');
@@ -46,16 +64,16 @@ export async function checkTreasure(page,shot=async()=>{}){
           await hunt('go');
           await page.waitForSelector('.hunt-row button.chosen');
           await shot('fix-card');
-          if(t===l.check[1]){
-            await hunt('L');await hunt('go');
+          const bad=[...t.wrong].findIndex((c,i)=>c!==t.route[i]);
+          if(t===l.check[4]){
+            await hunt(t.wrong[bad]);await hunt('go');
             await page.waitForSelector('.hunt-row button.chosen');
             assert.match(await page.textContent('.feedback'),/wrong way/);
           }
-          await hunt(t.route[1]);
+          await hunt(t.route[bad]);
           await hunt('go');
         }else{
-          const path=t.kind==='home'?(t.start===9?'RRFRF': 'RRFFRFFF'):(t.goal===9?'FLF':'FFFLFF');
-          const moves=path.replace(' ','');
+          const moves=t.kind==='home'?(t.start===6?'RRFLFF':'RRFFRFFF'):t.limit===t.long.split('F').length-1?t.long:t.short;
           await page.dragAndDrop('#hunt-'+moves[0],'[data-basket="add"]');
           for(const c of moves.slice(1))await hunt(c);
           await fit();

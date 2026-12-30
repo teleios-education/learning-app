@@ -1,38 +1,41 @@
+import {createMovementCounting} from './movement-counting.js';
 import {directions,directionIndex} from './route-boards.js';
 import {panel,tools,choices} from './shape-art.js';
-import {map,trace,advance,model,button,dial,spots,caption,cards,arrows} from './movement-art.js';
+import {map,trace,model,button,dial,spots,caption,cards,arrows} from './movement-art.js';
 
 export function turnMatches(t,steps){
   return steps.length===t.count && steps.every(d=>d===t.dir);
 }
 const isPlan=t=>['plan','return'].includes(t.kind);
-export function createToyDelivery({activity,lesson,task,state,report,error,finishRound}){
-  let moves=[],predicted=false,playback=null,sweep=0;
-  function reset(){moves=[];predicted=false;playback=null;sweep=0;}
+const counting=t=>t.kind==='drive'||t.pause;
+export function createToyDelivery(context){
+  const {activity,lesson,task,state,report,error,finishRound}=context;
+  const counts=createMovementCounting(context);
+  let moves=[],playback=null,sweep=0;
+  function reset(){moves=[];playback=null;sweep=0;
+    if(counting(task()))counts.reset(task());
+  }
   function prompt(){
     const t=task();
+    if(counting(t))return counts.prompt();
     if(t.prompt)return t.prompt;
-    if(t.kind==='drive'){
-      if(!predicted)return 'Which square is just in front of the van? Tap a + to show where it will go next.';
-      const left=t.steps.slice(moves.length);
-      return left[0]===1?'Move forwards '+(left[1]===1?'two squares.':'one square.'):'Go back one square. Keep the van facing the same way.';
-    }
     if(t.kind==='follow')return 'Take the parcel to the house. Follow the arrows in order. Move one square '+directions[t.moves[moves.length]]+'.';
     return (t.kind==='return'?'Show the way back to the flag.':'Show Ada how to reach the house.')+' Go around the puddle. Tap or drag arrows into the box. Then tap Play.';
   }
   function clue(){
     const t=task();
+    if(counting(t))return counts.clue();
     switch(t.kind){
       case 'compare':return 'Look at the blue spots. Did the arrow change spots?';
       case 'predict':return 'Imagine facing the same way as the arrow. Look one picture to your '+(t.dir>0?'right.':'left.');
       case 'spin':return 'Each tap colours one part. Count '+t.count+(t.count===1?' part':' parts')+' to the '+(t.dir>0?'right.':'left.');
-      case 'drive':return 'The front arrow points '+directions[t.facing]+'. Forward goes that way. Back goes the other way.';
       case 'follow':return 'Match the yellow arrow. Move '+directions[t.moves[moves.length]]+' one square.';
       default:return 'Start at the parcel. Each arrow moves it one square. Go past the puddle on a dry square.';
     }
   }
   function board(){
     const t=task(),done=state.roundDone;
+    if(counting(t))return counts.board();
     if(t.kind==='compare')return panel('Before'+spots(t.from,false)+'After'+spots(t.to,t.change)+(done?'':choices(['Move','Turn'])));
     if(t.kind==='predict')return panel(dial(t.from,done?t.dir:0,!done));
     if(t.kind==='spin'){
@@ -42,7 +45,6 @@ export function createToyDelivery({activity,lesson,task,state,report,error,finis
       return panel(picture+caption(n+(n===1?' part':' parts')+' of 4 coloured')+(done?'':tools(
         button('left','↶ Left')+button('right','↷ Right')+button('undo','Undo')+button('check','Check'))));
     }
-    if(t.kind==='drive')return panel(map(t,trace(t,moves),!predicted)+(done||!predicted?'':tools(button('forward','Forward')+button('back','Back'))));
     const plan=isPlan(t);
     const path=trace(t,moves);
     const row=plan?'<div class="route-cards" data-basket="route">'+(cards(moves)||'Your arrows')+'</div>':
@@ -52,11 +54,7 @@ export function createToyDelivery({activity,lesson,task,state,report,error,finis
   }
   function answer(i){
     const t=task();
-    if(t.kind==='drive'){
-      if(i!==advance(t.start,t.facing))return error(clue(),'answer-'+i);
-      predicted=true;
-      return report('Yes! Now drive the van.','instruction');
-    }
+    if(counting(t))return counts.answer(i);
     if(t.kind==='compare'){
       if(i!==(t.change?0:1))return error(clue(),'answer-'+i);
       return finishRound(t.change?'It moved to a new spot.':'It turned on the same spot.');
@@ -84,6 +82,7 @@ export function createToyDelivery({activity,lesson,task,state,report,error,finis
     }
     if(state.roundDone||!key)return;
     const t=task();
+    if(counting(t))return counts.handle(key);
     if(key==='undo'){sweep=-(moves.pop()||0);return report('','motion-undo');}
     if(key==='play'){
       if(!moves.length)return report('Add an arrow first.','motion-0');
@@ -110,13 +109,6 @@ export function createToyDelivery({activity,lesson,task,state,report,error,finis
       sweep=d;
       moves.push(d);
       return report('','motion-'+key);
-    }
-    if(t.kind==='drive'){
-      const d=key==='forward'?1:-1;
-      if(d!==t.steps[moves.length])return error(clue(),'motion-'+key);
-      moves.push(directionIndex(t.facing+(d===1?0:2)));
-      if(moves.length===t.steps.length)return finishRound('The van still faces '+directions[t.facing]+'!');
-      return report('','instruction');
     }
     add(Number(key));
   }

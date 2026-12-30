@@ -1,3 +1,4 @@
+import {trailPicture} from '../lesson/activities/treasure-map.js';
 import { toyLine } from '../lesson/activities/toy-race.js';
 import { drawAttempt, matchesMoneyBuild, matchesReviewAnswer } from './attempt.js';
 import { mountDigitTracing } from '../lesson/activities/digit-tracing.js';
@@ -163,6 +164,7 @@ export function mountReviews(course, progress, narration, showAccount) {
     heading.tabIndex = -1;
     heading.focus();
     if (question.raceFrom) add('div', '').innerHTML = toyLine(question.raceFrom);
+    if (question.trailFigure) add('div', '').innerHTML = trailPicture(question.trailFigure);
     if (question.routeFigure) add('div', '').innerHTML = robotReviewPicture(question.routeFigure);
     if (question.patternFigure) add('div', '').innerHTML = patternStrip(question.patternFigure);
     if (question.dataFigure) add('div', '').innerHTML = dataPicture(question.dataFigure);

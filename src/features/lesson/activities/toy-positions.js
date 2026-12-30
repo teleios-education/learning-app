@@ -1,3 +1,4 @@
+import {countingModels,createToyCounting} from './toy-counting.js';
 import {room,token,hands,toyNames} from './toy-room.js';
 import {panel,tools,choices} from './shape-art.js';
 
@@ -42,6 +43,7 @@ function row(t,show,many=false){
   }).join('')+'</div>';
 }
 function lessonPicture(key,i){
+  if(countingModels[key])return countingModels[key](i);
   const [at,label,caption]=demos[key][i];
   let scene;
   if(key==='hands')scene=frame(hands(i===1));
@@ -74,11 +76,14 @@ function result(t){
   if(t.kind==='shelf')return 'The '+t.toy+' is on the '+t.goal+' shelf.';
   return t.prompt.replace('Put '+t.toy,t.toy+' is').replace('Put the '+t.toy,'The '+t.toy+' is');
 }
-export function createToyPositions({lesson,state,task,activity,report,error,finishRound}){
+export function createToyPositions(context){
+  const {lesson,state,task,activity,report,error,finishRound}=context;
+  const counting=createToyCounting(context);
   let ready;
-  function reset(){ready=false;}
+  function reset(){ready=false;counting.reset();}
   function board(){
     const t=task(),done=state.roundDone;
+    if(t.parts)return counting.board();
     if(t.kind==='order')return panel(row(t,done));
     const [art,slots]=room(t,done?t.goal:null);
     if(t.kind==='book')return panel(frame(art)+(done?'':choices(places(t).map(s=>s==='above'?'Above':'Below'))));
@@ -96,10 +101,12 @@ export function createToyPositions({lesson,state,task,activity,report,error,fini
   }
   function answer(i){
     const t=task();
+    if(t.parts)return counting.answer(i);
     if(!accepts(t,i))return error(hintFor(t),'answer-'+i);
     finishRound(result(t));
   }
   function handle(b){
+    if(b.dataset.shift)return counting.shift(b.dataset.shift,task().destination);
     if(b.dataset.toyStep!==undefined){
       activity.querySelector('.shape-lab').outerHTML=lessonPicture(lesson().teaching[state.round].scene,Number(b.dataset.toyStep));
       activity.querySelector('[data-toy-step]').focus({preventScroll:true});
@@ -107,6 +114,7 @@ export function createToyPositions({lesson,state,task,activity,report,error,fini
       ready=true;report('','toy-source');
     }
   }
-  return {reset,teachingArt:key=>lessonPicture(key,0),board,answer,handle,prompt:()=>task().prompt,
-    hint:()=>report(hintFor(task()),'hint'),drop:(_,target)=>answer(Number(target))};
+  return {reset,teachingArt:key=>lessonPicture(key,0),board,answer,handle,prompt:()=>task().parts?counting.prompt():task().prompt,
+    hint:()=>task().parts?counting.hint():report(hintFor(task()),'hint'),
+    drop:(source,target)=>task().parts?counting.shift(source.shift,target):answer(Number(target))};
 }

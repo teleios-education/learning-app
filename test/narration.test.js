@@ -22,7 +22,18 @@ import { createActivityRegistry } from '../src/features/lesson/activities/index.
 
 // These new M04–M13 prompts use device speech until both recordings are available.
 const deviceSpeech = new Set([
+  'From 9 to 6 takes 3 quarter turns clockwise and 1 anticlockwise. How many quarter turns do you save going anticlockwise?',
+  'From 6 to 12, which way takes fewer quarter turns?',
+  'Walk 2 steps up. Turn right. Walk 2 more steps. The green path takes 6 steps. How many steps does the purple path save?',
+  'Which path takes fewer steps to reach the treasure?',
+  ...[teddy,sides].flatMap(l=>[...l.guided,...l.check,...l.retry].flatMap(t=>t.parts?.map(p=>p.prompt)??[])),
+  'Two bears are inside the box. Four are outside. One moves inside. How many bears are there altogether?',
+  'Start on the first toy. It takes 1 step to the second toy and 4 steps to the fifth. How many more steps to the fifth toy?',
   ...gradeOneMaths.quizzes.find(q=>q.id==='G1-Q07').slots.slice(8).flat().map(q=>q.prompt),
+  'The van goes 4 squares left and 2 back. How many moves did it make?',
+  'The van goes 4 squares left and 2 back. How many squares left of the start is it now?',
+  ...['one quarter turn','2 quarter turns','3 quarter turns'].map(q=>'Ada turns right '+q+'. How many more quarter turns to the right make a whole turn?'),
+  ...['right a quarter','right a half','left a quarter'].map(x=>'Turn '+x+' turn. Each tap turns the arrow one quarter.'),
   'Which square is just in front of the van? Tap a + to show where it will go next.',
   'Show Ada how to reach the house. Go around the puddle. Tap or drag arrows into the box. Then tap Play.',
   'Show the way back to the flag. Go around the puddle. Tap or drag arrows into the box. Then tap Play.',

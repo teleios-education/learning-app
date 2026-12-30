@@ -20,15 +20,24 @@ export async function checkMovement(page,shot=async()=>{}){
     await act('teach-replay');
     for(let i=1;i<l.teaching.length;i++)await act('teach-next');
     await act('guided');
-    const retry=l===delivery?2:5;
-    for(const t of [...l.guided,...l.check,l.retry[retry]]){
+    const retry=l===delivery?3:5;
+    for(const t of [...l.guided,...l.check,...(l===delivery?[l.retry[0]]:[]),l.retry[retry]]){
       if(t===l.retry[retry])assert.match(await page.textContent('.card-meta'),/Try another/);
       await fit();
       if(l.check.includes(t))await shot(t.kind);
       switch(t.kind){
         case 'drive':
-          await answer(t.start+[-3,1,3,-1][t.facing]);
-          for(const d of t.steps)await tap(d===1?'forward':'back');
+          if(t!==l.retry[0]){
+            await answer(t.start+[-t.width,1,t.width,-1][t.facing]);
+            for(const d of t.steps)await tap(d===1?'forward':'back');
+            assert.equal(await page.locator('.move-stamps span').count(),t.steps.length);
+            await shot('total');
+            await answer(t.steps.length);
+            if(t===l.check[0])await answer(t.steps.length);
+          }
+          assert.match(await page.textContent('#instruction'),/away from the flag/);
+          await shot('gap');
+          await answer(t.forward-t.back);
           break;
         case 'follow':for(const d of t.moves)await tap(d);break;
         case 'plan':case 'return':{
@@ -47,15 +56,23 @@ export async function checkMovement(page,shot=async()=>{}){
         case 'compare':await answer(t.change?0:1);break;
         case 'predict':await answer((t.from+4+t.dir)%4);break;
         case 'spin':
-          if(t===l.check[retry]){
-            await tap('check');
-            assert.equal(await page.locator('#continue').count(),0);
-            for(let i=0;i<4;i++)await tap('right');
-            await tap('check');
-            assert.match(await page.textContent('.feedback'),/other way/);
+          if(t===l.retry[retry]){
+            assert.match(await page.textContent('#instruction'),/more quarter/);
+            await answer(4-t.pause);
+            break;
           }
-          for(let i=0;i<t.count;i++)await tap(t.dir===1?'right':'left');
-          await tap('check');break;
+          for(let i=0;i<t.count;i++){
+            await tap(t.dir===1?'right':'left');
+            if(i+1===t.pause){
+              await shot('remaining');
+              if(t===l.check[retry])await answer(4);
+              await answer(4-t.pause);
+            }
+          }
+          await tap('check');
+          if(t.pause){await shot('walking');await answer(0);}
+          break;
+
       }
       await fit();
       await page.click('#continue');

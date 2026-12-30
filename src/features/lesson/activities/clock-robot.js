@@ -1,3 +1,4 @@
+import {pairs,createComparison} from './path-comparison.js';
 import {clockNumbers,sizes,way} from '../../../curriculum/grade-1-maths/treasure.js';
 import {panel,tools} from './shape-art.js';
 import {directionIndex} from './route-boards.js';
@@ -27,27 +28,66 @@ function clock(start,n,mode='',sweep=0){
     <text y="13" text-anchor="middle" font-size="37">🤖</text></g></svg>${labels}${drag}</div>`;
 }
 const tally=n=>n?'You made '+sizes[Math.abs(n)-1]+' turn '+way(n)+'.':'';
+function pair(start,a,b,sweep=0){
+  return '<div class="clock-pair">'+clock(start,a,'',sweep>0?1:0)+clock(start,-b,'',sweep<0?-1:0)+'</div>'+
+    '<div class="turn-labels"><b>↷ Clockwise</b><b>↶ Anticlockwise</b></div>';
+}
+export function quarterCounts(t){
+  return [directionIndex(t.end-t.start),directionIndex(t.start-t.end)];
+}
+function comparison(t){
+  const [a,b]=quarterCounts(t);
+  const items=[{id:'way',prompt:t.prompt,options:['↷ Clockwise','↶ Anticlockwise','Both are equal'],correct:a===b?2:a<b?0:1,
+    hint:'Count the yellow parts on each clock. Which clock has fewer? If the counts match, choose Both are equal.',
+    feedback:a===b?'Each way takes two quarters. Both are half turns.':'One way takes just one quarter. The other takes three.'}];
+  if(a!==b)items.push({id:'extra',prompt:'How many fewer quarter turns does the short way take?',options:[0,1,2,3,4],correct:Math.abs(a-b),
+    hint:'Match one part on each clock. Count the extra parts on the longer turn.',feedback:'You saved two quarter turns!',result:'3 − 1 = 2 quarter turns'});
+  return items;
+}
 function demo(scene,i=0){
-  const compare=scene==='compare';
-  const backwards=scene==='reverse'||scene==='new';
-  const start=scene==='new'?1:0;
-  const n=backwards?-i:i;
-  const end=i===(scene==='new'?2:4);
-  const art=compare?'<div class="clock-pair">'+clock(0,Math.min(i,3),'',i>0&&i<=3?1:0)+clock(0,i===4?-1:0,'',i===4?-1:0)+'</div>':clock(start,n,'',Math.sign(n));
-  const text=compare&&end?'Both point to 9. One went through three parts. The other went through just one.':
-    i?tally(n)+' Now the arrow points to '+clockNumbers[stop(start,n)]+'.':'Start at '+clockNumbers[start]+'.';
-  const label=end?'Show again':backwards||compare&&i===3?'↶ Anticlockwise':'↷ Clockwise';
+  const both=scene==='compare'||scene==='equal';
+  const first=scene==='equal'?2:3;
+  const a=Math.min(first,i),b=Math.max(0,Math.min(4,i)-first);
+  const n=both&&b?-b:scene==='reverse'?-i:i;
+  const end=i===(both?5:4);
+  const art=both?pair(0,a,b,i>4?0:Math.sign(n))+pairs(a,b,end?Math.min(a,b):0):clock(0,n,'',Math.sign(n));
+  let text=i?tally(n)+' Now the arrow points to '+clockNumbers[stop(0,n)]+'.':'Start at 12.';
+  if(both&&i===first)text='Now start at 12 on the other clock. Go anticlockwise.';
+  if(both&&i===4)text='Both point to '+clockNumbers[first]+'. Match the yellow parts. Are any left over?';
+  if(end&&both)text=first===2?'Two quarters each. Both ways take a half turn.':'3 − 1 = 2. Clockwise takes two more quarter turns.';
+  const label=end?'Show again':both&&i===4?'Match the parts':scene==='reverse'||both&&i>=first?'↶ Anticlockwise':'↷ Clockwise';
   return panel(art+caption(text)+tools(control(end?0:i+1,label)));
 }
-export function createClockRobot({activity,state,lesson,task,report,error,finishRound}){
-  let picked,steps,sweep;
-  function reset(){picked=false;steps=[];sweep=0;}
+export function createClockRobot(context){
+  const {activity,state,lesson,task,report,error,finishRound}=context;
+  const compare=createComparison(context);
+  const comparing=()=>task().kind==='compare';
+  const missedTurns=new Map();
+  let picked,steps,sweep,misses;
+  function reset(){picked=false;steps=[];sweep=0;
+    if(comparing()){
+      const t=task();
+      compare.reset(quarterCounts(t)[0]===2?'equal':'unequal',comparison(t));
+    }else{
+      const key=task().steps;
+      if(!state.alternate)missedTurns.set(key,new Set());
+      misses=missedTurns.get(key)||new Set();
+      picked=state.alternate&&misses.has('make')&&!misses.has('predict');
+    }
+  }
   function prompt(){
+    if(comparing())return compare.prompt();
     if(!picked)return task().prompt;
+    if(state.alternate&&!steps.length)return 'Start at '+clockNumbers[task().start]+'. Make '+task().goal+'. Tap a turn button or drag the arrow. Then tap Check.';
     return 'Show '+task().goal+'. Tap a turn button or drag the arrow to the next number. Then tap Check.';
   }
   function board(){
     const t=task(),n=steps.length*(steps[0]||0);
+    if(comparing()){
+      const [a,b]=quarterCounts(t);
+      const match=state.roundDone||compare.id()==='extra';
+      return compare.board(pair(t.start,a,b)+pairs(a,b,match?Math.min(a,b):0));
+    }
     const art=clock(t.start,n,!picked?'pick':state.roundDone?'':'drag',sweep);
     sweep=0;
     if(!picked)return panel(art);
@@ -59,7 +99,16 @@ export function createClockRobot({activity,state,lesson,task,report,error,finish
     return 'Start at '+clockNumbers[start]+'. Go towards '+clockNumbers[stop(start,Math.sign(n))]+'. Count '+Math.abs(n)+(Math.abs(n)===1?' part.':' parts.');
   }
   function answer(i){
-    if(i!==stop(task().start,task().steps))return error(clue(),'answer-'+i);
+    if(comparing())return compare.answer(i);
+    if(i!==stop(task().start,task().steps)){
+      misses.add('predict');
+      return error(clue(),'answer-'+i);
+    }
+    if(state.alternate&&misses.has('predict')&&!misses.has('make')){
+      picked=true;
+      steps=Array(Math.abs(task().steps)).fill(Math.sign(task().steps));
+      return finishRound('Yes! The robot stops at '+clockNumbers[i]+'.');
+    }
     picked=true;report('Yes! Now make the turn.','instruction');
   }
   function move(d){
@@ -77,6 +126,7 @@ export function createClockRobot({activity,state,lesson,task,report,error,finish
     if(key==='undo'){sweep=-(steps.pop()||0);return report('','clock-undo');}
     if(key==='check'){
       if(correctSweep(task(),steps))return finishRound('You turned the right way and stopped at '+clockNumbers[stop(task().start,task().steps)]+'!');
+      misses.add('make');
       if(steps.length&&steps[0]!==Math.sign(task().steps)){
         steps=[];return error('Try the other way. '+clue(),'instruction');
       }
@@ -89,5 +139,5 @@ export function createClockRobot({activity,state,lesson,task,report,error,finish
     if(delta===1||delta===3)return move(delta===1?1:-1);
     report('Drag to the next number, one part at a time.','instruction');
   }
-  return {reset,teachingArt:demo,board,prompt,answer,handle,drop,hint:()=>report(clue(),'hint')};
+  return {reset,teachingArt:demo,board,prompt,answer,handle,drop,hint:()=>comparing()?compare.hint():report(clue(),'hint')};
 }

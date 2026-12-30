@@ -145,12 +145,12 @@ export const gradeOneMaths = {
       'Make a low ramp with a book. Predict how a ball and a small box will move. Try a closed tin on its side, then stand it on a flat end on the table. Ask which way it could hold a light block.',
     ],
     M14: [
-      'Hide a toy near a box. Ask where it is. Compare sitting on the box with holding the toy above it. Leave a gap the child can see.',
-      'Line up six toys. Ask your child to find the fourth from the right. Count again from the left. The same toy is third from that end.',
-      'Draw a street. Point a toy van left, then down. Ask which way is forwards each time. Another day, ask for a route to the shop and back.',
-      'Stand on a paper spot. Turn to face the opposite wall. Ask what changed. Compare two quarter turns with one half turn. Try a whole turn without leaving the spot.',
-      'Point a pencil at 3 on a paper clock. Turn it a quarter anticlockwise. Ask which number it points to now.',
-      'Draw a treasure map with a book for a pond. Ask your child to guide a toy to a coin and back. Another day, move the pond and try again.',
+      'Hide a toy near a box. Ask where it is. Compare sitting on the box with holding the toy above it. Leave a gap the child can see. Put two toys inside and three outside. Move one inside. Ask what changed and why there are still five.',
+      'Line up six toys. Ask your child to find the fourth from the right. Count again from the left. The same toy is third from that end. Start on the first toy on the left. Count two gaps to reach the third toy. Compare with five gaps to the last toy. How many extra steps?',
+      'Mark the start. Move a toy van 4 squares left and 2 back. Stamp a dot for every move. Count the 6 dots, then measure the 2 squares from the start. Another day, face down and try a new route.',
+      'Stand on a paper spot. Turn right a quarter. Ask how many more quarters will bring you back to face the same wall. Finish the turn and count walking steps. Another day, start with a half turn to the left.',
+      'Point a pencil at 3 on a paper clock. Reach 12 both ways. Count the quarters and ask which way is shorter. Another day, compare both ways from 3 to 9.',
+      'Draw a map with a pond. Give a friend a route with 2 steps, a turn and 1 step. Ask how many steps that makes. Another day, compare two safe paths to the same coin. How many steps can you save?',
     ],
     M15: [
       'Give toys pretend birthdays and sort their age cards. Line up three toys on the same flat surface, measure their heights in centimetres and make a chart.',
