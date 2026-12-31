@@ -110,6 +110,9 @@ try {
 
   await seedTestLearner(page, 'grade-1-maths', ['M01-L001', 'M01-L002']);
   const exampleNext = () => page.click('[data-action="teach-next"]');
+  assert.equal(await page.locator('.meet-cards strong').count(), 5);
+  await exampleNext();
+  await page.click('[data-action="teach-repeat"]');
   assert.equal(await page.locator('.example-treasure span').count(), 4);
   assert.equal(await page.locator('.match-cards .matched').textContent(), '4');
   await exampleNext();
@@ -146,12 +149,17 @@ try {
     await page.click('#check-shells');
     await page.click('#continue');
   }
+  assert.equal(await page.locator('.scatter-dots .token').count(), 3);
+  await page.click('#answer-3');
+  await page.click('#continue');
   await buildSet(2);
   for (const n of [4, 1, 2, 3]) {
     assert.equal(await page.locator('.treasure-bay .token').count(), n);
     if (n === 4) {
       await page.click('#answer-1');
       assert.equal(await page.locator('#continue').count(), 0);
+      for (const i of [3, 3, 2, 1]) await page.click('#count-'+i);
+      assert.equal(await page.locator('[data-answer]').count(), 0);
     }
     await page.click('#count-0');
     await page.click('#answer-' + n);
@@ -171,17 +179,6 @@ try {
   const play = () => page.getByRole('button', { name: 'Let’s play' }).click();
   const next = () => page.locator('#continue').click();
   const choose = n => page.locator(`#answer-${n}`).click();
-  for (const digit of [0, 1, 2, 3, 4, 5]) {
-    assert.equal(await page.locator('.star-page .filled').count(), digit);
-    assert.equal(await page.locator('.digit-model').getAttribute('aria-label'), `How to write ${digit}`);
-    assert.deepEqual(await page.locator('.pencil-line').evaluateAll(lines => lines.map(line => line.getAttribute('points'))),
-      gradeOneMaths.visuals.digitStrokes[digit].map(points => points.join(' ')));
-    await page.click('[data-action="repeat-digit"]');
-    assert.equal(await page.locator('[data-action="guided"]').count(), 0);
-    await exampleNext();
-  }
-  assert.equal(await page.locator('.digit-gallery svg').count(), 6);
-  await play();
   const firstTracing = gradeOneMaths.lessons.find(lesson => lesson.id === 'M01-L080');
   async function drawDigit(n, tracing = false) {
     const pad = page.locator('#trace-pad');
@@ -197,6 +194,17 @@ try {
     }
   }
   for (const { count } of firstTracing.guided) {
+    const digit = count;
+    assert.equal(await page.locator('.star-page .filled').count(), digit);
+    assert.equal(await page.locator('.digit-model').getAttribute('aria-label'), `How to write ${digit}`);
+    assert.deepEqual(await page.locator('.pencil-line').evaluateAll(lines => lines.map(line => line.getAttribute('points'))),
+      gradeOneMaths.visuals.digitStrokes[digit].map(points => points.join(' ')));
+    await page.click('[data-action="repeat-digit"]');
+    await page.click('[data-action="guided"]');
+    if (!count) {
+      await choose(2);
+      assert.match(await page.locator('.feedback').textContent(), /No stars means zero/);
+    }
     await choose(count);
     await page.click('[data-action="show-digit"]');
     assert.ok(await page.locator('.digit-preview').isVisible());
@@ -222,8 +230,17 @@ try {
       await drawDigit(1);
       await page.click('#check-digit');
       assert.equal(await page.locator('#continue').count(), 0);
+      for (const n of [1,1,2,0,3]) await page.click('#treat-'+n);
       await page.click('#clear-trace');
+      await drawDigit(1);
+      await page.click('#check-digit');
+      for (const n of [0,1,2,3]) await page.click('#treat-'+n);
+      await page.click('[data-action="trace-again"]');
+      await drawDigit(count,true);
+      assert.equal(await page.locator('#continue').count(),0);
+      assert.ok(await page.isDisabled('#check-digit'));
     }
+    if (i >= firstTracing.check.length) await page.click('[data-action="show-start"]');
     await drawDigit(count);
     await page.click('#check-digit');
     assert.equal(await page.locator('#trace-pad').getAttribute('aria-disabled'), 'true');

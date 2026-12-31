@@ -26,29 +26,120 @@ function picnic(packed, loose, playable) {
     <div class="blanket" ${playable ? 'data-basket="blanket"' : ''}>${loose}</div></div>`;
 }
 
-function row(type, amount, number = false) {
-  const words = ['one', 'two', 'three', 'four', 'five'];
-  return Array.from({ length: amount }, (_, i) => `<span class="example-item" style="--item:${i}">${toyPicture(type)}
-    ${number ? `<b>${i + 1}</b>${words[i]}` : ''}</span>`).join('');
-}
+const words = ['one', 'two', 'three', 'four', 'five'];
+const replay = '<button class="quiet picnic-replay" data-action="picnic-replay">Watch again</button>';
 
-export function teachingArt(scene) {
-  if (scene === 'pack') return picnic(row('apple', 3), row('apple', 2), false);
-  const example = row('apple', 3, scene === 'apples');
-  return `<div class="worked-example ${scene}" aria-hidden="true">${toyPark()}${fruit}${example}</div>`;
-}
-
-export function picnicBoard({ toy, count, pack }, counted, done, choices, label) {
-  function snack(i, inside) {
-    if (done || (inside && !pack)) return `<span class="snack" role="img" aria-label="${label}">${toyPicture(toy)}</span>`;
-    const action = inside ? 'unpack' : 'count';
-    const name = inside ? `Put ${label} ${i + 1} back` : `Pack ${label} ${i + 1}`;
-    return `<button class="snack" id="${action}-${i}" data-${action}="${i}" data-drag-icon="${toy}" aria-label="${name}">${toyPicture(toy)}</button>`;
+function teachingArt(scene) {
+  if (scene === 'pack') {
+    const packed = [1,2,3].map(n => `<span class="snack demo-apple">${toyPicture('apple')}<b>${n}</b></span>`).join('');
+    const loose = words.map((_,i) => `<span class="snack">${i<3?'':toyPicture('apple')}</span>`).join('');
+    return picnic(packed, loose, false) + '<strong class="picnic-stop">Stop! Teddy has 3 apples.</strong>' + replay;
   }
-  const loose = Array.from({ length: pack ?? count }, (_, i) => counted.includes(i) ? '' : snack(i, false)).join('');
-  const packed = counted.map(i => snack(i, true)).join('');
-  const actions = pack ? `<div class="lesson-steps">
-    <button class="quiet" data-action="undo-snack" ${counted.length ? '' : 'disabled'}>Undo</button>
-    <button class="primary" id="check-picnic" data-action="check-picnic">Check my basket</button></div>` : loose ? '' : choices();
-  return picnic(packed, loose, !done) + (done ? '' : actions);
+  const apples = words.map((word,i)=>`<span class="example-item" style="--item:${i};--offset:${i%2?1:-1}">
+    ${toyPicture('apple')}<b>${i+1}</b>${scene==='move'?'':word}</span>`).join('');
+  return `<div class="worked-example picnic-five picnic-${scene}">${toyPark()}${fruit}${apples}</div>${replay}`;
+}
+
+// Animate from the actual blanket slots so the demonstration also fits narrow screens.
+function showPacking(activity) {
+  const slots = activity.querySelectorAll('.blanket .snack');
+  const apples = activity.querySelectorAll('.demo-apple');
+  if (!apples.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  apples.forEach((apple,i)=>{
+    const from = slots[i].getBoundingClientRect();
+    const to = apple.getBoundingClientRect();
+    const start = `translate(${from.left-to.left}px,${from.top-to.top}px)`;
+    const delay = 800 + i*1300;
+    apple.animate([{transform:start},{transform:'translate(0,0)'}],{delay,duration:800,fill:'backwards',easing:'ease-in-out'});
+    apple.querySelector('b').animate([{opacity:0},{opacity:1}],{delay:delay+750,duration:180,fill:'backwards'});
+  });
+  activity.querySelector('.picnic-stop').animate([{opacity:0},{opacity:1}],{delay:4450,duration:250,fill:'backwards'});
+}
+
+export function createPicnic({ activity, state, task, choices, report, error, finishRound, render }) {
+  let packed, recount, mistakes;
+  const guided = () => state.stage==='guided';
+  function reset() {
+    packed = [];
+    recount = null;
+    mistakes = 0;
+  }
+  function prompt() {
+    const {toy,count,pack} = task();
+    if (pack) return `Teddy needs ${count} ${toy}s. Tap or drag them into the basket.`;
+    if (packed.length<count) return 'Count the apples. Tap or drag them into the basket one at a time.';
+    if (recount && recount.length<count) return 'Tap each apple in the basket once. Count out loud.';
+    return 'How many apples are in the basket? Choose the number.';
+  }
+  function board() {
+    const {toy,count,pack} = task();
+    function snack(i,inside) {
+      const action = !inside ? 'count' : pack ? 'unpack' : 'recount';
+      const order = recount?.indexOf(i) ?? -1;
+      const number = order>=0 ? order+1 : guided() && inside && !recount ? packed.indexOf(i)+1 : 0;
+      const art = toyPicture(toy) + (number ? `<b>${number}</b>` : '');
+      if (state.roundDone || (action==='recount' && !recount)) return `<span class="snack" role="img" aria-label="${toy}">${art}</span>`;
+      const verb = !inside ? 'Pack' : pack ? 'Put back' : 'Count';
+      const attr = action==='recount' ? `aria-pressed="${order>=0}"` : `data-drag-icon="${toy}"`;
+      return `<button class="snack" id="${action}-${i}" data-${action}="${i}" ${attr} aria-label="${verb} ${toy} ${i+1}">${art}</button>`;
+    }
+    const loose = Array.from({length:pack??count},(_,i)=>packed.includes(i)?'':snack(i,false)).join('');
+    const park = picnic(packed.map(i=>snack(i,true)).join(''),loose,!state.roundDone);
+    if (state.roundDone) return park;
+    if (!pack) return park + (!loose && (!recount || recount.length===count) ? choices() : '');
+    return park + `<div class="lesson-steps">
+      <button class="quiet" data-action="undo-snack" ${packed.length?'':'disabled'}>Put one back</button>
+      <button class="primary" id="check-picnic" data-action="check-picnic">Check my basket</button></div>`;
+  }
+  function change(i,inside) {
+    const {count,pack} = task();
+    if (state.roundDone || packed.includes(i)===inside || (!inside && !pack)) return;
+    if (inside) packed.push(i);
+    else packed = packed.filter(n=>n!==i);
+    const next = Array.from({length:pack??count},(_,j)=>j).find(j=>!packed.includes(j));
+    const focus = pack && packed.length>=count ? 'check-picnic' : next===undefined ? 'instruction' : 'count-'+next;
+    report(guided() && packed.length ? `You have ${packed.length} ${task().toy}${packed.length===1?'':'s'}.` : '', focus);
+  }
+  function check() {
+    const {toy,count} = task();
+    const diff = count-packed.length;
+    if (!diff) return finishRound(`You packed exactly ${count} ${toy}s!`);
+    mistakes++;
+    if (guided() || mistakes>1) {
+      const help = diff>0 ? `Add ${diff} more.` : `Put ${-diff} back on the blanket.`;
+      return error(`Teddy needs ${count} ${toy}s. You have ${packed.length}. ${help}`, 'check-picnic');
+    }
+    error(diff>0 ? `Teddy needs more ${toy}s. Count what you have.` :
+      `Too many ${toy}s! Tap one in the basket to put it back.`, 'check-picnic');
+  }
+  function handle({dataset:{action,count,unpack,recount:mark}}) {
+    if (action==='picnic-replay') return render('instruction');
+    if (state.roundDone) return;
+    if (action==='undo-snack' && packed.length) return change(packed.at(-1),false);
+    if (action==='check-picnic') return check();
+    if (count!==undefined) return change(Number(count),true);
+    if (unpack!==undefined) return change(Number(unpack),false);
+    if (mark!==undefined && recount) {
+      if (recount.includes(Number(mark))) return report('You counted this apple already.', 'recount-'+mark);
+      recount.push(Number(mark));
+      const next = packed.find(i=>!recount.includes(i));
+      report(next===undefined?'The last number tells you how many.':'', next===undefined?'instruction':'recount-'+next);
+    }
+  }
+  function answer(n) {
+    if (state.roundDone || task().pack || packed.length!==task().count || (recount && recount.length!==packed.length)) return;
+    if (n===packed.length) return finishRound(`Yes! You packed ${n} apples.`);
+    recount = [];
+    error('Let’s count together again.', 'recount-'+packed[0]);
+  }
+  function drop({count,unpack},basket) {
+    if (count!==undefined && basket==='picnic') change(Number(count),true);
+    if (unpack!==undefined && basket==='blanket') change(Number(unpack),false);
+  }
+  function hint() {
+    report(task().pack ? `Stop at ${task().count}. Tap a snack in the basket to put it back.`
+      : 'Say one number for each apple. The last number tells you how many.', 'hint');
+  }
+  return {reset, prompt, board, handle, answer, drop, hint, teachingArt,
+    afterRender() { if (state.stage==='intro') showPacking(activity); }};
 }

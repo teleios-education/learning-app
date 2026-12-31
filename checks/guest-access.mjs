@@ -61,8 +61,11 @@ export async function checkGuestAccess(page, url) {
   await page.locator('.worked-example.kind').waitFor();
   await click('[data-action="teach-next"]');
   await click('[data-action="teach-next"]');
+  await click('[data-action="teach-next"]');
+  assert.deepEqual(await page.locator('.toy-count-demo b').allTextContents(),['1','2']);
   await click('[data-action="teach-replay"]');
   await page.locator('.worked-example.kind').waitFor();
+  await click('[data-action="teach-next"]');
   await click('[data-action="teach-next"]');
   await click('[data-action="teach-next"]');
   await page.getByRole('button', { name: 'Let’s play' }).click();
@@ -79,8 +82,14 @@ export async function checkGuestAccess(page, url) {
         }
         for (let i = 0; i < 2; i++) {
           const key = await page.locator('.count-this').getAttribute('data-basket');
-          await click('#answer-' + set.filter(item => item[rule] === key).length);
+          const total = set.filter(item => item[rule] === key).length;
+          if (stage==='guided') {
+            assert.equal(await page.locator('[data-answer]').count(),0);
+            for (let j=0;j<total;j++) await click('#touch-toy-'+j);
+          }
+          await click('#answer-' + total);
         }
+        if (toys.reason) await click('.toy-reasons #answer-2');
         await click('#continue');
         continue;
       }
@@ -126,13 +135,19 @@ export async function checkGuestAccess(page, url) {
   assert.equal(await page.locator('#trail button:enabled').count(), 2);
 
   const secondLesson = gradeOneMaths.lessons[1];
+  assert.equal(await page.locator('.picnic-grow .example-item').count(),5);
   await click('[data-action="teach-next"]');
+  assert.equal(await page.locator('.picnic-total b').last().textContent(),'5');
+  await click('[data-action="teach-next"]');
+  await click('[data-action="picnic-replay"]');
+  assert.equal(await page.locator('.demo-apple').count(),3);
   await click('[data-action="teach-next"]');
   await page.getByRole('button', { name: 'Let’s play' }).click();
   for (const { count, pack, object } of [...secondLesson.guided, ...secondLesson.check]) {
     if (object) {
       for (let i = 0; i < count; i++) await click('#mark-' + i);
       await click('#answer-' + count);
+      await click('[data-predict="same"]');
       assert.equal(await page.locator('.apart .spread-item').count(), count);
       await click('#answer-' + count);
       await click('#continue');
@@ -147,6 +162,14 @@ export async function checkGuestAccess(page, url) {
       assert.equal(await page.locator('.packed-fruit .snack').count(), 0);
     }
     for (let i = pack ? 0 : 1; i < count; i++) await click(`#count-${i}`);
+    if (!pack) {
+      await click('#answer-3');
+      await click('#recount-1');
+      await click('#recount-1');
+      assert.equal(await page.locator('[data-answer]').count(),0);
+      await click('#recount-0');
+      assert.equal(await page.locator('#recount-0 b').textContent(),'2');
+    }
     await click(pack ? '#check-picnic' : `#answer-${count}`);
     await click('#continue');
   }

@@ -33,7 +33,7 @@ function strokeCheckpoints(points) {
   return checkpoints;
 }
 
-export function mountDigitTracing(canvas, { numeral, digitStrokes, fade = false, done = false, status, onDone }) {
+export function mountDigitTracing(canvas, { numeral, digitStrokes, fade = false, beginner = false, done = false, status, onDone }) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -84,14 +84,14 @@ export function mountDigitTracing(canvas, { numeral, digitStrokes, fade = false,
 
   function visit(point) {
     const next = checkpoints[strokeIndex]?.[pointIndex];
-    if (next && Math.hypot(point[0] - next[0], point[1] - next[1]) <= 18) pointIndex += 1;
+    if (next && Math.hypot(point[0] - next[0], point[1] - next[1]) <= (beginner ? 23 : 18)) pointIndex += 1;
   }
 
   canvas.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || pointer !== null) return;
     const next = checkpoints[strokeIndex]?.[pointIndex];
     const point = coordinates(event);
-    if (!next || Math.hypot(point[0] - next[0], point[1] - next[1]) > 23) {
+    if (!next || Math.hypot(point[0] - next[0], point[1] - next[1]) > (beginner ? 29 : 23)) {
       status.textContent = 'Put your finger or mouse on the green dot.';
       return;
     }

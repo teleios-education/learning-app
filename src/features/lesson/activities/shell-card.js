@@ -11,18 +11,26 @@ function chest(contents, active) {
 }
 
 export function matchExample(scene, toys) {
+  if (scene === 'meet') {
+    const words = ['one','two','three','four','five'];
+    return `<div class="treasure-bay meet-cards" aria-hidden="true">${words.map((word,i)=>
+      `<div style="--item:${i}"><span>${'🐚'.repeat(i+1)}</span><strong>${i+1}</strong>${word}</div>`
+    ).join('')}</div>`;
+  }
   if (scene === 'four') {
     return `<div class="treasure-bay four-ways" aria-hidden="true">
       <div class="dot-square">${'<i></i>'.repeat(4)}</div>
-      <div class="word-card">${numberCard(4)}four</div>
       <div class="scattered-toys">🧸 🚗<br>🪁 🧸</div>
+      <div class="shell-diamond">🐚<br>🐚　🐚<br>🐚</div>
+      <div class="word-card">${numberCard(4)}four</div>
     </div>`;
   }
   if (scene === 'fill') {
-    const shell = '<span class="collect-shell">🐚</span>';
+    const shells = [1,2,3].map(n=>`<span class="collect-shell">🐚<b>${n}</b></span>`).join('');
     return `<div class="treasure-bay shell-game shell-demo" aria-hidden="true">
-      ${numberCard(3)}${chest(shell.repeat(3), false)}
-      <div class="shell-beach">${shell.repeat(2)}</div></div>`;
+      ${numberCard(3)}${chest(shells, false)}
+      <div class="shell-beach">${'<span class="collect-shell origin"></span>'.repeat(3)}
+        ${'<span class="collect-shell">🐚</span>'.repeat(2)}</div></div>`;
   }
   const pictures = Array.from({ length: 4 }, (_, i) =>
     `<span style="--item:${i}">${toys.shell.icon}<b>${i + 1}</b></span>`).join('');
@@ -33,10 +41,27 @@ export function matchExample(scene, toys) {
       `<span class="${value === 4 ? 'matched' : ''}">${value}</span>`).join('')}</div>`;
 }
 
+export function animateShells(activity) {
+  const demo = activity.querySelector('.shell-demo');
+  if (!demo || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const origins = demo.querySelectorAll('.origin');
+  demo.querySelectorAll('.shell-catch .collect-shell').forEach((shell,i)=>{
+    const from = origins[i].getBoundingClientRect();
+    const to = shell.getBoundingClientRect();
+    const delay = 750 + i * 1200;
+    shell.animate([
+      {transform:`translate(${from.left-to.left}px,${from.top-to.top}px)`},
+      {transform:'translate(0,0)'}
+    ], {delay, duration:750, fill:'backwards', easing:'ease-in-out'});
+    shell.querySelector('b').animate([{opacity:0},{opacity:1}], {delay:delay+690,duration:160,fill:'backwards'});
+  });
+}
+
 export function createShellCard({ task, state, report, error, finishRound }) {
   // Always leave a spare so emptying the tray is not a solution.
   const shells = [0, 1, 2, 3, 4, 5];
   const packed = new Set();
+  let mistakes = 0;
   function token(i) {
     const inside = packed.has(i);
     const label = inside ? 'Put back shell' : 'Pack shell';
@@ -63,14 +88,22 @@ export function createShellCard({ task, state, report, error, finishRound }) {
     if (state.roundDone) return;
     if (dataset.shell !== undefined) return drop(dataset, packed.has(Number(dataset.shell)) ? 'outside' : 'inside');
     if (dataset.action !== 'check-shells') return;
-    if (packed.size !== task().count) {
-      return error(packed.size < task().count ? 'You need more shells. Try adding one.'
+    const difference = task().count - packed.size;
+    if (difference) {
+      mistakes++;
+      if (state.stage === 'guided' || mistakes > 1) {
+        const have = `You have ${packed.size} ${packed.size === 1 ? 'shell' : 'shells'}.`;
+        const help = difference > 0 ? `Add ${difference} more` : `Put ${-difference} back`;
+        return error(`${have} ${help} to make ${task().count}.`, 'check-shells');
+      }
+      return error(packed.size < task().count ? 'You need more shells. Count as you add them.'
         : 'You have too many. Tap a shell to put it back.', 'check-shells');
     }
-    finishRound(`You made a group of ${packed.size} shells. It matches the card!`);
+    finishRound(`Well done! ${packed.size} shells match the number ${task().count}.`);
   }
   return {
-    reset: () => packed.clear(), board, handle, drop, prompt: () => task().instruction,
+    reset() { packed.clear(); mistakes = 0; },
+    board, handle, drop, prompt: () => task().instruction,
     hint: () => report('Read the card. Count the shells in the chest. Stop when you reach that number.', 'hint'),
   };
 }

@@ -13,15 +13,15 @@ const park = `<svg class="bg" viewBox="0 0 900 300" preserveAspectRatio="none" a
 
 const artwork = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="fur" cx=".4" cy=".28" r=".75"><stop stop-color="#ffce80"/><stop offset=".76" stop-color="#df8941"/><stop offset="1" stop-color="#b96130"/></radialGradient>
-<g id="ear"><circle r="33" fill="url(#fur)" stroke="#974722" stroke-width="4"/><circle r="19" fill="#ad532a"/><circle r="15" cy="3" fill="#ffad85"/></g>
+<g id="ear"><circle r="33" fill="var(--toy-fur, url(#fur))" stroke="var(--toy-edge, #974722)" stroke-width="4"/><circle r="19" fill="#ad532a"/><circle r="15" cy="3" fill="#ffad85"/></g>
 <g id="eye"><ellipse rx="9" ry="12" fill="#392135"/><circle cx="-3" cy="-4" r="3" fill="white"/></g>
-<g id="foot"><ellipse rx="35" ry="43" fill="url(#fur)" stroke="#974722" stroke-width="4"/><ellipse cy="6" rx="21" ry="24" fill="#ffda99"/></g>
+<g id="foot"><ellipse rx="35" ry="43" fill="var(--toy-fur, url(#fur))" stroke="var(--toy-edge, #974722)" stroke-width="4"/><ellipse cy="6" rx="21" ry="24" fill="#ffda99"/></g>
 <symbol id="play-bear" viewBox="0 0 270 285">
 <ellipse cx="135" cy="265" rx="122" ry="15" fill="#893e3440"/>
-<g stroke="#974722" stroke-width="4" fill="url(#fur)"><ellipse cx="133" cy="198" rx="82" ry="72"/><ellipse cx="133" cy="215" rx="50" ry="47" fill="#ffe1a3" stroke="none"/><ellipse cx="54" cy="182" rx="24" ry="44" transform="rotate(35 54 182)"/><ellipse cx="228" cy="158" rx="25" ry="48" transform="rotate(48 228 158)"/></g>
+<g stroke="var(--toy-edge, #974722)" stroke-width="4" fill="var(--toy-fur, url(#fur))"><ellipse cx="133" cy="198" rx="82" ry="72"/><ellipse cx="133" cy="215" rx="50" ry="47" fill="#ffe1a3" stroke="none"/><ellipse cx="54" cy="182" rx="24" ry="44" transform="rotate(35 54 182)"/><ellipse cx="228" cy="158" rx="25" ry="48" transform="rotate(48 228 158)"/></g>
 <use href="#foot" transform="translate(61 234) rotate(-26)"/><use href="#foot" transform="translate(206 234) rotate(26)"/>
 <path d="M66 138Q126 153 197 138L193 166L153 177L178 210L146 219L126 180Q64 172 66 138" fill="#7451df" stroke="#492497" stroke-width="4"/>
-<g transform="rotate(-6 130 100)"><use href="#ear" x="59" y="45"/><use href="#ear" x="205" y="45"/><rect x="36" y="21" width="192" height="145" rx="78" fill="url(#fur)" stroke="#974722" stroke-width="4"/><ellipse cx="76" cy="116" rx="16" ry="9" fill="#fc916a"/><ellipse cx="192" cy="116" rx="16" ry="9" fill="#fc916a"/><use href="#eye" x="94" y="91"/><use href="#eye" x="175" y="91"/><ellipse cx="135" cy="121" rx="40" ry="30" fill="#ffe6b4"/><path d="M119 110C119 98 151 98 151 110Q136 132 119 110" fill="#46273a"/><path d="M119 125Q136 132 151 125Q135 155 119 125" fill="#552539"/><path d="M127 134Q135 129 143 134Q135 143 127 134" fill="#ff7770"/></g>
+<g transform="rotate(-6 130 100)"><use href="#ear" x="59" y="45"/><use href="#ear" x="205" y="45"/><rect x="36" y="21" width="192" height="145" rx="78" fill="var(--toy-fur, url(#fur))" stroke="var(--toy-edge, #974722)" stroke-width="4"/><ellipse cx="76" cy="116" rx="16" ry="9" fill="#fc916a"/><ellipse cx="192" cy="116" rx="16" ry="9" fill="#fc916a"/><use href="#eye" x="94" y="91"/><use href="#eye" x="175" y="91"/><ellipse cx="135" cy="121" rx="40" ry="30" fill="#ffe6b4"/><path d="M119 110C119 98 151 98 151 110Q136 132 119 110" fill="#46273a"/><path d="M119 125Q136 132 151 125Q135 155 119 125" fill="#552539"/><path d="M127 134Q135 129 143 134Q135 143 127 134" fill="#ff7770"/></g>
 </symbol>
 <symbol id="play-car" viewBox="0 0 280 230">
   <ellipse cx="140" cy="210" rx="131" ry="15" fill="#57344740"/>

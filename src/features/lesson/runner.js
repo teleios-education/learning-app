@@ -170,7 +170,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     render('instruction');
   }
 
-  function enter(next, focus = 'activity-title') {
+  function enter(next, focus = 'activity-title', startRound = 0) {
     narration.stop();
     stage = next;
     history.replaceState({
@@ -182,13 +182,13 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
         complete: stage === 'complete',
       },
     }, '');
-    round = 0;
+    round = startRound;
     alternate = false;
     message = '';
     needsFreshCheck = false;
     missedRounds = [];
     roundDone = false;
-    if (next === 'guided') round = currentActivity().resumeGuided?.() ?? 0;
+    if (next === 'guided') round = currentActivity().resumeGuided?.() ?? startRound;
     if (next === 'guided' || next === 'check') initRound();
     render(focus);
   }
@@ -235,12 +235,16 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     let body;
     if (example) {
       const last = round === entry.teaching.length - 1;
+      const practise = entry.practiseEachStep;
       const resume=checkpoint() ? '<button class="primary" data-action="resume-missions">Continue the party</button>' : '';
       body = `${currentActivity().teachingArt(example.scene)}
         <div class="lesson-steps">
           ${round===0?resume:''}
-          ${round ? '<button class="quiet" data-action="teach-back">Back</button>' : ''}
-          ${last ? '<button class="quiet" data-action="teach-replay">See again</button><button class="primary" data-action="guided">Let’s play</button>'
+          ${round && !practise ? '<button class="quiet" data-action="teach-back">Back</button>' : ''}
+          ${entry.replayStep ? '<button class="quiet" data-action="teach-repeat">Watch again</button>'
+            : last && !practise ? '<button class="quiet" data-action="teach-replay">See again</button>' : ''}
+          ${practise ? '<button class="primary" data-action="guided">My turn</button>'
+            : last ? '<button class="primary" data-action="guided">Let’s play</button>'
             : '<button class="primary" data-action="teach-next">Next →</button>'}
         </div>`;
     } else if (stage === 'intro') {
@@ -334,6 +338,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   function nextRound() {
     if (!roundDone) return;
     if (round + 1 < rounds().length) {
+      if (stage === 'guided' && lesson().practiseEachStep) return enter('intro', 'instruction', round + 1);
       narration.stop();
       round += 1;
       initRound();
@@ -370,11 +375,12 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     const { action, answer, shape } = button.dataset;
     if (teachingStep() && action?.startsWith('teach-')) {
       narration.stop();
+      if (action === 'teach-repeat') return render('instruction');
       round = action === 'teach-replay' ? 0 : round + (action === 'teach-next' ? 1 : -1);
       return render('instruction');
     }
     if (action === 'resume-missions'||(action==='guided'&&checkpoint()))return resumeMissions();
-    if (action === 'guided') return enter('guided');
+    if (action === 'guided') return enter('guided', 'activity-title', lesson().practiseEachStep ? round : 0);
     if (action === 'hear') return narration.speak(spokenPrompt());
     if (action === 'continue') return nextRound();
     if (action === 'choose-unit') return showUnits();

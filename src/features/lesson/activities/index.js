@@ -53,6 +53,7 @@ import { createComparePairs } from './compare-pairs.js';
 import { createFirstWords } from './first-words.js';
 import { createShellCard } from './shell-card.js';
 import { createRuleSort, createSpread } from './first-steps.js';
+import { createPicnic } from './picnic.js';
 import { createCountingActivities } from './counting.js';
 import { createBundleTen } from './bundle-ten.js';
 import { createCompareSigns } from './compare-signs.js';
@@ -142,9 +143,10 @@ const activityFamilies = [
   {
     types: ['sort-by'], create: createRuleSort,
   },
+  { types: ['count'], create: createPicnic },
   { types: ['spread'], create: createSpread },
   {
-    types: ['count', 'sort', 'match',
+    types: ['sort', 'match',
       'number-order', 'compare'],
     create: createCountingActivities,
   },

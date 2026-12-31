@@ -47,6 +47,7 @@ export async function checkGradeOneNarration(browser, url) {
     await click('[data-action="teach-next"]');
     await page.getByText('AI-generated voice', { exact: true }).waitFor();
     await hear('g1-m01-learn-size.m4a');
+    await click('[data-action="teach-next"]');
     await play();
     await hear('g1-m01-sort-toys.m4a');
     await click('#toy-0');
@@ -63,9 +64,11 @@ export async function checkGradeOneNarration(browser, url) {
     await click('[data-action="teach-next"]');
     await click('[data-action="teach-next"]');
     await hear('g1-m01-learn-pack.m4a');
+    await click('[data-action="teach-next"]');
     await play();
-    await hear('g1-m01-pack-apples.m4a');
+    assert.equal(await page.locator('.card-meta small').count(),0);
     await openActivity(2);
+    await click('[data-action="teach-next"]');
     await hear('g1-m01-four-shells.m4a');
     await click('[data-action="teach-next"]');
     await click('[data-action="teach-next"]');
@@ -76,10 +79,9 @@ export async function checkGradeOneNarration(browser, url) {
     await click('#open-chest');
     await hear('g1-m01-count-treasures.m4a');
     await openActivity(3);
-    for (let digit = 0; digit <= 5; digit++) await click('[data-action="teach-next"]');
-    await hear('g1-m01-write-turn.m4a');
+    await hear('g1-m01-watch-0.m4a');
     await play();
-    await hear('g1-m01-count-stars.m4a');
+    assert.equal(await page.locator('.card-meta small').count(),0);
     await click('#answer-0');
     await hear('g1-m01-trace-0.m4a');
     const hearPlates = async voice => {
@@ -149,6 +151,7 @@ export async function checkGradeOneNarration(browser, url) {
     await click('[data-action="teach-next"]');
     await hear('g1-m01-marin-learn-pack.m4a');
     await openActivity(2);
+    await click('[data-action="teach-next"]');
     await hear('g1-m01-marin-four-shells.m4a');
     await openActivity(3);
     await hear('g1-m01-marin-watch-0.m4a');

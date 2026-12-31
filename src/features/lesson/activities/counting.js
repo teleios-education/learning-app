@@ -1,15 +1,15 @@
 import { lineExample, lineCards, lineGuide, walkBoard } from './number-line.js';
-import { treasureChest, matchExample } from './shell-card.js';
+import { treasureChest, matchExample, animateShells } from './shell-card.js';
 import { sortingExample } from './first-steps.js';
-import { picnicBoard, teachingArt } from './picnic.js';
 import { toyIntro, toyPark, toyPicture } from './toy-park.js';
-export function createCountingActivities({ state, lesson, task, choices, report, error, finishRound, render, visuals }) {
+export function createCountingActivities({ activity, state, lesson, task, choices, report, error, finishRound, render, visuals }) {
   const { toys } = visuals;
   let items = [];
   let selected = -1;
   let counted = [];
   let group = 0;
   let placedCount = 0;
+  let recounting = false;
   let chestOpened = false;
 
   function groups() { return [...new Set(task())]; }
@@ -20,7 +20,8 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     counted = [];
     group = 0;
     placedCount = task().walk ? 0 : (task().start ?? 0);
-    chestOpened = lesson().type === 'match' && state.stage === 'check';
+    recounting = false;
+    chestOpened = lesson().type === 'match' && (state.stage === 'check' || task().scatter);
   }
 
   function prompt() {
@@ -30,12 +31,10 @@ export function createCountingActivities({ state, lesson, task, choices, report,
       if (items.some(item => !item.placed)) return selected < 0
         ? 'Drag each toy into the basket with the same picture.'
         : `Now tap the ${destination} for the ${toys[items[selected].type].label}.`;
+      if (counted.length === items.filter(item=>item.type===groups()[group]).length) {
+        return 'How many toys did you count? Choose the number.';
+      }
       return `Touch each ${toys[groups()[group]].label} once. How many are in this ${destination}?`;
-    }
-    if (lesson().type === 'count') {
-      if (task().pack) return `Pack ${task().count} snacks for Teddy. Tap or drag each snack into the basket. Stop at ${task().count}.`;
-      if (counted.length === task().count) return 'How many snacks did you pack? Choose the number.';
-      return `Count the snacks. Tap or drag each ${toys[task().toy].label} into the basket. Say one number each time.`;
     }
     if (lesson().type === 'number-order') {
       if (task().walk) return 'Count backwards by one.';
@@ -45,6 +44,12 @@ export function createCountingActivities({ state, lesson, task, choices, report,
       return 'Tap the number that belongs on the stone with the question mark.';
     }
     if (lesson().type === 'compare') return `Which tray has ${task().question} stars? Choose “Equal” if both have the same number.`;
+    if (recounting) {
+      const { toy, count } = task();
+      const { label, plural } = toys[toy];
+      if (counted.length < count) return count === 1 ? `Tap the ${label} to count it.` : `Let’s count together. Tap each ${label} once.`;
+      return `You counted ${count} ${count === 1 ? label : plural}. Which card shows ${count}?`;
+    }
     if (task().clue) return task().clue;
     if (task().instruction) return task().instruction;
     return chestOpened
@@ -53,8 +58,6 @@ export function createCountingActivities({ state, lesson, task, choices, report,
   }
 
   function spokenPrompt() {
-    if (lesson().type === 'count' && (task().pack || counted.length < task().count)) return task().pack ? `Pack exactly ${task().count} snacks for Teddy.`
-      : `Tap each ${toys[task().toy].label} to move it to Teddy’s basket. How many did you pack?`;
     if (lesson().type === 'sort' && items.some(item => !item.placed) && selected < 0) {
       return 'Pick a toy. Can you find the basket with the same picture? Drag it over and let go.';
     }
@@ -63,7 +66,7 @@ export function createCountingActivities({ state, lesson, task, choices, report,
   function counters(type, count, picture = toys[type].icon) {
     return `<div class="tokens" aria-label="Objects to count">${Array.from({ length: count }, (_, i) => {
       const position = counted.indexOf(i);
-      return `<button class="token ${position >= 0 ? 'counted' : ''}" data-count="${i}" id="count-${i}" aria-label="${toys[type].label} ${i + 1}${position >= 0 ? ', counted' : ''}" aria-pressed="${position >= 0}" ${state.roundDone ? 'disabled' : ''}><span aria-hidden="true">${picture}</span>${position >= 0 && state.stage === 'guided' ? `<b aria-hidden="true">${position + 1}</b>` : ''}</button>`;
+      return `<button class="token ${position >= 0 ? 'counted' : ''}" data-count="${i}" id="count-${i}" aria-label="${toys[type].label} ${i + 1}${position >= 0 ? ', counted' : ''}" aria-pressed="${position >= 0}" ${state.roundDone ? 'disabled' : ''}><span aria-hidden="true">${picture}</span>${position >= 0 && (state.stage === 'guided' || recounting) ? `<b aria-hidden="true">${position + 1}</b>` : ''}</button>`;
     }).join('')}</div>`;
   }
 
@@ -112,12 +115,12 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     if (!chestOpened) {
       return `<div class="treasure-bay"><button class="chest-button" id="open-chest" data-action="open-chest">${treasureChest()}<span class="chest-label">Open the chest</span></button></div>`;
     }
-    return `<div class="treasure-bay treasure-reveal ${reveal ? 'just-opened' : ''}">
+    return `<div class="treasure-bay treasure-reveal ${task().scatter ? 'scatter-dots' : ''} ${reveal ? 'just-opened' : ''}">
       ${counters(task().toy, task().count)}
       <div class="open-chest">${treasureChest()}</div>
     </div>${state.roundDone
       ? `<strong class="treasure-total">${task().count} ${task().count === 1 ? toys[task().toy].label : toys[task().toy].plural}</strong>`
-      : choices(task().options)}`;
+      : recounting && counted.length < task().count ? '' : choices(task().options)}`;
   }
 
   function sortBoard() {
@@ -131,7 +134,7 @@ export function createCountingActivities({ state, lesson, task, choices, report,
             ${counters(type, count, toyPicture(type))}
             <span class="basket-weave" aria-hidden="true"></span>
             <span class="basket-rim" aria-hidden="true"></span>
-          </div></div>${choices()}`;
+          </div></div>${counted.length===count ? choices([1,2,3]) : ''}`;
     }
     if (lesson().depot) return depotBoard();
     return `<div class="sort-board toy-sort">${toyPark()}<div class="tokens toy-tray" aria-label="Toys to sort">${items.map((item, i) => item.placed ? '' :
@@ -172,25 +175,37 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     selected = -1;
     const next = items.findIndex(item => !item.placed);
     const destination = lesson().depot ? 'house' : 'basket';
-    report(next < 0 ? 'All sorted! Now count each group.' : `The ${label} is in its ${destination}!`, next < 0 ? 'instruction' : `toy-${next}`);
+    report(next < 0 ? (lesson().depot ? 'All sorted! Now count each group.' : '') : `The ${label} is in its ${destination}!`, next < 0 ? 'instruction' : `toy-${next}`);
   }
 
   function countItem(i) {
+    if (lesson().type==='sort' && !lesson().depot) {
+      if (counted.includes(i)) return report('You counted this toy already.', 'count-'+i);
+      counted.push(i);
+      const total = items.filter(item=>item.type===groups()[group]).length;
+      const next = Array.from({length:total},(_,j)=>j).find(j=>!counted.includes(j));
+      return report(next===undefined ? 'The last number tells you how many.' : '', next===undefined ? 'instruction' : 'count-'+next);
+    }
+    if (recounting) {
+      if (counted.includes(i)) return report('You counted this one already.', 'count-'+i);
+      counted.push(i);
+      const next = Array.from({length:task().count},(_,j)=>j).find(j=>!counted.includes(j));
+      return report('', next===undefined ? 'instruction' : 'count-'+next);
+    }
     if (counted.includes(i)) return report('You already touched that one. Try another object.', `count-${i}`);
     counted.push(i);
-    const next = lesson().type === 'count' && !state.roundDone
-      ? Array.from({ length: task().pack ?? task().count }, (_, index) => index).find(index => !counted.includes(index)) : i;
     report(state.stage === 'guided' ? `Count along: ${counted.length}.` : '',
-      next === undefined ? task().pack ? 'check-picnic' : 'instruction' : `count-${next}`);
+      'count-'+i);
   }
 
   function answer(n) {
     const type = lesson().type;
     if (type === 'match') {
-      if (!chestOpened) return;
+      if (!chestOpened || state.roundDone || (recounting && counted.length < task().count)) return;
       if (n !== task().count) {
         counted = [];
-        return error(n < task().count ? 'There are more. Count each one again.' : 'That number is too big. Tap each one just once.', `answer-${n}`);
+        recounting = true;
+        return error(n < task().count ? 'There are more than that.' : 'That number is too big.', 'count-0');
       }
       return finishRound(`Yes! You found ${n} ${n === 1 ? toys[task().toy].label : toys[task().toy].plural}.`);
     }
@@ -226,6 +241,10 @@ export function createCountingActivities({ state, lesson, task, choices, report,
     if (!lesson().depot && counted.length !== expected) {
       return report('Touch every object once before choosing a number.', 'count-0');
     }
+    if (sorting && !lesson().depot && n!==expected) {
+      counted = [];
+      return error('Let’s count again. Tap each toy once.', 'count-0');
+    }
     if (n !== expected) return error('Try counting again. The last number you say tells how many.', `answer-${n}`);
     if (sorting && group + 1 < groups().length) {
       group += 1;
@@ -248,40 +267,21 @@ export function createCountingActivities({ state, lesson, task, choices, report,
   function board(reveal) {
     const type = lesson().type;
     if (type === 'sort') return sortBoard();
-    if (type === 'count') return picnicBoard(task(), counted, state.roundDone, choices, toys[task().toy].label);
     if (type === 'match') return treasureBoard(reveal);
     if (task().path || type === 'number-order') return numberPath();
     if (type === 'compare') return compareTrays();
     return counters(task().toy, task().count) + choices();
   }
 
-  function unpackSnack(i) {
-    counted = counted.filter(index => index !== i);
-    return report('', `count-${i}`);
-  }
-
   function drop(source, basket) {
     if (state.roundDone) return;
     if (lesson().type === 'number-order' && basket === 'next-stone' && source.answer !== undefined) return answer(Number(source.answer));
-    if (lesson().type === 'count') {
-      if (source.count !== undefined && basket === 'picnic') return countItem(Number(source.count));
-      if (source.unpack !== undefined && basket === 'blanket') return unpackSnack(Number(source.unpack));
-      return;
-    }
     selected = Number(source.toy);
     moveToy(basket);
   }
 
   function handle(button) {
-    const { action, toy, basket, count, compare, unpack } = button.dataset;
-    if (unpack !== undefined) return unpackSnack(Number(unpack));
-    if (action === 'undo-snack' && counted.length) return unpackSnack(counted.at(-1));
-    if (action === 'check-picnic') {
-      if (counted.length !== task().count) return error(counted.length < task().count
-        ? 'Teddy needs more snacks. Say one number for each snack you pack.'
-        : 'There are too many. Tap a snack in the basket to put it back.', 'check-picnic');
-      return finishRound(`You packed exactly ${counted.length} snacks!`);
-    }
+    const { action, toy, basket, count, compare } = button.dataset;
     if (toy !== undefined) {
       selected = Number(toy);
       return report('', `toy-${toy}`);
@@ -297,12 +297,10 @@ export function createCountingActivities({ state, lesson, task, choices, report,
 
   function hint() {
     if (lesson().type === 'match') {
+      if (recounting) return report('Say one number for each picture.', 'instruction');
       counted = [];
       return report('Tap each one. The last number you say tells you how many.', 'count-0');
     }
-    if (lesson().type === 'count') return report(task().pack
-      ? `Count the snacks in the basket. Stop at ${task().count}. Tap a snack in the basket to put it back.`
-      : 'Count each snack once. The last number you say tells you how many.', 'hint');
     if (lesson().type === 'number-order') {
       if (task().walk || task().path?.[0] > task().count) return report('Use the number line. Move back one space at a time.', 'hint');
       return report(task().path ? 'Say the numbers in order. Pause at the stone with the question mark.'
@@ -317,11 +315,14 @@ export function createCountingActivities({ state, lesson, task, choices, report,
   }
 
   return {
+    afterRender() {
+      if (state.stage === 'intro' && lesson().type === 'match') animateShells(activity);
+    },
     teachingArt(scene) {
       if (lesson().type === 'number-order') return lineExample(scene);
       if (lesson().type === 'match') return matchExample(scene, toys);
       const examples = lesson().teaching?.[state.round]?.examples;
-      return examples ? sortingExample(scene, examples) : teachingArt(scene);
+      return sortingExample(scene, examples);
     },
     reset, prompt, spokenPrompt, board, answer, handle, hint, drop,
     introArt: () => {

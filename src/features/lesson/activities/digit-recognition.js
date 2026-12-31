@@ -43,7 +43,7 @@ function normalize(segments) {
       ]);
     }
   }
-  return { samples, length, scale };
+  return { samples, length, scale, width: width / scale, height: height / scale };
 }
 
 function distanceToExample(input, example) {
@@ -81,7 +81,7 @@ export function createDigitRecognizer(digitStrokes) {
     }));
   });
 
-  return segments => {
+  return (segments, expected) => {
     if (!segments.length || segments.length > 500) return null;
     const input = normalize(segments);
     if (input.scale < 13 || input.length > 8) return null;
@@ -91,6 +91,24 @@ export function createDigitRecognizer(digitStrokes) {
     }
     const ranked = scores.map((score, digit) => ({ digit, score })).sort((a, b) => a.score - b.score);
     const [best, second] = ranked;
+    if (expected === 0 && best.digit === 0) {
+      // A box reaches all four corners of its bounds. A rounded zero leaves space.
+      const corners = new Set(input.samples.filter(([x,y]) =>
+        Math.abs(x) > input.width * .42 && Math.abs(y) > input.height * .42
+      ).map(([x,y]) => Math.sign(x) + ',' + Math.sign(y)));
+      if (corners.size === 4) return null;
+    }
+    // Only ease the threshold for a clear first choice in early writing practice.
+    // Keep the usual higher confidence requirement before naming another digit.
+    if (best.digit === expected && best.score <= 0.151 && second.score - best.score >= 0.009) return best.digit;
+    // Some early writers squeeze or stretch the whole digit. Try a modest
+    // horizontal adjustment only for otherwise unrecognised shapes.
+    if (expected !== undefined && best.score > 0.125 && best.score < 0.21) {
+      for (const factor of [0.76, 1.32]) {
+        const adjusted = normalize(segments.map(pair => pair.map(([x,y])=>[x*factor,y])));
+        if (examples.some(({digit,shape}) => digit === expected && distanceToExample(adjusted,shape) < .116)) return expected;
+      }
+    }
     return best.score <= 0.125 && second.score - best.score >= 0.02 ? best.digit : null;
   };
 }

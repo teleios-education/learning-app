@@ -27,6 +27,12 @@ import { createActivityRegistry } from '../src/features/lesson/activities/index.
 
 // These new M04–M13 prompts use device speech until both recordings are available.
 const deviceSpeech = new Set([
+  'How many stars can you see? Tap the number.',
+  'Count the apples. Tap or drag them into the basket one at a time.',
+  ...['4 bananas','5 apples','3 apples','5 bananas'].map(n=>`Teddy needs ${n}. Tap or drag them into the basket.`),
+  'Put the cars together. Put the bears together.',
+  'Put the red toys together. Put the blue toys together.',
+  'Put the big toys together. Put the little toys together.',
   ...gradeOneMaths.quizzes.flatMap(q=>q.slots.flat()).map(q => q.prompt ?? `Say and trace ${q.numeral}.`),
   'One dot is missing. Use + to put it back. Tap Check.',
   'Who read the most books?',

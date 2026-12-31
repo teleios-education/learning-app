@@ -51,3 +51,25 @@ test('allows slanted, angular and separated strokes in readable numbers', () => 
   ];
   for (const [digit, strokes] of examples) assert.equal(read(strokes), digit, `handwritten ${digit}`);
 });
+
+test('beginner writing accepts squeezed and uneven digits without accepting other numbers', () => {
+  const ink = strokes => strokes.flatMap(s=>s.slice(1).map((b,i)=>[s[i],b]));
+  for (const [digit,width] of [[0,1.75],[2,.5],[3,.45]]) {
+    const sample = ink(digitStrokes[digit].map(s=>s.map(([x,y])=>[x*width,y])));
+    assert.equal(recognize(sample),null);
+    assert.equal(recognize(sample,digit),digit);
+  }
+  const uneven = ink([[[28,28],[49,13],[54,13],[81,33],[58,37],[63,43],[40,54],[61,52],[77,56],[66,78],[74,85],[37,81],[36,83]]]);
+  assert.equal(recognize(uneven,3),3);
+  for (let expected=0; expected<=5; expected++) {
+    for (let actual=0; actual<=9; actual++) {
+      assert.equal(recognize(ink(digitStrokes[actual]),expected),actual);
+    }
+    for (const scribble of [
+      [[[20,20],[80,24],[82,83],[25,81],[20,20]]],
+      [[[20,20],[80,80]],[[80,20],[20,80]]],
+      [[[20,20],[80,20],[20,40],[80,40],[20,60],[80,60]]],
+      [[[20,20],[80,20]]],
+    ]) assert.equal(recognize(ink(scribble),expected),null);
+  }
+});
