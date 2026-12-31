@@ -27,7 +27,7 @@ import { createActivityRegistry } from '../src/features/lesson/activities/index.
 
 // These new M04–M13 prompts use device speech until both recordings are available.
 const deviceSpeech = new Set([
-  ...gradeOneMaths.quizzes.find(q=>q.id==='G1-Q08').slots.slice(4).flat().map(q=>q.prompt),
+  ...gradeOneMaths.quizzes.flatMap(q=>q.slots.flat()).map(q => q.prompt ?? `Say and trace ${q.numeral}.`),
   'One dot is missing. Use + to put it back. Tap Check.',
   'Who read the most books?',
   'How many friends voted for a picnic snack?',
@@ -47,7 +47,6 @@ const deviceSpeech = new Set([
   ...[teddy,sides].flatMap(l=>[...l.guided,...l.check,...l.retry].flatMap(t=>t.parts?.map(p=>p.prompt)??[])),
   'Two bears are inside the box. Four are outside. One moves inside. How many bears are there altogether?',
   'Start on the first toy. It takes 1 step to the second toy and 4 steps to the fifth. How many more steps to the fifth toy?',
-  ...gradeOneMaths.quizzes.find(q=>q.id==='G1-Q07').slots.slice(8).flat().map(q=>q.prompt),
   'The van goes 4 squares left and 2 back. How many moves did it make?',
   'The van goes 4 squares left and 2 back. How many squares left of the start is it now?',
   ...['one quarter turn','2 quarter turns','3 quarter turns'].map(q=>'Ada turns right '+q+'. How many more quarter turns to the right make a whole turn?'),

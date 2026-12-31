@@ -32,7 +32,7 @@ export function inspectRoute(t,route){
   return {path,success:path.at(-1).at===t.goal};
 }
 const chest='<svg viewBox="0 0 48 42" aria-label="Treasure chest" role="img"><rect x="3" y="6" width="42" height="32" rx="8" fill="#b75826" stroke="#743829" stroke-width="3"/><path stroke="#ffce49" stroke-width="5" d="M11 7V37M37 7V37M3 20H45"/><rect x="17" y="16" width="14" height="11" rx="2" fill="#ffdb4a"/><circle cx="24" cy="21" r="2"/></svg>';
-function grid(t,path,pick=false){
+export function grid(t,path,pick=false){
   const {at,face}=path.at(-1);
   const trail=t.limit===stepsIn(t.long||'')?squares(t,t.long):[];
   return '<div class="hunt-grid">'+Array.from({length:16},(_,i)=>{

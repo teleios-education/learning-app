@@ -64,11 +64,11 @@ test('the same chest can be reached two ways and only walking counts',()=>{
 
 test('review paths avoid water and include both a saving and a tie',()=>{
   const questions=shapesDataReviews[0].slots.flat().filter(q=>q.trailFigure);
-  assert.equal(questions.length,2);
+  assert.deepEqual(questions.map(q=>q.answer).sort(),[0,2,4]);
   for(const {trailFigure:t,answer} of questions){
     for(const route of [t.short,t.long])assert.ok(inspectRoute(t,route).success);
     const difference=stepsIn(t.long)-stepsIn(t.short);
-    assert.equal(answer,difference?String(difference):'Both are equal');
+    assert.equal(answer,difference);
   }
 });
 

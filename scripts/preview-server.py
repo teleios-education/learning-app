@@ -197,7 +197,7 @@ class Handler(SimpleHTTPRequestHandler):
                 or any(not isinstance(lesson, str) or lesson not in LESSONS[course] for lesson in completed)):
             raise APIError(400, "The progress could not be read.")
         if (not isinstance(scores, dict)
-                or any(quiz not in QUIZZES[course] or type(score) is not int or not 0 <= score <= 10
+                or any(quiz not in QUIZZES[course] or type(score) not in (int, float) or not 0 <= score <= 10
                        for quiz, score in scores.items())):
             raise APIError(400, "The review scores could not be read.")
         db.executemany("INSERT OR IGNORE INTO course_completions VALUES (?, ?, ?)",

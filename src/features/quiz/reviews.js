@@ -1,3 +1,7 @@
+import { geometryArt, geometryTask } from './review-geometry.js';
+import { moneyTask, reviewMoney } from './review-money.js';
+import { createDigitRecognizer } from '../lesson/activities/digit-recognition.js';
+import { drawScene, practiceQuestions, storedScore, displayedScore } from './review-rounds.js';
 import {chart,objects} from '../lesson/activities/picture-art.js';
 import {trailPicture} from '../lesson/activities/treasure-map.js';
 import { toyLine } from '../lesson/activities/toy-race.js';
@@ -74,7 +78,7 @@ export function mountReviews(course, progress, narration, showAccount) {
     screen(owner() ? 'list' : 'guest');
     if (!owner()) {
       add('h3', 'Ready to try a review?');
-      add('p', 'Finish Units 1 and 2 to open your first review. Each review has 10 questions.');
+      add('p', 'Finish Units 1 and 2 to open your first review.');
       if (showAccount) {
         add('strong', 'Ask a grown-up to sign in.');
         const open = mode => {
@@ -95,9 +99,15 @@ export function mountReviews(course, progress, narration, showAccount) {
       add('small', `Units ${pair.join(' & ')}`, card);
       const topic = quiz.title.replace(/^Review /, '');
       add('h3', topic[0].toUpperCase() + topic.slice(1), card);
+      const total = quiz.slots.length;
+      if (quiz.rounds) {
+        card.classList.add('round-review');
+        add('strong', '4 rounds · 5 questions each', card);
+        add('p', quiz.description ?? 'Count, match, write and make numbers.', card);
+      }
       const best = progress.bestQuizScore(quiz.id);
-      if (best !== undefined) add('p', `Best score: ${best} / 10`, card).className = 'review-best';
-      if (ready) button('Start ten-question review', () => start(quiz), card, 'primary');
+      if (best !== undefined) add('p', `Best score: ${displayedScore(best, total)} / ${total}`, card).className = 'review-best';
+      if (ready) button(quiz.rounds ? 'Start review' : 'Start ten-question review', () => start(quiz), card, 'primary');
       else {
         add('span', '', card).className = 'library-lock';
         add('p', `Finish ${needed.length === 1 ? 'Unit' : 'Units'} ${needed.join(' and ')} to open this review.`, card);
@@ -107,37 +117,116 @@ export function mountReviews(course, progress, narration, showAccount) {
 
   function start(quiz) {
     if (!owner() || unfinished(quiz).length) return;
-    attempt = { quiz, questions: drawAttempt(course.id, quiz), index: 0, score: 0, firstCorrect: null, owner: owner() };
+    attempt = { quiz, questions: drawAttempt(course.id, quiz), index: 0, score: 0, missed: [], firstCorrect: null, owner: owner() };
     result = null;
     window.addEventListener('beforeunload', guard);
     showQuestion();
   }
 
+  function showData(item, editing = false) {
+    if (item.dataFigure) add('div', '').innerHTML = dataPicture(item.dataFigure);
+    const figure = item.recordFigure;
+    if (!figure) return;
+    if (figure.objectsOnly || figure.original) {
+      add('div','').innerHTML = objects({...figure, counts:figure.original ?? figure.counts});
+    }
+    if (!figure.objectsOnly && !editing) add('div','').innerHTML = chart(figure,figure.counts);
+  }
+
+  function editGraph({recordFigure:figure,editGraph,answer},submit) {
+    const values = [...editGraph];
+    const board = add('div','');
+    board.className = 'review-graph';
+    board.innerHTML = chart(figure,values);
+    const check = button('Check my graph', () => submit(
+      values.every((n,i)=>n===figure.counts[i]) ? answer : ''
+    ),content,'primary');
+    board.querySelectorAll('.plot-cell').forEach((row,i)=>{
+      const label = figure.items[i];
+      const dots = row.querySelector('.dot-line');
+      dots.setAttribute('role','img');
+      dots.setAttribute('aria-live','polite');
+      const less = button('−',()=>change(-1),row);
+      const more = button('+',()=>change(1),row);
+      less.setAttribute('aria-label','Remove a dot for '+label);
+      more.setAttribute('aria-label','Add a dot for '+label);
+      function change(delta) {
+        values[i] += delta;
+        const template = document.createElement('template');
+        template.innerHTML = chart(figure,values);
+        dots.replaceChildren(...template.content.querySelectorAll('.dot-line')[i].children);
+        dots.setAttribute('aria-label',label+' '+values[i]);
+        less.disabled = values[i]===0;
+        more.disabled = values[i]===6;
+        check.disabled = values.every((n,j)=>n===editGraph[j]);
+      }
+      change(0);
+    });
+  }
+
   function score(correct, explanation) {
+    narration.stop();
+    const { quiz, index, questions, practice } = attempt;
+    const item = questions[index];
     if (correct) attempt.score += 1;
+    else attempt.missed.push({ index, item });
     screen('feedback');
-    const heading = add('h3', correct ? 'That fits!' : 'Keep practising');
-    add('p', explanation);
+    if (quiz.rounds && item.prompt) add('p', item.heading ?? item.prompt);
+    if (quiz.rounds) showData(item);
+    if (quiz.rounds && item.trailFigure) add('div','').innerHTML = trailPicture(item.trailFigure);
+    if (quiz.rounds && item.raceFrom) add('div', '').innerHTML = toyLine(item.raceFrom);
+    if (quiz.rounds && item.moneyCards) add('div', '').innerHTML = shownMoney(item.moneyCards);
+    if (item.picnicShare) drawScene(content, {sets:Array(item.picnicShare.children).fill(item.picnicShare.total/item.picnicShare.children),icon:'🍎'});
+    if (quiz.rounds && item.scene) drawScene(content, item.scene);
+    const heading = add('h3', correct ? 'That’s right!' : 'Let’s look together');
+    heading.className = correct ? 'review-right' : 'review-help';
+    const message = quiz.rounds && item.prompt
+      ? (correct ? `✓ ${item.answer}` : `The answer is ${item.answer}. ${item.hint}`) : explanation;
+    add('p', message).className = correct && quiz.rounds ? 'review-answer-good' : '';
+    if (quiz.rounds && !correct) hearQuestion(message);
     heading.tabIndex = -1;
     heading.focus();
     button('Continue', () => {
+      narration.stop();
       attempt.index += 1;
       attempt.firstCorrect = null;
-      if (attempt.index < 10) return showQuestion();
-      const { quiz, score: final } = attempt;
-      progress.completeQuiz(quiz.id, final);
-      result = { quiz, score: final, owner: attempt.owner };
+      if (attempt.index < questions.length) return showQuestion();
+      if (practice) {
+        result.practised = { correct: attempt.score, total: questions.length };
+      } else {
+        progress.completeQuiz(quiz.id, storedScore(attempt.score, questions.length));
+        result = { quiz, score: attempt.score, owner: attempt.owner, missed: attempt.missed };
+      }
       clearAttempt();
       showResult();
     }, content, 'primary');
   }
 
   function showResult() {
-    const { quiz, score: final } = result;
+    const { quiz, score: final, missed, practised } = result;
+    const total = quiz.slots.length;
     title.textContent = 'Review complete';
     screen('result');
-    add('h3', `You scored ${final} out of 10`);
-    add('p', `Best score: ${progress.bestQuizScore(quiz.id)} / 10`);
+    add('h3', `You scored ${final} out of ${total}`);
+    add('p', `Best score: ${displayedScore(progress.bestQuizScore(quiz.id), total)} / ${total}`);
+    if (quiz.rounds) {
+      const report = add('div', '');
+      report.className = 'review-report';
+      quiz.rounds.forEach((name, i) => {
+        const count = 5 - missed.filter(m => Math.floor(m.index / 5) === i).length;
+        add('strong', `${name}  ·  ${count}/5`, report);
+      });
+      if (practised) add('p', `Practice complete! You got ${practised.correct} out of ${practised.total} right.`);
+      else if (missed.length) {
+        const fresh = practiceQuestions(quiz, missed);
+        add('p', 'Try some more practice. Your score will stay the same.');
+        button(`Practise ${fresh.length} ${fresh.length === 1 ? 'question' : 'questions'}`, () => {
+          attempt = { quiz, questions: fresh, practice:true, index:0, score:0, missed:[], firstCorrect:null, owner:owner() };
+          window.addEventListener('beforeunload', guard);
+          showQuestion();
+        }, content, 'primary');
+      }
+    }
     const actions = add('div', '');
     actions.className = 'choices';
     button('Try new questions', () => start(quiz), actions, 'primary');
@@ -146,11 +235,26 @@ export function mountReviews(course, progress, narration, showAccount) {
 
   function questionProgress() {
     screen('question');
-    const meter = add('progress', '');
-    meter.max = 10;
-    meter.value = attempt.index + 1;
-    meter.setAttribute('aria-label', 'Review question');
-    add('p', `Question ${attempt.index + 1} of 10`);
+    const { index, questions, quiz, practice } = attempt;
+    if (quiz.rounds && !practice) {
+      const round = Math.floor(index / 5);
+      title.textContent = quiz.rounds[round];
+      const trail = add('div', '');
+      trail.className = 'review-trail';
+      trail.setAttribute('aria-label', `Round ${round+1} of 4`);
+      quiz.rounds.forEach((name,i) => {
+        const step = add('span', i < round ? '✓' : (quiz.icons ?? ['🧸','🧺','🥚','🏪'])[i], trail);
+        step.title = name;
+        if (i === round) step.setAttribute('aria-current','step');
+      });
+    } else {
+      if (practice) title.textContent = 'Extra practice';
+      const meter = add('progress', '');
+      meter.max = questions.length;
+      meter.value = index + 1;
+      meter.setAttribute('aria-label', 'Review question');
+    }
+    add('p', `Question ${index + 1} of ${questions.length}`);
   }
 
   function showQuestion() {
@@ -161,19 +265,15 @@ export function mountReviews(course, progress, narration, showAccount) {
     if (item.numeral !== undefined) return showTrace(item.numeral);
 
     const question = attempt.firstCorrect === null ? item : item.followUp;
-    const heading = add('h3', question.prompt);
+    const heading = add('h3', question.heading ?? question.prompt);
     heading.tabIndex = -1;
     heading.focus();
+    if (question.scene && !question.scene.geometry?.cards && !question.fill && !question.setClock) drawScene(content, question.scene);
     if (question.raceFrom) add('div', '').innerHTML = toyLine(question.raceFrom);
     if (question.trailFigure) add('div', '').innerHTML = trailPicture(question.trailFigure);
     if (question.routeFigure) add('div', '').innerHTML = robotReviewPicture(question.routeFigure);
     if (question.patternFigure) add('div', '').innerHTML = patternStrip(question.patternFigure);
-    if (question.recordFigure) {
-      const figure=question.recordFigure;
-      add('div','').innerHTML=figure.objectsOnly?objects(figure):
-        (figure.original?objects({...figure,counts:figure.original}):'')+chart(figure,figure.counts);
-    }
-    if (question.dataFigure) add('div', '').innerHTML = dataPicture(question.dataFigure);
+    showData(question, !!question.editGraph);
     if (question.counterFrame) {
       const { size, filled } = question.counterFrame;
       add('div', '').innerHTML = sumFrame(size, filled, 0, '🟠');
@@ -199,12 +299,63 @@ export function mountReviews(course, progress, narration, showAccount) {
       const allCorrect = correct && attempt.firstCorrect !== false;
       return score(allCorrect, allCorrect ? 'You found the answer.' : `Answer: ${item.answer}${item.followUp ? '. Check: ' + item.followUp.answer : ''}. ${question.hint}`);
     };
+    if (question.editGraph) return editGraph(question,submit);
+    if (question.scene?.geometry?.cards) {
+      const row = add('div','');
+      row.className = 'review-scene review-geometry geo-options';
+      const pictures = document.createElement('div');
+      pictures.innerHTML = geometryArt(question.scene.geometry);
+      for (const card of [...pictures.children]) {
+        const label = card.querySelector('b').textContent;
+        const pick = button('', () => submit(label),row);
+        pick.setAttribute('aria-label',label);
+        pick.append(card);
+      }
+      return;
+    }
+    if (question.triangle!==undefined || question.hunt) return geometryTask({question,content,add,button,submit});
+    if (question.payment || question.basket) return moneyTask({question,content,add,button,submit});
+    if (question.fill || question.setClock) return adjustMeasure(question, submit);
+    if (question.picnicShare) return shareApples(question, submit);
+    if (question.transfer || question.cards) {
+      return showTenTask(question, submit);
+    }
+    if (question.numbers || question.letters) {
+      const tileset = question.numbers ?? question.letters;
+      const spelling = !!question.letters;
+      const row = add('strong', '');
+      row.className = 'review-order';
+      row.setAttribute('aria-live', 'polite');
+      const choices = add('div', '');
+      choices.className = 'choices review-tiles';
+      const placed = [];
+      const tiles = tileset.map((n,index) => button(n, () => {
+        placed.push(index);
+        update();
+      }, choices));
+      const actions = add('div', '');
+      actions.className = 'choices';
+      const undo = button('Undo', () => { placed.pop(); update(); }, actions);
+      const check = button(spelling ? 'Check my word' : 'Check my order',
+        () => submit(placed.map(i => tileset[i]).join(spelling ? '' : ', ')), actions, 'primary');
+      function update() {
+        tiles.forEach((tile,i) => { tile.disabled = placed.includes(i); });
+        row.textContent = tileset.map((_,i) => tileset[placed[i]] ?? '□').join(spelling ? '' : '   →   ');
+        undo.disabled = !placed.length;
+        check.disabled = placed.length !== tiles.length;
+      }
+      return update();
+    }
     if (question.options) {
       const choices = add('div', '');
-      choices.className = 'choices';
+      choices.className = attempt.quiz.rounds ? 'choices review-tiles' : 'choices';
       question.options.forEach(option => {
         const choice = button(option, () => submit(option), choices);
-        if (question.moneyOptions) {
+        if (question.showMoney) {
+          choices.classList.add('review-money-options');
+          choice.setAttribute('aria-label',option);
+          choice.innerHTML = reviewMoney(option);
+        } else if (question.moneyOptions) {
           choice.className = 'coin-button';
           choice.setAttribute('aria-label', option);
           choice.innerHTML = playMoney(option, question.moneyOptions, { reverse: question.reverse });
@@ -224,6 +375,131 @@ export function mountReviews(course, progress, narration, showAccount) {
       check.className = 'primary';
       form.addEventListener('submit', event => { event.preventDefault(); if (input.value.trim()) submit(input.value); });
     }
+  }
+
+  function adjustMeasure(question, submit) {
+    const board = add('div', '');
+    board.className = 'review-adjust';
+    board.setAttribute('aria-live','polite');
+    const controls = add('div', '');
+    controls.className = 'choices review-adjust-controls';
+    function paint(scene) {
+      board.replaceChildren();
+      drawScene(board,scene);
+    }
+    if (question.fill) {
+      let cups = 0;
+      const pour = button('Add a cup', () => { cups++; update(); }, controls);
+      const remove = button('Take out a cup', () => { cups--; update(); }, controls);
+      button('Check my jug', () => submit(cups), content, 'primary');
+      function update() {
+        paint({jug:{...question.scene.jug,reading:cups}});
+        pour.disabled = cups === question.fill;
+        remove.disabled = cups === 0;
+      }
+      return update();
+    }
+    // Move on a 12-hour dial, keeping the hour hand halfway at half past.
+    let ticks = 0;
+    function move(step) {
+      ticks = (ticks + step + 24) % 24;
+      paint({dial:{hour:Math.floor(ticks/2)||12,half:!!(ticks%2)}});
+    }
+    button('−1 hour', () => move(-2), controls);
+    button('+1 hour', () => move(2), controls);
+    button('+30 minutes', () => move(1), controls);
+    button('Check my clock', () => {
+      const {hour,half} = question.scene.dial;
+      submit(ticks === (hour%12)*2 + Number(half) ? question.answer : '');
+    },content,'primary');
+    move(0);
+  }
+
+  function shareApples({ picnicShare: {total,children}, answer }, submit) {
+    const moves = [];
+    const stock = add('strong','');
+    stock.setAttribute('aria-live','polite');
+    const board = add('div','');
+    board.className = 'review-picnic';
+    const plates = Array.from({length:children}, (_,i) => button('', () => {
+      moves.push(i);
+      render();
+    }, board));
+    const actions = add('div','');
+    actions.className = 'choices';
+    const undo = button('Undo', () => { moves.pop(); render(); }, actions);
+    const check = button('Check my plates', () => {
+      const fair = plates.every((_,i) => count(i) * children === total);
+      submit(fair ? answer : '');
+    }, actions, 'primary');
+    const count = index => moves.filter(i => i === index).length;
+    function render() {
+      const left = total - moves.length;
+      stock.textContent = left ? '🍎 ' + left + ' left to share' : 'All the apples are on plates.';
+      plates.forEach((plate,i) => {
+        const n = count(i);
+        plate.replaceChildren();
+        add('span', '🍎'.repeat(n) || '＋', plate);
+        add('strong', String(n), plate);
+        plate.setAttribute('aria-label', `Plate ${i+1}, ${n} ${n === 1 ? 'apple' : 'apples'}`);
+        plate.disabled = !left;
+      });
+      check.disabled = left > 0;
+      undo.disabled = !moves.length;
+    }
+    render();
+  }
+
+  function showTenTask(question, submit) {
+    const board = add('div', '');
+    board.className = 'review-ten-board';
+    const status = add('strong', '');
+    status.setAttribute('aria-live', 'polite');
+    const actions = add('div', '');
+    actions.className = 'choices';
+    if (question.transfer) {
+      const {a,b} = question.transfer;
+      let moved = 0;
+      const move = button('Move a pear', () => { moved++; render(); }, actions);
+      const undo = button('Undo', () => { moved--; render(); }, actions);
+      const check = button('Check my tray', () => submit(moved), content, 'primary');
+      function render() {
+        board.replaceChildren();
+        const fruit = [...Array(a).fill('🍎'), ...Array(moved).fill('🍐')];
+        drawScene(board, {rows:[fruit.concat(Array(Math.max(0,10-fruit.length)).fill(''))]});
+        add('div', '🍐'.repeat(b-moved) || 'No pears left', board).className = 'review-pears';
+        status.textContent = `${fruit.length} on the tray`;
+        move.disabled = moved === b;
+        undo.disabled = check.disabled = !moved;
+      }
+      return render();
+    }
+
+    board.className = 'choices review-trays';
+    const picked = new Set();
+    const tiles = question.cards.map((n,i) => {
+      const tile = button('', () => {
+        if (picked.has(n)) picked.delete(n);
+        else picked.add(n);
+        update();
+      }, board);
+      tile.setAttribute('aria-label', String(n));
+      add('span', ['🍎','🍌','🍓'][i].repeat(n), tile).setAttribute('aria-hidden','true');
+      add('strong', n, tile);
+      return tile;
+    });
+    const check = button('Check my pair', () => submit([...picked].sort((a,b) => a-b).join(' and ')), actions, 'primary');
+    function update() {
+      tiles.forEach((tile,i) => {
+        const selected = picked.has(question.cards[i]);
+        tile.setAttribute('aria-pressed',String(selected));
+        tile.disabled = picked.size === 2 && !selected;
+      });
+      const [a='□',b='□'] = picked;
+      status.textContent = `${a} + ${b} = 10?`;
+      check.disabled = picked.size !== 2;
+    }
+    update();
   }
 
   function pad(label) {
@@ -250,19 +526,27 @@ export function mountReviews(course, progress, narration, showAccount) {
       add('h3', 'Write the number you just traced.');
       if (course.narration) hearQuestion('Write the number you just traced.');
       const writing = pad('Write from memory');
-      let ink = false;
+      const ink = [];
       let paper = false;
-      useWritingPad(writing, () => { ink = true; });
+      useWritingPad(writing, segment => ink.push(segment));
       const message = add('p', '');
       message.setAttribute('role', 'status');
+      if (attempt.quiz.rounds) button('Clear writing', () => {
+        ink.length = 0;
+        writing.getContext('2d').clearRect(0,0,writing.width,writing.height);
+      });
       const paperButton = button('Use paper instead', () => {
         paper = true;
         message.textContent = 'Write the number on paper, then compare it.';
       });
       const check = button('Compare my number', () => {
-        if (!ink && !paper) {
+        if (!ink.length && !paper) {
           message.textContent = 'Write the number first.';
           return;
+        }
+        if (attempt.quiz.rounds && !paper && number < 10) {
+          const matches = createDigitRecognizer(course.visuals.digitStrokes)(ink) === number;
+          return score(matches, matches ? `You wrote ${number}!` : `Try tracing ${number} again in extra practice.`);
         }
         check.disabled = paperButton.disabled = true;
         add('p', `Compare with ${number}. Check each digit and its place.`);

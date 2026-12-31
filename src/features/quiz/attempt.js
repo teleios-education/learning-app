@@ -14,6 +14,14 @@ export function drawAttempt(courseId, quiz) {
   writeBrowserJSON(key, variants);
   return variants.map((index, i) => {
     const item = quiz.slots[i][index];
+    if (item.basket) {
+      const items = [...item.basket.items];
+      for (let j=items.length-1; j>0; j--) {
+        const k = Math.floor(Math.random()*(j+1));
+        [items[j],items[k]] = [items[k],items[j]];
+      }
+      return {...item,basket:{...item.basket,items}};
+    }
     if (!item.options) return item;
     const pivot = Math.floor(Math.random() * item.options.length);
     return { ...item, options: [...item.options.slice(pivot), ...item.options.slice(0, pivot)] };

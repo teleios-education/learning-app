@@ -17,3 +17,9 @@ export function orderNumbers(numbers, hint = 'Start with the smallest number. Co
 }
 
 export const missing = (equation, answer, hint) => ask(`What number goes in the box? ${equation}`, answer, hint);
+
+export const arrangeNumbers = numbers => ({
+  ...ask('Arrange the numbers from smallest to biggest. Tap each number in order.',
+    [...numbers].sort((a,b) => a-b).join(', '), 'Start with the smallest number.'),
+  numbers,
+});

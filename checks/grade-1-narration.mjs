@@ -278,7 +278,7 @@ export async function checkGradeOneNarration(browser, url) {
     await context.setOffline(false);
 
     await click('#open-reviews');
-    await page.getByRole('button', { name: 'Start ten-question review', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Start review', exact: true }).first().click();
     const review = page.locator('#review-dialog');
     const prompt = await review.locator('#review-content h3').textContent();
     await review.getByText('AI-generated voice', { exact: true }).waitFor();

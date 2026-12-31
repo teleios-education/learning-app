@@ -75,11 +75,11 @@ test('Grade 1 checks lead to different retry problems or practice the same numer
   }
 });
 
-test('Grade 1 has one catalogue-backed ten-question review per workbook unit pair', () => {
+test('Grade 1 has one catalogue-backed review per workbook unit pair', () => {
   const pairs = units.filter((_, i) => i % 2 === 0).map((unit, i) => [unit.id, units[i * 2 + 1].id]);
   assert.deepEqual(gradeOneMaths.quizzes.map(quiz => quiz.units), pairs);
   for (const quiz of gradeOneMaths.quizzes) {
-    assert.equal(quiz.slots.length, 10);
+    assert.equal(quiz.slots.length, 20);
     for (const variants of quiz.slots) {
       assert.ok(variants.length >= 3);
       assert.equal(new Set(variants.map(variant => JSON.stringify(variant))).size, variants.length);

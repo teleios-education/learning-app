@@ -49,17 +49,17 @@ export function cards(moves,active=-1){
 export function spots(dir,second){
   return '<div class="moving-spots">'+[false,true].map(s=>'<b>'+(s===second?arrows[dir]:'')+'</b>').join('')+'</div>';
 }
-export function dial(from,turns,pick=false,sweep=0){
+export function dial(from,turns,pick=false,sweep=0,marks=pictures){
   const angle=90*(from+turns);
   const sectors=Array.from({length:4},(_,i)=>{
     const active=i<Math.abs(turns);
     const rotation=90*(from+(turns<0?-1-i:i));
     return `<path transform="rotate(${rotation})" d="M0 0V-76A76 76 0 0 1 76 0Z" fill="${active?'#ffcd58':'#e0f2ff'}" stroke="#fff" stroke-width="3"/>`;
   }).join('');
-  return `<div class="pivot"><svg viewBox="-130 -130 260 260" role="img" aria-label="Arrow facing ${names[directionIndex(from+turns)]}. ${Math.abs(turns)} quarters turned.">
+  return `<div class="pivot"><svg viewBox="-130 -130 260 260" role="img" aria-label="Arrow facing ${(marks===pictures?names:marks)[directionIndex(from+turns)]}. ${Math.abs(turns)} quarters turned.">
     ${sectors}<circle r="77" fill="none" stroke="#6c5dc1" stroke-width="2"/>
     <g transform="rotate(${angle})">${sweep?'<animateTransform attributeName="transform" type="rotate" from="'+(angle-sweep*90)+'" to="'+angle+'" dur="0.35s" />':''}<path d="M-7 0V-47H-18L0 -73L18 -47H7V0Z" fill="#512dc4"/><circle r="11" fill="#35286c"/><circle r="5" fill="#fff"/></g></svg>
-    ${pictures.map((p,i)=>pick?`<button id="answer-${i}" data-answer="${i}" aria-label="${names[i]}">${p}</button>`:`<span>${p}</span>`).join('')}</div>`;
+    ${marks.map((p,i)=>pick?`<button id="answer-${i}" data-answer="${i}" aria-label="${names[i]}">${p}</button>`:`<span>${p}</span>`).join('')}</div>`;
 }
 const demos={
   street:[{facing:1,start:3},[1,1,3],['The van faces right.','One square forwards.','Two squares forwards.','One square back. The van still faces right.']],

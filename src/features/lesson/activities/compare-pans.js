@@ -6,7 +6,7 @@ const box=['📦','Empty box'], tin=['🥫','Tin'];
 const tiles = (items,placed=[])=>'<div class="fm-actions">'+items.map(([icon,name],i)=>
   button(i,icon+' '+name,placed.includes(i)?'disabled':'data-drag-icon="'+icon+'"')).join('')+'</div>';
 
-function balance(items,heavy,covered=false){
+export function balance(items,heavy,covered=false){
   const shift = heavy===null?0:heavy===0?22:-22;
   const alt = shift===0?'Both pans are level':shift>0?'The left pan is lower':'The right pan is lower';
   return `<svg viewBox="0 0 300 196" role="img" aria-label="${alt}">

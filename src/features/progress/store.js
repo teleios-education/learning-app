@@ -26,7 +26,7 @@ export function createProgress(lessonIds, { api = null, courseId = 'grade-1-math
   const practiceKey = lesson => `${prefix}practice:${account?.id ?? 'guest'}:${lesson}`;
   const scoreKey = id => `${prefix}review-best:${id ?? 'guest'}`;
   const mergeScores = (...sources) => Object.fromEntries(quizIds.flatMap(id => {
-    const values = sources.map(source => source?.[id]).filter(n => Number.isInteger(n) && n >= 0 && n <= 10);
+    const values = sources.map(source => source?.[id]).filter(n => Number.isFinite(n) && n >= 0 && n <= 10);
     return values.length ? [[id, Math.max(...values)]] : [];
   }));
   const readScores = id => mergeScores(readJSON(scoreKey(id)));
