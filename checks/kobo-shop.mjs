@@ -13,7 +13,7 @@ export async function checkKoboShop(page,alreadyOpen=false){
         if(index)await act('teach-next');
         assert.ok((await page.textContent('#instruction')).includes(step.text));
         if(i)continue;
-        if(!index)await page.click('#hear');
+        if(!index)assert.ok(await page.locator('#hear').isHidden());
         const s=step.scene;
         if(s.product){
           await act('pay-example');

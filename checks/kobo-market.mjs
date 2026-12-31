@@ -12,7 +12,7 @@ export async function checkKoboMarket(page,alreadyOpen=false){
     for(const [index,step] of lesson.teaching.entries()){
       if(index)await act('teach-next');
       assert.ok((await page.textContent('#instruction')).includes(step.text));
-      if(!index)await page.click('#hear');
+      if(!index)assert.ok(await page.locator('#hear').isHidden());
       const action=demos[Object.keys(step.scene)[0]];
       if(step.scene.naira){
         await act('pack-example');

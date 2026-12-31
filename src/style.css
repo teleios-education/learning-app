@@ -3518,3 +3518,8 @@ button.mark-object.drop-hover {background:#e2fbdd;}
 .review-graph .plot-cell {padding:2px;}
 #review-content .mark-object {width:39px;min-height:36px;}
 #review-content .mark-object > span:empty {display:none;}
+
+/* Remove data-hide-hear-it from the page to bring back prompt narration. */
+[data-hide-hear-it] :is(#hear, .hear-prompt, .narration-controls, .voice-settings, .hear-it-tip) {
+  display: none;
+}

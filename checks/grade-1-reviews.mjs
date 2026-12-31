@@ -114,6 +114,8 @@ export async function checkGradeOneReviews(browser, url) {
       const question = quiz.slots[i][index];
       if (quiz.rounds) assert.ok(await content.evaluate(el => el.scrollWidth <= el.clientWidth + 1), "No horizontal scrolling");
       await content.getByText(`Question ${i + 1} of ${total}`, { exact: true }).waitFor();
+      assert.equal(await content.getByRole('button', {name:'Hear it'}).count(),0);
+      assert.equal(await content.locator('.narration-controls:visible').count(),0);
       if (question.numeral !== undefined) {
         await exact('I traced it on paper').click();
         await exact('Use paper instead').click();

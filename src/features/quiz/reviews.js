@@ -57,7 +57,7 @@ export function mountReviews(course, progress, narration, showAccount) {
     const usesRecording = narration.hasClip(prompt);
     const controls = usesRecording ? add('div', '') : content;
     if (usesRecording) controls.className = 'narration-controls';
-    button('Hear it', () => narration.speak(prompt), controls);
+    button('Hear it', () => narration.speak(prompt), controls, 'quiet hear-prompt');
     if (usesRecording) add('small', 'AI-generated voice', controls);
   }
 

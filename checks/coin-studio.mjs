@@ -24,7 +24,7 @@ export async function checkCoinStudio(page,alreadyOpen=false){
         if(index)await act('teach-next');
         assert.ok((await page.textContent('#instruction')).includes(step.text));
         if(i)continue;
-        if(index===0)await page.click('#hear');
+        if(index===0)assert.ok(await page.locator('#hear').isHidden());
         if(step.scene.notes){
           for(const n of step.scene.notes){
             if(step.scene.notes.length>1)await page.getByRole('button',{name:'₦'+n,exact:true}).click();

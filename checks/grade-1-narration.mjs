@@ -23,6 +23,8 @@ export async function checkGradeOneNarration(browser, url) {
   try {
     page.setDefaultTimeout(7500);
     await page.addInitScript(() => {
+      // Exercise the recordings with the temporary presentation switch off.
+      document.addEventListener('DOMContentLoaded', () => document.documentElement.removeAttribute('data-hide-hear-it'));
       if (!sessionStorage.getItem('testVoiceInitialised')) {
         localStorage.setItem('number-explorers:narration-voice', 'old-browser-voice');
         sessionStorage.setItem('testVoiceInitialised', 'yes');
