@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { meetClock,halfPast } from '../src/curriculum/grade-1-maths/clock-reading.js';
 
@@ -58,5 +59,5 @@ export async function checkClockReading(page,alreadyOpen=false){
       await click('#continue');
     }
   }
-  assert.equal(await page.textContent('#unit-progress'),'6 / 8 done');
+  await checkProgress(page, 'M10', 6);
 }

@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import {delivery,firstTurns} from '../src/curriculum/grade-1-maths/moving.js';
 
@@ -79,5 +80,5 @@ export async function checkMovement(page,shot=async()=>{}){
     }
     console.log('Passed',l.title);
   }
-  assert.equal(await page.textContent('#unit-progress'),'4 / 6 done');
+  await checkProgress(page, 'M14', 4);
 }

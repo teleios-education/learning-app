@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import {studio,station} from '../src/curriculum/grade-1-maths/flat-shapes.js';
 
@@ -59,5 +60,5 @@ export async function checkFlatStudio(page,alreadyOpen=false,shot=async()=>{}) {
     }
     console.log('Passed',l.title);
   }
-  assert.equal(await page.textContent('#unit-progress'),'2 / 7 done');
+  await checkProgress(page, 'M13', 2);
 }

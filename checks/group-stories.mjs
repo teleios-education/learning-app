@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { groupStories, fairPicnic } from '../src/curriculum/grade-1-maths/group-stories.js';
 
@@ -58,5 +59,5 @@ export async function checkGroupStories(page, snap = async () => {}) {
     await number(each);
     await click('#continue');
   }
-  assert.equal(await page.textContent('#unit-progress'),'6 / 14 done');
+  await checkProgress(page, 'M07', 6);
 }

@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { neighbours, bundleMoves } from '../src/curriculum/grade-1-maths/neighbours.js';
 
@@ -41,7 +42,7 @@ export async function checkNumberMoves(page,snap=async()=>{}) {
     }
     if(street) await click('[data-action="next"]');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'4 / 13 done');
+  await checkProgress(page, 'M04', 4);
   await page.reload();
   await click('#my-lessons');
   await click('#trail [data-lesson="24"]');

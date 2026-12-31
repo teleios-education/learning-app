@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { forty, hops } from '../src/curriculum/grade-1-maths/forty.js';
 
@@ -76,7 +77,7 @@ export async function checkForty(page,snap=async()=>{}) {
     }
     await next();
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'2 / 13 done');
+  await checkProgress(page, 'M04', 2);
   await page.reload();
   await page.click('#my-lessons');
   await page.click('#trail [data-lesson="22"]');

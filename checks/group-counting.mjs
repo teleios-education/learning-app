@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { countGroups, muffins } from '../src/curriculum/grade-1-maths/group-counting.js';
 
@@ -74,5 +75,5 @@ export async function checkGroupCounting(page, snap = async () => {}) {
       await next();
     }
   }
-  assert.equal(await page.textContent('#unit-progress'),'4 / 14 done');
+  await checkProgress(page, 'M07', 4);
 }

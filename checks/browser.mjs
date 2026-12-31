@@ -1,3 +1,4 @@
+import { checkProgress, checkUnitList } from './unit-progress.mjs';
 import {checkFinale} from './finale.mjs';
 import {checkPicnicAndMystery} from './picnic-mystery.mjs';
 import {checkModels} from './models.mjs';
@@ -92,7 +93,6 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  page.setDefaultTimeout(7500);
   await page.goto(url);
 
   await checkAccountDialog(browser, url);
@@ -101,12 +101,10 @@ try {
   console.log('Passed Cedar and Marin selection, Grade 1 lessons and reviews, and offline audio.');
   await seedTestLearner(page, 'grade-1-maths', [gradeOneMaths.lessons[0].id]);
   assert.equal(await page.locator('#activity-title').textContent(), gradeOneMaths.lessons[1].title);
-  assert.match(await page.locator('#unit-progress').textContent(), /^1 \/ 8 done$/);
+  await checkProgress(page, 'M01', 1);
 
   await page.getByRole('button', { name: 'All units' }).click();
-  assert.equal(await page.locator('#unit-list > li').count(), 16);
-  assert.equal(await page.locator('#unit-list button[data-unit]').count(), 16);
-  assert.match(await page.locator('#unit-list > li').last().textContent(), /16.*0 \/ 2 activities done/);
+  await checkUnitList(page, gradeOneMaths, [gradeOneMaths.lessons[0].id]);
   assert.equal(await page.locator('[data-quiz], #quiz').count(), 0);
   await page.locator('#unit-picker').getByRole('button', { name: 'Close' }).click();
 
@@ -235,7 +233,7 @@ try {
   assert.ok(await page.locator('.card.complete').isVisible());
   await page.locator('[data-action="next"]').click();
   assert.equal(await page.locator('#activity-title').textContent(), 'Number Steps');
-  assert.equal(await page.locator('#unit-progress').textContent(), '4 / 8 done');
+  await checkProgress(page, 'M01', 4);
   const numericOrder = async numbers => {
     for (const n of numbers) await choose(n);
   };
@@ -372,9 +370,9 @@ try {
   await page.reload();
   await page.locator('.card.complete [data-action="next"]').click();
   assert.equal(await page.locator('#activity-title').textContent(), 'Parcel Sorting Depot');
-  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 8 done');
+  await checkProgress(page, 'M02', 6);
   await checkDepotShop(page);
-  assert.equal(await page.locator('#unit-progress').textContent(), '8 / 8 done');
+  await checkProgress(page, 'M02', 8);
   assert.equal(await page.locator('.card.complete [data-action="next"]').textContent(), 'Start M03');
   assert.equal(await page.locator('[data-quiz], #quiz').count(), 0);
   await page.reload();
@@ -410,7 +408,7 @@ try {
     id < 'M05' && (Number(id.slice(-3)) <= 17 || /^M0[12]-/.test(id) || id === 'M03-L086' || id === 'M04-L087' || id === 'M04-L088' || id === 'M04-L089')).map(({ id }) => id);
   await seedTestLearner(page, 'grade-1-maths', earlierMaths);
   assert.equal(await page.locator('#activity-title').textContent(), 'Number Mail 1–20');
-  assert.equal(await page.locator('#unit-progress').textContent(), '5 / 6 done');
+  await checkProgress(page, 'M03', 5);
   await checkMail(page);
 
   const openUnit = async id => {
@@ -419,7 +417,7 @@ try {
   };
   await openUnit('M04');
   assert.equal(await page.locator('#activity-title').textContent(), 'Hundred Bridge');
-  assert.equal(await page.locator('#unit-progress').textContent(), '9 / 13 done');
+  await checkProgress(page, 'M04', 9);
   await checkHundred(page);
   await page.locator('[data-action="next"]').click();
   await checkToyRace(page);
@@ -433,7 +431,7 @@ try {
   await page.locator('#my-lessons').click();
   await page.getByRole('button', { name: /Count in twos/ }).click();
   await checkPatrol(page);
-  assert.equal(await page.locator('#unit-progress').textContent(), '13 / 13 done');
+  await checkProgress(page, 'M04', 13);
 
   const beforeParade = gradeOneMaths.lessons.filter(({ id }) => id < 'M05').map(({ id }) => id);
   await seedTestLearner(page, 'grade-1-maths', beforeParade);
@@ -450,7 +448,7 @@ try {
     id < 'M05' || id === 'M05-L094' || id === 'M05-L047' || (id < 'M07' && Number(id.slice(-3)) <= 29)).map(({ id }) => id);
   await seedTestLearner(page, 'grade-1-maths', originalOperations);
   assert.equal(await page.locator('#activity-title').textContent(), 'Equation Translator');
-  assert.equal(await page.locator('#unit-progress').textContent(), '8 / 10 done');
+  await checkProgress(page, 'M05', 8);
 
   const roundsFor = id => {
     const lesson = gradeOneMaths.lessons.find(entry => entry.id === id);
@@ -472,7 +470,7 @@ try {
   await seedTestLearner(page,'grade-1-maths',[...completedM05,...originalOperations.filter(id=>id.startsWith('M06'))]);
   await openUnit('M06');
   assert.equal(await page.locator('#activity-title').textContent(), 'Fact Family Keys');
-  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 11 done');
+  await checkProgress(page, 'M06', 6);
   await checkFamilyParts(page);
   await page.click('[data-action="next"]');
   await checkZeroBox(page);
@@ -503,7 +501,7 @@ try {
   await checkSafariMap(page);
   await page.click('[data-action="next"]');
   await checkRoomAndParcels(page);
-  assert.equal(await page.locator('#unit-progress').textContent(), '8 / 8 done');
+  await checkProgress(page, 'M09', 8);
 
   await page.click('[data-action="next"]');
   await checkRoutines(page);
@@ -528,13 +526,13 @@ try {
   await checkModels(page);
   await checkPicnicAndMystery(page);
   await checkFinale(page);
-  assert.equal(await page.locator('#unit-progress').textContent(), '6 / 6 done');
+  await checkProgress(page, 'M16', 6);
   assert.equal(await page.locator('#activity-title').textContent(), 'You’re a Number Explorer!');
   await page.reload();
   assert.match(await page.locator('#instruction').textContent(), /You finished all 16 units/);
   await page.getByRole('button', { name: 'Choose a unit' }).click();
-  assert.equal(await page.locator('#unit-list > li').count(), 16);
-  assert.equal(await page.locator('#unit-list small').filter({ hasText: /^Complete$/ }).count(), 16);
+  assert.equal(await page.locator('#unit-list > li').count(), gradeOneMaths.units.length);
+  assert.equal(await page.locator('#unit-list small').filter({ hasText: /^Complete$/ }).count(), gradeOneMaths.units.length);
 
   // A learner can finish M16 early while first-unit activities still need practice.
   const finalLessonIds = gradeOneMaths.lessons.filter(l=>l.id.startsWith('M16-')).map(lesson => lesson.id);

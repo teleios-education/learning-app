@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { keys,teenParts } from '../src/curriculum/grade-1-maths/family-parts.js';
 
@@ -54,5 +55,5 @@ export async function checkFamilyParts(page,snap=async()=>{}) {
     await click('#proof-0');
     await click('#continue');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'8 / 11 done');
+  await checkProgress(page, 'M06', 8);
 }

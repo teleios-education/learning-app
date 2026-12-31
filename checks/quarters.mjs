@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { quarterQuest,fourPieces } from '../src/curriculum/grade-1-maths/quarters.js';
 
@@ -65,5 +66,5 @@ export async function checkQuarters(page,snap=async()=>{}){
   await page.click('[data-action="next"]');
   await learn(fourPieces);
   for(const t of [...fourPieces.guided,...fourPieces.check,fourPieces.retry[3]])await solve(t);
-  assert.equal(await page.textContent('#unit-progress'),'14 / 14 done');
+  await checkProgress(page, 'M07', 14);
 }

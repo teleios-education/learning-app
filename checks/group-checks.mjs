@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { groupChecks,storyClues } from '../src/curriculum/grade-1-maths/group-checks.js';
 
@@ -49,5 +50,5 @@ export async function checkGroupChecks(page,snap=async()=>{}){
     await number(t.kind==='each'?t.size:t.kind==='groups'?t.groups:t.total);
     await page.click('#continue');
   }
-  assert.equal(await page.textContent('#unit-progress'),'10 / 14 done');
+  await checkProgress(page, 'M07', 10);
 }

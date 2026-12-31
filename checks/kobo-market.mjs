@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import {shares,market} from '../src/curriculum/grade-1-maths/kobo-market.js';
 
@@ -82,5 +83,5 @@ export async function checkKoboMarket(page,alreadyOpen=false){
       await page.click('#continue');
     }
   }
-  assert.equal(await page.textContent('#unit-progress'),'8 / 8 done');
+  await checkProgress(page, 'M11', 8);
 }

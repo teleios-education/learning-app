@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { teenBus, teenTrail } from '../src/curriculum/grade-1-maths/teen-journey.js';
 
@@ -69,5 +70,5 @@ export async function checkTeenJourney(page, snap = async () => {}) {
     }
     if (lesson === teenBus) await click('[data-action="next"]');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'2 / 6 done');
+  await checkProgress(page, 'M03', 2);
 }

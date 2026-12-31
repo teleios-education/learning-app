@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { halfWhole,halfwayHelpers } from '../src/curriculum/grade-1-maths/halves.js';
 
@@ -59,5 +60,5 @@ export async function checkHalves(page,snap=async()=>{}){
   await page.click('[data-action="next"]');
   await learn(halfwayHelpers);
   for(const t of [...halfwayHelpers.guided,...halfwayHelpers.check,halfwayHelpers.retry[2]])await solve(t);
-  assert.equal(await page.textContent('#unit-progress'),'12 / 14 done');
+  await checkProgress(page, 'M07', 12);
 }

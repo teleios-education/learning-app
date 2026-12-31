@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import { digitStrokes } from '../src/curriculum/grade-1-maths/visuals.js';
 import assert from 'node:assert/strict';
 import { depot, shop } from '../src/curriculum/grade-1-maths/depot-shop.js';
@@ -100,5 +101,5 @@ export async function checkDepotShop(page, snap = async () => {}) {
     assert.equal(await page.locator('.shop-total').textContent(), t.count + ' sticks');
     await next();
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'8 / 8 done');
+  await checkProgress(page, 'M02', 8);
 }

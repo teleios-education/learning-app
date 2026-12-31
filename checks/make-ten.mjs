@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { makeTen,treasure } from '../src/curriculum/grade-1-maths/make-ten.js';
 
@@ -46,5 +47,5 @@ export async function checkMakeTen(page,snap=async()=>{}) {
     await answer(a+b);
     await click('#continue');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'6 / 10 done');
+  await checkProgress(page, 'M05', 6);
 }

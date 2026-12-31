@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import {rollSlide} from '../src/curriculum/grade-1-maths/roll-slide.js';
 
@@ -36,6 +37,6 @@ export async function checkRollSlide(page,alreadyOpen=false,shot=async()=>{}){
     if(i===0)await act('rs-again');
     await page.click('#continue');
   }
-  assert.equal(await page.textContent('#unit-progress'),'7 / 7 done');
+  await checkProgress(page, 'M13', 7);
   assert.equal(await page.textContent('[data-action=next]'),'Start M14');
 }

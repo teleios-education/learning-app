@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { shapeSafari, robotMap } from '../src/curriculum/grade-1-maths/safari-map.js';
 
@@ -49,6 +50,6 @@ export async function checkSafariMap(page, snap = async () => {}) {
     }
     await next();
   }
-  assert.equal(await page.textContent('#unit-progress'),'6 / 6 done');
+  await checkProgress(page, 'M08', 6);
   assert.match(await page.textContent('#instruction'), /Next up: Measuring length, weight and how much fits/);
 }

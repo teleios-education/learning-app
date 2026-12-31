@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import {enough,changeCounter} from '../src/curriculum/grade-1-maths/kobo-counter.js';
 
@@ -64,5 +65,5 @@ export async function checkKoboCounter(page,alreadyOpen=false){
       await page.click('#continue');
     }
   }
-  assert.equal(await page.textContent('#unit-progress'),'6 / 8 done');
+  await checkProgress(page, 'M11', 6);
 }

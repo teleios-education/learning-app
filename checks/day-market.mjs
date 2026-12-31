@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { dayAdventure, miniMarket } from '../src/curriculum/grade-1-maths/day-market.js';
 
@@ -73,5 +74,5 @@ export async function checkDayMarket(page, snap = async () => {}) {
   await add(5);
   await pay();
   await next();
-  assert.equal(await page.textContent('#unit-progress'), '4 / 6 done');
+  await checkProgress(page, 'M08', 4);
 }

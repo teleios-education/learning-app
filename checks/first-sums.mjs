@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { parade,snackShop } from '../src/curriculum/grade-1-maths/first-sums.js';
 
@@ -50,5 +51,5 @@ export async function checkFirstSums(page,snap=async()=>{}) {
     else await click(answer);
     await click('#continue');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'2 / 10 done');
+  await checkProgress(page, 'M05', 2);
 }

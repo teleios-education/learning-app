@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { mystery,detectives } from '../src/curriculum/grade-1-maths/mystery-stories.js';
 
@@ -43,5 +44,5 @@ export async function checkMysteryStories(page,snap=async()=>{}) {
     else await click(answer);
     await click('#continue');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'6 / 11 done');
+  await checkProgress(page, 'M06', 6);
 }

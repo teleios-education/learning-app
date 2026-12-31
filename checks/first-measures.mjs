@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { dragonTail, heavyLightFull } from '../src/curriculum/grade-1-maths/first-measures.js';
 
@@ -62,5 +63,5 @@ export async function checkFirstMeasures(page, snap = async () => {}) {
     await answer(right);
     await click('#continue');
   }
-  assert.equal(await page.textContent('#unit-progress'), '2 / 6 done');
+  await checkProgress(page, 'M08', 2);
 }

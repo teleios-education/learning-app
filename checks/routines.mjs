@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { routines,sevenDays } from '../src/curriculum/grade-1-maths/routines.js';
 
@@ -34,5 +35,5 @@ export async function checkRoutines(page){
       await click('#continue');
     }
   }
-  assert.equal(await page.textContent('#unit-progress'),'2 / 8 done');
+  await checkProgress(page, 'M10', 2);
 }

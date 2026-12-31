@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { patterns,hundred } from '../src/curriculum/grade-1-maths/number-paths.js';
 
@@ -43,7 +44,7 @@ export async function checkPatterns(page,snap=async()=>{}) {
     }
     await click('#continue');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'9 / 13 done');
+  await checkProgress(page, 'M04', 9);
 }
 
 export async function checkHundred(page,snap=async()=>{}) {
@@ -82,7 +83,7 @@ export async function checkHundred(page,snap=async()=>{}) {
     }
     await click('#continue');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'10 / 13 done');
+  await checkProgress(page, 'M04', 10);
 }
 
 export async function checkBridges(page,snap) {

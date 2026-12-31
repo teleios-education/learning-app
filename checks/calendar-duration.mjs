@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { calendarTrail,durationLab } from '../src/curriculum/grade-1-maths/calendar-duration.js';
 
@@ -65,5 +66,5 @@ export async function checkCalendarDuration(page){
     }
     await click('#continue');
   }
-  assert.equal(await page.textContent('#unit-progress'),'4 / 8 done');
+  await checkProgress(page, 'M10', 4);
 }

@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { zero,box } from '../src/curriculum/grade-1-maths/zero-box.js';
 
@@ -43,5 +44,5 @@ export async function checkZeroBox(page,snap=async()=>{}) {
     else await click('#answer-'+proof);
     await click('#continue');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'10 / 11 done');
+  await checkProgress(page, 'M06', 10);
 }

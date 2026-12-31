@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 
 export async function checkPairsAndWords(page, snap = async () => {}) {
@@ -101,6 +102,6 @@ export async function checkPairsAndWords(page, snap = async () => {}) {
   await click('#check-word');
   assert.match(await page.locator('.label-shop').textContent(), /Reading 5 of 5 · Spelling 2 of 2/);
   await next();
-  assert.equal(await page.locator('#unit-progress').textContent(), '7 / 8 done');
+  await checkProgress(page, 'M01', 7);
   assert.ok(await page.locator('.card.complete').isVisible());
 }

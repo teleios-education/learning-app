@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 
 export async function checkTwoPlates(page, snap = async () => {}) {
@@ -56,6 +57,6 @@ export async function checkTwoPlates(page, snap = async () => {}) {
   await next();
   await answer(1);
   await next();
-  assert.equal(await page.locator('#unit-progress').textContent(), '8 / 8 done');
+  await checkProgress(page, 'M01', 8);
   assert.ok(await page.locator('.card.complete').isVisible());
 }

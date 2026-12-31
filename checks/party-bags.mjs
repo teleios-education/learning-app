@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { partyBags, divisionStories } from '../src/curriculum/grade-1-maths/party-bags.js';
 
@@ -47,5 +48,5 @@ export async function checkPartyBags(page,snap=async()=>{}) {
     await click(t.kind==='share'?'each':'full');
     await page.click('#continue');
   }
-  assert.equal(await page.textContent('#unit-progress'),'8 / 14 done');
+  await checkProgress(page, 'M07', 8);
 }

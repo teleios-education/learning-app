@@ -1,3 +1,4 @@
+import { checkProgress, checkUnitList } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { seedTestLearner } from './account-preview.mjs';
 import { gradeOneMaths } from '../src/curriculum/grade-1-maths/index.js';
@@ -35,10 +36,11 @@ export async function checkGradeTwoMaths(browser, url) {
     await chooseGrade(2);
     assert.equal(await page.locator('#active-course').textContent(), 'Grade 2 Maths');
     assert.ok(await viewportFits(), 'Grade 2 should fit the mobile viewport');
-    assert.equal(await page.locator('#unit-progress').textContent(), '0 / 5 done');
-    assert.equal(await page.locator('#trail button:disabled').count(), 4);
+    const firstUnit = gradeTwoMaths.lessons.filter(lesson => lesson.unitId === 'M01');
+    await checkProgress(page, 'M01', 0, gradeTwoMaths);
+    assert.equal(await page.locator('#trail button:disabled').count(), firstUnit.length - 1);
     await click('#open-units');
-    assert.equal(await page.locator('#unit-list button[data-unit]').count(), 16);
+    await checkUnitList(page, gradeTwoMaths, []);
     assert.match(await page.locator('#unit-list button[data-unit="M16"]').textContent(), /Data collection, displays and interpretation/);
     await page.locator('#unit-picker').getByRole('button', { name: 'Close' }).click();
     await click('#grown');
@@ -110,24 +112,23 @@ export async function checkGradeTwoMaths(browser, url) {
       await click('#continue');
     }
 
-    const firstUnit = gradeTwoMaths.lessons.filter(lesson => lesson.unitId === 'M01');
     for (const [i, entry] of firstUnit.entries()) {
       assert.equal(await heading(), entry.title);
       await page.getByRole('button', { name: 'Let’s play' }).click();
       for (const [index, round] of entry.guided.entries()) await playRound(round, i === 0 && index === 0);
       for (const round of entry.check) await playRound(round);
-      assert.equal(await page.locator('#unit-progress').textContent(), `${i + 1} / 5 done`);
+      await checkProgress(page, 'M01', i + 1, gradeTwoMaths);
       if (i < firstUnit.length - 1) await click('[data-action="next"]');
     }
     assert.match(await page.locator('#instruction').textContent(), /finished Counting and place value.*Number order and counting steps/);
     await page.reload();
     await click('[data-action="next"]');
     await page.getByRole('heading', { name: 'Number Gates', exact: true }).waitFor();
-    assert.equal(await page.locator('#unit-progress').textContent(), '0 / 6 done');
+    await checkProgress(page, 'M02', 0, gradeTwoMaths);
     await chooseGrade(1);
     assert.equal(await page.locator('#active-course').textContent(), 'Grade 1 Maths');
     assert.equal(await heading(), gradeOneMaths.lessons[1].title);
-    assert.equal(await page.locator('#unit-progress').textContent(), '1 / 8 done');
+    await checkProgress(page, 'M01', 1);
 
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await context.setOffline(true);

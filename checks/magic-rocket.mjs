@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { magic,rocket } from '../src/curriculum/grade-1-maths/magic-rocket.js';
 
@@ -62,5 +63,5 @@ export async function checkMagicRocket(page,snap=async()=>{}) {
     }
     await next();
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'4 / 10 done');
+  await checkProgress(page, 'M05', 4);
 }

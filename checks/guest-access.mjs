@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { gradeOneMaths } from '../src/curriculum/grade-1-maths/index.js';
 import { gradeTwoMaths } from '../src/curriculum/grade-2-maths/index.js';
@@ -121,7 +122,7 @@ export async function checkGuestAccess(page, url) {
     await account.waitFor({ state: 'hidden' });
   }
   await submitAccount();
-  assert.match(await page.locator('#unit-progress').textContent(), /^1 \/ 8 done$/);
+  await checkProgress(page, 'M01', 1);
   assert.equal(await page.locator('#trail button:enabled').count(), 2);
 
   const secondLesson = gradeOneMaths.lessons[1];
@@ -156,7 +157,7 @@ export async function checkGuestAccess(page, url) {
   await page.reload();
   await heading(firstLesson.title);
   assert.equal(await trail.locator('[aria-current="step"] small').textContent(), 'Done');
-  assert.equal(await page.locator('#unit-progress').textContent(), '2 / 8 done');
+  await checkProgress(page, 'M01', 2);
   assert.ok(await page.locator('#previous-activity').isDisabled());
   await click('#next-activity');
   await heading(secondLesson.title);
@@ -180,7 +181,7 @@ export async function checkGuestAccess(page, url) {
     await otherTab.goto(gradeTwoUrl);
     await otherTab.getByRole('button', { name: 'Account', exact: true }).waitFor();
     assert.equal(await otherTab.locator('#activity-title').textContent(), gradeTwoMaths.lessons[0].title);
-    assert.equal(await otherTab.locator('#unit-progress').textContent(), '0 / 5 done');
+    await checkProgress(otherTab, 'M01', 0, gradeTwoMaths);
     await click('#open-account');
     await click('#sign-out');
     await account.getByText('Signed out.', { exact: true }).waitFor();
@@ -194,7 +195,7 @@ export async function checkGuestAccess(page, url) {
     await activity.getByRole('button', { name: 'Sign in', exact: true }).click();
     await account.locator('#carry-progress').uncheck();
     await submitAccount(gradeOneMaths.lessons[2]);
-    assert.equal(await page.locator('#unit-progress').textContent(), '2 / 8 done');
+    await checkProgress(page, 'M01', 2);
   } finally {
     await otherTab.close();
   }

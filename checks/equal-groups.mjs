@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { matchGroups, doubleTrouble } from '../src/curriculum/grade-1-maths/equal-groups.js';
 
@@ -58,5 +59,5 @@ export async function checkEqualGroups(page, snap = async () => {}) {
   await click('#eg-different');
   await next();
   await wings(2);
-  assert.equal(await page.textContent('#unit-progress'),'2 / 14 done');
+  await checkProgress(page, 'M07', 2);
 }

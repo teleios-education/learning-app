@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { difference,trail } from '../src/curriculum/grade-1-maths/difference-trail.js';
 
@@ -52,5 +53,5 @@ export async function checkDifferenceTrail(page,snap=async()=>{}) {
     await answer(a-b);
     await click('#continue');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'4 / 11 done');
+  await checkProgress(page, 'M06', 4);
 }

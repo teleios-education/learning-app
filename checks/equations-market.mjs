@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { translator,market } from '../src/curriculum/grade-1-maths/equations-market.js';
 
@@ -57,6 +58,6 @@ export async function checkEquationsMarket(page,snap=async()=>{}) {
     else await answer(total);
     await click('#continue');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'10 / 10 done');
+  await checkProgress(page, 'M05', 10);
   assert.equal(await page.locator('[data-action="next"]').textContent(),'Start M06');
 }

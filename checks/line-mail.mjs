@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { adventure, mail } from '../src/curriculum/grade-1-maths/m03.js';
 
@@ -50,7 +51,7 @@ export async function checkLine(page,snap=async()=>{}) {
     }
     await page.click('#continue');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'5 / 6 done');
+  await checkProgress(page, 'M03', 5);
 }
 
 export async function checkMail(page,snap=async()=>{}) {
@@ -109,5 +110,5 @@ export async function checkMail(page,snap=async()=>{}) {
     }
     await click('#continue');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'6 / 6 done');
+  await checkProgress(page, 'M03', 6);
 }

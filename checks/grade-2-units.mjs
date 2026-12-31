@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { seedTestLearner } from './account-preview.mjs';
 import { gradeTwoMaths as course } from '../src/curriculum/grade-2-maths/index.js';
@@ -481,7 +482,7 @@ export async function checkGradeTwoUnits(browser, url) {
       }
       if (i < newLessons.length - 1) await click('[data-action="next"]');
     }
-    assert.equal(await page.locator('#unit-progress').textContent(), '6 / 6 done');
+    await checkProgress(page, 'M16', 6, course);
     await page.reload();
     assert.match(await page.locator('#instruction').textContent(), /You finished all 16 units of Grade 2 Maths/);
     await click('#open-reviews');

@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import {discover,makeShape} from '../src/curriculum/grade-1-maths/shape-workshop.js';
 import {huntParts} from '../src/features/lesson/activities/shape-art.js';
@@ -65,5 +66,5 @@ export async function checkShapeWorkshop(page,alreadyOpen=false,shot=async()=>{}
     }
     console.log('Passed',l.title);
   }
-  assert.equal(await page.textContent('#unit-progress'),'4 / 7 done');
+  await checkProgress(page, 'M13', 4);
 }

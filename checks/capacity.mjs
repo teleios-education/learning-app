@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { fullOrEmpty, fillLab } from '../src/curriculum/grade-1-maths/capacity.js';
 
@@ -48,5 +49,5 @@ export async function checkCapacity(page,learn){
     }
     await page.click('#continue');
   }
-  assert.equal(await page.textContent('#unit-progress'),'8 / 8 done');
+  await checkProgress(page, 'M09', 8);
 }

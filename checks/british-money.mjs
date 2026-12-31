@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { m12 } from '../src/curriculum/grade-1-maths/m12.js';
 
@@ -31,6 +32,6 @@ export async function checkBritishMoney(page, alreadyOpen = false) {
     }
     console.log('Passed ' + lesson.title);
   }
-  assert.equal(await page.textContent('#unit-progress'),'3 / 3 done');
+  await checkProgress(page, 'M12', 3);
   assert.match(await page.textContent('#instruction'),/Next up: Flat and solid shapes/);
 }

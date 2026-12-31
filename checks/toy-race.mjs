@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { scores,race } from '../src/curriculum/grade-1-maths/toy-race.js';
 
@@ -65,5 +66,5 @@ export async function checkToyRace(page,snap=async()=>{}) {
     await click('#check-awards');
     await click('#continue');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'12 / 13 done');
+  await checkProgress(page, 'M04', 12);
 }

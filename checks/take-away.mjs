@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { pond,backward } from '../src/curriculum/grade-1-maths/take-away.js';
 
@@ -50,5 +51,5 @@ export async function checkTakeAway(page,snap=async()=>{}) {
     await click('[data-action="land"]');
     await click('#continue');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'2 / 11 done');
+  await checkProgress(page, 'M06', 2);
 }

@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { shop } from '../src/curriculum/grade-1-maths/shop-count.js';
 
@@ -39,6 +40,6 @@ export async function checkShopCount(page,snap=async()=>{}) {
     if(!add&&!t.claim) await click('#why-order');
     await click('#continue');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'11 / 11 done');
+  await checkProgress(page, 'M06', 11);
   assert.equal(await page.locator('.card.complete [data-action="next"]').textContent(),'Start M07');
 }

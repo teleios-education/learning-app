@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { socks, patrol } from '../src/curriculum/grade-1-maths/sock-pairs.js';
 
@@ -49,5 +50,5 @@ export async function checkSockPairs(page,snap=async()=>{}) {
   await play(page,socks,snap);
   await page.click('[data-action="next"]');
   await checkPatrol(page,snap);
-  assert.equal(await page.locator('#unit-progress').textContent(),'6 / 13 done');
+  await checkProgress(page, 'M04', 6);
 }

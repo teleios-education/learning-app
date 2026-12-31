@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { m04 } from '../src/curriculum/grade-1-maths/m04.js';
 
@@ -60,6 +61,6 @@ export async function checkParade(page,snap=async()=>{}) {
   await page.locator('.parade-blank').waitFor();
   await click(piece('square'));
   await next();
-  assert.equal(await page.locator('#unit-progress').textContent(),'13 / 13 done');
+  await checkProgress(page, 'M04', 13);
   assert.equal(await page.locator('.card.complete [data-action="next"]').textContent(),'Start M05');
 }

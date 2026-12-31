@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import {detective,exchanges} from '../src/curriculum/grade-1-maths/coin-studio.js';
 
@@ -94,5 +95,5 @@ export async function checkCoinStudio(page,alreadyOpen=false){
       await page.click('#continue');
     }
   }
-  assert.equal(await page.textContent('#unit-progress'),'2 / 8 done');
+  await checkProgress(page, 'M11', 2);
 }

@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import {teddy,sides} from '../src/curriculum/grade-1-maths/toy-positions.js';
 import {accepts} from '../src/features/lesson/activities/toy-positions.js';
@@ -73,5 +74,5 @@ export async function checkToyPositions(page,alreadyOpen=false,shot=async()=>{})
     }
     console.log('Passed',l.title);
   }
-  assert.equal(await page.textContent('#unit-progress'),'2 / 6 done');
+  await checkProgress(page, 'M14', 2);
 }

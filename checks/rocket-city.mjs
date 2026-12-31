@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { rocket,city } from '../src/curriculum/grade-1-maths/rocket-city.js';
 
@@ -73,7 +74,7 @@ export async function checkRocketCity(page,snap=async()=>{}) {
     }
     await click('#continue');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'8 / 13 done');
+  await checkProgress(page, 'M04', 8);
   await page.reload();
   await click('#my-lessons');
   await click('#trail [data-lesson="28"]');

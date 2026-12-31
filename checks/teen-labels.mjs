@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { teenWords, compareGroups } from '../src/curriculum/grade-1-maths/teen-labels.js';
 
@@ -87,5 +88,5 @@ export async function checkTeenLabels(page,snap=async()=>{}) {
     }
     await next();
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'4 / 6 done');
+  await checkProgress(page, 'M03', 4);
 }

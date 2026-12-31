@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import { stories,snackTrays } from '../src/curriculum/grade-1-maths/stories-trays.js';
 
@@ -56,5 +57,5 @@ export async function checkStoriesTrays(page,snap=async()=>{}) {
     else await click(answerId);
     await click('#continue');
   }
-  assert.equal(await page.locator('#unit-progress').textContent(),'8 / 10 done');
+  await checkProgress(page, 'M05', 8);
 }

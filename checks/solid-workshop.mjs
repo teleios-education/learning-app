@@ -1,3 +1,4 @@
+import { checkProgress } from './unit-progress.mjs';
 import assert from 'node:assert/strict';
 import {solidStudio,printing} from '../src/curriculum/grade-1-maths/solid-workshop.js';
 import {solution} from '../src/features/lesson/activities/solid-workshop.js';
@@ -55,5 +56,5 @@ export async function checkSolidWorkshop(page,alreadyOpen=false,shot=async()=>{}
     }
     console.log('Passed',l.title);
   }
-  assert.equal(await page.textContent('#unit-progress'),'6 / 7 done');
+  await checkProgress(page, 'M13', 6);
 }
