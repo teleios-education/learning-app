@@ -3,7 +3,7 @@ import { createDigitRecognizer } from './digit-recognition.js';
 import { useWritingPad } from './writing-pad.js';
 import { tenFrame } from './boards.js';
 import { digitModel, mountDigitTracing } from './digit-tracing.js';
-export function createTracing({ activity, state, lesson, task, choices, render, report, error, finishRound, visuals }) {
+export function createTracing({ activity, state, lesson, task, choices, render, report, error, finishRound, visuals, saveMission }) {
   let traceReady = false;
   let copying = false;
   let ink = [];
@@ -12,7 +12,15 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
   const beginner = () => Boolean(lesson().pencilCues);
   const recounted = new Set();
   let recounting, mistakes, retracing, showStart;
-  let recognize;
+  let recognize, paused;
+  const studio = () => Boolean(lesson().writingBreaks);
+  const atBreak = () => state.stage === 'guided' && lesson().writingBreaks?.includes(task().count);
+  const targetDigit = () => task().count === 10 ? (acceptedOne ? 0 : 1) : task().count;
+  function breakControls() {
+    if (!atBreak()) return '';
+    return '<button class="primary" id="continue" data-action="continue">' + (paused ? 'Resume' : 'Keep going') + '</button>' +
+      (paused ? '' : '<button class="quiet" data-action="pause-writing">Take a break</button>');
+  }
   const freehand = () => copying || Boolean(task().treat);
   const { digitStrokes } = visuals;
 
@@ -35,6 +43,12 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
   }
 
   function prompt() {
+    if (studio()) {
+      if (retracing) return 'Trace ' + targetDigit() + '. Start at the green dot.';
+      if (recounting) return 'Count with me. Tap each picture once.';
+      if (failed) return mistakes >= 2 ? 'Tap Trace with me or try again on your own.' : 'Watch the purple line. Then tap Try again.';
+      if (task().count === 10 && acceptedOne && mistakes) return 'Write 0 in the box on the right. Then tap Check.';
+    }
     if (task().count === 10 && lesson().speech) {
       if (task().treat) return acceptedOne ? lesson().speech.right : lesson().speech.pair;
       if (traceReady) return lesson().speech.trace10;
@@ -74,7 +88,7 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
   }
 
   function hint() {
-    if (recounting) return report('Tap each treat without a number.', 'instruction');
+    if (recounting) return report(studio() ? 'Tap each picture without a number.' : 'Tap each treat without a number.', 'instruction');
     if (failed && beginner()) return replayDigit(activity);
     if (freehand() && !retracing) {
       activity.querySelector('#trace-status').textContent = copying
@@ -117,7 +131,7 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
       ${Array.from({ length: count }, () => `<span>${treat}</span>`).join('')}</div>` : '';
     return `<div class="writing-page free-writing">
       ${plate}
-      ${copying || failed || done ? `<div class="copy-model">${model(count)}<b>${done ? '✓ ' + count : 'Copy this'}</b></div>` : ''}
+      ${copying || failed || done ? `<div class="copy-model">${model(ten && failed ? targetDigit() : count)}<b>${done ? '✓ ' + count : 'Copy this'}</b></div>` : ''}
       ${ten ? pair : single}
       ${beginner() && state.alternate && !done && !failed && !ink.length && !showStart ?
         '<button class="quiet" data-action="show-start">Show me where to start</button>' : ''}
@@ -136,9 +150,10 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
   }
 
   function numeralBoard() {
+    if (paused) return '<strong>Your place is saved. Come back when you’re ready.</strong>';
     if (recounting) return recountBoard();
     if (freehand() && !retracing) return writingBoard();
-    const n = task().count;
+    const n = retracing ? targetDigit() : task().count;
     if (!traceReady) {
       const range = (lesson().largestChoice ?? 10) + 1;
       const numbers = [n, (n + 2) % range, (n + 5) % range];
@@ -162,18 +177,33 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
       </div></div>`;
   }
 
+  function drawInk(ctx, segments) {
+    for (const [a, b] of segments) {
+      ctx.beginPath();
+      ctx.moveTo(...a);
+      ctx.lineTo(...b);
+      ctx.stroke();
+    }
+  }
+
   function setupTrace() {
     if (state.stage === 'intro' && beginner()) return playPencil(activity, lesson().pencilCues[state.round]);
     const canvas = activity.querySelector('#trace-pad');
     if (!canvas) return;
     if (freehand() && !retracing) {
-      if (acceptedOne) activity.querySelector('#locked-one').getContext('2d').putImageData(acceptedOne, 0, 0);
+      if (acceptedOne) {
+        const locked = activity.querySelector('#locked-one').getContext('2d');
+        locked.strokeStyle = '#287452';
+        locked.lineWidth = 5;
+        locked.lineCap = 'round';
+        drawInk(locked, acceptedOne);
+      }
       const ctx = canvas.getContext('2d');
       if (showStart && !ink.length) {
-        const [x,y] = digitStrokes[task().count][0][0];
+        const [x,y] = digitStrokes[targetDigit()][0][0];
         ctx.fillStyle = '#14855f';
         ctx.beginPath();
-        ctx.arc(90+x*1.8,y*1.8,7,0,Math.PI*2);
+        ctx.arc(canvas.width/2+(x-50)*1.8,y*1.8,7,0,Math.PI*2);
         ctx.fill();
       }
       useWritingPad(canvas, segment => {
@@ -182,17 +212,12 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
         ink.push(segment);
         activity.querySelector('#check-digit').disabled = false;
       }, () => !failed && !state.roundDone);
-      for (const [a, b] of ink) {
-        ctx.beginPath();
-        ctx.moveTo(...a);
-        ctx.lineTo(...b);
-        ctx.stroke();
-      }
+      drawInk(ctx, ink);
       return;
     }
     mountDigitTracing(canvas, {
       beginner: beginner(), fade: Boolean(lesson().copyPrompt || lesson().speech),
-      numeral: task().count, digitStrokes, done: state.roundDone,
+      numeral: retracing ? targetDigit() : task().count, digitStrokes, done: state.roundDone,
       status: activity.querySelector('#trace-status'),
       onDone: () => {
         if (retracing) {
@@ -208,16 +233,25 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
 
   function handle(button) {
     const { action } = button.dataset;
+    if (action === 'pause-writing' && state.roundDone && atBreak()) {
+      paused = true;
+      return report('', 'continue');
+    }
     if (action === 'repeat-digit' && beginner()) return playPencil(activity, lesson().pencilCues[state.round]);
     if (button.dataset.treat !== undefined && recounting) {
       const i = Number(button.dataset.treat);
-      if (recounted.has(i)) return report('You counted this treat already.', 'treat-'+i);
+      if (recounted.has(i)) return report(studio() ? 'You counted this picture already.' : 'You counted this treat already.', 'treat-'+i);
       recounted.add(i);
       if (recounted.size < task().count) {
         const next = Array.from({length:task().count},(_,j)=>j).find(j=>!recounted.has(j));
         return report('', 'treat-'+next);
       }
       recounting = false;
+      if (studio()) {
+        failed = false;
+        ink = [];
+        return report('You counted ' + task().count + '. Now try writing it.', 'instruction');
+      }
       return report(`You counted ${task().count} ${task().count===1?'treat':'treats'}.`, 'instruction');
     }
     if (action === 'show-start') {
@@ -234,7 +268,7 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
     if (action === 'show-digit') {
       const demo = activity.querySelector('.digit-preview');
       demo.hidden = !demo.hidden;
-      demo.querySelector('p').textContent = lesson().strokesHelp[task().count];
+      demo.querySelector('p').textContent = lesson().strokesHelp[retracing ? targetDigit() : task().count];
       activity.querySelector('#trace-pad').hidden = !demo.hidden;
       activity.querySelector('#trace-status').hidden = !demo.hidden;
       activity.querySelector('#clear-trace').hidden = !demo.hidden;
@@ -256,11 +290,14 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
         if (beginner()) {
           mistakes++;
           failed = true;
+          if (ten) return error(acceptedOne ? 'Your 1 is right! Write 0 beside it to make 10.' : 'Ten starts with 1. Write 1 on the left.', 'instruction');
+          if (studio() && expected === 0) return error('There are no pictures. Write 0.', 'instruction');
           if (!copying && read !== null && expected > 0) {
             recounting = true;
             recounted.clear();
-            return error('Let’s check how many treats there are.', 'instruction');
+            return error(studio() ? 'Let’s check how many pictures there are.' : 'Let’s check how many treats there are.', 'instruction');
           }
+          if (studio()) return error(lesson().strokesHelp[expected], 'instruction');
           return error(!copying && expected === 0 ? 'The plate is empty. That means zero.'
             : 'Good try! Follow the purple line.', 'instruction');
         }
@@ -268,11 +305,13 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
         return error('Let’s practise that shape again.', 'clear-trace');
       }
       if (ten && !acceptedOne) {
-        const canvas = activity.querySelector('#trace-pad');
-        acceptedOne = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+        acceptedOne = ink;
+        mistakes = 0;
+        saveMission?.(false);
         ink = [];
-        return report('✓ First digit checked!', 'instruction');
+        return report('Your 1 is right!', 'instruction');
       }
+      if (studio()) return finishRound('You wrote ' + task().count + '!');
       if (beginner() && !copying) return finishRound(expected === 0 ? 'No treats! You wrote 0.' :
         `You counted ${expected} ${expected===1?'treat':'treats'} and wrote ${expected}!`);
       return finishRound('You wrote ' + task().count + '!');
@@ -287,8 +326,15 @@ export function createTracing({ activity, state, lesson, task, choices, render, 
   }
 
   return {
+    breakControls,
+    practiceSnapshot: () => acceptedOne ? { acceptedOne } : undefined,
+    restorePractice(saved) {
+      if (task().count === 10 && task().treat && saved?.acceptedOne?.length) acceptedOne = saved.acceptedOne;
+    },
+    donePrompt: () => atBreak() ? (paused ? 'Time for a break!' : 'Your place is saved. Take a break or keep going.') : undefined,
     teachingArt, prompt, hint, answer, board: numeralBoard, afterRender: setupTrace, handle,
     reset() {
+      paused = false;
       acceptedOne = null;
       mistakes = 0;
       recounting = retracing = showStart = false;

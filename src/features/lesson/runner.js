@@ -63,7 +63,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   };
   const { choices, nearbyChoices } = createAnswerChoices(state);
   const activities = createActivityRegistry({
-    activity, state, lesson, task, choices, nearbyChoices, report, error, finishRound, render, visuals, narration, progress,
+    activity, state, lesson, task, choices, nearbyChoices, report, error, finishRound, render, visuals, narration, progress, saveMission,
   });
 
   function currentActivity() {
@@ -167,6 +167,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
       return nextRound();
     }
     initRound();
+    currentActivity().restorePractice?.(saved.practice);
     render('instruction');
   }
 
@@ -230,20 +231,20 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     const heading = stage === 'complete' ? (finishedCourse ? course.completionTitle ?? 'You finished the course!' : 'You did it!') : entry.title;
     const example = teachingStep();
     const phase = example ? `Let’s learn · ${round + 1} of ${entry.teaching.length}` : stage === 'check' && retryOrder && alternate ? 'Try another' : phases[stage];
-    const step = stage === 'check' && rounds().length > 1 ? ` · ${round + 1} of ${rounds().length}` : '';
+    const step = stage === 'check' && !entry.challengeProgress && rounds().length > 1 ? ` · ${round + 1} of ${rounds().length}` : '';
     const art = entry.art.map(icon => `<span>${icon}</span>`).join('');
     let body;
     if (example) {
       const last = round === entry.teaching.length - 1;
       const practise = entry.practiseEachStep;
-      const resume=checkpoint() ? '<button class="primary" data-action="resume-missions">Continue the party</button>' : '';
+      const resume=checkpoint() ? `<button class="primary" data-action="resume-missions">${entry.resumeLabel ?? 'Continue the party'}</button>` : '';
       body = `${currentActivity().teachingArt(example.scene)}
         <div class="lesson-steps">
           ${round===0?resume:''}
           ${round && !practise ? '<button class="quiet" data-action="teach-back">Back</button>' : ''}
           ${entry.replayStep ? '<button class="quiet" data-action="teach-repeat">Watch again</button>'
             : last && !practise ? '<button class="quiet" data-action="teach-replay">See again</button>' : ''}
-          ${practise ? '<button class="primary" data-action="guided">My turn</button>'
+          ${practise && resume && round === 0 ? '' : practise ? '<button class="primary" data-action="guided">My turn</button>'
             : last ? '<button class="primary" data-action="guided">Let’s play</button>'
             : '<button class="primary" data-action="teach-next">Next →</button>'}
         </div>`;
@@ -326,7 +327,8 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
   }
 
   function saveMission(finished) {
-    if(lesson().saveMissions)progress.savePractice(lesson().id,{stage,round,alternate,missed:missedRounds,finished});
+    if(lesson().saveMissions)progress.savePractice(lesson().id,{stage,round,alternate,missed:missedRounds,finished,
+      practice:finished?undefined:currentActivity().practiceSnapshot?.()});
   }
 
   function finishRound(text) {
@@ -379,7 +381,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
       round = action === 'teach-replay' ? 0 : round + (action === 'teach-next' ? 1 : -1);
       return render('instruction');
     }
-    if (action === 'resume-missions'||(action==='guided'&&checkpoint()))return resumeMissions();
+    if (action === 'resume-missions'||(action==='guided'&&(!lesson().practiseEachStep||round===0)&&checkpoint()))return resumeMissions();
     if (action === 'guided') return enter('guided', 'activity-title', lesson().practiseEachStep ? round : 0);
     if (action === 'hear') return narration.speak(spokenPrompt());
     if (action === 'continue') return nextRound();

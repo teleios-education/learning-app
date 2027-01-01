@@ -30,30 +30,47 @@ export const earlyNarration = Object.fromEntries(Object.entries(lines).map(([id,
   cedar: `g1-m02-early-${id}.m4a`, marin: `g1-m02-early-marin-${id}.m4a`,
 }]));
 
-function teach(key, scene) {
-  const spoken = lines[key];
-  const end = spoken.indexOf('.');
-  return { scene, spoken, title: spoken.slice(0, end), text: spoken.slice(end + 2) };
-}
-
 const move = (place, total, returning = false) => ({ place, total, returning });
 export const zero = {
   id: 'M02-L004', title: 'The Empty Nest', short: 'Meet zero', art: ['🐦', '🥚', '0'],
-  type: 'zero', lines, narration: lines.egg, intro: 'Look inside the nest.', model: 'No eggs means zero eggs.',
-  teaching: [teach('egg', 1), teach('none', 0), teach('back', 1)],
-  guided: [move('nest', 1)],
-  check: [{ place: 'bowl', groups: [1, 0, 3] }, move('pond', 3), move('pond', 3, true)],
-  retry: [{ place: 'find', groups: [0, 2, 1] }, move('box', 2), move('box', 2, true)],
+  type: 'zero', lines, replayStep: true,
+  intro: 'Watch the eggs move.', model: 'No eggs means zero eggs.',
+  narration: 'There are 3 eggs in the nest. Watch them move to the basket one at a time.',
+  teaching: [
+    { scene:'count', title:'Count down from 3', text:'Watch the eggs move to the basket. Count how many are left in the nest.' },
+    { scene:'none', title:'Zero means none', text:'All the eggs are in the basket. The nest is empty. We say “zero” and write 0.' },
+    { scene:'back', title:'One comes back', text:'Watch one egg go back into the nest. How many eggs are in the nest now?', spoken:lines.back },
+  ],
+  guided: [move('nest', 1), { ...move('pond', 2), countdown:true }],
+  check: [
+    { place:'bowl', groups:[1, 0, 3], question:'Which bowl has zero apples?' },
+    move('pond', 3), move('pond', 3, true),
+    { place:'basket', question:'How many eggs are in the basket?' },
+  ],
+  retry: [
+    { place:'find', groups:[0, 2, 1], question:'Which nest has zero eggs?' },
+    move('box', 2), move('box', 2, true),
+    { place:'emptyNest', question:'How many eggs are in the nest?' },
+  ],
 };
 
-const pack = (count, top, bottom = 0) => ({ count, top, bottom });
-const moveAcross = (count, top) => ({ count, top, bottom: count - top, shift: true });
+const pack = (count, top, bottom = 0) => ({ count, top, bottom,
+  instruction: `Pack ${count} parcels for the house. Tap + or drag a parcel from the Add button. Then tap Check.` });
+const moveAcross = count => ({ count, top:5, bottom:count-5, shift:true,
+  instruction: `You have ${count} parcels. Move one from the top row to the bottom row. Tap it or drag it down.` });
 export const parcels = {
   id: 'M02-L005', title: 'Six, Seven, Eight, Nine!', short: 'Build 6–9', art: ['📦', '🏡', '📬'],
-  type: 'parcel-rows', lines, narration: lines.six, intro: 'Start with five.', model: 'Count on from five to fill both rows.',
-  teaching: [teach('six', [5, 1, 'seats']), teach('seven', [5, 2, 'seats']),
-    teach('change', [4, 3, 'seats']), teach('eight', [5, 3]), teach('nine', [5, 4])],
-  guided: [pack(7, 0), moveAcross(7, 5)],
-  check: [pack(6, 5), pack(8, 5), moveAcross(8, 5), pack(9, 5)],
-  retry: [pack(6, 4), pack(8, 4, 2), moveAcross(7, 5), pack(9, 4, 3)],
+  type: 'parcel-rows', lines, replayStep:true, intro: 'Start with five.', model: 'Count on from five to fill both rows.',
+  narration:'Each row has 5 spaces. Watch the top row fill up.',
+  teaching: [
+    {scene:5,title:'A full row of 5',text:'Each row has 5 spaces. Count the parcels as they fill the top row.'},
+    {scene:6,title:'Make 6',text:'We have 5 parcels. Put 1 more below. Now we have 6!'},
+    {scene:7,title:'Make 7',text:'Start at 5. Count the parcels in the bottom row. Say 6, 7.'},
+    {scene:8,title:'Make 8',text:'Keep the 5 on top. Count on as you add 3 more. Say 6, 7, 8.',spoken:lines.eight},
+    {scene:9,title:'Make 9',text:'Start at 5. Count on to 9. There is just 1 space left!',spoken:lines.nine},
+    {scene:'move',title:'Still 7?',text:'Watch one parcel move down. Did we add a parcel or take one away?'},
+  ],
+  guided: [{...pack(6,0),buildTo:9}, moveAcross(7)],
+  check: [pack(6,5),pack(8,5),moveAcross(8),pack(7,5),pack(9,5)],
+  retry: [pack(6,4),pack(8,4,2),moveAcross(7),pack(7,4,1),pack(9,4,3)],
 };

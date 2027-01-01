@@ -1,117 +1,182 @@
 import { tenFrame } from './boards.js';
+import { animateOnes, bundle, looseLabel, singles, teachingArt, total } from './stick-models.js';
 
-export function createBundleTen({ lesson, task, state, report, error, finishRound }) {
-  let step;
-  let loose = 0;
+export function createBundleTen({ activity, lesson, task, state, report, error, finishRound }) {
+  let step, loose, packed;
+  const guided = () => state.stage==='guided';
+  const amount = () => (packed ? 10 : 0) + loose;
+  const controls = html => `<div class="frame-actions bundle-actions">${html}</div>`;
+  const button = (action,text) => `<button class="quiet" id="${action}" data-action="${action}">${text}</button>`;
 
   function reset() {
-    loose = task().startLoose ?? 0;
-    step = task().tie ? 'tie' : stepWithBundle();
-  }
-
-  function stepWithBundle() {
-    return 10 + loose === task().count ? 'tens' : 'build';
-  }
-
-  const bundle = '<div class="stick-bundle" role="img" aria-label="One bundle of ten sticks">' + '<i></i>'.repeat(10) + '</div>';
-  const singles = n => `<div class="loose-sticks" role="img" aria-label="${n} loose sticks">${'<i></i>'.repeat(n)}</div>`;
-
-  function teachingArt(scene) {
-    if (scene === 'tied') return `<div class="tie-example">${singles(5)}${singles(5)}<strong>↓</strong>${bundle}<strong>10 sticks</strong></div>`;
-    if (scene === 'side') return `<div class="shop-line">${[0,1,2].map(n =>
-      `<div>${bundle}${singles(n)}<strong>1<em>${n}</em></strong></div>`).join('')}</div>`;
-    const n = scene === 'twoMore' ? 2 : scene === 'extra' ? 1 : 0;
-    const left = scene === 'left';
-    return `<div class="bundle-columns">
-      <div class="bundle-column ${left ? 'bundle-column-active' : ''}"><strong>Tens</strong>${bundle}1 bundle<output>1</output></div>
-      <div class="bundle-column ${left ? '' : 'bundle-column-active'}">${left ? '' :
-        `<strong>Ones</strong>${singles(n)}${n || 'No'} loose stick${n === 1 ? '' : 's'}<output>${n}</output>`}</div>
-    </div>${left ? '' : `<div class="shop-total">1<em>${n}</em> sticks</div>`}`;
+    const t = task();
+    loose = t.startLoose ?? 0;
+    packed = !t.pack;
+    step = 'build';
+    if (t.tie) step = 'tie';
+    if (t.predict) step = 'predict';
+    if (t.picture) step = 'picture';
+    if (t.takeAway) step = 'take-away';
   }
 
   function prompt() {
-    const { speech } = lesson();
-    if (step === 'tie') return speech.trade;
-    if (step === 'tens') return speech.tens;
-    if (step === 'ones') return state.stage === 'guided' && !loose ? speech.emptyOnes : speech.ones;
-    if (state.stage === 'guided') return [speech.plus, speech.ready, speech.minus][loose];
-    return speech['shop' + task().count];
+    const {speech} = lesson();
+    switch (step) {
+      case 'tie': return speech.trade;
+      case 'inside': return 'How many sticks are inside the bundle?';
+      case 'why': return 'Why do we write 0 in the Ones box?';
+      case 'predict': return 'If we add one loose stick, which box will change?';
+      case 'take-away': return 'There are 12 sticks. If you take away 1 loose stick, how many will be left?';
+      case 'picture': return 'Which picture shows 12 sticks?';
+      case 'build':
+        if (!packed) return 'Put the bundle in the basket. Tap it or drag it in.';
+        if (!guided()) return speech['shop'+task().count];
+        if (amount()===task().count) return 'You have '+amount()+' sticks. Tap Check my sticks.';
+        return amount()<task().count ? 'Make '+task().count+' sticks. Add 1 loose stick.' : 'Take 1 loose stick away.';
+      case 'tens': return speech.tens;
+      case 'ones': return guided() && !loose ? speech.emptyOnes : speech.ones;
+      case 'number': return guided() ? 'How many sticks are there altogether?' : 'Choose the total number of sticks to deliver the order.';
+    }
   }
 
-  function board() {
-    if (step === 'tie') return `${tenFrame(10, '<i class="loose-stick"></i>', 'stick')}
-      <button class="primary" id="bundle-sticks" data-action="bundle-sticks">Tie ten sticks together</button>`;
-    const guided = state.stage === 'guided';
-    const showPlaces = step !== 'build';
-    const column = (place, title, art, label, value) => `<div class="bundle-column${step === place ? ' bundle-column-active' : ''}"><strong>${title}</strong>${art}
+  function column(place,title,art,label,value) {
+    const active = step===place;
+    return `<div class="bundle-column${active?' bundle-column-active':''}"><strong>${title}</strong>${art}
       <span class="bundle-label">${label}</span>
-      ${showPlaces ? `<output aria-label="Digit in the ${place} box">${value ?? '?'}</output>` : ''}
-      ${step === place ? `<div class="bundle-digits" role="group" aria-label="Choose the ${place} digit">${[0, 1, 2].map(n =>
-        `<button class="number" id="${place}-${n}" data-place="${place}" data-digit="${n}"
-          aria-label="${n} ${place}">${n}</button>`).join('')}</div>` : ''}</div>`;
-    const sticks = `<div class="bundle-columns">
-      ${column('tens', 'Tens', bundle, 'Tied bundles', step === 'ones' || step === 'done' ? 1 : null)}
-      ${column('ones', 'Ones', singles(loose), !loose ? 'No loose sticks' : 'Loose sticks', step === 'done' ? loose : null)}
-    </div>`;
-    if (showPlaces) return sticks + (state.roundDone ? `<div class="shop-total">1<em>${loose}</em> sticks</div>` : '');
-    const total = 10 + loose;
-    const target = task().count;
-    return `<div class="bundle-tally" aria-label="Stick count">
-      <span>Make <strong>${target}</strong></span>
-      ${guided ? `<span>You have <strong>${total}</strong></span>` : '<span>🏪 Stick shop</span>'}
-    </div>` + sticks + `<div class="frame-actions bundle-actions">
-      <button class="${guided && total < target ? 'primary' : 'quiet'}" id="add-stick" data-action="add-stick" ${loose >= 2 ? 'disabled' : ''}>Add 1 stick</button>
-      <button class="${guided && total > target ? 'primary' : 'quiet'}" id="undo-stick" data-action="undo-stick" ${!loose ? 'disabled' : ''}>Remove 1 stick</button>
-      <button class="${guided && total === target ? 'primary' : 'quiet'}" id="check-sticks" data-action="check-sticks">Check my sticks</button></div>`;
+      <output aria-label="Digit in the ${place} box">${value ?? '?'}</output>
+      ${active?`<div class="bundle-digits">${[0,1,2].map(n =>
+        `<button class="number" id="${place}-${n}" data-place="${place}" data-digit="${n}">${n}</button>`).join('')}</div>`:''}</div>`;
   }
 
-  function handle(button) {
-    const { action, place, digit } = button.dataset;
-    if (state.roundDone) return;
-    if (step === 'tie' && action === 'bundle-sticks') {
-      step = stepWithBundle();
-      return report('You tied 10 sticks into one bundle.', 'instruction');
-    }
-    if (step === 'build' && (action === 'add-stick' || action === 'undo-stick')) {
-      if (action === 'add-stick' ? loose >= 2 : loose === 0) return;
-      loose += action === 'add-stick' ? 1 : -1;
-      const total = 10 + loose;
-      const target = task().count;
-      return report('', state.stage !== 'guided' ? action : total === target ? 'check-sticks' : total < target ? 'add-stick' : 'undo-stick');
-    }
-    if (step === 'build' && action === 'check-sticks') {
-      const stickTotal = 10 + loose;
-      const target = task().count;
-      if (stickTotal !== target) {
-        const needsMore = stickTotal < target;
-        return error(`You have ${stickTotal} sticks. ${needsMore ? 'Add' : 'Remove'} ${Math.abs(target - stickTotal)} to make ${target}.`,
-          needsMore ? 'add-stick' : 'undo-stick');
+  function places() {
+    return `<div class="bundle-columns">
+      ${column('tens','Tens',bundle,'Bundle of 10',step==='tens'?null:1)}
+      ${column('ones','Ones',singles(loose),loose?'Loose sticks':'No loose sticks',['why','done','predict'].includes(step)?loose:null)}
+    </div>`;
+  }
+
+  function basket() {
+    return `<div class="stick-basket" data-basket="order" role="group" aria-label="Stick basket">
+      ${packed ? bundle+singles(loose) : '🧺 Empty basket'}</div>`;
+  }
+
+  function buildBoard() {
+    const t=task();
+    const order=guided() ? `<div class="bundle-tally"><span>Make <strong>${t.count}</strong></span><span>You have <strong>${amount()}</strong></span></div>`
+      : `<strong>🏪 The Little Stick Shop</strong><span>${t.customer} needs <b>${t.count} sticks</b> for ${t.order}.</span>`;
+    if (!packed) return order+basket()+`<button class="quiet" data-action="pack" id="pack" data-drag-icon="🪵">${bundle}1 bundle</button>`;
+    return order+basket()+controls(`
+      <button class="quiet" id="add-stick" data-action="add-stick" data-drag-icon="🪵" ${loose===2?'disabled':''}>${singles(1)}Add 1 stick</button>
+      <button class="quiet" id="undo-stick" data-action="undo-stick" ${!loose?'disabled':''}>Remove 1 stick</button>
+      <button class="primary" id="check-sticks" data-action="check-sticks">Check my sticks</button>`);
+  }
+
+  function content() {
+    switch (step) {
+      case 'tie': return tenFrame(10,'<i class="loose-stick"></i>','stick')+
+        '<button class="primary" id="bundle-sticks" data-action="bundle-sticks">Tie ten sticks together</button>';
+      case 'inside': return bundle+controls(button('one','1 stick')+button('ten','10 sticks'));
+      case 'why': return places()+controls(button('no-loose','No loose sticks')+button('no-bundle','No bundles'));
+      case 'predict': return places()+controls(button('change-tens','Tens')+button('change-ones','Ones'));
+      case 'picture': return '<div class="load-pictures">'+[2,1].map(n=>button('picture-'+n,bundle+singles(n))).join('')+'</div>';
+      case 'build': return buildBoard();
+      case 'take-away':
+      case 'number': {
+        const numbers = state.alternate ? [12,10,11] : [11,12,10];
+        const prefix = step==='take-away' ? 'left-' : 'total-';
+        return basket()+controls(numbers.map(n=>button(prefix+n,n)).join(''));
       }
-      step = 'tens';
-      return report('', 'instruction');
+      case 'done': return places()+total(loose);
+      default: return places();
     }
-    if (place === 'tens' && step === 'tens') {
-      if (Number(digit) !== 1) return error('Look for the green tie. How many bundles can you see?', `tens-${digit}`);
-      step = 'ones';
-      return report('1 goes in Tens because there is 1 tied bundle.', 'instruction');
+  }
+
+  function move(next,message='') {
+    step=next;
+    report(message,'instruction');
+  }
+
+  function finish() {
+    step='done';
+    const message = loose ? '10 in the bundle and '+looseLabel(loose)+' make '+amount()+' sticks!' : 'One bundle and no loose sticks make 10!';
+    finishRound(guided()?message:`${task().customer} got ${amount()} sticks! ${message}`);
+  }
+
+  function build(action) {
+    if (!packed) {
+      if (action==='pack') {
+        packed=true;
+        report('The bundle holds 10 sticks.', 'instruction');
+      }
+      return;
     }
-    if (place === 'ones' && step === 'ones') {
-      if (Number(digit) !== loose) return error('Count only the loose sticks in Ones. If there are none, tap 0.', `ones-${digit}`);
-      step = 'done';
-      const sticks = loose === 1 ? 'loose stick' : 'loose sticks';
-      return finishRound(`10 sticks in the bundle and ${loose} ${sticks} make ${task().count} sticks!`);
+    if (action==='add-stick' || action==='undo-stick') {
+      const next = loose+(action==='add-stick'?1:-1);
+      if (next<0 || next>2) return;
+      loose=next;
+      return report('',loose===2 || !loose ? 'check-sticks' : action);
+    }
+    if (action!=='check-sticks') return;
+    const diff=task().count-amount();
+    if (diff) return error(`You have ${amount()} sticks. ${diff>0?'Add':'Remove'} ${looseLabel(Math.abs(diff))} to make ${task().count}.`,diff>0?'add-stick':'undo-stick');
+    move('tens');
+  }
+
+  function handle({dataset:{action,place,digit}}) {
+    if (state.roundDone) return;
+    if (step==='tie' && action==='bundle-sticks') return move('inside','The ribbon holds the sticks together.');
+    if (step==='inside') {
+      if (action==='ten') return move('tens','Yes! The bundle still has 10 sticks.');
+      if (action==='one') return report('That is one bundle. Count the sticks inside it.', 'instruction');
+    }
+    if (step==='predict') {
+      if (action==='change-ones') return move('build','Yes! The bundle stays the same.');
+      if (action==='change-tens') return report('We are adding a loose stick. The bundle stays the same.', 'instruction');
+    }
+    if (step==='picture') {
+      if (action==='picture-2') return move('build','Yes! Now make 12 from 11.');
+      if (action==='picture-1') return report('That is 10 and 1 more. Look for 2 loose sticks.', 'instruction');
+    }
+    if (step==='take-away' && action?.startsWith('left-')) {
+      if (action!=='left-11') return error('There are 2 loose sticks. Cover one with your finger. Count again.', 'instruction');
+      return move('build','Yes! Now take 1 stick out of the basket.');
+    }
+    if (step==='build') return build(action);
+    if (step==='tens' && place==='tens') {
+      if (Number(digit)!==1) return error('Look for the green ribbon. How many bundles can you see?', 'tens-'+digit);
+      return move('ones','We write 1 because we have one bundle of 10 sticks.');
+    }
+    if (step==='ones' && place==='ones') {
+      if (Number(digit)!==loose) return error(loose?'Count only the sticks outside the green ribbon.':'There are no loose sticks. Choose 0.', 'ones-'+digit);
+      if (task().tie) return move('why');
+      return move('number');
+    }
+    if (step==='why') {
+      if (action==='no-loose') return move('number','Right! Zero means no loose sticks.');
+      if (action==='no-bundle') return report('The bundle is in Tens. Look in the Ones box.', 'instruction');
+    }
+    if (step==='number' && action?.startsWith('total-')) {
+      if (action!=='total-'+amount()) return error(loose
+        ? 'Start at 10 for the bundle. Count on for each loose stick.'
+        : 'There are 10 sticks in the bundle and none outside it.', 'instruction');
+      finish();
     }
   }
 
   function hint() {
     const hints = {
-      tie: 'Count five sticks in each row. Five and five make ten.',
-      build: 'The bundle has 10 sticks. Count each loose stick to find how many you have.',
-      tens: 'Look at the green tie. Count the whole bundle together.',
-      ones: 'Look at the sticks outside the bundle. Count only those sticks.',
+      tie:'Five sticks in each row make 10 altogether.', inside:'Count the sticks, not the ribbon.',
+      build:'One bundle holds 10 sticks. Count on for each loose stick.',
+      tens:'Count the green ribbons.', ones:'Count the sticks outside the bundle.',
+      predict:'Loose sticks go in Ones.', picture:'Start at 10 and count on to 12.',
+      'take-away':'Keep the bundle. Imagine taking away just one loose stick.',
+      why:'Look for sticks outside the bundle.', number:'Start with 10. Count the loose sticks too.',
     };
-    return report(hints[step], 'hint');
+    report(hints[step],'hint');
   }
 
-  return { reset, teachingArt, prompt, board, handle, hint };
+  return {reset,teachingArt,prompt,board:()=>`<div class="stick-order">${content()}</div>`,handle,hint,
+    afterRender(){ if(state.stage==='intro') animateOnes(activity); },
+    drop(data,target){ if (target==='order' && step==='build' && !state.roundDone) build(data.action); },
+  };
 }

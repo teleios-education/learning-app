@@ -41,20 +41,48 @@ function teach(key, left) {
     title: spoken.slice(0, end), text: spoken.slice(end+2) };
 }
 
-const all = (total, left, kind = 'block', line = 'exploreParts') => ({ mode: 'all', total, left, kind, line });
-const hide = (total, left, line, options, kind = 'block') => ({ mode: 'hidden', total, left, kind, line, options });
-const empty = (kind, left, line) => ({ mode: 'empty', total: 10, left, kind, line });
+const all = (total, kind='block', reverse=false) => ({
+  mode:'all', total, left:reverse?0:total, kind,
+  text:`Find every way to make ${total}. Tap ${kind==='apple'?'an apple':'a block'} or drag it to the other plate.`,
+});
+const hide = (total,left,line,options,kind='block') =>
+  ({ mode:'hidden',total,left,kind,options,text:lines[line] });
+const empty = (kind,left,line) => ({mode:'empty',total:10,left,kind,text:lines[line]});
+const predict = (total,left,options) => ({
+  mode:'predict',total,left,options,kind:'block',
+  text:'One block will move from blue to orange. How many will be on each plate?',
+});
+const story = (total,left,kind,names,text,question) => ({
+  mode:'story',total,left,kind,names,text,question,
+});
+const demo = (key,title,text,total,left,from=left,kind='block') =>
+  ({scene:{key,total,left,from,kind},title,text});
 export const parts = {
   id: 'M02-L084', type: 'number-parts', title: 'Parts of 6–10', short: 'Parts of 6–10',
-  art: ['🟦','🍎'], intro: lines.split8, model: lines.move8, narration: lines.split8, speech: lines,
-  teaching: [teach('split8',5), teach('move8',4), teach('swap8',3), teach('empty8',8), teach('hide8',5)],
-  guided: [
-    { mode: 'predict', total: 8, left: 5, kind: 'block', line: 'predict8' },
-    all(6,6), all(8,8), all(9,9), all(10,10),
-    hide(6,4,'hidden6',[4,2,3]), empty('block',9,'zero10'),
+  art:['🟦','🍎'], intro:'Remember the two plates?', model:'All 5 apples make the whole.',
+  narration:'All 5 apples make the whole. Each plate holds one part.', speech:lines,
+  challengeProgress:true, saveMissions:true, resumeLabel:'Continue my challenge', replayStep:true,
+  teaching:[
+    demo('recap','Remember the two plates?', 'All 5 apples make the whole. Each plate holds one part.',5,2,2,'apple'),
+    demo('move','Make 6','We have 5 blocks on blue and 1 on orange. Watch one block move.',6,4,5),
+    demo('swap','Swap the groups','Watch the two groups change places. We still have 6 blocks!',6,2,4),
   ],
-  check: [all(7,7,'apple','makeSeven'), hide(9,6,'hidden9',[2,6,3]), empty('block',5,'zero10')],
-  retry: [all(7,0,'block','retrySeven'), hide(8,2,'missing8',[6,2,5],'apple'), empty('apple',3,'zeroFruit')],
+  guided:[all(6), {...hide(6,4,'hidden6',[4,2,3]),breakAfter:true}],
+  check:[
+    {...all(7,'apple'),breakAfter:true},
+    predict(8,5,[3,4,6]), all(8),
+    {...story(8,5,'strawberry',['Amara','Brother'],'Amara has 8 strawberries. Give her 5.','How many are left for her brother?'),breakAfter:true},
+    all(9), {...hide(9,6,'hidden9',[2,6,3]),breakAfter:true},
+    all(10), empty('block',5,'zero10'),
+    story(10,4,'car',['Shelf','Box'],'There are 10 toy cars. Put 4 on the shelf.','How many stay in the box?'),
+  ],
+  retry:[
+    all(7,'block',true),predict(8,6,[4,5,7]),all(8,'apple',true),
+    story(8,3,'apple',['Zainab','Sister'],'Zainab has 8 apples. Give her 3.','How many are left for her sister?'),
+    all(9,'apple',true),hide(8,2,'missing8',[6,2,5],'apple'),
+    all(10,'apple',true),empty('apple',3,'zeroFruit'),
+    story(10,6,'bear',['Shelf','Box'],'There are 10 toy bears. Put 6 on the shelf.','How many stay in the box?'),
+  ],
 };
 
 const cards = ['six','seven','eight','nine','ten'].map((word,i) => ({ word, n: i + 6, icon: 'seed' }));
@@ -66,7 +94,10 @@ const checks = [
 export const seedWords = {
   id: 'M02-L085', type: 'first-words', title: 'Words for 6–10', short: 'Words for 6–10',
   art: ['🌱','✏️'], intro: lines.labelSeeds, model: lines.copyEight, narration: lines.labelSeeds,
-  speech: { ...firstSpeech, ...lines }, cards, seedTray: true,
-  teaching: [teach('labelSeeds'), teach('copyEight')],
+  speech: { ...firstSpeech, ...lines }, cards, seedTray: true, wordStudio: true, replayStep: true,
+  teaching: [
+    { ...teach('labelSeeds'), text: 'I count 5 seeds on top and 3 below. That makes 8. The word for 8 is eight.' },
+    { ...teach('copyEight'), text: 'Watch me copy eight. Then I hide it and spell it again. I need all five letters.' },
+  ],
   guided: cards, check: checks, retry: checks.map(card => ({ ...card, retry: true, icon: '🌱' })),
 };

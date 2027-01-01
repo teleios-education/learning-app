@@ -54,7 +54,7 @@ test('M01 teaches tracing from 0 to 5 and M02 repeats tracing through 10', () =>
   const m02 = lessons.find(lesson => lesson.id === 'M02-L007');
   assert.equal(m01.type, 'trace');
   assert.equal(m02.type, 'trace');
-  assert.deepEqual(m02.check.map(t => t.count).sort((a,b) => a-b), m02.guided.map(t => t.count));
+  assert.deepEqual(m02.check.filter(t => t.activityType !== 'star-card').map(t => t.count).sort((a,b) => a-b), m02.guided.map(t => t.count));
   assert.equal(m01.largestChoice, 5);
   assert.deepEqual(m01.guided.map(({ count }) => count), [0, 1, 2, 3, 4, 5]);
   assert.deepEqual(m02.guided.map(({ count }) => count), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);

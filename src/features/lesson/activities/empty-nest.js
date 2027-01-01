@@ -48,13 +48,13 @@ function nestScene(left, moved, { teaching = false, moving = false, back = false
   </div>`;
 }
 
-function compareGroups({ place, groups }, done) {
+function compareGroups({ place, groups }, done, wrongGroup) {
   const nests = place === 'find';
   return `<div class="zero-compare">${groups.map((count, i) => {
     const art = nests ? `<div class="nest">${eggs(count)}${twigs}</div>`
-      : `<span class="apple-bowl">${'🍎'.repeat(count)}</span>`;
+      : `<span class="apple-bowl">${'<span>🍎</span>'.repeat(count)}</span>`;
     return `<button id="group-${i}" data-group="${i}" aria-label="${nests ? 'Nest' : 'Bowl'} with ${count} ${nests ? 'eggs' : 'apples'}"
-      ${done ? 'disabled' : ''}>${art}${done ? count : ''}</button>`;
+      ${wrongGroup===i ? 'class="count-these"' : ''} ${done ? 'disabled' : ''}>${art}${done || wrongGroup===i ? count : ''}</button>`;
   }).join('')}</div>`;
 }
 
@@ -72,33 +72,107 @@ function playArea(t, left, moving, back) {
   }).join('')}</div>`;
 }
 
-export function createZero({ task, state, lesson, choices, report, error, finishRound }) {
-  let left, back, moving, turn;
+function countdown(n, current) {
+  return `<div class="zero-count" aria-label="Count down from ${n}">${Array.from({ length:n+1 }, (_,i) =>
+    `<b ${n-i===current?'aria-current="step"':''}>${n-i}</b>`).join('<span aria-hidden="true">→</span>')}</div>`;
+}
+
+function example(scene, left) {
+  const count = scene === 'count';
+  const text = count ? (left ? total(left)+' left in the nest.' : 'No eggs left. That’s zero!')
+    : left ? 'Now there is 1 egg in the nest.' : 'There are 0 eggs in the nest.';
+  return `<div class="${!count || !left ? 'zero-focus' : ''}">
+    ${nestScene(left,3-left,{teaching:true})}</div>
+    ${count ? countdown(3,left) : `<div class="zero-number">${left}</div>`}
+    <div class="zero-caption" role="status">${text}</div>`;
+}
+
+function playExample(root) {
+  const scene = root.dataset.zeroScene;
+  if (scene === 'none') return;
+  const back = scene === 'back';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    root.innerHTML = example(scene,Number(back));
+    return;
+  }
+  async function move() {
+    if (!root.isConnected) return;
+    const source = root.querySelector(back ? '.packed .still-egg' : '.nest .still-egg:last-of-type');
+    const target = root.querySelector(back ? '.nest' : '.packed');
+    const from = source.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    const dx = to.left+to.width/2-from.left-from.width/2;
+    const dy = to.top+to.height/2-from.top-from.height/2;
+    const left = back ? 1 : root.querySelectorAll('.nest .still-egg').length-1;
+    source.style.zIndex = '6';
+    await source.animate([
+      {transform:'translate(0,0)'},
+      {transform:`translate(${dx/2}px,-55px) rotate(15deg)`},
+      {transform:`translate(${dx}px,${dy}px)`}
+    ],{ duration:800, easing:'ease-in-out', fill:'forwards' }).finished;
+    if (!root.isConnected) return;
+    root.innerHTML = example(scene,left);
+    if (!back && left) setTimeout(move,1050);
+  }
+  setTimeout(move,1300);
+}
+
+export function createZero({ activity, task, state, lesson, choices, report, error, finishRound }) {
+  let left, back, moving, showHelp, wrongGroup;
   function reset() {
-    back = Boolean(task().returning);
-    left = back ? 0 : task().total;
-    moving = !task().groups;
-    turn = 0;
+    const t = task();
+    back = Boolean(t.returning);
+    left = back ? 0 : t.total ?? 0;
+    moving = Boolean(t.total);
+    showHelp = false;
+    wrongGroup = null;
   }
-  function teachingArt(n) {
-    return nestScene(n, 1 - n, { teaching: true }) +
-      `<div class="zero-label">${n ? 'One egg = 1' : 'None = zero = 0'}</div>`;
+
+  function teachingArt(scene) {
+    return `<div data-zero-scene="${scene}">${example(scene,scene === 'count' ? 3 : 0)}</div>`;
   }
+
+  function afterRender() {
+    const root = activity.querySelector('[data-zero-scene]');
+    if (root) return playExample(root);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (wrongGroup !== null || showHelp) {
+      const objects = activity.querySelectorAll('.count-these .apple-bowl span, .count-these .still-egg, .zero-focus:not(.look-basket) .nest .still-egg, .zero-focus .zero-pair > :first-child .zero-zone span');
+      objects.forEach((item,i)=>item.animate([
+        {transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}
+      ],{duration:500,delay:i*550}));
+    }
+  }
+
   function prompt() {
-    const { place } = task();
+    const t = task();
+    if (t.question) return t.question;
     const actions = { nest: ['out','in'], pond: ['ducks','return'], box: ['balls','replace'] };
-    return lesson().lines[moving ? actions[place][Number(back)] : place];
+    return lesson().lines[moving ? actions[t.place][Number(back)] : t.place];
   }
+
   function board() {
     const t = task();
-    if (t.groups) return compareGroups(t, state.roundDone);
-    const art = t.place === 'nest' ? nestScene(left, t.total - left, { moving, back }) : playArea(t, left, moving, back);
-    return art + (moving || state.roundDone ? '' : choices(Array.from({ length: t.total + 1 }, (_, i) => i)));
+    if (t.groups) return compareGroups(t,state.roundDone,wrongGroup);
+    const basket = t.place === 'basket';
+    const art = t.place === 'nest' ? nestScene(left,t.total-left,{moving,back})
+      : t.place === 'emptyNest' || basket ? nestScene(basket ? 2 : 0,basket ? 0 : 2)
+      : playArea(t,left,moving,back);
+    const focus = showHelp || state.roundDone || t.countdown;
+    const count = t.countdown ? countdown(t.total,left) : '';
+    const options = moving || state.roundDone ? '' : choices(Array.from({length:(t.total ?? 3)+1},(_,i)=>i));
+    return `<div class="zero-view ${focus?'zero-focus':''} ${basket?'look-basket':''}">${art}</div>${count}${options}`;
   }
+
   function transfer() {
     if (!moving || state.roundDone) return;
     left += back ? 1 : -1;
     moving = left !== Number(back);
+    showHelp = false;
+    if (task().countdown) {
+      if (!left) return finishRound('No ducks left in the pond. That’s zero!');
+      return report('1 duck left in the pond. Move it to the grass.', 'move-0');
+    }
     report('', moving ? 'move-0' : 'instruction');
   }
   function drop(source, target) {
@@ -108,23 +182,42 @@ export function createZero({ task, state, lesson, choices, report, error, finish
     if (state.roundDone) return;
     if (dataset.action === 'transfer') return transfer();
     if (dataset.group === undefined) return;
-    if (task().groups[dataset.group] !== 0) return error('There is something inside. Find the empty one.', 'group-' + dataset.group);
-    finishRound('Yes! Empty means there are zero.');
+    const n = task().groups[dataset.group];
+    if (n !== 0) {
+      wrongGroup = Number(dataset.group);
+      const item = task().place === 'bowl' ? 'apple' : 'egg';
+      return error(`You found ${n} ${item}${n===1?'':'s'}. Look for the empty ${item==='egg'?'nest':'bowl'}.`, 'group-'+dataset.group);
+    }
+    wrongGroup = null;
+    finishRound(task().place === 'bowl' ? 'The empty bowl has 0 apples!' : 'The empty nest has 0 eggs!');
+  }
+  function help() {
+    const place = task().place === 'emptyNest' ? 'nest' : task().place;
+    const item = {pond:'duck',box:'ball',basket:'egg',nest:'egg'}[place];
+    return left ? `Count just the ${item} in the ${place}. One came back.`
+      : `Look inside the ${place}. No ${item}s are left there. Which number means none?`;
   }
   function answer(n) {
-    if (moving || state.roundDone || task().groups) return;
-    if (n !== left) return error('Look only inside the ' + task().place + '. ' +
-      (left ? 'Count what came back.' : 'It is empty. Which number means none?'), 'answer-' + n);
-    if (task().place === 'nest' && turn < 2) {
-      back = ++turn === 1;
-      moving = true;
-      return report(back ? 'No eggs. That is zero!' : 'One egg is back!', 'instruction');
+    if (moving || state.roundDone || task().groups || task().countdown) return;
+    if (n !== left) {
+      showHelp = true;
+      return error(help(), 'answer-'+n);
     }
-    finishRound(left ? 'One came back. Now there is one!' : 'Zero! The ' + task().place + ' is empty.');
+    const place = task().place;
+    if (place === 'nest' && !back) {
+      back = true;
+      moving = true;
+      showHelp = false;
+      return report('The egg is in the basket. There are 0 eggs in the nest!', 'instruction');
+    }
+    finishRound(left ? 'One came back. Now there is 1!' : 'Zero! The '+(place==='emptyNest'?'nest':place)+' is empty.');
   }
   function hint() {
-    report(task().groups ? 'Find the one with nothing in it.' : moving ? prompt()
-      : 'Look in the ' + task().place + '. Nothing means zero. One thing means one.', 'hint');
+    if (task().groups) return report('Find the one with nothing in it.', 'hint');
+    if (moving) return report(back ? 'Move just one back.' : task().place === 'nest'
+      ? 'Tap the egg in the nest.' : 'Keep moving them until none are left.', 'hint');
+    showHelp = true;
+    report(help(), 'hint');
   }
-  return { reset, teachingArt, prompt, board, drop, handle, answer, hint };
+  return { reset, teachingArt, afterRender, prompt, board, drop, handle, answer, hint };
 }

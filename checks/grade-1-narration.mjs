@@ -188,15 +188,20 @@ export async function checkGradeOneNarration(browser, url) {
     await click('#unit-list [data-unit="M02"]');
     await context.setOffline(true);
     await openActivity(8);
-    await hear('g1-m02-early-marin-egg.m4a');
     await click('[data-action="teach-next"]');
-    await hear('g1-m02-early-marin-none.m4a');
+    await click('[data-action="teach-next"]');
+    await hear('g1-m02-early-marin-back.m4a');
     await openActivity(9);
-    await hear('g1-m02-early-marin-six.m4a');
+    for(let i=0;i<3;i++) await click('[data-action="teach-next"]');
+    await hear('g1-m02-early-marin-eight.m4a');
     await openActivity(10);
+    await click('[data-action="teach-next"]');
     await hear('g1-m02-early-marin-spaces.m4a');
     await openActivity(11);
-    await hear('g1-m02-early-pw-marin-split8.m4a');
+    await click('[data-action="teach-next"]');
+    await click('[data-action="teach-next"]');
+    await click('[data-action="guided"]');
+    await hear('g1-m02-early-pw-marin-exploreParts.m4a');
     await openActivity(12);
     await hear('g1-m02-early-pw-marin-labelSeeds.m4a');
     await openActivity(14);
@@ -205,8 +210,21 @@ export async function checkGradeOneNarration(browser, url) {
     await hear('g1-m02-early-marin-tied.m4a');
     await openActivity(13);
     for (let n = 1; n <= 10; n++) {
-      await click('[data-action="teach-next"]');
-      if (n >= 6) await hear(`g1-m02-early-marin-watch${n}.m4a`);
+      await play();
+      await click('#answer-' + (n-1));
+      await click('[data-action="paper-trace"]');
+      await click('[data-action="finish-trace"]');
+      await click('#continue');
+      if (n >= 6) {
+        await hear(`g1-m02-early-marin-watch${n}.m4a`);
+        await openGuide();
+        await picker.selectOption('cedar');
+        await closeGuide();
+        await hear(`g1-m02-early-watch${n}.m4a`);
+        await openGuide();
+        await picker.selectOption('marin');
+        await closeGuide();
+      }
     }
     await click('#open-units');
     await click('#unit-list [data-unit="M03"]');
@@ -224,22 +242,22 @@ export async function checkGradeOneNarration(browser, url) {
     await openGuide();
     await picker.selectOption('cedar');
     await closeGuide();
-    await hear('g1-m02-early-six.m4a');
+    for(let i=0;i<3;i++) await click('[data-action="teach-next"]');
+    await hear('g1-m02-early-eight.m4a');
     await openActivity(10);
+    await click('[data-action="teach-next"]');
     await hear('g1-m02-early-spaces.m4a');
     await openActivity(11);
-    await hear('g1-m02-early-pw-split8.m4a');
+    await click('[data-action="teach-next"]');
+    await click('[data-action="teach-next"]');
+    await click('[data-action="guided"]');
+    await hear('g1-m02-early-pw-exploreParts.m4a');
     await openActivity(12);
     await hear('g1-m02-early-pw-labelSeeds.m4a');
     await openActivity(14);
     await hear('g1-m02-early-deliver.m4a');
     await openActivity(15);
     await hear('g1-m02-early-tied.m4a');
-    await openActivity(13);
-    for (let n = 1; n <= 10; n++) {
-      await click('[data-action="teach-next"]');
-      if (n >= 6) await hear(`g1-m02-early-watch${n}.m4a`);
-    }
     await click('#open-units');
     await click('#unit-list [data-unit="M03"]');
     await openActivity(16);
@@ -254,7 +272,9 @@ export async function checkGradeOneNarration(browser, url) {
     await click('#unit-list [data-unit="M02"]');
     await openActivity(9);
     await openActivity(8);
-    await hear('g1-m02-early-egg.m4a');
+    await click('[data-action="teach-next"]');
+    await click('[data-action="teach-next"]');
+    await hear('g1-m02-early-back.m4a');
     await openGuide();
     await picker.selectOption('marin');
     await closeGuide();

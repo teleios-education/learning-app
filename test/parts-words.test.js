@@ -37,3 +37,49 @@ test('Both matching directions and memory spelling have distinct checks and matc
     assert.ok(audio?.cedar && audio?.marin);
   }
 });
+
+test('five ordered parts challenges preserve the 45 ways and the four break points', () => {
+  const turns = [...parts.guided, ...parts.check];
+  assert.deepEqual(turns.filter(t=>t.mode==='all').map(t=>t.total),[6,7,8,9,10]);
+  assert.equal(turns.filter(t=>t.mode==='all').reduce((n,t)=>n+t.total+1,0),45);
+  assert.deepEqual(turns.filter(t=>t.breakAfter).map(t=>t.total),[6,7,8,9]);
+  parts.check.forEach((t,i)=>assert.equal(t.mode,parts.retry[i].mode));
+});
+
+test('each story checks the split before hiding the remaining group', () => {
+  for (const t of [...parts.check,...parts.retry].filter(t=>t.mode==='story')) {
+    const events=[];
+    const game=createNumberParts({task:()=>t,state:{},report(){},error:()=>events.push('miss'),
+      choices:()=>'',finishRound:()=>events.push('done')});
+    game.reset();
+    const check=()=>game.handle({dataset:{action:'check-parts'}});
+    check();
+    game.answer(t.total-t.left);
+    assert.deepEqual(events,['miss']);
+    for(let i=0;i<t.left;i++) game.drop({piece:'1'},'0');
+    check();
+    const snapshot=game.practiceSnapshot();
+    game.reset();
+    game.restorePractice(snapshot);
+    assert.match(game.prompt(),/^How many/);
+    assert.match(game.board(),/bond-plate covered/);
+    game.answer(0);
+    assert.match(game.board(),/parts-count/);
+    game.answer(t.total-t.left);
+    assert.deepEqual(events,['miss','miss','done']);
+  }
+});
+
+import { letters, clues, repairWord } from '../src/features/lesson/activities/word-studio.js';
+
+test('seed words have spelling cues, traceable letters and targeted repairs', () => {
+  for (const {word} of seedWords.cards) {
+    assert.ok(clues[word]);
+    [...word].forEach((letter,i)=>{
+      assert.ok(letters[letter].length);
+      const short = word.slice(0,i) + word.slice(i+1);
+      const repair = repairWord(word,short);
+      assert.deepEqual(repair.slots,[...word].map((_,j)=>j!==i));
+    });
+  }
+});

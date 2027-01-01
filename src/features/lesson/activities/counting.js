@@ -127,7 +127,7 @@ export function createCountingActivities({ activity, state, lesson, task, choice
     if (!items.some(item => !item.placed)) {
       const type = groups()[group];
       const count = items.filter(item => item.type === type).length;
-      return lesson().depot ? `<div class="depot-count"><strong>🏠 ${toys[type].label} house</strong>${counters(type, count)}</div>${choices([6, 7, 8, 9])}`
+      return lesson().depot ? `<div class="depot-count"><strong>🏠 ${toys[type].label} house</strong>${state.stage==='guided' || recounting ? '<div>Start at 5. Count on below.</div>' : ''}${counters(type, count)}</div>${choices([6, 7, 8, 9])}`
         : `<div class="count-toys">${toyPark()}
           <div class="count-basket">
             <span class="basket-handle" aria-hidden="true"></span>
@@ -175,10 +175,17 @@ export function createCountingActivities({ activity, state, lesson, task, choice
     selected = -1;
     const next = items.findIndex(item => !item.placed);
     const destination = lesson().depot ? 'house' : 'basket';
+    if (next<0 && lesson().depot && state.stage==='guided') counted=[0,1,2,3,4];
     report(next < 0 ? (lesson().depot ? 'All sorted! Now count each group.' : '') : `The ${label} is in its ${destination}!`, next < 0 ? 'instruction' : `toy-${next}`);
   }
 
   function countItem(i) {
+    if (lesson().depot && (state.stage==='guided' || recounting)) {
+      if (i<5) return report('That row already has 5. Tap the pictures below it.', 'instruction');
+      if (counted.includes(i)) return report('You counted that one already.', 'instruction');
+      counted.push(i);
+      return report('5 and ' + (counted.length-5) + ' make ' + counted.length + '.', 'instruction');
+    }
     if (lesson().type==='sort' && !lesson().depot) {
       if (counted.includes(i)) return report('You counted this toy already.', 'count-'+i);
       counted.push(i);
@@ -245,10 +252,16 @@ export function createCountingActivities({ activity, state, lesson, task, choice
       counted = [];
       return error('Let’s count again. Tap each toy once.', 'count-0');
     }
+    if (lesson().depot && n!==expected) {
+      recounting=true;
+      counted=[0,1,2,3,4];
+      return error('Start at 5. Tap each picture below the first row to count on.', 'instruction');
+    }
     if (n !== expected) return error('Try counting again. The last number you say tells how many.', `answer-${n}`);
     if (sorting && group + 1 < groups().length) {
       group += 1;
-      counted = [];
+      recounting=false;
+      counted = lesson().depot && state.stage==='guided' ? [0,1,2,3,4] : [];
       return report('You counted that group! Now count the next one.', 'instruction');
     }
     finishRound('You got it!');

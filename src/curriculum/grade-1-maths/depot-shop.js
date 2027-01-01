@@ -54,7 +54,14 @@ const compare = (top, bottom) => ({ activityType: 'compare-deliveries', top, bot
 export const depot = {
   id: 'M02-L041', title: 'Parcel Sorting Depot', short: 'Sort and order 6–9', art: ['📦', '🏠', '🏷️'],
   type: 'parcel-depot', speech, intro: speech.deliver, model: speech.label6, narration: speech.deliver,
-  teaching: ['deliver','label6','lids','fewest','most'].map(teach),
+  replayStep: true,
+  teaching: [
+    {...teach('deliver'),text:'Big or small, both apples go to the apple house. The star goes to the star house.'},
+    {...teach('label6'),text:'Each house already has 5 parcels. Start at 5. One more makes 6.'},
+    {scene:'hats',title:'A hat for each child',text:'Watch me give each of the 6 children a hat. We have 8 hats.'},
+    {...teach('fewest'),text:'Start with 6 parcels. Add one each time to make 7, then 8, then 9.'},
+    {...teach('most'),text:'Start with 9 parcels. Take one away each time to make 8, then 7, then 6.'},
+  ],
   guided: [
     delivery('apple',6,'star',7), compare(['🍎','Apples',6], ['⭐','Stars',7]),
     { numbers: [7,6] }, { numbers: [6,7], reverse: true },
@@ -62,11 +69,13 @@ export const depot = {
   check: [
     delivery('shell',7,'bear',9), delivery('kite',8,'car',6),
     compare(['🪁','Kites',8], ['🚗','Cars',6]),
+    { activityType:'parcel-address', loads:[7,9,6,8] },
     { numbers: [8,6,9,7] }, { numbers: [7,9,6,8], reverse: true },
   ],
   retry: [
     delivery('star',9,'car',7), delivery('apple',6,'bear',8),
     compare(['🧒','Children',6], ['🧢','Hats',8]),
+    { activityType:'parcel-address', loads:[9,6,8,7] },
     { numbers: [7,9,6,8] }, { numbers: [8,6,9,7], reverse: true },
   ],
 };
@@ -74,8 +83,23 @@ export const depot = {
 export const shop = {
   id: 'M02-L042', title: 'Bundle of Ten', short: 'Trade and build 10–12', art: ['🪵','🔟','🏪'],
   type: 'bundle-ten', speech, intro: speech.tied, model: speech.noneLoose, narration: speech.tied,
-  teaching: ['tied','left','noneLoose','extra','twoMore','side'].map(teach),
-  guided: [{ count: 10, tie: true }, { count: 11 }],
-  check: [{ count: 10, startLoose: 2 }, { count: 12, startLoose: 0 }, { count: 11, startLoose: 2 }],
-  retry: [{ count: 10, startLoose: 1 }, { count: 12, startLoose: 1 }, { count: 11, startLoose: 0 }],
+  replayStep: true,
+  teaching: [
+    {...teach('tied'), text:'Count the sticks with me. Watch the green ribbon tie them together.'},
+    {...teach('left'), title:'Tens', text:'The Tens box holds bundles of 10 sticks. We have one bundle, so we write 1.'},
+    {...teach('noneLoose'), title:'Ones', text:'Loose sticks are sticks outside the bundle. We have none, so we write 0.'},
+    {scene:'change', title:'Watch the Ones box', text:'Add one stick at a time. Then take them away. The bundle stays still.'},
+    {...teach('side'), text:'Each group has one bundle. The number on the right tells us how many loose sticks there are.'},
+  ],
+  guided: [{count:10, tie:true}, {count:11, predict:true}, {count:12, startLoose:1, picture:true}],
+  check: [
+    {count:10, startLoose:2, customer:'Tobi', order:'a toy ladder'},
+    {count:12, startLoose:0, pack:true, customer:'Ada', order:'a toy fence'},
+    {count:11, startLoose:2, takeAway:true, customer:'Bola', order:'a toy bridge'},
+  ],
+  retry: [
+    {count:10, startLoose:1, customer:'Efe', order:'a toy gate'},
+    {count:12, startLoose:1, customer:'Ayo', order:'a toy house'},
+    {count:11, startLoose:0, customer:'Zara', order:'a toy raft'},
+  ],
 };

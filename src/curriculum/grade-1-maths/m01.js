@@ -1,6 +1,6 @@
 import { twoPlates } from './two-plates.js';
 import { comparePairs, firstWords } from './pairs-and-words.js';
-import { numberExample, numberPrompts } from './number-practice.js';
+import { firstPencilCues, numberExample, numberPrompts } from './number-practice.js';
 import { demonstration, guidedSort, sortChecks, sortRetries, spread } from './first-steps.js';
 
 const writingSteps = [
@@ -73,15 +73,7 @@ export const m01 = [
       text: n === 0 ? 'No stars means zero. Watch the pencil.' :
         n === 1 ? 'One star. Watch the pencil.' : `${n} stars. Watch the pencil.`,
     })),
-    // Each cue ends at a point in the same path the child will trace.
-    pencilCues: [
-      [[0, 12, 'Go round to the left. Stop where you started.']],
-      [[0, 1, 'Go up to the right.'], [0, 2, 'Go straight down.']],
-      [[0, 5, 'Curve round the top.'], [0, 6, 'Slide down to the left.'], [0, 8, 'Go across to the right.']],
-      [[0, 6, 'Curve round to the middle.'], [0, 12, 'Curve round again to the bottom.']],
-      [[0, 1, 'Slide down to the left.'], [0, 2, 'Go across to the right.'], [1, 1, 'Start at the top. Go straight down.']],
-      [[0, 1, 'Go straight down.'], [0, 8, 'Curve round to the bottom.'], [1, 1, 'Draw the top line from left to right.']],
-    ],
+    pencilCues: firstPencilCues,
     strokesHelp: writingSteps,
     copyPrompt: numberPrompts['copy-digit'],
     recallPrompt: numberPrompts['plate-count'],

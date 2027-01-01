@@ -50,8 +50,9 @@ export function createNumberSteps(context) {
   function prompt() {
     if (sorting()) return depotSort.prompt();
     if (revealed) return 'Look at the number shown beside each writing box. Does your number match?';
-    if (!depot() && writing && !paper && retry.has(active)) {
+    if (writing && !paper && retry.has(active)) {
       if (attempts.get(active)>=2) return 'Watch the line. Tap Try again to write the number.';
+      if (depot()) return 'Tap each parcel once to count. Then tap Try again.';
       return labels[active] ? 'How many stars are in the yellow box?' : 'How many stars are in the empty box?';
     }
     if (houses()) return 'Help the postman deliver the letters. Arrange the house numbers from smallest to biggest.';
@@ -61,7 +62,8 @@ export function createNumberSteps(context) {
       const i = steps.indexOf(null);
       return `Which number comes between ${steps[i-1]} and ${steps[i+1]}? Count the stars on the yellow step.`;
     }
-    if (writing) return depot() ? lesson().speech.write
+    if (writing && depot() && !paper) return 'Count the parcels in the yellow box. Write how many. Then tap Check.';
+    if (writing) return depot() ? 'Count each group of parcels. Write how many on paper.'
       : lesson().writingPrompt;
     return depot() ? lesson().speech[task().reverse ? 'down' : 'up']
       : 'Arrange the numbers in order from smallest to biggest. Tap a number below to fill the next empty step.';
@@ -128,23 +130,24 @@ export function createNumberSteps(context) {
         `<button class="number" id="answer-${n}" data-answer="${n}" data-drag-icon="${n}">${n}</button>`).join('')}</div>
         <p class="step-help">Tap a number or drag it to the yellow step.</p>`;
     }
-    if (!writing) return houseRoute(steps, task().numbers);
+    if (!writing) return (state.stage==='check' ? '<strong>🚚 '+(task().reverse?'Drive back home':'Plan your route')+'</strong>' : '') + houseRoute(steps, task().numbers,state.stage==='guided');
 
-    const groups = (descending() ? backSteps() : '') + `<div class="write-steps${depot() ? '' : ' star-writing'}" aria-label="${depot() ? 'Parcel groups' : 'Star groups'}">${labels.map((n, i) => {
+    const icon = depot() ? '📦' : '⭐';
+    const groups = (descending() ? backSteps() : '') + `<div class="write-steps star-writing${depot() ? ' parcel-writing' : ''}" aria-label="${depot() ? 'Parcel groups' : 'Star groups'}">${labels.map((n, i) => {
       const checked = state.roundDone || confirmed.has(i);
-      const large = !depot() && !paper && !checked && i===active;
-      const small = !depot() && !paper && !checked && !large;
+      const large = !paper && !checked && i===active;
+      const small = !paper && !checked && !large;
       const recount = large && retry.has(i);
       const stars = Array.from({length:n},(_,j) => {
-        if (!recount) return '<span aria-hidden="true">⭐</span>';
+        if (!recount) return '<span aria-hidden="true">'+icon+'</span>';
         const order = [...counted].indexOf(j);
-        return `<button class="recount-star" id="star-${j}" data-action="count-star" data-star="${j}" aria-label="Star ${j+1}" aria-pressed="${order>=0}">⭐${order<0?'':`<b>${order+1}</b>`}</button>`;
+        return `<button class="recount-star" id="star-${j}" data-action="count-star" data-star="${j}" aria-label="${depot()?'Parcel':'Star'} ${j+1}" aria-pressed="${order>=0}">${icon}${order<0?'':`<b>${order+1}</b>`}</button>`;
       }).join('');
       return `<div class="write-step${checked ? ' write-step-confirmed' : ''}${large ? ' current-group' : ''}${small ? ' choose-group' : ''}">
         ${small ? `<button class="select-group" data-action="select-group" data-writing-index="${i}" aria-label="Write in box ${i+1}">✏️</button>` : ''}
-        ${descending() && !recount ? '' : `<div class="step-dots" ${recount?'':`role="img" aria-label="${n} ${depot() ? 'parcels' : 'stars'}"`}>${depot()?'<span aria-hidden="true">📦</span>'.repeat(n):stars}</div>`}
+        ${descending() && !recount ? '' : `<div class="step-dots" ${recount?'':`role="img" aria-label="${n} ${depot() ? 'parcels' : 'stars'}"`}>${stars}</div>`}
         ${recount && attempts.get(i)>=2 ? `<div class="step-model">${digitModel(n,visuals.digitStrokes)}<button class="quiet" data-action="watch-stroke">Watch again</button></div>` : ''}
-        <canvas height="${depot()?80:180}" width="${depot()?100:225}" data-write-step="${i}" aria-label="Write the number for group ${i + 1}"></canvas>
+        <canvas height="180" width="225" data-write-step="${i}" aria-label="Write the number for group ${i + 1}"></canvas>
         <strong class="writing-reference" data-reference ${checked || (!paper && retry.has(i)) || (paper && revealed) ? '' : 'hidden'}>${n}</strong>
         ${checked ? '<span class="writing-confirmed">✓ Checked</span>' : paper ? '' :
           retry.has(i) ? `<button class="quiet" id="retry-box-${i}" data-writing-index="${i}" data-action="retry-box"
@@ -155,7 +158,7 @@ export function createNumberSteps(context) {
     }).join('')}</div>`;
     if (state.roundDone) return groups;
     return `${groups}<div class="frame-actions">
-        <button class="quiet" id="clear-steps" data-action="clear-steps">${depot()?'Start writing over':'Clear unchecked boxes'}</button>
+        <button class="quiet" id="clear-steps" data-action="clear-steps">Clear unchecked boxes</button>
         <button class="quiet" id="paper-steps" data-action="paper-steps" ${paper ? 'hidden' : ''}>Use paper instead</button>
         <button class="primary" id="check-writing" data-action="check-writing" ${paper && !revealed ? '' : 'hidden'}>I wrote the numbers on paper</button>
       </div>
@@ -171,7 +174,9 @@ export function createNumberSteps(context) {
       if (houses()) return error(`Look at house ${steps[next-1]}. Which number comes after ${steps[next-1]}?`, 'answer-'+n);
       if (!depot()) return error(next === 0 ? 'Start with no stars. Which number means none?'
         : 'Which number comes after ' + steps[next - 1] + '?', 'answer-' + n);
-      return error(task().reverse ? 'Choose the biggest number left below the houses.' : 'Choose the smallest number left below the houses.', `answer-${n}`);
+      const direction = task().reverse ? 'less' : 'more';
+      return error(next ? `Which number is one ${direction} than ${steps[next-1]}?` :
+        task().reverse ? 'Which number is the biggest? Put it first.' : 'Which number is the smallest? Put it first.', `answer-${n}`);
     }
     steps[next] = n;
     writing = !steps.includes(null);
@@ -232,24 +237,20 @@ export function createNumberSteps(context) {
 
   function checkBox(index) {
     if (paper || confirmed.has(index) || retry.has(index) || !inkByBox.has(index)) return;
-    const digit = recognizeDigit(inkByBox.get(index), depot() ? undefined : labels[index]);
+    const digit = recognizeDigit(inkByBox.get(index), labels[index]);
     if (digit !== labels[index]) {
       retry.add(index);
-      if (!depot()) {
-        attempts.set(index,(attempts.get(index)??0)+1);
-        const help = labels[index]===0 ? 'No stars means zero. Try writing 0.' :
+      attempts.set(index,(attempts.get(index)??0)+1);
+      const help = labels[index]===0 ? 'No stars means zero. Try writing 0.' :
           digit===null ? 'Try writing one clear number like the example.' : 'Tap each star once. Then try again.';
-        return report(help, 'retry-box-'+index);
-      }
-      report(digit === null ? 'Try writing one clear number like the example.' : 'Count the group again, then try writing the example number.', `retry-box-${index}`);
-      return;
+      return report(depot() ? 'Start with the 5 parcels in the top row.' : help, 'retry-box-'+index);
     }
     confirmed.add(index);
     active = firstOpen();
     counted.clear();
     if (confirmed.size === labels.length) return finishWriting();
     report('', 'writing-status');
-    status(depot()?'Checked! Choose another box.':'Checked! Write in the big box.');
+    status('Checked! Write in the big box.');
   }
 
   function finishWriting() {
@@ -277,12 +278,12 @@ export function createNumberSteps(context) {
     }
     if (action === 'count-star') {
       const j = Number(button.dataset.star);
-      if (counted.has(j)) return status('You counted this star already.');
+      if (counted.has(j)) return status(depot()?'You counted this parcel already.':'You counted this star already.');
       counted.add(j);
       button.setAttribute('aria-pressed','true');
       button.insertAdjacentHTML('beforeend',`<b>${counted.size}</b>`);
       const done = counted.size===labels[active];
-      const text = done ? `You counted ${counted.size} ${counted.size===1?'star':'stars'}. Tap Try again.` : 'Tap another star.';
+      const text = done ? `You counted ${counted.size} ${depot()?'parcels':counted.size===1?'star':'stars'}. Tap Try again.` : depot()?'Tap another parcel.':'Tap another star.';
       status('');
       activity.querySelector('.feedback').textContent = text;
       return;
@@ -321,6 +322,7 @@ export function createNumberSteps(context) {
     if (descending() && !writing) return report('Look at the step before the yellow one. Count its stars. Take one away.', 'hint');
     if (writing && !depot()) return status(descending() ? 'Count only the stars on the yellow step.' : 'Count each star once. No stars means zero.');
     if (writing) return status('Touch the objects one at a time. Write the last number you say.');
+    if (depot() && !task().reverse) return report('Start with the smallest number. Count on by one.', 'hint');
     if (task().reverse) return report('Start with the biggest number. Count back one each time.', 'hint');
     if (!depot() && steps[0] === null) return report('Which number means no stars? Put it on the first step.', 'hint');
     return report('Look below the steps. Which of those numbers would you say first when counting?', 'hint');
@@ -328,6 +330,7 @@ export function createNumberSteps(context) {
 
   return {
     teachingArt, reset, prompt, board, answer, handle, hint, afterRender,
+    spokenPrompt: () => depot() && !sorting() && writing && !paper && !retry.has(active) ? lesson().speech.write : prompt(),
     continueInBoard: () => !sorting() && writing,
     drop(source, target) {
       if (sorting()) return depotSort.drop(source, target);

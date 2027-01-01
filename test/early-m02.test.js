@@ -35,7 +35,8 @@ test('Moving a parcel preserves the total and undo restores the starting rows', 
   const start = activity.board();
   const move = () => activity.drop({ row: '0', slot: '2' }, 'slot-1-4');
   move();
-  assert.match(activity.board(), /id="slot-1-4"/);
+  assert.match(activity.board(), /class="loaded"><i class="parcel-icon">📦<\/i><\/span><\/div><\/div>/);
+  assert.match(activity.prompt(), /Tap Check/);
   tap('undo-piece');
   assert.equal(activity.board(), start);
   tap('check-frame');
@@ -57,4 +58,59 @@ test('Each parcel order and retry accepts exactly the requested total', () => {
     tap('check-frame');
     assert.deepEqual(events, ['retry', 'retry', 'done']);
   }
+});
+
+test('Meet zero counts only ducks still in the pond during practice', () => {
+  const {activity,tap,events} = setup(createZero,zero,zero.guided[1]);
+  for (const n of [2,1,0]) {
+    assert.ok(activity.board().includes('aria-current="step">'+n+'</b>'));
+    tap('transfer');
+  }
+  assert.deepEqual(events,['done']);
+  const check = setup(createZero,zero,zero.check[1]);
+  check.tap('transfer');
+  assert.doesNotMatch(check.activity.board(),/zero-count/);
+});
+
+test('zero questions let children choose before giving a clue and switch containers on retry', () => {
+  for (const rounds of [zero.check,zero.retry]) {
+    const compare = setup(createZero,zero,rounds[0]);
+    assert.doesNotMatch(compare.activity.prompt(),/empty/);
+    const wrong = rounds[0].groups.findIndex(n=>n>0);
+    compare.activity.handle({dataset:{group:String(wrong)}});
+    assert.match(compare.activity.board(),/count-these/);
+    const {activity,events} = setup(createZero,zero,rounds[3]);
+    assert.doesNotMatch(activity.board(),/zero-focus/);
+    activity.answer(2);
+    assert.match(activity.board(),/zero-focus/);
+    assert.equal(activity.board().includes('look-basket'), rounds===zero.check);
+    activity.answer(0);
+    assert.deepEqual(events,['retry','done']);
+  }
+});
+
+test('guided packing keeps the full row and all previous parcels through nine', () => {
+  const { activity, tap, events } = setup(createParcelRows, parcels, parcels.guided[0]);
+  for (let i=0;i<5;i++) tap('add-piece');
+  for (const n of [6,7,8,9]) {
+    assert.match(activity.prompt(),new RegExp('Make '+n));
+    tap('undo-piece');
+    assert.equal(activity.board().match(/parcel-icon/g).length,n-1);
+    tap('add-piece');
+    tap('check-frame');
+  }
+  assert.deepEqual(events,['done']);
+  assert.deepEqual(parcels.check.filter(t=>!t.shift).map(t=>t.count).sort(),[6,7,8,9]);
+});
+
+test('wrong amounts highlight the next space or the parcel Undo will remove', () => {
+  const {activity,tap} = setup(createParcelRows,parcels,parcels.check[0]);
+  tap('check-frame');
+  assert.match(activity.board(),/button data-spot="true" id="slot-1-0"/);
+  tap('add-piece');
+  tap('add-piece');
+  tap('check-frame');
+  assert.match(activity.board(),/span data-spot="true" class="loaded"/);
+  tap('undo-piece');
+  assert.doesNotMatch(activity.board(),/data-spot/);
 });

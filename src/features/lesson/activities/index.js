@@ -44,7 +44,7 @@ import { createStickStreet } from './stick-street.js';
 import { createRabbitHops } from './rabbit-hops.js';
 import { createTeenJourney } from './teen-journey.js';
 import { createNumberParts } from './number-parts.js';
-import { createCompareDeliveries } from './depot.js';
+import { createCompareDeliveries, createParcelAddress } from './depot.js';
 import { createTreasure } from './treasure.js';
 import { createParcelRows } from './parcel-rows.js';
 import { createZero } from './empty-nest.js';
@@ -52,6 +52,7 @@ import { createTwoPlates } from './two-plates.js';
 import { createCompareRows } from './pair-models.js';
 import { createComparePairs } from './compare-pairs.js';
 import { createFirstWords } from './first-words.js';
+import { createStarCard } from './star-card.js';
 import { createShellCard } from './shell-card.js';
 import { createRuleSort, createSpread } from './first-steps.js';
 import { createPicnic } from './picnic.js';
@@ -172,6 +173,7 @@ const activityFamilies = [
   { types: ['home-robot'], create: createHomeMap },
   { types: ['home-time'], create: createEverydayMaths },
   { types: ['treasure'], create: createTreasure },
+  { types: ['star-card'], create: createStarCard },
   { types: ['trace'], create: createTracing },
   { types: ['place-value-lab'], create: createPlaceValueLab },
   { types: ['number-line-lab'], create: createNumberLineLab },
@@ -189,6 +191,7 @@ const activityFamilies = [
   { types: ['rotated-pattern'], create: createRotatedPattern },
   { types: ['data-workshop'], create: createDataWorkshop },
   { types: ['number-steps', 'parcel-depot'], create: createNumberSteps },
+  { types: ['parcel-address'], create: createParcelAddress },
   { types: ['compare-deliveries'], create: createCompareDeliveries },
   { types: ['bundle-ten'], create: createBundleTen },
   { types: ['number-mail', 'hundred-bridge'], create: createNumberNotation },

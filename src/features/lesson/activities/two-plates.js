@@ -1,5 +1,5 @@
 import { animatePlates, seatBus, tryModel, drawing, bindPads } from "./plate-models.js";
-const icons = { apple: '🍎', mango: '🥭', bear: '🧸', block: '🟦' };
+const icons = { strawberry:'🍓', car:'🚗', apple: '🍎', mango: '🥭', bear: '🧸', block: '🟦' };
 
 function pieces(kind, count, side, movable) {
   const icon = kind === 'block' ? '<i class="bond-cube"></i>' : icons[kind];
@@ -20,7 +20,7 @@ export function bondPicture(t, left, { movable = false, covered = false, reveal 
   const areas = [left, right].map((count, side) => {
     const hidden = side === 1 && covered;
     const colour = side ? 'orange' : 'blue';
-    const name = bus ? (side ? 'Empty' : 'Taken') : 'Part';
+    const name = t.names?.[side] ?? (bus ? (side ? 'Empty' : 'Taken') : 'Part');
     const content = bus ? (side ? '💺' : '🧒').repeat(count) : pieces(kind, count, side, movable);
     return `<div class="bond-group ${colour}" ${movable ? 'data-basket="' + side + '"' : ''}>
       <div class="bond-plate ${hidden ? 'covered' : ''} ${side && reveal ? 'peek' : ''}">

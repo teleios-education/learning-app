@@ -14,9 +14,9 @@ export function playPencil(container, cues) {
     label.textContent = cues.map(([, , text]) => text).join(' ');
     return;
   }
-  const lines = [...svg.querySelectorAll('.pencil-line')];
+  const lines = [...container.querySelectorAll('.digit-model .pencil-line')];
   for (const line of lines) line.style.strokeDashoffset = 1;
-  svg.querySelector('.pencil-tip')?.remove();
+  container.querySelector('.pencil-tip')?.remove();
   svg.insertAdjacentHTML('beforeend', pencil);
   const tip = svg.querySelector('.pencil-tip');
   let elapsed = 0;
@@ -54,6 +54,7 @@ export function playPencil(container, cues) {
     if (label.textContent !== step.text) label.textContent = step.text;
     tip.style.display = step.line ? '' : 'none';
     if (step.line) {
+      if (tip.ownerSVGElement !== step.line.ownerSVGElement) step.line.ownerSVGElement.append(tip);
       const fraction = Math.max(0,(time-step.start)/(step.until-step.start));
       const distance = step.from + (step.length-step.from)*fraction;
       step.line.style.strokeDashoffset = 1-distance/step.total;
