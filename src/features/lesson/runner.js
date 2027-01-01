@@ -265,7 +265,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
       const board = game.board(reveal);
       const feedback = `<div class="feedback" role="status">${message}</div>`;
       const controls = `<div class="controls">${roundDone
-          ? '<button class="primary" id="continue" data-action="continue">Continue</button>'
+          ? game.breakControls?.() || '<button class="primary" id="continue" data-action="continue">Continue</button>'
           : game.canHint?.() === false ? ''
             : '<button class="quiet" id="hint" data-action="hint">Hint</button>'}</div>`;
       body = roundDone && game.continueInBoard?.()
@@ -306,7 +306,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     const example = teachingStep();
     if (example) return `<strong class="lesson-question">${example.title}</strong>${example.text}`;
     if (stage === 'intro') return lesson().intro;
-    return roundDone ? 'You got it! Tap continue.' : currentActivity().prompt();
+    return roundDone ? currentActivity().donePrompt?.() || 'You got it! Tap continue.' : currentActivity().prompt();
   }
 
   function error(text, focus) {

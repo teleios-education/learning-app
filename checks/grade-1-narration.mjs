@@ -86,28 +86,31 @@ export async function checkGradeOneNarration(browser, url) {
     await hear('g1-m01-trace-0.m4a');
     const hearPlates = async voice => {
       await openActivity(7);
-      for (const step of ['whole', 'move', 'empty', 'hide']) {
+      await click('[data-action="teach-next"]');
+      for (const step of ['whole', 'move']) {
         if (step !== 'whole') await click('[data-action="teach-next"]');
         await hear('g1-m01-' + voice + 'bond-' + step + '.m4a');
       }
+      await click('[data-action="teach-next"]');
+      await click('[data-predict="2"]');
       await play();
-      await hear('g1-m01-' + voice + 'bond-explore.m4a');
+      await hear('g1-m01-' + voice + 'bond-two.m4a');
     };
     const hearPairs = async voice => {
       await openActivity(5);
-      await hear('g1-m01-' + voice + 'pair-more.m4a');
-      await click('[data-action="teach-next"]');
-      await hear('g1-m01-' + voice + 'pair-same.m4a');
-      await click('[data-action="teach-next"]');
-      await hear('g1-m01-' + voice + 'pair-extra.m4a');
+      for (let i=0; i<4; i++) {
+        if (i) await click('[data-action="teach-next"]');
+        assert.equal(await page.locator('.card-meta small').count(),0);
+      }
       await play();
-      await hear('g1-m01-' + voice + 'pair-cups.m4a');
+      assert.equal(await page.locator('.card-meta small').count(),0);
       await openActivity(6);
       await hear('g1-m01-' + voice + 'word-intro.m4a');
       await click('[data-action="teach-next"]');
       await hear('g1-m01-' + voice + 'word-how.m4a');
       await play();
       await hear('g1-m01-' + voice + 'word-one.m4a');
+      await click('#try-word');
       await click('#answer-1');
       await hear('g1-m01-' + voice + 'word-build.m4a');
     };
@@ -117,12 +120,12 @@ export async function checkGradeOneNarration(browser, url) {
       await openActivity(4);
       for (const scene of ['up', 'write', 'down', 'gap']) {
         if (scene !== 'up') await click('[data-action="teach-next"]');
-        await hear('g1-m01-' + voice + 'steps-' + scene + '.m4a');
+        assert.equal(await page.locator('.card-meta small').count(),0);
       }
     };
     await hearSteps('');
     await play();
-    await hear('g1-m01-order-steps.m4a');
+    assert.equal(await page.locator('.card-meta small').count(),0);
     await click('#answer-2');
     await click('#answer-4');
     await hear('g1-m01-steps-zero.m4a');
@@ -166,7 +169,7 @@ export async function checkGradeOneNarration(browser, url) {
     await click('#check-writing');
     await click('#confirm-writing');
     await click('#continue');
-    await hear('g1-m01-marin-steps-build.m4a');
+    assert.equal(await page.locator('.card-meta small').count(),0);
     await click('#add-star');
     await click('#check-stars');
     await hear('g1-m01-marin-steps-label.m4a');

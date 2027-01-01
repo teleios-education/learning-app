@@ -10,6 +10,9 @@ export async function checkPairsAndWords(page, snap = async () => {}) {
   await teach();
   assert.equal(await page.locator('.paired').count(), 3);
   await teach();
+  await teach();
+  await click('[data-action="teach-repeat"]');
+  assert.equal(await page.locator('.fruit-line span').count(),7);
   await snap('demo');
   await play();
   await page.dragAndDrop('#serve-0', '[data-basket="2"]');
@@ -17,11 +20,13 @@ export async function checkPairsAndWords(page, snap = async () => {}) {
   assert.equal(await page.locator('.paired').count(), 1);
   await page.press('#serve-1', 'Enter');
   await snap('more');
+  await click('#compare-1');
+  assert.match(await page.locator('.feedback').textContent(),/One doll has no cup/);
   await click('#compare-0');
   await click('#more');
   await click('#check-pairs');
   await next();
-  for (const [pairs, answer, fix, miss] of [[3,2], [3,0,'less'], [4,0,'more',true], [3,1,'more'], [2,2], [3,0,'more']]) {
+  for (const [pairs, answer, fix, miss] of [[3,2], [3,0,'less'], [4,0,'more',true], [3,0,'less'], [2,2]]) {
     for (let i = 0; i < pairs; i++) await click('#serve-' + i);
     if (miss) {
       await click('#compare-2');
@@ -39,6 +44,25 @@ export async function checkPairsAndWords(page, snap = async () => {}) {
     }
     await next();
   }
+  assert.equal(await page.locator('.fruit-rows.aligned').count(),0);
+  await click('#compare-0');
+  assert.equal(await page.locator('.fruit-rows.aligned').count(),1);
+  await click('#compare-1');
+  await next();
+  for (let i=0; i<3; i++) await click('#serve-'+i);
+  await click('#compare-1');
+  await click('#more');
+  await click('#check-pairs');
+  await next();
+  // Only the missed spoon comparison and fruit rows return.
+  for (let i=0;i<3;i++) await click('#serve-'+i);
+  await click('#compare-0');
+  await click('#more');
+  await click('#check-pairs');
+  await next();
+  await click('#compare-0');
+  await next();
+  assert.ok(await page.locator('.card.complete').isVisible());
   await click('[data-action="next"]');
   const words = ['one','two','three','four','five'];
   const build = async word => {
@@ -57,6 +81,8 @@ export async function checkPairsAndWords(page, snap = async () => {}) {
       await play();
     }
     assert.equal(await page.locator('.label-model').textContent(), word);
+    await click('#hear-word');
+    await click('#try-word');
     await click('#answer-' + (i + 1));
     if (i === 2) await snap('letters');
     await build(word);
@@ -69,6 +95,20 @@ export async function checkPairsAndWords(page, snap = async () => {}) {
     if (i === 3) await build(word);
     else await page.fill('#write-word', word);
     await click('#check-word');
+    if (i === 1) {
+      await click('#pause-words');
+      assert.equal(await page.locator('#continue').textContent(),'Resume');
+    }
+    if (i === 4) {
+      await click('[data-label="two"]');
+      await page.dragAndDrop('[data-label="three"]','[data-basket="fruit"]');
+      await click('#check-fruit');
+      await page.dragAndDrop('[data-fruit="0"]','[data-basket="fruit"]');
+      for (let j=1;j<=4;j++) await click('[data-fruit="'+j+'"]');
+      await click('#check-fruit');
+      await click('#undo-fruit');
+      await click('#check-fruit');
+    }
     await next();
   }
   const seen = new Set();
@@ -87,7 +127,8 @@ export async function checkPairsAndWords(page, snap = async () => {}) {
       await snap('spell');
       await page.fill('#write-word', 'tree');
       await click('#check-word');
-      await build(word);
+      assert.equal(await page.locator('.kept-letter').allTextContents().then(ls=>ls.join('')), 'tree');
+      await build('h');
       await click('#listen-word');
     }
     await page.fill('#write-word', word);

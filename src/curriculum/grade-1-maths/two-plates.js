@@ -15,23 +15,25 @@ export const bondSpeech = {
   'bond-review': 'Five seats have 2 children sitting down. How many seats are free?',
 };
 
-function example(key, total, left, kind = 'mango') {
-  const spoken = bondSpeech['bond-' + key];
-  const end = spoken.search(/[.?]/);
-  return { scene: { key, total, left, kind }, spoken,
-    title: spoken.slice(0, end + Number(spoken[end] === '?')), text: spoken.slice(end + 2) };
-}
-
 export const twoPlates = {
   id: 'M01-L083', title: 'Two plates make a whole', short: 'Two plates make a whole',
   type: 'two-plates', art: ['🥭', '🍽️'], speech: bondSpeech,
   intro: 'How can we share five mangoes?', model: 'Two mangoes and three mangoes make five.',
-  narration: bondSpeech['bond-whole'],
-  teaching: [example('whole', 5, 2), example('move', 5, 1), example('empty', 5, 5, 'block'), example('hide', 4, 2)],
+  narration: 'Count all 5 mangoes. Together they make the whole.',
+  replayStep: true,
+  teaching: [
+    { scene:'whole', title:'What is the whole?', text:'Count all the mangoes. All 5 together make the whole.' },
+    { scene:'parts', title:'What is a part?', text:'Watch the mangoes move onto two plates. Each group is a part of the whole.',
+      spoken:bondSpeech['bond-whole'] },
+    { scene:'move', title:'Move one mango', text:'Watch one mango move to the orange plate. Do we still have 5?',
+      spoken:bondSpeech['bond-move'] },
+    { scene:'hide', title:'How many are hiding?', text:'There are 4 mangoes. You can see 2. How many are under the cover? Pick a number.' },
+  ],
   guided: [
-    { mode: 'explore', total: 5, left: 2, kind: 'mango', line: 'explore' },
     { mode: 'empty', total: 2, left: 1, kind: 'block', line: 'two' },
     { mode: 'hidden', total: 3, left: 1, kind: 'mango', line: 'three' },
+    { mode: 'draw', total: 4, left: 0, kind: 'dot', instruction:'Draw 4 marks in all. Put some on each plate. Tap to make a dot.' },
+    { mode: 'explore', total: 5, left: 5, kind: 'mango', line: 'explore' },
   ],
   check: [
     { mode: 'split', total: 4, left: 4, kind: 'block', line: 'build' },

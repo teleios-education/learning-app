@@ -34,24 +34,42 @@ function example(scene) {
 }
 
 const sets = {
-  cups: ['🪆', 'Dolls', '🥤', 'Cups', 'cup'],
-  hats: ['🪆', 'Dolls', '🧢', 'Hats', 'hat'],
-  spoons: ['🥣', 'Bowls', '🥄', 'Spoons', 'spoon'],
+  cups: ['🪆', 'Dolls', 'doll', '🥤', 'Cups', 'cup'],
+  hats: ['🪆', 'Dolls', 'doll', '🧢', 'Hats', 'hat'],
+  spoons: ['🥣', 'Bowls', 'bowl', '🥄', 'Spoons', 'spoon'],
+  party: ['🧒🏾', 'Children', 'child', '🧢', 'Hats', 'hat'],
 };
 function pairs(kind, places, items, question = 'more') {
-  const [place, group, item, name, single] = sets[kind];
-  return { places, items, place, group, item, name, single, question, instruction: speech['pair-' + kind] };
+  const [place, group, partner, item, name, single] = sets[kind];
+  const party = kind === 'party';
+  const instruction = party ? 'Give each child a party hat. Tap a hat or drag it to a child.'
+    : items>places ? `Give each ${partner} one ${single}. Tap a ${single} or drag it to a ${partner}.`
+    : `Match each ${single} with a ${partner}. Tap a ${single} or drag it to a ${partner}.`;
+  return { places, items, place, group, partner, item, name, single, question, instruction, party };
 }
 
 export const comparePairs = {
   id: 'M01-L081', type: 'compare-pairs', short: 'Which group has more?', title: 'Pair and compare',
   art: ['🪆', '🥤'], intro: 'Set the table for the dolls.', model: 'Match each doll with one cup.',
-  narration: speech['pair-more'], speech,
-  teaching: ['pair-more', 'pair-same', 'pair-extra'].map(example),
-  examples: [2, 3, 4].map(n => pairs('cups', 3, n)),
-  guided: [pairs('cups', 3, 2), pairs('cups', 3, 3), pairs('cups', 3, 4, 'fewer')],
-  check: [pairs('spoons', 5, 4), pairs('hats', 4, 3, 'fewer'), pairs('spoons', 2, 2)],
-  retry: [pairs('hats', 4, 3), pairs('cups', 3, 2, 'fewer'), pairs('hats', 4, 4)],
+  narration: speech['pair-more'], speech, replayStep: true,
+  teaching: [
+    { scene:'pair-more', title:'Make a pair', text:'One doll and one cup make a pair. Watch what happens when the cups run out.' },
+    { scene:'pair-same', title:'Equal means the same number', text:'One doll still needs a cup. Let’s give it one.' },
+    { scene:'pair-extra', title:'One cup left over', text:'Now we have 4 cups for 3 dolls. Watch how we make the groups equal again.' },
+    { scene:'pair-apples', title:'Which row has more?', text:'The red apples are bigger and farther apart. Let’s match them with the green apples.' },
+  ],
+  examples: [2,3,4].map(n => pairs('cups',3,n)),
+  guided: [pairs('cups',3,2), pairs('cups',3,3), pairs('cups',3,4,'fewer')],
+  check: [
+    pairs('spoons',5,4), pairs('hats',3,4,'fewer'), pairs('spoons',2,2),
+    { activityType:'compare-rows', top:3, bottom:4, large:'top', fruit:['🍊','🍋'], names:['Oranges','Lemons'] },
+    pairs('party',4,3,'fewer'),
+  ],
+  retry: [
+    pairs('hats',4,3), pairs('cups',2,3,'fewer'), pairs('hats',4,4),
+    { activityType:'compare-rows', top:5, bottom:4, large:'bottom', fruit:['🍓','🍇'], names:['Strawberries','Grapes'] },
+    pairs('party',5,4,'fewer'),
+  ],
 };
 
 const cards = ['one', 'two', 'three', 'four', 'five'].map((word, i) => ({
@@ -63,7 +81,11 @@ export const firstWords = {
   id: 'M01-L082', type: 'first-words', title: 'Number words 1–5', short: 'Number words 1–5',
   art: ['👟', '✏️'], intro: 'Learn the names of the numbers.', model: 'Two shoes match 2 and the word two.',
   narration: speech['word-intro'], speech, cards,
-  teaching: ['word-intro', 'word-how'].map(example),
+  wordStudio: true, replayStep: true,
+  teaching: [
+    { ...example('word-intro'), text: 'Count the shoes. We can write 2 as a word. It says two.' },
+    { ...example('word-how'), text: 'Watch me copy two. Then I hide the word and spell it again.' },
+  ],
   guided: cards,
   check: [...reading, ...spelling],
   retry: [...reading, ...spelling].map(card => ({ ...card, retry: true })),

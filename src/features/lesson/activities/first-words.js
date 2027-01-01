@@ -1,3 +1,4 @@
+import { clues, wordLesson, repairWord, traceBoard, mountTrace, mountCopy, fruitShop } from './word-studio.js';
 import { envelope, mailExample, writeAddress, addressGuide } from './mail-board.js';
 function mix(list) {
   const copy = [...list];
@@ -30,6 +31,8 @@ function contrast(n) {
 
 export function createFirstWords({ activity, state, task, lesson, choices, progress, narration, report, error, finishRound }) {
   let phase, card, bank, picked, options, typed, saved, order, listened;
+  let traceIndex, repair, paused, fruit;
+  const studio = () => lesson().wordStudio;
   const speech = key => lesson().speech['word-' + key];
   const guided = () => state.stage === 'guided';
   const save = () => progress?.savePractice(lesson().id, saved);
@@ -51,12 +54,18 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
         ${model(eight.word)}${scene.key === 'copyEight' ? '<div class="copy-strip seed-copy">✏️ ' +
           [...eight.word].map((l,i) => `<span style="animation-delay:${2+i*.55}s">${l}</span>`).join('') + '</div>' : ''}</div>`;
     }
+    if (studio() && scene === 'word-how') return `<div class="label-shop word-demo">
+      <div>Copy</div>${model('two')}<div class="copy-strip">✏️ <span>t</span><span>w</span><span>o</span></div>
+      <div class="remember-word">Spell it again${model('two')}</div></div>`;
     return `<div class="label-shop">${pictures(lesson().cards[1])}<b class="label-digit">2</b>
       ${model('two')}${scene === 'word-how' ? '<div class="copy-strip">✏️ <span>t</span><span>w</span><span>o</span></div>' : ''}</div>`;
   }
 
   function start(next) {
     phase = next;
+    repair = null;
+    paused = false;
+    fruit = [];
     typed = '';
     picked = [];
     listened = false;
@@ -88,15 +97,34 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
     }
   }
 
+  function spokenPrompt() {
+    return studio() ? speech(phase === 'learn' ? card.word : phase) ?? prompt() : prompt();
+  }
+
   function prompt() {
+    if (studio()) return ({
+      learn:'Count the pictures. Say the word with me.',
+      choose:'Which number goes with this word?',
+      build:'Spell the word. Tap or drag each letter into a box.',
+      copy:'Copy the word. Type it or write it by hand.',
+      trace:'Watch the pencil. Trace the letter.',
+      hand:'Copy the whole word. Check each letter against the word above.',
+      cover:'Can you spell it now? Use the letters or type the word.',
+      match:'Which word goes with this number?',
+      listen:listened ? 'Spell the word you heard. Use the letters or type it.' : 'Tap Listen to hear the word.',
+      rebuild:repair?.clue ?? 'Practise the word. Fill the boxes in order.',
+      label:'Count the apples. Tap the right word or drag it to the basket.',
+      pack:'Read the label. Tap or drag that many oranges into the basket.',
+    })[phase];
+
     if (lesson().mail && phase === 'cover' && !guided()) return 'Write ' + card.n + ' in words.';
     return speech(phase === 'learn' ? card.word : phase);
   }
 
   function tiles() {
     return `<div class="letter-slots" data-basket="letters" aria-label="Your word">${[...card.word].map((_, i) =>
-      `<b>${bank[picked[i]] ?? ''}</b>`).join('')}</div>
-      <div class="mini-actions letter-bank">${bank.map((l, i) =>
+      `<b${repair?.slots[i] ? ' class="kept-letter"' : ''}>${bank[picked[i]] ?? ''}</b>`).join('')}</div>
+      <div class="mini-actions letter-bank${repair ? ' repairing' : ''}">${bank.map((l, i) =>
         `<button id="tile-${i}" data-tile="${i}" data-drag-icon="${l}" ${picked.includes(i) ? 'disabled' : ''}>${l}</button>`).join('')}</div>`;
   }
 
@@ -105,7 +133,18 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
   }
 
   function content() {
+    if (paused) return '<strong>Your place is saved. Come back when you’re ready.</strong>';
     if (state.roundDone) return `<b class="label-digit">${card.n}</b>${model(card.word)}`;
+    if (studio()) {
+      if (phase === 'learn') return wordLesson(card,model) + '<div class="mini-actions">' +
+        button('hear-word','▶ Listen to the word') + button('try-word','My turn','primary') + '</div>';
+      if (phase === 'choose') return pictures(card) + model(card.word) + choices(options.map(c=>c.n));
+      if (phase === 'trace') return traceBoard(card.word,traceIndex,button);
+      if (phase === 'hand') return model(card.word) + '<canvas class="word-pad" width="360" height="140" aria-label="Copy the word"></canvas>' +
+        '<div class="mini-actions">' + button('clear-copy','Try again') + button('back-copy','Type or use paper') +
+        '<button class="primary" id="copied-word" data-action="copied-word" disabled>I checked my word</button></div>';
+      if (phase === 'label' || phase === 'pack') return fruitShop(phase === 'label',fruit,button);
+    }
     if (phase === 'figure') return writeAddress(card,guided(),narration?.browserAvailable);
     if (lesson().mail && phase === 'number') return envelope(card.word) + choices(options.map(c=>c.n));
     if (phase === 'learn') return pictures(card) + (lesson().sticks ? contrast(card.n) : '') + model(card.word) + choices(options.map(c => c.n));
@@ -115,7 +154,7 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
         <div class="mini-actions">${options.map(c => `<button class="quiet word-choice" data-word="${c.word}">${c.word}</button>`).join('')}</div>`;
     }
     if (phase === 'copy') return model(card.word) + input() +
-      '<div class="mini-actions">' + button('copy-paper', 'I copied it on paper') + button('check-word', 'Check', 'primary') + '</div>';
+      '<div class="mini-actions">' + (studio() ? button('trace-word','Write by hand') : '') + button('copy-paper', 'I copied it on paper') + button('check-word', 'Check', 'primary') + '</div>';
     if (phase === 'listen' && !listened) return button('listen-word', '▶ Listen', 'primary');
     const building = phase === 'build' || phase === 'rebuild';
     return (building ? model(card.word) : phase === 'listen' ? button('listen-word', '▶ Listen again') : lesson().mail ? envelope(card.n) : pictures(card))
@@ -137,6 +176,12 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
   }
 
   function afterRender() {
+    const root = activity.querySelector('.word-trace');
+    if (root) return mountTrace(root,card.word[traceIndex],()=>{
+      if (++traceIndex === card.word.length) start('hand');
+      report('', 'instruction');
+    });
+    if (activity.querySelector('.word-pad')) return mountCopy(activity);
     const field = activity.querySelector('#write-word');
     if (!field) return;
     field.value = typed;
@@ -158,15 +203,33 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
       if (n !== card.n) return error('Read the word again. Say it aloud and choose its number.', 'answer-' + n);
       return record('read');
     }
-    if (phase !== 'learn') return;
+    if (phase !== (studio() ? 'choose' : 'learn')) return;
     if (n !== card.n) return report('Count the pictures. Choose the number you say last.', 'answer-' + n);
     start('build');
     report('Yes! ' + n + ' and ' + card.word + ' mean the same thing.', 'instruction');
   }
 
-  function drop({ tile }, target) {
+  function drop({ tile, label, fruit:orange }, target) {
+    if (state.roundDone) return;
+    if (target === 'fruit' && phase === 'label' && label) {
+      if (label !== 'three') return report('Count the apples again. Which word starts with th?', 'instruction');
+      start('pack');
+      return report('Three apples! Now fill the next basket.', 'instruction');
+    }
+    if (target === 'fruit' && phase === 'pack' && orange !== undefined && !fruit.includes(orange)) {
+      fruit.push(orange);
+      return report('', 'check-fruit');
+    }
     const i = Number(tile);
-    if (!Number.isInteger(i) || state.roundDone || target !== 'letters' || !bank[i] || picked.includes(i) || picked.length === card.word.length) return;
+    if (!Number.isInteger(i) || state.roundDone || target !== 'letters' || !bank[i] || picked.includes(i) || (!repair && picked.length === card.word.length)) return;
+    if (repair) {
+      const gap = picked.indexOf(-1);
+      if (bank[i] !== card.word[gap]) return report('Look for ' + card.word[gap] + '.', 'tile-' + i);
+      picked[gap] = i;
+      if (picked.includes(-1)) return report('', 'instruction');
+      start(repair.next);
+      return report('You fixed it! Try the word again.', 'instruction');
+    }
     const building = phase === 'build' || phase === 'rebuild';
     if (building && bank[i] !== card.word[picked.length]) {
       return report('Find the next letter in the word above.', 'tile-' + i);
@@ -202,6 +265,17 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
       return report(card.n + ' and ' + card.word + ' go together!', 'instruction');
     }
     if (!onPaper && attempt !== card.word) {
+      if (studio()) {
+        const next = phase;
+        start('rebuild');
+        repair = { ...repairWord(card.word,attempt), next };
+        picked = repair.slots.map((keep,j)=>keep ? bank.indexOf(card.word[j]) : -1);
+        // Repeated letters need distinct tiles.
+        for (let j=0;j<picked.length;j++) {
+          if (picked[j] >= 0 && picked.indexOf(picked[j]) !== j) picked[j] = bank.lastIndexOf(card.word[j]);
+        }
+        return error(repair.slots.some(Boolean) ? 'Keep the green letters. Fill the gaps.' : 'Look at the word. Start with the first letter.', 'instruction');
+      }
       if (phase === 'copy') return report('Look at each letter above. Copy them in the same order.', 'write-word');
       start('rebuild');
       return error('Let’s practise that word together.', 'instruction');
@@ -211,15 +285,55 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
       return report('', 'instruction');
     }
     if (!guided()) return record('spell');
+    if (studio() && card.n === 5 && phase === 'cover') {
+      start('label');
+      return report('You spelled five! Let’s help in the shop.', 'instruction');
+    }
+    finishGuided();
+  }
+
+  function finishGuided() {
     saved.next = state.round + 1;
     save();
+    if (studio()) return finishRound(atBreak() ? 'Your place is saved.' : phase === 'pack' ? 'Four oranges! You filled the order.' : 'You wrote ' + card.word + '!');
     if (lesson().breaks) return finishRound(lesson().breaks.includes(card.n)
       ? 'Your place is saved. Take a break or keep going!' : 'You wrote ' + card.word + '!');
     finishRound(saved.next % 2 === 0 ? 'Two more words done! Your place is saved. Take a break or continue.' : 'You wrote ' + card.word + '!');
   }
 
+  function atBreak() {
+    return studio() && guided() && [2,4].includes(card.n);
+  }
+  function breakControls() {
+    if (!atBreak()) return '';
+    return '<button class="primary" id="continue" data-action="continue">' + (paused ? 'Resume' : 'Keep learning') + '</button>' +
+      (paused ? '' : button('pause-words','Take a break'));
+  }
+  function donePrompt() {
+    if (atBreak()) return paused ? 'Time for a break!' : 'You know two more words!';
+  }
+
   function handle({ dataset: d }) {
+    if (state.roundDone && atBreak() && d.action === 'pause-words') {
+      paused = true;
+      return report('', 'continue');
+    }
     if (state.roundDone) return;
+    if (studio()) {
+      if (d.action === 'hear-word') return narration.speak(speech(card.word));
+      if (d.action === 'try-word') { start('choose'); return report('', 'instruction'); }
+      if (d.action === 'trace-word') { traceIndex=0; start('trace'); return report('', 'instruction'); }
+      if (d.action === 'back-copy') { start('copy'); return report('', 'instruction'); }
+      if (['again-letter','clear-copy'].includes(d.action)) return report('', 'instruction');
+      if (d.action === 'copied-word') { start('cover'); return report('', 'instruction'); }
+      if (d.label || d.fruit !== undefined) return drop(d,'fruit');
+      if (d.action === 'undo-fruit') { fruit.pop(); return report('', 'undo-fruit'); }
+      if (d.action === 'check-fruit') {
+        if (fruit.length !== 4) return report(fruit.length < 4 ? 'Four means 4. Add more oranges.' : 'That’s 5. Tap Undo to take one out.', 'instruction');
+        return finishGuided();
+      }
+      if (d.word && phase === 'match' && d.word !== card.word) return error(clues[card.word], 'instruction');
+    }
     if (d.action === 'read-address') return narration.speak(card.word);
     if (d.word && phase === 'match') {
       if (d.word !== card.word && lesson().seedTray) {
@@ -232,7 +346,10 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
     if (d.tile !== undefined) return drop(d, 'letters');
     if (d.action === 'undo-letter') {
       if (typed) typed = typed.slice(0, -1);
-      else picked.pop();
+      else if (repair) {
+        const last = picked.findLastIndex((v,j)=>v >= 0 && !repair.slots[j]);
+        if (last >= 0) picked[last] = -1;
+      } else picked.pop();
       return report('', 'undo-letter');
     }
     if (d.action === 'listen-word') {
@@ -247,6 +364,9 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
   }
 
   function hint() {
+    if (studio() && (phase !== 'listen' || listened)) return report(
+      phase === 'label' ? clues.three : phase === 'pack' ? 'Four means 4. Count each orange once.' :
+      repair?.clue ?? clues[card.word], 'hint');
     if (lesson().mail && ['figure','number'].includes(phase)) {
       return report(guided() ? 'Count each bead once. A full frame has ten beads.' :
         'Say the whole word. Listen for teen at the end.', 'hint');
@@ -258,5 +378,7 @@ export function createFirstWords({ activity, state, task, lesson, choices, progr
     const next = progress?.readPractice(lesson().id)?.next;
     return Number.isInteger(next) && lesson().guided[next] ? next : 0;
   }
-  return { teachingArt, resumeGuided, reset, prompt, board, afterRender, answer, handle, drop, hint };
+  return { teachingArt, resumeGuided, breakControls, donePrompt,
+    canHint:()=>!studio() || !['trace','hand','learn'].includes(phase),
+    spokenPrompt, reset, prompt, board, afterRender, answer, handle, drop, hint };
 }

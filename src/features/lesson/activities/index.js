@@ -49,6 +49,7 @@ import { createTreasure } from './treasure.js';
 import { createParcelRows } from './parcel-rows.js';
 import { createZero } from './empty-nest.js';
 import { createTwoPlates } from './two-plates.js';
+import { createCompareRows } from './pair-models.js';
 import { createComparePairs } from './compare-pairs.js';
 import { createFirstWords } from './first-words.js';
 import { createShellCard } from './shell-card.js';
@@ -117,6 +118,7 @@ const activityFamilies = [
   { types: ['zero'], create: createZero },
   { types: ['number-parts'], create: createNumberParts },
   { types: ['two-plates'], create: createTwoPlates },
+  { types: ['compare-rows'], create: createCompareRows },
   { types: ['compare-pairs'], create: createComparePairs },
   { types: ['stick-street'], create: createStickStreet },
   { types: ['team-scores'], create: createTeamScores },

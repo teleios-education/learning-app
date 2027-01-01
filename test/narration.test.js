@@ -27,6 +27,19 @@ import { createActivityRegistry } from '../src/features/lesson/activities/index.
 
 // These new M04–M13 prompts use device speech until both recordings are available.
 const deviceSpeech = new Set([
+  'Count all 5 mangoes. Together they make the whole.',
+  'Draw 4 marks in all. Put some on each plate. Tap to make a dot.',
+  'Match each cup with a doll. Tap a cup or drag it to a doll.',
+  'Give each doll one hat. Tap a hat or drag it to a doll.',
+  'Give each doll one cup. Tap a cup or drag it to a doll.',
+  'Match each hat with a doll. Tap a hat or drag it to a doll.',
+  'Match each spoon with a bowl. Tap a spoon or drag it to a bowl.',
+  'Give each child a party hat. Tap a hat or drag it to a child.',
+  'Which row has more fruit?',
+  'Which number comes between 1 and 3? Count the stars on the yellow step.',
+  'Which number comes between 3 and 5? Count the stars on the yellow step.',
+  'Help the postman deliver the letters. Arrange the house numbers from smallest to biggest.',
+  ...[2,4,3].map(n => `Count back. What number goes between ${n} and ${n-2}? Put that many stars on the yellow step.`),
   'How many stars can you see? Tap the number.',
   'Count the apples. Tap or drag them into the basket one at a time.',
   ...['4 bananas','5 apples','3 apples','5 bananas'].map(n=>`Teddy needs ${n}. Tap or drag them into the basket.`),

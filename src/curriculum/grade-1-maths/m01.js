@@ -94,16 +94,29 @@ export const m01 = [
     intro: 'Count up from 0 to 5. Then count back down.',
     model: 'Each step up has one more star. Each step down has one less star.',
     type: 'number-steps',
-    teaching: ['up', 'write', 'down', 'gap'].map(scene => numberExample(scene, 'steps-' + scene)),
-    buildPrompt: numberPrompts['steps-build'],
+    replayStep: true,
+    teaching: [
+      { scene: 'up', title: 'Count up', text: 'Start at 0. Each hop up gives Bunny one more star.' },
+      { scene: 'write', title: 'Before, after and between', text: '2 comes before 3. 4 comes after 3. So 3 is between 2 and 4.' },
+      { scene: 'down', title: 'Count back', text: 'Start at 5. Take away one star each time Bunny hops down.' },
+      { scene: 'gap', title: 'Find the missing number', text: 'What comes between 5 and 3? Take one star away from 5. That leaves 4.' },
+    ],
     labelPrompt: numberPrompts['steps-label'],
     writingPrompt: numberPrompts['steps-zero'],
     guided: [
       { numbers: [0, 4, 1, 5, 2, 3], steps: [0, 1, null, 3, null, 5] },
       { descending: [2, null, 0] },
     ],
-    check: [{ numbers: [3, 5, 0, 2, 1, 4] }, { descending: [5, 4, null, 2, 1, 0] }],
-    retry: [{ numbers: [4, 2, 5, 1, 3, 0] }, { descending: [3, null, 1] }],
+    check: [
+      { numbers: [3, 5, 0, 2, 1, 4] },
+      { descending: [5, 4, null, 2, 1, 0] },
+      { houses: true, numbers: [4, 2, 1, 3, 5], steps: [1, null, 3, null, 5] },
+    ],
+    retry: [
+      { numbers: [4, 2, 5, 1, 3, 0] },
+      { descending: [3, null, 1] },
+      { houses: true, numbers: [5, 2, 3, 1, 4], steps: [1, 2, null, 4, null] },
+    ],
   },
   comparePairs, firstWords, twoPlates,
 ];
