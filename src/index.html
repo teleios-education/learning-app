@@ -17,7 +17,6 @@
     <div class="top-inner">
       <a class="brand" href="./" aria-label="Teleios Learning"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><path fill="#7753eb" d="M3 14Q13 12 23 22V44Q13 37 3 38Z"/><path fill="#5031bd" d="M45 14Q35 12 25 22V44Q35 37 45 38Z"/><path fill="#ffb629" d="M24 0L27 6 34 7 29 12 30 19 24 16 18 19 19 12 14 7 21 6Z"/></svg><span>Teleios <b>Learning</b></span></a>
       <div class="top-actions">
-        <button class="quiet" id="my-lessons" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg> My lessons</button>
         <button class="quiet" id="grown" aria-label="For grown-ups" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21q0-7 8-7t8 7"/></svg><span>Grown-ups</span></button>
         <button class="quiet" type="button" id="open-account" aria-haspopup="dialog">Progress</button>
       </div>
@@ -32,13 +31,14 @@
     </div>
     <ol id="trail" aria-labelledby="trail-heading"></ol>
     <div class="lesson-links">
-      <button class="quiet" data-link="open-units">All units</button>
+      <button class="quiet" data-link="unit-selector">All units</button>
       <button class="quiet" data-link="open-courses">Grades &amp; subjects</button>
     </div>
   </dialog>
   <main class="layout">
     <div class="course-line">
-      <button id="open-courses" aria-haspopup="dialog" title="Grades and subjects"><span id="active-course"></span>⌄</button>
+      <button id="open-courses" aria-haspopup="dialog" title="Grades and subjects"><span id="active-course"></span><svg class="nav-down" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="unit-selector" type="button" aria-haspopup="dialog" aria-controls="unit-picker"><span id="mobile-unit"></span><svg class="nav-down" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <span id="current-unit"></span>
       <nav class="activity-nav" aria-label="Activities in this unit">
         <button id="previous-activity" type="button" aria-label="Previous activity" disabled>
@@ -57,7 +57,6 @@
       <div id="activity"></div>
     </section>
     <nav class="lesson-links" aria-label="More lessons">
-      <button class="quiet" id="open-units" aria-haspopup="dialog">All units</button>
       <button class="quiet" id="resume-lesson" hidden>Resume my next activity</button>
       <button class="quiet" id="open-reviews" aria-haspopup="dialog" hidden>Unit reviews</button>
     </nav>
@@ -197,6 +196,7 @@
     </div>
     <nav id="unit-jump" aria-label="Jump to units"></nav>
     <ol class="unit-list" id="unit-list"></ol>
+    <button class="quiet" id="unit-reviews" type="button" aria-haspopup="dialog" hidden><span aria-hidden="true">★</span> Unit reviews</button>
     <div id="unit-guest" hidden><span>Ask a grown-up to unlock more units.</span><button class="primary" type="button">Sign in</button></div>
   </dialog>
   <dialog id="guide" class="library-dialog" aria-labelledby="guide-title">

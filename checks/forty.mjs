@@ -79,7 +79,7 @@ export async function checkForty(page,snap=async()=>{}) {
   }
   await checkProgress(page, 'M04', 2);
   await page.reload();
-  await page.click('#my-lessons');
+  await page.click('#activity-position');
   await page.click('#trail [data-lesson="22"]');
   await page.reload();
   await page.locator('#activity-title').filter({hasText:forty.title}).waitFor();

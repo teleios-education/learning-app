@@ -571,6 +571,12 @@ export function mountReviews(course, progress, narration, showAccount) {
     dialog.close();
   }
 
+  const unitReviews = document.querySelector('#unit-reviews');
+  unitReviews.hidden = false;
+  unitReviews.addEventListener('click', () => {
+    document.querySelector('#unit-picker').close();
+    show();
+  });
   launcher.hidden = false;
   launcher.addEventListener('click', show);
   leave.addEventListener('click', requestClose);

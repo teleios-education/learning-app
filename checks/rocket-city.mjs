@@ -76,7 +76,7 @@ export async function checkRocketCity(page,snap=async()=>{}) {
   }
   await checkProgress(page, 'M04', 8);
   await page.reload();
-  await click('#my-lessons');
+  await click('#activity-position');
   await click('#trail [data-lesson="28"]');
   await page.reload();
   await page.locator('#activity-title').filter({hasText:rocket.title}).waitFor();

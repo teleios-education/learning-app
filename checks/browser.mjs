@@ -1,3 +1,4 @@
+import { checkMobileNavigation } from './mobile-navigation.mjs';
 import { checkProgress, checkUnitList } from './unit-progress.mjs';
 import {checkFinale} from './finale.mjs';
 import {checkPicnicAndMystery} from './picnic-mystery.mjs';
@@ -95,6 +96,7 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(url);
 
+  await runIsolated(checkMobileNavigation);
   await checkAccountDialog(browser, url);
   await checkGuestAccess(page, url);
   await checkGradeOneNarration(browser, url);
@@ -103,7 +105,7 @@ try {
   assert.equal(await page.locator('#activity-title').textContent(), gradeOneMaths.lessons[1].title);
   await checkProgress(page, 'M01', 1);
 
-  await page.getByRole('button', { name: 'All units' }).click();
+  await page.locator('#unit-selector').click();
   await checkUnitList(page, gradeOneMaths, [gradeOneMaths.lessons[0].id]);
   assert.equal(await page.locator('[data-quiz], #quiz').count(), 0);
   await page.locator('#unit-picker').getByRole('button', { name: 'Close' }).click();
@@ -443,7 +445,7 @@ try {
   await checkMail(page);
 
   const openUnit = async id => {
-    await page.getByRole('button', { name: 'All units' }).click();
+    await page.locator('#unit-selector').click();
     await page.locator(`[data-unit="${id}"]`).click();
   };
   await openUnit('M04');
@@ -459,7 +461,7 @@ try {
   assert.match(await page.locator('#unit-code').textContent(), /M05/);
 
   await openUnit('M04');
-  await page.locator('#my-lessons').click();
+  await page.locator('#activity-position').click();
   await page.getByRole('button', { name: /Count in twos/ }).click();
   await checkPatrol(page);
   await checkProgress(page, 'M04', 13);
@@ -570,7 +572,7 @@ try {
   await seedTestLearner(page, 'grade-1-maths', finalLessonIds);
   assert.equal(await page.locator('.card.complete').count(), 0);
   assert.match(await page.locator('#unit-code').textContent(), /M01/);
-  await page.getByRole('button', { name: 'All units' }).click();
+  await page.locator('#unit-selector').click();
   assert.match(await page.locator('[data-unit="M16"]').textContent(), /Complete/);
   assert.deepEqual(errors, []);
   console.log('Passed mobile checks for all 16 units, saved progress and course completion.');

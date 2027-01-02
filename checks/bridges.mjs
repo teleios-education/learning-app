@@ -91,7 +91,7 @@ export async function checkBridges(page,snap) {
   await page.click('[data-action="next"]');
   await checkHundred(page,snap);
   await page.reload();
-  await page.click('#my-lessons');
+  await page.click('#activity-position');
   await page.click('#trail [data-lesson="30"]');
   await page.reload();
   await page.locator('#activity-title').filter({hasText:patterns.title}).waitFor();

@@ -50,7 +50,7 @@ export function mountUnitPicker({ units, unitStatus, openUnit, showAccount, narr
     }
   });
 
-  document.querySelector('#open-units').addEventListener('click', show);
+  document.querySelector('#unit-selector').addEventListener('click', show);
   return { show, refresh() {
     if (dialog.open) {
       const focusedUnit = document.activeElement?.dataset.unit;

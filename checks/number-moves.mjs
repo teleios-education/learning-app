@@ -44,7 +44,7 @@ export async function checkNumberMoves(page,snap=async()=>{}) {
   }
   await checkProgress(page, 'M04', 4);
   await page.reload();
-  await click('#my-lessons');
+  await click('#activity-position');
   await click('#trail [data-lesson="24"]');
   await page.reload();
   await page.locator('#activity-title').filter({hasText:neighbours.title}).waitFor();

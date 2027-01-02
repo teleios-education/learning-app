@@ -13,7 +13,7 @@ export async function checkGuestAccess(page, url) {
   const closeAccount = () => account.getByRole('button', { name: 'Close', exact: true }).click();
 
   async function checkGuestUnits(course) {
-    await click('#open-units');
+    await click('#unit-selector');
     assert.equal(await page.locator('#unit-list > li').count(), course.units.length);
     assert.deepEqual(await page.locator('#unit-list [data-unit]').evaluateAll(buttons => buttons.map(button => button.dataset.unit)), ['M01']);
     assert.match(await page.locator('#unit-list > li').nth(1).textContent(), /Sign in to unlock/);
@@ -193,7 +193,7 @@ export async function checkGuestAccess(page, url) {
   await heading(gradeOneMaths.lessons[2].title);
   console.log('Passed refresh on the first of two completed activities and resume to the third.');
 
-  await click('#open-units');
+  await click('#unit-selector');
   assert.equal(await page.locator('#unit-list [data-unit]').count(), gradeOneMaths.units.length);
   await click('#unit-list [data-unit=M02]');
   assert.equal(await page.locator('#unit-code').textContent(), 'GRADE 1 · M02');
@@ -211,7 +211,7 @@ export async function checkGuestAccess(page, url) {
     await closeAccount();
     await activity.getByRole('button', { name: 'Sign in', exact: true }).waitFor();
     await checkGuestUnits(gradeOneMaths);
-    await otherTab.locator('#my-lessons').click();
+    await otherTab.locator('#activity-position').click();
     await otherTab.locator('#unit-progress').filter({ hasText: /^Sign in to unlock more$/ }).waitFor();
     assert.equal(await otherTab.locator('#trail button:enabled').count(), 1);
 

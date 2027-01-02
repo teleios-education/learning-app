@@ -19,7 +19,6 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     trail.querySelector('[aria-current]')?.focus();
   }
 
-  document.querySelector('#my-lessons').addEventListener('click', showActivities);
   positionButton.addEventListener('click', showActivities);
   picker.addEventListener('click', event => {
     const link = event.target.closest('[data-link]');
@@ -201,6 +200,7 @@ export function mountLessonRunner({ course, progress, narration, openReleasedUni
     document.querySelector('#unit-code').textContent = `GRADE ${grade} · ${activeUnit.id}`;
     document.querySelector('#trail-heading').textContent = activeUnit.title;
     document.querySelector('#current-unit').textContent = activeUnit.title;
+    document.querySelector('#mobile-unit').textContent = `Unit ${units.indexOf(activeUnit) + 1}`;
     const position = indexes.indexOf(index);
     const outline = outlines.get(activeUnit.id);
     const displayPosition = outline.findIndex(slot => slot.index === index);

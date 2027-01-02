@@ -26,7 +26,7 @@ export async function checkGradeTwoMaths(browser, url) {
     };
     const viewportFits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-    await click('#my-lessons');
+    await click('#activity-position');
     await click('[data-link="open-courses"]');
     const current = page.locator('#course-list [aria-current="page"]');
     assert.equal(await current.getAttribute('aria-label'), 'Grade 1 Maths');
@@ -39,7 +39,7 @@ export async function checkGradeTwoMaths(browser, url) {
     const firstUnit = gradeTwoMaths.lessons.filter(lesson => lesson.unitId === 'M01');
     await checkProgress(page, 'M01', 0, gradeTwoMaths);
     assert.equal(await page.locator('#trail button:disabled').count(), firstUnit.length - 1);
-    await click('#open-units');
+    await click('#unit-selector');
     await checkUnitList(page, gradeTwoMaths, []);
     assert.match(await page.locator('#unit-list button[data-unit="M16"]').textContent(), /Data collection, displays and interpretation/);
     await page.locator('#unit-picker').getByRole('button', { name: 'Close' }).click();

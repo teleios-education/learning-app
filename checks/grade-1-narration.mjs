@@ -54,10 +54,10 @@ export async function checkGradeOneNarration(browser, url) {
     await hear('g1-m01-basket-for-bear.m4a');
 
     await seedTestLearner(page, 'grade-1-maths', m01.map(lesson => lesson.id));
-    await click('#open-units');
+    await click('#unit-selector');
     await click('#unit-list [data-unit="M01"]');
     const openActivity = async index => {
-      await click('#my-lessons');
+      await click('#activity-position');
       await click(`#trail [data-lesson="${index}"]`);
     };
     await openActivity(1);
@@ -184,7 +184,7 @@ export async function checkGradeOneNarration(browser, url) {
 
     await page.goto(url);
     await seedTestLearner(page, gradeOneMaths.id, gradeOneMaths.lessons.map(lesson => lesson.id));
-    await click('#open-units');
+    await click('#unit-selector');
     await click('#unit-list [data-unit="M02"]');
     await context.setOffline(true);
     await openActivity(8);
@@ -226,7 +226,7 @@ export async function checkGradeOneNarration(browser, url) {
         await closeGuide();
       }
     }
-    await click('#open-units');
+    await click('#unit-selector');
     await click('#unit-list [data-unit="M03"]');
     await openActivity(16);
     await hear('g1-m03-journey-marin-board10.m4a');
@@ -236,7 +236,7 @@ export async function checkGradeOneNarration(browser, url) {
     await hear('g1-m03-journey-marin-label-bundle.m4a');
     await openActivity(19);
     await hear('g1-m03-journey-marin-label-pair-even.m4a');
-    await click('#open-units');
+    await click('#unit-selector');
     await click('#unit-list [data-unit="M02"]');
     await openActivity(9);
     await openGuide();
@@ -258,7 +258,7 @@ export async function checkGradeOneNarration(browser, url) {
     await hear('g1-m02-early-deliver.m4a');
     await openActivity(15);
     await hear('g1-m02-early-tied.m4a');
-    await click('#open-units');
+    await click('#unit-selector');
     await click('#unit-list [data-unit="M03"]');
     await openActivity(16);
     await hear('g1-m03-journey-board10.m4a');
@@ -268,7 +268,7 @@ export async function checkGradeOneNarration(browser, url) {
     await hear('g1-m03-journey-label-bundle.m4a');
     await openActivity(19);
     await hear('g1-m03-journey-label-pair-even.m4a');
-    await click('#open-units');
+    await click('#unit-selector');
     await click('#unit-list [data-unit="M02"]');
     await openActivity(9);
     await openActivity(8);
@@ -279,9 +279,9 @@ export async function checkGradeOneNarration(browser, url) {
     await picker.selectOption('marin');
     await closeGuide();
     await context.setOffline(false);
-    await click('#open-units');
+    await click('#unit-selector');
     await click('#unit-list [data-unit="M15"]');
-    await click('#open-units');
+    await click('#unit-selector');
     await click('#unit-list [data-unit="M16"]');
     await openGuide();
     const guideUnit = page.locator('#guide-unit');
